@@ -517,7 +517,7 @@ export function initMouseGame(app) {
     setPlayerBubble(0, type === 'manse' ? '🙌 萬歲! (만세!)' : '🐾 喵! (야옹!)', 'manse', '#ffd026', 1000);
     sound.playManse();
     sound.speak(type === 'manse' ? '만세!' : '야옹!', 'ko-KR', 1.25, 1.2);
-    spawnConfetti(canvas.width / 2, canvas.height * 0.45);
+    spawnConfetti(viewW / 2, viewH * 0.48);
 
     app.addRCoins(15);
 
@@ -583,7 +583,7 @@ export function initMouseGame(app) {
           phase = 'VICTORY';
           app.addRCoins(80);
           sound.playManse();
-          spawnConfetti(canvas.width / 2, canvas.height / 2);
+          spawnConfetti(viewW / 2, viewH / 2);
           app.showVarietyCaption('🏆 捉老鼠最終生還優勝者！+80 R幣', 'win');
           centerBanner = '🏆 恭喜！你淘汰晒全部 RM 成員奪冠！';
           subBanner = '連金鍾國同宋智孝都敗喺你嘅節奏之下！';
@@ -702,30 +702,56 @@ export function initMouseGame(app) {
     }
   });
 
-  // ==================== 3D-Perspective Studio Round-Table Renderer ====================
+  // ==================== Aspect-Adaptive & HiDPI 3D-Perspective Studio Renderer ====================
+  let viewW = 960;
+  let viewH = 440;
+  const stageWrap = document.getElementById('mouse-stage-wrap') || canvas.parentElement;
+
+  function syncMouseCanvasSize() {
+    if (!stageWrap) return;
+    const rect = stageWrap.getBoundingClientRect();
+    if (rect.width <= 4 || rect.height <= 4) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = Math.round(rect.width);
+    viewH = Math.round(rect.height);
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  const mouseRo = new ResizeObserver(() => syncMouseCanvasSize());
+  if (stageWrap) mouseRo.observe(stageWrap);
+  window.addEventListener('resize', syncMouseCanvasSize);
+
+  function getUnitScale(w, h) {
+    return Math.max(0.54, Math.min(1.06, Math.min(w / 760, h / 430)));
+  }
+
   // Oval seat positions (clockwise starting from bottom-center Seat 0 = Player)
   function getSeatCoords(idx, w, h) {
+    const u = getUnitScale(w, h);
     const cx = w * 0.5;
-    const cy = h * 0.54;
-    const rx = w * 0.36;
-    const ry = h * 0.31;
+    const cy = h * 0.59;
+    const rx = Math.min(w * 0.37, w * 0.5 - 46 * u);
+    const ry = Math.min(h * 0.27, h * 0.41 - 44 * u);
     // Seat 0 at +PI/2 (bottom front), going clockwise: +PI/2 -> +3PI/4 -> PI -> ...
     const angle = Math.PI / 2 + (idx / 8) * Math.PI * 2;
     const x = cx + Math.cos(angle) * rx;
     const y = cy + Math.sin(angle) * ry;
-    // Perspective depth scale: back seats smaller, front seats larger
+    // Perspective depth scale: back seats smaller, front seats larger, scaled cleanly to viewport!
     const depth = (Math.sin(angle) + 1) * 0.5; // 0 at top back, 1 at bottom front
-    const scale = 0.78 + depth * 0.34;
+    const scale = (0.76 + depth * 0.32) * u;
     return { x, y, scale, depth, angle };
   }
 
   function drawStudioScene(now) {
-    const w = canvas.width;
-    const h = canvas.height;
+    const w = viewW;
+    const h = viewH;
+    const u = getUnitScale(w, h);
     ctx.clearRect(0, 0, w, h);
 
     // 1. Studio Floor Perspective & Stage Spotlights
-    const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.42, 30, w * 0.5, h * 0.5, w * 0.62);
+    const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 24, w * 0.5, h * 0.52, Math.max(w, h) * 0.65);
     bgGrad.addColorStop(0, '#1e2c4a');
     bgGrad.addColorStop(0.6, '#101728');
     bgGrad.addColorStop(1, '#090d18');
@@ -744,41 +770,41 @@ export function initMouseGame(app) {
       beam.addColorStop(1, 'rgba(255, 208, 38, 0.22)');
       ctx.fillStyle = beam;
       ctx.beginPath();
-      ctx.moveTo(w * 0.5 - 40, 0);
-      ctx.lineTo(w * 0.5 + 40, 0);
-      ctx.lineTo(sc.x + 65, sc.y + 25);
-      ctx.lineTo(sc.x - 65, sc.y + 25);
+      ctx.moveTo(w * 0.5 - 36 * u, 0);
+      ctx.lineTo(w * 0.5 + 36 * u, 0);
+      ctx.lineTo(sc.x + 60 * u, sc.y + 22 * u);
+      ctx.lineTo(sc.x - 60 * u, sc.y + 22 * u);
       ctx.closePath();
       ctx.fill();
     }
 
     // 2. Sort seats back-to-front by Y so back members sit behind the 3D table and front members overlap foreground!
+    const tcy = h * 0.6;
     const seatList = players.map((p, idx) => ({ p, idx, ...getSeatCoords(idx, w, h) }));
-    const backSeats = seatList.filter((s) => s.y <= h * 0.54).sort((a, b) => a.y - b.y);
-    const frontSeats = seatList.filter((s) => s.y > h * 0.54).sort((a, b) => a.y - b.y);
+    const backSeats = seatList.filter((s) => s.y <= tcy).sort((a, b) => a.y - b.y);
+    const frontSeats = seatList.filter((s) => s.y > tcy).sort((a, b) => a.y - b.y);
 
     backSeats.forEach((s) => drawCharacter(s, now));
 
     // 3. Draw 3D Perspective Studio Round Table
     const tcx = w * 0.5;
-    const tcy = h * 0.55;
-    const trx = w * 0.255;
-    const tryy = h * 0.19;
+    const trx = Math.min(w * 0.255, w * 0.36 - 24 * u);
+    const tryy = Math.min(h * 0.175, trx * 0.62);
 
     // Table shadow
     ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
     ctx.beginPath();
-    ctx.ellipse(tcx, tcy + 24, trx * 1.04, tryy * 1.06, 0, 0, Math.PI * 2);
+    ctx.ellipse(tcx, tcy + 20 * u, trx * 1.04, tryy * 1.06, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // 3D Wood Rim Thickness
     ctx.fillStyle = '#6b3e26';
     ctx.beginPath();
-    ctx.ellipse(tcx, tcy + 13, trx, tryy, 0, 0, Math.PI * 2);
+    ctx.ellipse(tcx, tcy + 11 * u, trx, tryy, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Table Top Felt / Studio Wood Surface
-    const tableGrad = ctx.createRadialGradient(tcx, tcy - 15, 10, tcx, tcy, trx);
+    const tableGrad = ctx.createRadialGradient(tcx, tcy - 12 * u, 8, tcx, tcy, Math.max(20, trx));
     tableGrad.addColorStop(0, '#29436e');
     tableGrad.addColorStop(0.82, '#1a2b49');
     tableGrad.addColorStop(1, '#c2854c');
@@ -787,7 +813,7 @@ export function initMouseGame(app) {
     ctx.ellipse(tcx, tcy, trx, tryy, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.lineWidth = 5;
+    ctx.lineWidth = Math.max(3, 5 * u);
     ctx.strokeStyle = '#e0a96d';
     ctx.stroke();
 
@@ -795,16 +821,20 @@ export function initMouseGame(app) {
     if (phase === 'ALL_MANSE' || phase === 'ALL_MEOW') {
       const pulse = 0.5 + 0.5 * Math.sin(now * 0.018);
       ctx.save();
-      ctx.lineWidth = 5 + pulse * 4;
+      ctx.lineWidth = (4 + pulse * 4) * u;
       ctx.strokeStyle = `rgba(255, 208, 38, ${0.55 + pulse * 0.45})`;
       ctx.beginPath();
-      ctx.ellipse(tcx, tcy, trx - 10, tryy - 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(tcx, tcy, Math.max(10, trx - 9 * u), Math.max(8, tryy - 7 * u), 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
     // 4. Draw Animated Mice on Center Table (or Blind Mystery Cloche!)
-    drawTableCenterMice(tcx, tcy, now);
+    ctx.save();
+    ctx.translate(tcx, tcy);
+    ctx.scale(u, u);
+    drawTableCenterMice(0, 0, now);
+    ctx.restore();
 
     // 5. Draw Front Seats (including Player at bottom-center)
     frontSeats.forEach((s) => drawCharacter(s, now));
@@ -827,8 +857,8 @@ export function initMouseGame(app) {
       ctx.globalAlpha = 1;
     });
 
-    // 8. Top Center Broadcast Banner & Beat Timer Bar
-    drawTopBroadcastCard(w, now);
+    // 8. Top Center Broadcast Banner & Beat Timer Bar (docked cleanly near top!)
+    drawTopBroadcastCard(w, u, now);
   }
 
   function drawTableCenterMice(tcx, tcy, now) {
@@ -1096,14 +1126,15 @@ export function initMouseGame(app) {
     ctx.restore();
   }
 
-  function drawTopBroadcastCard(w, now) {
-    const cw = Math.min(w - 40, 540);
+  function drawTopBroadcastCard(w, u, now) {
+    const cw = Math.min(w - 20, 520);
+    const ch = Math.round(48 * Math.max(0.84, u));
     const cx = (w - cw) / 2;
-    const cy = 46;
+    const cy = 10;
 
-    ctx.fillStyle = 'rgba(10, 14, 26, 0.84)';
+    ctx.fillStyle = 'rgba(10, 14, 26, 0.88)';
     ctx.beginPath();
-    ctx.roundRect(cx, cy, cw, 54, 12);
+    ctx.roundRect(cx, cy, cw, ch, 10);
     ctx.fill();
     ctx.strokeStyle =
       phase === 'ALL_MANSE' || phase === 'ALL_MEOW'
@@ -1112,19 +1143,22 @@ export function initMouseGame(app) {
     ctx.lineWidth = phase === 'ALL_MANSE' || phase === 'ALL_MEOW' ? 2.5 : 1;
     ctx.stroke();
 
+    const titlePx = Math.max(12, Math.round(15 * Math.max(0.82, u)));
+    const subPx = Math.max(10, Math.round(11.5 * Math.max(0.84, u)));
+
     ctx.fillStyle = '#ffd026';
-    ctx.font = '900 16px "Noto Sans HK", sans-serif';
+    ctx.font = `900 ${titlePx}px "Noto Sans HK", sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText(centerBanner, w / 2, cy + 23);
+    ctx.fillText(centerBanner, w / 2, cy + ch * 0.44);
 
     ctx.fillStyle = '#cbd5e1';
-    ctx.font = '700 12px "Noto Sans HK", sans-serif';
-    ctx.fillText(subBanner, w / 2, cy + 43);
+    ctx.font = `700 ${subPx}px "Noto Sans HK", sans-serif`;
+    ctx.fillText(subBanner, w / 2, cy + ch * 0.8);
 
     if (running && deadlineTs > now && (phase === 'TURN' || phase === 'ALL_MANSE' || phase === 'ALL_MEOW' || phase === 'CALL_NUM')) {
       const pct = Math.max(0, Math.min(1, (deadlineTs - now) / windowMs));
       ctx.fillStyle = pct < 0.28 ? '#ef3b42' : '#20c078';
-      ctx.fillRect(cx + 10, cy + 50, (cw - 20) * pct, 3);
+      ctx.fillRect(cx + 10, cy + ch - 4, (cw - 20) * pct, 3);
     }
   }
 
@@ -1136,6 +1170,7 @@ export function initMouseGame(app) {
 
   updateHud();
   syncActionButtons();
+  syncMouseCanvasSize();
 
   return {
     onPause() {
@@ -1144,6 +1179,7 @@ export function initMouseGame(app) {
     },
     onResume() {
       paused = false;
+      syncMouseCanvasSize();
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(loop);
     }

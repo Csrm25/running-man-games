@@ -6,6 +6,15 @@ import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
 import { sound } from './audio.js';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js';
+
+const DDAKJI_BOUNDS = {
+  centerY: 0.18,
+  worldWidth: 5.15,
+  worldHeight: 4.1,
+  defaultPhi: 0.88,
+  defaultTheta: 0
+};
 
 const OPPONENTS = {
   sukjin: { name: '池錫辰', mass: 0.78, reward: 30 },
@@ -338,14 +347,11 @@ export function initDdakji3D(app) {
   resetBtn.addEventListener('click', () => resetRound(true));
   oppSelect.addEventListener('change', () => resetRound(true));
 
-  function resize() {
-    const w = container.clientWidth || 800;
-    const h = container.clientHeight || 430;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h, false);
-  }
-  window.addEventListener('resize', resize);
+  let hasFramedOnce = false;
+  const vpObserver = observeViewport3D(container, renderer, camera, (_w, _h, aspect) => {
+    fitOrbitCamera(camera, controls, aspect, DDAKJI_BOUNDS, !hasFramedOnce);
+    hasFramedOnce = true;
+  });
 
   // ==================== 60fps Render Loop ====================
   function animate(now) {
@@ -438,7 +444,7 @@ export function initDdakji3D(app) {
     },
     onResume() {
       paused = false;
-      resize();
+      vpObserver.syncSize();
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(animate);
     }

@@ -7,6 +7,15 @@ import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
 import { sound } from './audio.js';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js';
+
+const PIRATE_BOUNDS = {
+  centerY: 0.46,
+  worldWidth: 5.15,
+  worldHeight: 4.75,
+  defaultPhi: 1.24,
+  defaultTheta: 0
+};
 
 const SWORD_COLORS = {
   red: 0xef3b42,
@@ -72,7 +81,7 @@ export function initPirate3D(app) {
   scene.add(rimLight);
 
   // Studio Stage Pedestal
-  const stageGeo = new THREE.CylinderGeometry(2.55, 2.8, 0.28, 48);
+  const stageGeo = new THREE.CylinderGeometry(2.15, 2.36, 0.28, 48);
   const stageMat = new THREE.MeshStandardMaterial({
     color: 0x162033,
     roughness: 0.45,
@@ -83,7 +92,7 @@ export function initPirate3D(app) {
   stageMesh.receiveShadow = true;
   scene.add(stageMesh);
 
-  const goldRingGeo = new THREE.TorusGeometry(2.54, 0.045, 16, 64);
+  const goldRingGeo = new THREE.TorusGeometry(2.14, 0.045, 16, 64);
   const goldRingMat = new THREE.MeshStandardMaterial({ color: 0xfcc419, metalness: 0.7, roughness: 0.25 });
   const goldRing = new THREE.Mesh(goldRingGeo, goldRingMat);
   goldRing.rotation.x = Math.PI / 2;
@@ -739,22 +748,17 @@ export function initPirate3D(app) {
     controls.update();
   }
 
+  let hasFramedOnce = false;
+  const vpObserver = observeViewport3D(container, renderer, camera, (_w, _h, aspect) => {
+    fitOrbitCamera(camera, controls, aspect, PIRATE_BOUNDS, !hasFramedOnce);
+    hasFramedOnce = true;
+  });
+
   btnCamLeft.addEventListener('click', () => rotateOrbitBy(-0.58));
   btnCamRight.addEventListener('click', () => rotateOrbitBy(0.58));
   btnCamReset.addEventListener('click', () => {
-    camera.position.set(0, 2.35, 6.1);
-    controls.target.set(0, 0.55, 0);
-    controls.update();
+    fitOrbitCamera(camera, controls, camera.aspect || 1, PIRATE_BOUNDS, true);
   });
-
-  function resize() {
-    const w = container.clientWidth || 800;
-    const h = container.clientHeight || 440;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h, false);
-  }
-  window.addEventListener('resize', resize);
 
   // ==================== 60fps 3D Animation Loop ====================
   function animate(now) {
@@ -807,8 +811,8 @@ export function initPirate3D(app) {
       rightArm.rotation.z = -2.4 - Math.sin(now * 0.04) * 0.35;
 
       // Settle floating / bouncing above rim so user can admire the launched pirate!
-      if (pirateGroup.position.y < 1.35 && pirateVelY < 0) {
-        pirateGroup.position.y = 1.35;
+      if (pirateGroup.position.y < 1.15 && pirateVelY < 0) {
+        pirateGroup.position.y = 1.15;
         pirateVelY = Math.abs(pirateVelY) * 0.42;
         pirateSpinVel *= 0.7;
         if (pirateVelY < 0.02) pirateVelY = 0;
@@ -849,7 +853,7 @@ export function initPirate3D(app) {
     },
     onResume() {
       paused = false;
-      resize();
+      vpObserver.syncSize();
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(animate);
     }

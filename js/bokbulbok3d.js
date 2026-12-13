@@ -5,6 +5,21 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
 import { sound } from './audio.js';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js';
+
+const EGGS_BOUNDS = {
+  centerY: 0.08,
+  worldWidth: 5.05,
+  worldHeight: 3.15,
+  elevationRad: 0.52
+};
+
+const WHEEL_BOUNDS = {
+  centerY: 0.56,
+  worldWidth: 4.68,
+  worldHeight: 4.68,
+  elevationRad: 0.16
+};
 
 export function initBokbulbok3D(app) {
   const container = document.getElementById('bokbulbok-3d-container');
@@ -405,6 +420,11 @@ export function initBokbulbok3D(app) {
     }
   });
 
+  function syncBokbulbokCamera(aspect) {
+    const a = aspect || camera.aspect || 1;
+    fitFixedCamera(camera, a, subMode === 'eggs' ? EGGS_BOUNDS : WHEEL_BOUNDS);
+  }
+
   // ==================== UI Mode Switching ====================
   function setSubMode(mode) {
     subMode = mode;
@@ -419,14 +439,12 @@ export function initBokbulbok3D(app) {
     btnModeEggs.className = isEggs ? 'btn-3d' : 'btn-3d btn-neutral';
     btnModeWheel.className = !isEggs ? 'btn-3d' : 'btn-3d btn-neutral';
 
+    syncBokbulbokCamera(camera.aspect);
+
     if (isEggs) {
-      camera.position.set(0, 3.1, 5.6);
-      camera.lookAt(0, 0.15, 0);
       updateEggHud();
       if (statusEl) statusEl.textContent = '🥚 點擊 3D 木托盤上任何一隻立體雞蛋敲頭測試運氣！';
     } else {
-      camera.position.set(0, 1.5, 6.2);
-      camera.lookAt(0, 0.45, 0);
       if (hudLeft) hudLeft.textContent = '🎡 用滑鼠直接撥動 3D 轉盤，或撳右邊按鈕旋轉！';
       if (statusEl) statusEl.textContent = '🎡 試下直接喺 3D 轉盤上用滑鼠或手指用力一撥旋轉！';
     }
@@ -446,14 +464,9 @@ export function initBokbulbok3D(app) {
     rebuild3DWheel();
   });
 
-  function resize() {
-    const w = container.clientWidth || 800;
-    const h = container.clientHeight || 430;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h, false);
-  }
-  window.addEventListener('resize', resize);
+  const vpObserver = observeViewport3D(container, renderer, camera, (_w, _h, aspect) => {
+    syncBokbulbokCamera(aspect);
+  });
 
   // ==================== 60fps Animation Loop ====================
   function animate(now) {
@@ -485,9 +498,8 @@ export function initBokbulbok3D(app) {
         if (wheelVel < 0.0022) {
           wheelVel = 0;
           wheelSpinning = false;
-          // Top pointer is at +Y (PI/2 on the rotated cylinder texture)
           const arc = (Math.PI * 2) / n;
-          // Determine winning slice at top (12 o'clock)
+          // Determine winning slice at top (12 o'clock = +PI/2 in XY plane)
           const norm = (((Math.PI / 2 - wheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
           const winIdx = Math.floor(norm / arc) % n;
           const prize = wheelItems[winIdx];
@@ -519,7 +531,7 @@ export function initBokbulbok3D(app) {
     },
     onResume() {
       paused = false;
-      resize();
+      vpObserver.syncSize();
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(animate);
     }

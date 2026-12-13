@@ -85,11 +85,13 @@
       </div>
 
       <div class="viewport-frame">
-        <div class="viewport-hud-top">
+        <div class="stage-hud-bar">
           <div class="hud-badge">生還成員：<span id="mouse-survivors-badge" class="mono-num">8 / 8</span></div>
           <div class="hud-badge">速度：<span id="mouse-speed-badge" class="mono-num">1.0x</span> ・ 回合 <span id="mouse-round-badge" class="mono-num">1</span></div>
         </div>
-        <canvas id="mouse-stage-canvas" class="stage-canvas" width="960" height="470"></canvas>
+        <div id="mouse-stage-wrap" class="viewport-studio-2d">
+          <canvas id="mouse-stage-canvas" width="960" height="470"></canvas>
+        </div>
       </div>
 
       <!-- Pop-up Number Picker when it is YOUR turn to call "몇 마리? (幾多隻?)" -->
@@ -160,13 +162,14 @@
         </div>
       </div>
 
-      <div id="pirate-3d-container" class="viewport-frame viewport-3d">
-        <div class="viewport-hud-top">
+      <div class="viewport-frame">
+        <div class="stage-hud-bar">
           <div id="pirate-turn-indicator" class="hud-badge">🗡️ 當前輪到：你 (玩家)</div>
           <div class="hud-badge">已插短劍：<span id="pirate-swords-count" class="mono-num">0 / 18</span> ・ 驚險度 <span id="pirate-tension-meter" class="mono-num">5%</span></div>
         </div>
-        <div class="viewport-hud-bottom">
-          <div style="display:flex; gap:6px;">
+        <div id="pirate-3d-container" class="viewport-3d"></div>
+        <div class="stage-ctrl-bar">
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
             <button id="pirate-cam-left" type="button" class="chip-toggle">⟲ 左轉木桶</button>
             <button id="pirate-cam-right" type="button" class="chip-toggle">右轉木桶 ⟳</button>
             <button id="pirate-cam-reset" type="button" class="chip-toggle">🎯 重置視角</button>
@@ -188,7 +191,7 @@
         <div class="panel-title-box">
           <h2>🏷️ SBS 大樓潛行撕名牌追擊戰 (이름표 뜯기)</h2>
           <p>
-            控制你嘅角色喺 SBS 錄影廠柱陣潛行（<b>方向鍵 / WASD / 點擊地面 / 左下角方向掣</b>），避開成員正面<b>視線扇區</b>同金鍾國嘅<b>鈴鐺追捕</b>！繞到目標<b>背後貼近</b>即觸發<b>立體名牌特寫——按住名牌邊角用力向下拖曳撕開魔術貼</b>！
+            控制你嘅角色喺 SBS 錄影廠柱陣潛行（<b>方向鍵 / WASD / 點擊地面 / 下方方向掣</b>），避開成員正面<b>視線扇區</b>同金鍾國嘅<b>鈴鐺追捕</b>！繞到目標<b>背後貼近</b>即觸發<b>立體名牌特寫——按住名牌邊角用力向下拖曳撕開魔術貼</b>！
           </p>
         </div>
 
@@ -202,8 +205,10 @@
       </div>
 
       <div class="viewport-frame">
-        <canvas id="nametag-arena-canvas" class="stage-canvas" width="960" height="480"></canvas>
-        <div class="viewport-hud-bottom">
+        <div id="nametag-stage-wrap" class="viewport-arena-2d">
+          <canvas id="nametag-arena-canvas" width="960" height="480"></canvas>
+        </div>
+        <div class="stage-ctrl-bar">
           <div class="dpad-cluster" aria-label="移動方向鍵">
             <span></span>
             <button type="button" class="dpad-btn" data-dir="up">▲</button>
@@ -243,11 +248,12 @@
         </div>
       </div>
 
-      <div id="ddakji-3d-container" class="viewport-frame viewport-3d">
-        <div class="viewport-hud-top">
+      <div class="viewport-frame">
+        <div class="stage-hud-bar">
           <div class="hud-badge">🟦 你贏：<span id="ddakji-player-score" class="mono-num">0</span> 局</div>
           <div class="hud-badge">🟥 對手翻轉韌度：<span id="ddakji-enemy-hp" class="mono-num">100%</span></div>
         </div>
+        <div id="ddakji-3d-container" class="viewport-3d"></div>
       </div>
 
       <div class="toolbar-group" style="align-items: center;">
@@ -285,9 +291,9 @@
         </div>
       </div>
 
-      <div id="bokbulbok-3d-container" class="viewport-frame viewport-3d">
-        <div class="viewport-hud-top">
-          <div id="bbb-hud-left" class="hud-badge">🥚 剩餘安全熟蛋：4 ・ 危險生蛋：2</div>
+      <div class="viewport-frame">
+        <div class="stage-hud-bar">
+          <div id="bbb-hud-left" class="hud-badge">🥚 剩餘熟蛋：4 ・ 危險生蛋：2</div>
           <div style="display:flex; gap:6px;">
             <button id="bbb-reset-eggs-btn" type="button" class="btn-3d btn-gold" style="padding:7px 13px; font-size:0.8rem;">
               🥚 換一盤新雞蛋
@@ -297,6 +303,7 @@
             </button>
           </div>
         </div>
+        <div id="bokbulbok-3d-container" class="viewport-3d"></div>
       </div>
 
       <!-- Wheel Customizer (shown in 3D Wheel mode) -->

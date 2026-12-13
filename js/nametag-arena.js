@@ -20,6 +20,17 @@ const TARGET_TEMPLATES = [
 export function initNametagArena(app) {
   const canvas = document.getElementById('nametag-arena-canvas');
   const ctx = canvas.getContext('2d');
+  const LOGICAL_W = 960;
+  const LOGICAL_H = 480;
+
+  function syncArenaHiDPI() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(LOGICAL_W * dpr);
+    canvas.height = Math.round(LOGICAL_H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  syncArenaHiDPI();
+  window.addEventListener('resize', syncArenaHiDPI);
 
   const levelEl = document.getElementById('nt-level-badge');
   const leftEl = document.getElementById('nt-targets-left');
@@ -66,11 +77,11 @@ export function initNametagArena(app) {
   }
 
   function moveEntity(ent, vx, vy) {
-    const nx = Math.max(26, Math.min(canvas.width - 26, ent.x + vx));
+    const nx = Math.max(26, Math.min(LOGICAL_W - 26, ent.x + vx));
     if (!PILLARS.some((p) => circleRectCollide(nx, ent.y, ent.r, p))) {
       ent.x = nx;
     }
-    const ny = Math.max(32, Math.min(canvas.height - 26, ent.y + vy));
+    const ny = Math.max(32, Math.min(LOGICAL_H - 26, ent.y + vy));
     if (!PILLARS.some((p) => circleRectCollide(ent.x, ny, ent.r, p))) {
       ent.y = ny;
     }
@@ -93,8 +104,8 @@ export function initNametagArena(app) {
 
   function pickWaypoint() {
     for (let tries = 0; tries < 20; tries++) {
-      const x = 60 + Math.random() * (canvas.width - 120);
-      const y = 60 + Math.random() * (canvas.height - 130);
+      const x = 60 + Math.random() * (LOGICAL_W - 120);
+      const y = 60 + Math.random() * (LOGICAL_H - 130);
       if (!PILLARS.some((p) => circleRectCollide(x, y, 28, p))) {
         return { x, y };
       }
@@ -350,8 +361,8 @@ export function initNametagArena(app) {
       // Target broke free! Push NPC away and resume arena chase
       const npc = peelState.npc;
       npc.wp = pickWaypoint();
-      npc.x = Math.max(40, Math.min(canvas.width - 40, npc.x + Math.cos(npc.angle) * 75));
-      npc.y = Math.max(40, Math.min(canvas.height - 40, npc.y + Math.sin(npc.angle) * 75));
+      npc.x = Math.max(40, Math.min(LOGICAL_W - 40, npc.x + Math.cos(npc.angle) * 75));
+      npc.y = Math.max(40, Math.min(LOGICAL_H - 40, npc.y + Math.sin(npc.angle) * 75));
       peelState = null;
       state = 'ARENA';
       sound.playMiss();
@@ -362,8 +373,8 @@ export function initNametagArena(app) {
 
   // ==================== Canvas Rendering ====================
   function drawScene(now) {
-    const w = canvas.width;
-    const h = canvas.height;
+    const w = LOGICAL_W;
+    const h = LOGICAL_H;
     ctx.clearRect(0, 0, w, h);
 
     // 1. SBS Broadcast Building Tiled Floor
@@ -718,15 +729,15 @@ export function initNametagArena(app) {
   function canvasCoords(e) {
     const rect = canvas.getBoundingClientRect();
     return {
-      x: ((e.clientX - rect.left) / rect.width) * canvas.width,
-      y: ((e.clientY - rect.top) / rect.height) * canvas.height
+      x: ((e.clientX - rect.left) / rect.width) * LOGICAL_W,
+      y: ((e.clientY - rect.top) / rect.height) * LOGICAL_H
     };
   }
 
   canvas.addEventListener('pointerdown', (e) => {
     const pt = canvasCoords(e);
     if (state === 'PEELING' && peelState && !peelState.complete) {
-      const box = getTagBounds(canvas.width, canvas.height);
+      const box = getTagBounds(LOGICAL_W, LOGICAL_H);
       if (pt.x >= box.x - 50 && pt.x <= box.x + box.w + 50 && pt.y >= box.y - 40 && pt.y <= box.y + box.h + 90) {
         peelState.dragging = true;
         peelState.lastY = pt.y;
