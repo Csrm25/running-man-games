@@ -5,9 +5,9 @@
 import { sound } from './audio.js?v=20261213f';
 
 const DIFF_CONFIG = {
-  easy: { name: '池錫辰 (簡單)', aiSpeed: 135, fireMs: 1250, projSpeed: 310, damage: 12, tierWin: 'normalWin', tierLoss: 'normalLoss' },
-  normal: { name: '劉在錫 (普通)', aiSpeed: 195, fireMs: 880, projSpeed: 390, damage: 16, tierWin: 'difficultWin', tierLoss: 'normalLoss' },
-  hard: { name: '金鍾國 (困難)', aiSpeed: 265, fireMs: 620, projSpeed: 470, damage: 20, tierWin: 'specialWin', tierLoss: 'difficultLoss' }
+  easy: { name: '池錫辰 (簡單)', aiSpeed: 120, fireMs: 1650, projSpeed: 280, damage: 8, tierWin: 'normalWin', tierLoss: 'normalLoss' },
+  normal: { name: '劉在錫 (普通)', aiSpeed: 185, fireMs: 980, projSpeed: 370, damage: 14, tierWin: 'difficultWin', tierLoss: 'normalLoss' },
+  hard: { name: '金鍾國 (困難)', aiSpeed: 255, fireMs: 650, projSpeed: 450, damage: 18, tierWin: 'specialWin', tierLoss: 'difficultLoss' }
 };
 
 export function initWaterGun(app) {

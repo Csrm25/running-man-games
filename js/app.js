@@ -38,7 +38,7 @@ function syncAudioControls(prefs) {
   }
   if (bgmBtn) {
     bgmBtn.setAttribute('aria-pressed', String(prefs.bgmOn && !prefs.muted));
-    bgmBtn.textContent = prefs.bgmOn ? '🎵 配樂：開' : '🎵 配樂：關';
+    bgmBtn.textContent = prefs.muted ? '🎵 配樂：靜音' : prefs.bgmOn ? '🎵 配樂：開' : '🎵 配樂：關';
   }
   if (bgmSlider) {
     bgmSlider.value = String(prefs.bgmVolume);
@@ -46,7 +46,7 @@ function syncAudioControls(prefs) {
   }
   if (sfxBtn) {
     sfxBtn.setAttribute('aria-pressed', String(prefs.sfxOn && !prefs.muted));
-    sfxBtn.textContent = prefs.sfxOn ? '💥 音效：開' : '💥 音效：關';
+    sfxBtn.textContent = prefs.muted ? '💥 音效：靜音' : prefs.sfxOn ? '💥 音效：開' : '💥 音效：關';
   }
   if (sfxSlider) {
     sfxSlider.value = String(prefs.sfxVolume);
@@ -54,7 +54,7 @@ function syncAudioControls(prefs) {
   }
   if (voiceBtn) {
     voiceBtn.setAttribute('aria-pressed', String(prefs.voiceOn && !prefs.muted));
-    voiceBtn.textContent = prefs.voiceOn ? '🗣️ 韓語口號：開' : '🙊 韓語口號：關';
+    voiceBtn.textContent = prefs.muted ? '🗣️ 口號：靜音' : prefs.voiceOn ? '🗣️ 韓語口號：開' : '🙊 韓語口號：關';
   }
 }
 
@@ -102,10 +102,18 @@ let activeTab = 'mouse';
 function ensureTabInitialized(tabName) {
   if (controllers[tabName]) return controllers[tabName];
   const api = {
-    recordGameOutcome: (opts) => store.recordGameOutcome(opts),
+    recordGameOutcome: (opts) => {
+      if (activeTab !== tabName) {
+        return { applied: false, delta: 0, appliedDelta: 0, blockedByTabSwitch: true };
+      }
+      return store.recordGameOutcome(opts);
+    },
     getGameRewards: (id) => store.getGameRewardConfig(id),
-    showVarietyCaption,
-    isActive: () => activeTab === tabName
+    showVarietyCaption: (text, variant) => {
+      if (activeTab !== tabName) return;
+      showVarietyCaption(text, variant);
+    },
+    isActive: () => activeTab === tabName && !document.hidden
   };
   if (tabName === 'mouse') controllers.mouse = initMouseGame(api);
   else if (tabName === 'pirate') controllers.pirate = initPirate3D(api);
@@ -127,6 +135,9 @@ function switchTab(nextTab) {
   document.querySelectorAll('.game-tab-btn').forEach((btn) => {
     const selected = btn.dataset.tab === nextTab;
     btn.setAttribute('aria-selected', String(selected));
+    if (selected && btn.scrollIntoView) {
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
   });
 
   ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart'].forEach((name) => {
@@ -146,6 +157,14 @@ document.querySelectorAll('.game-tab-btn').forEach((btn) => {
     sound.playTick();
     switchTab(btn.dataset.tab);
   });
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    controllers[activeTab]?.onPause?.();
+  } else {
+    controllers[activeTab]?.onResume?.();
+  }
 });
 
 // Boot Hub UI + first tab + initial BGM theme

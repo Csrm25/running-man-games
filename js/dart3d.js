@@ -253,9 +253,9 @@ export function initDart3D(app) {
   function throwDart() {
     if (phase !== 'PLAYING' || flyingDart || dartsLeft <= 0) return;
     const pwr = (Number(powerSlider?.value) || 80) / 100;
-    const jitter = (1 - pwr) * 0.25;
-    const tx = aimLocal.x + (Math.random() - 0.5) * jitter;
-    const ty = aimLocal.y + (Math.random() - 0.5) * jitter;
+    const jitter = (1 - pwr) * 0.28 + 0.06;
+    const tx = aimReticle.position.x + (Math.random() - 0.5) * jitter;
+    const ty = aimReticle.position.y + (Math.random() - 0.5) * jitter;
 
     const mesh = createDartMesh();
     mesh.position.set(tx, ty, 4.2);
@@ -347,6 +347,12 @@ export function initDart3D(app) {
     const cfg = getDiff();
     wheelAngle += cfg.spinSpeed * dt;
     wheelGroup.rotation.z = wheelAngle;
+
+    if (phase === 'PLAYING' && !flyingDart) {
+      const swayAmp = diffSelect?.value === 'expert' ? 0.55 : diffSelect?.value === 'hard' ? 0.42 : 0.28;
+      aimReticle.position.x = Math.max(-1.95, Math.min(1.95, aimLocal.x + Math.sin(now * 0.0032) * swayAmp));
+      aimReticle.position.y = Math.max(-1.70, Math.min(2.20, aimLocal.y + Math.cos(now * 0.0025) * swayAmp));
+    }
 
     if (flyingDart) {
       flyingDart.z -= flyingDart.speed * dt;

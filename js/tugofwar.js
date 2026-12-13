@@ -5,9 +5,9 @@
 import { sound } from './audio.js?v=20261213f';
 
 const OPPONENTS = {
-  sukjin: { name: '池錫辰王鼻子隊 (Lv.1)', power: 0.34, surge: 0.16, tierWin: 'normalWin', tierLoss: 'normalLoss' },
-  sechan: { name: '梁世燦小聰明隊 (Lv.2)', power: 0.45, surge: 0.24, tierWin: 'difficultWin', tierLoss: 'normalLoss' },
-  jongkook: { name: '金鍾國能力者隊 (Lv.3)', power: 0.57, surge: 0.32, tierWin: 'specialWin', tierLoss: 'difficultLoss' }
+  sukjin: { name: '池錫辰王鼻子隊 (Lv.1)', power: 0.22, surge: 0.10, tierWin: 'normalWin', tierLoss: 'normalLoss' },
+  sechan: { name: '梁世燦小聰明隊 (Lv.2)', power: 0.40, surge: 0.20, tierWin: 'difficultWin', tierLoss: 'normalLoss' },
+  jongkook: { name: '金鍾國能力者隊 (Lv.3)', power: 0.54, surge: 0.28, tierWin: 'specialWin', tierLoss: 'difficultLoss' }
 };
 
 export function initTugOfWar(app) {

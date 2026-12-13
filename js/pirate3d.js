@@ -383,12 +383,14 @@ export function initPirate3D(app) {
         const idx = slots.length;
         const angle = tier.offset + (i / tier.count) * Math.PI * 2;
         const anchor = new THREE.Group();
-        anchor.position.set(Math.sin(angle) * tier.radius, tier.y, Math.cos(angle) * tier.radius);
+        const bezelScale = holeCount === 8 ? 1.35 : 1.0;
+        const rPos = holeCount === 8 ? 1.31 : tier.radius;
+        anchor.position.set(Math.sin(angle) * rPos, tier.y, Math.cos(angle) * rPos);
         anchor.rotation.y = angle;
         barrelRig.add(anchor);
 
-        const bezel = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.11, 0.05, 2, 0.02), slotBezelMat.clone());
-        const hole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.048, 0.06), slotHoleMat);
+        const bezel = new THREE.Mesh(new RoundedBoxGeometry(0.22 * bezelScale, 0.11 * bezelScale, 0.05, 2, 0.02), slotBezelMat.clone());
+        const hole = new THREE.Mesh(new THREE.BoxGeometry(0.15 * bezelScale, 0.048 * bezelScale, 0.06), slotHoleMat);
         hole.position.z = 0.005;
 
         const hitBox = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 10), hitInvisibleMat);
