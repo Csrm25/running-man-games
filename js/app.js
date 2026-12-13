@@ -10,6 +10,7 @@ import { initDdakji3D } from './ddakji3d.js?v=20261213f';
 import { initBokbulbok3D } from './bokbulbok3d.js?v=20261213f';
 import { initTugOfWar } from './tugofwar.js?v=20261213f';
 import { initWaterGun } from './watergun.js?v=20261213f';
+import { initDart3D } from './dart3d.js?v=20261213f';
 
 const captionLayer = document.getElementById('variety-caption-layer');
 
@@ -113,6 +114,7 @@ function ensureTabInitialized(tabName) {
   else if (tabName === 'bokbulbok') controllers.bokbulbok = initBokbulbok3D(api);
   else if (tabName === 'tugofwar') controllers.tugofwar = initTugOfWar(api);
   else if (tabName === 'watergun') controllers.watergun = initWaterGun(api);
+  else if (tabName === 'dart') controllers.dart = initDart3D(api);
   return controllers[tabName];
 }
 
@@ -127,7 +129,7 @@ function switchTab(nextTab) {
     btn.setAttribute('aria-selected', String(selected));
   });
 
-  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun'].forEach((name) => {
+  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart'].forEach((name) => {
     const panel = document.getElementById(`tab-${name}`);
     if (panel) panel.hidden = name !== nextTab;
   });

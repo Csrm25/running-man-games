@@ -1,0 +1,406 @@
+// Three.js 3D Dart Challenge (3D 飛鏢大轉盤)
+// Large central 3D spinning target wheel, 4 difficulty levels (Easy/Normal/Hard/Expert),
+// physical dart flight & sticking to the rotating wheel, and R Coin integration.
+
+import * as THREE from 'three';
+import { sound } from './audio.js?v=20261213f';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261213f';
+
+const DIFF_SETTINGS = {
+  easy: { label: '簡單', spinSpeed: 1.1, bullR: 0.42, targetScore: 120, tierWin: 'normalWin', tierLoss: 'normalLoss' },
+  normal: { label: '普通', spinSpeed: 1.9, bullR: 0.30, targetScore: 150, tierWin: 'difficultWin', tierLoss: 'normalLoss' },
+  hard: { label: '困難', spinSpeed: 2.8, bullR: 0.22, targetScore: 180, tierWin: 'difficultWin', tierLoss: 'difficultLoss' },
+  expert: { label: '專家', spinSpeed: 3.8, bullR: 0.15, targetScore: 210, tierWin: 'specialWin', tierLoss: 'difficultLoss' }
+};
+
+const SECTORS = [
+  { label: '50', pts: 50, color: '#ef4444' },
+  { label: '10', pts: 10, color: '#1e293b' },
+  { label: '30', pts: 30, color: '#3b82f6' },
+  { label: '20', pts: 20, color: '#eab308' },
+  { label: '40', pts: 40, color: '#10b981' },
+  { label: '15', pts: 15, color: '#334155' },
+  { label: '25', pts: 25, color: '#f97316' },
+  { label: '5', pts: 5, color: '#0f172a' }
+];
+
+const MAX_DARTS = 5;
+
+function createWheelTexture(bullR) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  const cx = 256;
+  const cy = 256;
+  const R = 248;
+
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, 512, 512);
+
+  const n = SECTORS.length;
+  const arc = (Math.PI * 2) / n;
+  for (let i = 0; i < n; i += 1) {
+    const a0 = i * arc - Math.PI / 2;
+    const a1 = a0 + arc;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, a0, a1);
+    ctx.closePath();
+    ctx.fillStyle = SECTORS[i].color;
+    ctx.fill();
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Score text
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(a0 + arc / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 30px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(SECTORS[i].label, R * 0.68, 0);
+    ctx.restore();
+  }
+
+  // Bullseye
+  const bullPx = (bullR / 2.15) * R;
+  ctx.beginPath();
+  ctx.arc(cx, cy, bullPx, 0, Math.PI * 2);
+  ctx.fillStyle = '#facc15';
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  ctx.fillStyle = '#111827';
+  ctx.font = '900 22px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('100', cx, cy);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createDartMesh() {
+  const g = new THREE.Group();
+  const tip = new THREE.Mesh(
+    new THREE.ConeGeometry(0.035, 0.24, 12),
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 })
+  );
+  tip.rotation.x = -Math.PI / 2;
+  tip.position.z = -0.12;
+  g.add(tip);
+
+  const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.045, 0.055, 0.42, 12),
+    new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 })
+  );
+  body.rotation.x = Math.PI / 2;
+  body.position.z = 0.18;
+  g.add(body);
+
+  const tail = new THREE.Mesh(
+    new THREE.BoxGeometry(0.18, 0.18, 0.18),
+    new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
+  );
+  tail.position.z = 0.42;
+  g.add(tail);
+  return g;
+}
+
+export function initDart3D(app) {
+  const container = document.getElementById('dart-3d-container');
+  const diffSelect = document.getElementById('dart-diff-select');
+  const powerSlider = document.getElementById('dart-power-slider');
+  const powerValEl = document.getElementById('dart-power-val');
+  const startBtn = document.getElementById('dart-start-btn');
+  const throwBtn = document.getElementById('dart-throw-btn');
+  const scoreBadge = document.getElementById('dart-score-badge');
+  const leftBadge = document.getElementById('dart-left-badge');
+  const targetBadge = document.getElementById('dart-target-badge');
+  const statusEl = document.getElementById('dart-status-text');
+
+  if (!container) return { onPause() {}, onResume() {} };
+
+  let paused = false;
+  let rafId = null;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0f172a);
+
+  const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 40);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.shadowMap.enabled = true;
+  container.replaceChildren();
+  container.appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e1b18, 1.0));
+  const dirLight = new THREE.DirectionalLight(0xfffbeb, 2.0);
+  dirLight.position.set(3, 5, 6);
+  dirLight.castShadow = true;
+  scene.add(dirLight);
+
+  // Large Spinning 3D Wheel
+  const wheelGroup = new THREE.Group();
+  wheelGroup.position.set(0, 0.25, 0);
+  scene.add(wheelGroup);
+
+  const wheelMat = new THREE.MeshStandardMaterial({
+    map: createWheelTexture(0.30),
+    roughness: 0.42,
+    metalness: 0.08
+  });
+  const wheelMesh = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.15, 0.22, 48), [
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 }),
+    wheelMat,
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })
+  ]);
+  wheelMesh.rotation.x = Math.PI / 2;
+  wheelMesh.castShadow = true;
+  wheelMesh.receiveShadow = true;
+  wheelGroup.add(wheelMesh);
+
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(2.18, 0.08, 14, 48),
+    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.72, roughness: 0.25 })
+  );
+  rim.position.z = 0.05;
+  wheelGroup.add(rim);
+
+  const stuckDartsGroup = new THREE.Group();
+  wheelGroup.add(stuckDartsGroup);
+
+  // Aim Reticle
+  const aimReticle = new THREE.Mesh(
+    new THREE.RingGeometry(0.11, 0.16, 24),
+    new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide })
+  );
+  aimReticle.position.set(0, 0.25, 0.14);
+  scene.add(aimReticle);
+
+  const resizeSub = observeViewport3D(container, renderer, camera, (_w, _h, aspect) => {
+    fitFixedCamera(camera, aspect, { centerY: 0.25, worldWidth: 4.8, worldHeight: 4.6, elevationRad: 0.08 });
+  });
+
+  // Game State
+  let phase = 'IDLE'; // 'IDLE' | 'COUNTDOWN' | 'PLAYING' | 'DONE'
+  let matchSeq = 0;
+  let currentMatchId = '';
+  let totalScore = 0;
+  let dartsLeft = MAX_DARTS;
+  let wheelAngle = 0;
+  let flyingDart = null;
+  let aimLocal = { x: 0, y: 0.25 };
+  let countdownTimer = null;
+
+  function getDiff() {
+    return DIFF_SETTINGS[diffSelect?.value || 'normal'] || DIFF_SETTINGS.normal;
+  }
+
+  function updateHud() {
+    const cfg = getDiff();
+    if (scoreBadge) scoreBadge.textContent = String(totalScore);
+    if (leftBadge) leftBadge.textContent = String(dartsLeft);
+    if (targetBadge) targetBadge.textContent = String(cfg.targetScore);
+    if (throwBtn) throwBtn.disabled = phase !== 'PLAYING' || Boolean(flyingDart);
+  }
+
+  function startMatch() {
+    if (countdownTimer) clearInterval(countdownTimer);
+    const cfg = getDiff();
+    wheelMat.map?.dispose();
+    wheelMat.map = createWheelTexture(cfg.bullR);
+    wheelMat.needsUpdate = true;
+
+    while (stuckDartsGroup.children.length > 0) {
+      stuckDartsGroup.remove(stuckDartsGroup.children[0]);
+    }
+
+    matchSeq += 1;
+    currentMatchId = `dart:${Date.now().toString(36)}:${matchSeq}`;
+    totalScore = 0;
+    dartsLeft = MAX_DARTS;
+    flyingDart = null;
+    phase = 'COUNTDOWN';
+    updateHud();
+
+    let count = 3;
+    sound.playWaterCountdown(3);
+    if (statusEl) statusEl.textContent = `⏳ 倒數 ${count}... 準備瞄準大轉盤！`;
+
+    countdownTimer = setInterval(() => {
+      count -= 1;
+      if (count > 0) {
+        sound.playWaterCountdown(count);
+        if (statusEl) statusEl.textContent = `⏳ 倒數 ${count}...`;
+      } else {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+        sound.playWaterCountdown(0);
+        phase = 'PLAYING';
+        updateHud();
+        if (statusEl) statusEl.textContent = `🎯 GO！點擊轉盤或撳「射出飛鏢」擊中目標分數 ${cfg.targetScore} 分！`;
+      }
+    }, 600);
+  }
+
+  function throwDart() {
+    if (phase !== 'PLAYING' || flyingDart || dartsLeft <= 0) return;
+    const pwr = (Number(powerSlider?.value) || 80) / 100;
+    const jitter = (1 - pwr) * 0.25;
+    const tx = aimLocal.x + (Math.random() - 0.5) * jitter;
+    const ty = aimLocal.y + (Math.random() - 0.5) * jitter;
+
+    const mesh = createDartMesh();
+    mesh.position.set(tx, ty, 4.2);
+    scene.add(mesh);
+
+    flyingDart = {
+      mesh,
+      tx,
+      ty,
+      z: 4.2,
+      speed: 14 + pwr * 8
+    };
+    sound.playDartThrow();
+    updateHud();
+  }
+
+  function finishMatch() {
+    phase = 'DONE';
+    const cfg = getDiff();
+    const won = totalScore >= cfg.targetScore;
+    if (won) sound.playDartVictory();
+    else sound.playDartDefeat();
+
+    const res = app?.recordGameOutcome?.({
+      matchKey: currentMatchId,
+      gameId: 'dart',
+      outcome: won ? 'win' : 'loss',
+      tier: won ? cfg.tierWin : cfg.tierLoss,
+      detail: `${cfg.label}難度・總分 ${totalScore} / ${cfg.targetScore}`
+    });
+    const coinTxt = res?.applied ? ` (${res.delta >= 0 ? `+${res.delta}` : res.delta} R幣)` : '';
+    if (statusEl) {
+      statusEl.textContent = won
+        ? `🎉 飛鏢挑戰成功！總分 ${totalScore} 分！${coinTxt}`
+        : `😅 差少少！總分 ${totalScore} / ${cfg.targetScore} 分${coinTxt}`;
+    }
+    app?.showVarietyCaption?.(won ? `🎯 飛鏢神射手！+${res?.delta ?? 50} R幣` : '🎯 下次再接再厲！', won ? 'win' : 'danger');
+    updateHud();
+  }
+
+  // Pointer aim
+  const raycaster = new THREE.Raycaster();
+  const pointerNdc = new THREE.Vector2();
+  const boardPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.14);
+  const hitVec = new THREE.Vector3();
+
+  function updateAim(clientX, clientY) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNdc, camera);
+    if (raycaster.ray.intersectPlane(boardPlane, hitVec)) {
+      aimLocal.x = Math.max(-1.95, Math.min(1.95, hitVec.x));
+      aimLocal.y = Math.max(-1.70, Math.min(2.20, hitVec.y));
+      aimReticle.position.set(aimLocal.x, aimLocal.y, 0.15);
+    }
+  }
+
+  renderer.domElement.addEventListener('pointermove', (e) => updateAim(e.clientX, e.clientY));
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    sound.unlockAudio();
+    updateAim(e.clientX, e.clientY);
+    throwDart();
+  });
+
+  powerSlider?.addEventListener('input', () => {
+    if (powerValEl) powerValEl.textContent = `${powerSlider.value}%`;
+  });
+  diffSelect?.addEventListener('change', () => {
+    updateHud();
+  });
+  startBtn?.addEventListener('click', () => {
+    sound.unlockAudio();
+    startMatch();
+  });
+  throwBtn?.addEventListener('click', () => {
+    sound.unlockAudio();
+    throwDart();
+  });
+
+  let lastTs = performance.now();
+  function animate(now) {
+    rafId = requestAnimationFrame(animate);
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+    lastTs = now;
+    if (paused || (app?.isActive && !app.isActive())) return;
+
+    const cfg = getDiff();
+    wheelAngle += cfg.spinSpeed * dt;
+    wheelGroup.rotation.z = wheelAngle;
+
+    if (flyingDart) {
+      flyingDart.z -= flyingDart.speed * dt;
+      flyingDart.mesh.position.z = flyingDart.z;
+      if (flyingDart.z <= 0.14) {
+        const localX = flyingDart.tx;
+        const localY = flyingDart.ty - 0.25;
+        const dist = Math.hypot(localX, localY);
+
+        // Transform world impact into wheelGroup local coordinates so dart rotates with wheel!
+        const cos = Math.cos(-wheelAngle);
+        const sin = Math.sin(-wheelAngle);
+        const wx = localX * cos - localY * sin;
+        const wy = localX * sin + localY * cos;
+
+        scene.remove(flyingDart.mesh);
+        if (dist <= 2.15) {
+          flyingDart.mesh.position.set(wx, wy, 0.14);
+          stuckDartsGroup.add(flyingDart.mesh);
+
+          let pts = 0;
+          if (dist <= cfg.bullR) {
+            pts = 100;
+          } else {
+            let ang = Math.atan2(wy, wx) + Math.PI / 2;
+            if (ang < 0) ang += Math.PI * 2;
+            const sectorIdx = Math.floor((ang / (Math.PI * 2)) * SECTORS.length) % SECTORS.length;
+            pts = SECTORS[sectorIdx].pts;
+          }
+          totalScore += pts;
+          sound.playDartHit(pts);
+          if (statusEl) statusEl.textContent = pts === 100 ? '🎯 正中紅心 +100 分！' : `🎯 擊中 ${pts} 分區！`;
+        } else {
+          sound.playDartHit(0);
+          if (statusEl) statusEl.textContent = '😅 射出界外 0 分！';
+        }
+
+        flyingDart = null;
+        dartsLeft -= 1;
+        updateHud();
+        if (dartsLeft <= 0) finishMatch();
+      }
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  updateHud();
+  resizeSub.syncSize();
+  rafId = requestAnimationFrame(animate);
+
+  return {
+    onPause() { paused = true; },
+    onResume() { paused = false; lastTs = performance.now(); resizeSub.syncSize(); },
+    destroy() { cancelAnimationFrame(rafId); resizeSub.disconnect(); }
+  };
+}

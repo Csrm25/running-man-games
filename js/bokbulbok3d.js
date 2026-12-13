@@ -162,9 +162,18 @@ export function initBokbulbok3D(app) {
     new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.15, metalness: 0.08 })
   );
   foreheadYolk.scale.set(1.2, 0.9, 0.4);
-  foreheadYolk.position.set(0.04, 0.26, 0.42);
+  foreheadYolk.position.set(0.04, 0.26, 0.48);
   foreheadYolk.visible = false;
   cHead.add(foreheadYolk);
+
+  const foreheadWhite = new THREE.Mesh(
+    new THREE.SphereGeometry(0.24, 14, 14),
+    new THREE.MeshStandardMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.85, roughness: 0.15 })
+  );
+  foreheadWhite.scale.set(1.3, 1.1, 0.3);
+  foreheadWhite.position.set(0.02, 0.22, 0.47);
+  foreheadWhite.visible = false;
+  cHead.add(foreheadWhite);
 
   const armPivot = new THREE.Group();
   armPivot.position.set(0.62, 0.62, 0.08);
@@ -179,6 +188,7 @@ export function initBokbulbok3D(app) {
     challengerMood = mood;
     if (mood === 'idle') {
       foreheadYolk.visible = false;
+      foreheadWhite.visible = false;
       eyeL.scale.set(1, 1, 1);
       eyeR.scale.set(1, 1, 1);
       browL.rotation.z = 0;
@@ -194,6 +204,7 @@ export function initBokbulbok3D(app) {
       mouth.scale.set(0.7, 1.3, 1);
     } else if (mood === 'raw') {
       foreheadYolk.visible = true;
+      foreheadWhite.visible = true;
       eyeL.scale.set(1.35, 1.35, 1);
       eyeR.scale.set(1.35, 1.35, 1);
       browL.rotation.z = 0.3;
@@ -202,6 +213,7 @@ export function initBokbulbok3D(app) {
       cHead.rotation.x = -0.22;
     } else if (mood === 'safe') {
       foreheadYolk.visible = false;
+      foreheadWhite.visible = false;
       eyeL.scale.set(1.1, 0.65, 1);
       eyeR.scale.set(1.1, 0.65, 1);
       browL.rotation.z = 0.15;

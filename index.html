@@ -92,6 +92,9 @@
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="watergun" id="tabbtn-watergun">
         <span>🔫</span> RM 水槍大戰 <span class="tab-tag">閃避射擊</span>
       </button>
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="dart" id="tabbtn-dart">
+        <span>🎯</span> 3D 飛鏢大轉盤 <span class="tab-tag">轉盤瞄準</span>
+      </button>
     </nav>
 
     <!-- ==================== TAB 1: 正宗 RM 捉老鼠 (쥐를 잡자!) ==================== -->
@@ -476,6 +479,53 @@
 
       <div id="wg-status-text" class="feed-bar">
         揀好難度後撳「開始水槍戰」，點擊畫面瞄準對手射水！
+      </div>
+    </section>
+
+    <!-- ==================== TAB 8: Three.js 3D 飛鏢大轉盤 (Dart Challenge) ==================== -->
+    <section id="tab-dart" role="tabpanel" aria-labelledby="tabbtn-dart" class="game-panel" hidden>
+      <div class="panel-topbar">
+        <div class="panel-title-box">
+          <h2>🎯 3D 飛鏢大轉盤 (Dart Challenge)</h2>
+          <p>
+            大型 3D 旋轉飛鏢轉盤！揀好難度同投擲力度，點擊轉盤或撳「射出飛鏢」將飛鏢釘上轉盤，5 鏢總分達標即贏取 R 幣！
+          </p>
+        </div>
+
+        <div class="toolbar-group">
+          <select id="dart-diff-select" class="studio-select" aria-label="選擇飛鏢難度">
+            <option value="easy">簡單 (目標 120 分)</option>
+            <option value="normal" selected>普通 (目標 150 分)</option>
+            <option value="hard">困難 (目標 180 分)</option>
+            <option value="expert">專家 (目標 210 分)</option>
+          </select>
+          <button id="dart-start-btn" type="button" class="btn-3d btn-gold" style="padding:8px 14px; font-size:0.84rem;">
+            🎯 開始飛鏢戰
+          </button>
+        </div>
+      </div>
+
+      <div class="viewport-frame">
+        <div class="stage-hud-bar">
+          <div class="hud-badge">🎯 總分：<span id="dart-score-badge" class="mono-num">0</span> / <span id="dart-target-badge" class="mono-num">150</span></div>
+          <div class="hud-badge">🏹 剩餘飛鏢：<span id="dart-left-badge" class="mono-num">5</span></div>
+        </div>
+        <div id="dart-3d-container" class="viewport-3d"></div>
+      </div>
+
+      <div class="toolbar-group" style="justify-content: space-between; align-items: center;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; font-weight:800;">
+          <span>💪 力度</span>
+          <input id="dart-power-slider" type="range" class="studio-range" min="40" max="100" value="80" style="width:110px;" />
+          <span id="dart-power-val" class="mono-num">80%</span>
+        </label>
+        <button id="dart-throw-btn" type="button" class="btn-3d btn-blue" disabled>
+          🏹 射出飛鏢！
+        </button>
+      </div>
+
+      <div id="dart-status-text" class="feed-bar">
+        揀好難度後撳「開始飛鏢戰」，瞄準旋轉大轉盤射出 5 支飛鏢！
       </div>
     </section>
   </div>

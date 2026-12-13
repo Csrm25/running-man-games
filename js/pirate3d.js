@@ -1,7 +1,7 @@
 // Three.js Full 3D Interactive Pop-Up Pirate ("3D 立體桶大叔 / 해적룰렛")
-// Supports S/M/L/XL barrel sizes, adjustable height, 4 themes, 6/12/18/24 swords,
-// Easy/Normal/Hard/Random difficulty, Classic/Sudden Death/Survival/Custom modes,
-// 2–12 locally simulated players with custom names & fair shuffle, and R Coin rewards.
+// Features 360° OrbitControls rotation, sculpted 3D wooden barrel & iron hoops,
+// articulated 3D Pirate Uncle inside, 18 raycasted 3D keyhole slots, hover 3D dagger preview,
+// physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js?v=20261213f';
@@ -9,18 +9,12 @@ import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213f'
 import { sound } from './audio.js?v=20261213f';
 import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261213f';
 
-const BARREL_SIZES = {
-  S: { radius: 0.92, scale: 0.80, worldW: 4.5, worldH: 4.2 },
-  M: { radius: 1.15, scale: 1.00, worldW: 5.15, worldH: 4.75 },
-  L: { radius: 1.38, scale: 1.20, worldW: 5.9, worldH: 5.3 },
-  XL: { radius: 1.62, scale: 1.40, worldW: 6.7, worldH: 5.9 }
-};
-
-const BARREL_THEMES = {
-  classic: { woodA: 0x8d4f25, woodB: 0x733d1a, hoop: 0x334155, rim: 0x522a11, inner: 0x1e110a },
-  gold: { woodA: 0x92400e, woodB: 0x78350f, hoop: 0xfacc15, rim: 0xb45309, inner: 0x241308 },
-  navy: { woodA: 0x1e3a8a, woodB: 0x172554, hoop: 0xeab308, rim: 0x1e40af, inner: 0x091229 },
-  crimson: { woodA: 0x991b1b, woodB: 0x7f1d1d, hoop: 0x1f2937, rim: 0x450a0a, inner: 0x140606 }
+const PIRATE_BOUNDS = {
+  centerY: 0.46,
+  worldWidth: 5.15,
+  worldHeight: 4.75,
+  defaultPhi: 1.24,
+  defaultTheta: 0
 };
 
 const SWORD_COLORS = {
@@ -30,48 +24,11 @@ const SWORD_COLORS = {
   green: 0x20c078
 };
 
-const DEFAULT_RM_NAMES = [
-  '你 (玩家)', '李光洙', '劉在錫', '宋智孝', '金鍾國', 'HAHA',
-  '池錫辰', '梁世燦', '全昭旻', '池睿恩', 'Gary', '宋仲基'
-];
-
-function disposeObject3D(root) {
-  if (!root) return;
-  root.traverse((obj) => {
-    if (obj.geometry) obj.geometry.dispose();
-    if (obj.material) {
-      if (Array.isArray(obj.material)) {
-        obj.material.forEach((m) => m.dispose());
-      } else {
-        obj.material.dispose();
-      }
-    }
-  });
-}
-
-function shuffleArray(arr) {
-  for (let i = arr.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
 export function initPirate3D(app) {
   const container = document.getElementById('pirate-3d-container');
   const modeSelect = document.getElementById('pirate-mode-select');
-  const diffSelect = document.getElementById('pirate-difficulty-select');
   const sizeSelect = document.getElementById('pirate-size-select');
-  const heightSlider = document.getElementById('pirate-height-slider');
-  const heightValEl = document.getElementById('pirate-height-val');
-  const themeSelect = document.getElementById('pirate-theme-select');
-  const swordsSelect = document.getElementById('pirate-swords-select');
-  const playersSelect = document.getElementById('pirate-players-select');
-  const namesInput = document.getElementById('pirate-names-input');
-  const shuffleBtn = document.getElementById('pirate-shuffle-players-btn');
-
   const turnBadge = document.getElementById('pirate-turn-indicator');
-  const rewardBadge = document.getElementById('pirate-reward-preview');
   const countBadge = document.getElementById('pirate-swords-count');
   const tensionBadge = document.getElementById('pirate-tension-meter');
   const statusEl = document.getElementById('pirate-status-text');
@@ -81,8 +38,6 @@ export function initPirate3D(app) {
   const btnCamReset = document.getElementById('pirate-cam-reset');
   const btnNew = document.getElementById('pirate-new-btn');
   const colorBtns = document.querySelectorAll('.sword-color-btn');
-
-  if (!container) return { onPause() {}, onResume() {} };
 
   let selectedColorKey = 'red';
   let paused = false;
@@ -94,14 +49,12 @@ export function initPirate3D(app) {
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 100);
   camera.position.set(0, 2.35, 6.1);
 
-  const isMobile = (window.innerWidth || 1024) < 768 || (window.devicePixelRatio || 1) > 2;
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.14;
-  container.replaceChildren();
+  renderer.toneMappingExposure = 1.12;
   container.appendChild(renderer.domElement);
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -109,827 +62,852 @@ export function initPirate3D(app) {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
-  controls.minDistance = 3.8;
-  controls.maxDistance = 10.5;
-  controls.minPolarAngle = 0.36;
+  controls.minDistance = 4.0;
+  controls.maxDistance = 8.4;
+  controls.minPolarAngle = 0.42;
   controls.maxPolarAngle = 1.52;
 
-  // Lighting (including subtle interior warm light so barrel inside & pirate are clearly visible)
-  scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e1b18, 0.95));
+  // Lighting
+  const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e1b18, 0.95);
+  scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.15);
+  const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.1);
   keyLight.position.set(4.5, 7.5, 5.0);
   keyLight.castShadow = true;
-  const shadowRes = isMobile ? 512 : 1024;
-  keyLight.shadow.mapSize.set(shadowRes, shadowRes);
+  keyLight.shadow.mapSize.set(1024, 1024);
   scene.add(keyLight);
 
   const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.9);
   rimLight.position.set(-5, 3, -4);
   scene.add(rimLight);
 
-  const interiorLight = new THREE.PointLight(0xffedd5, 0.85, 5.0);
-  interiorLight.position.set(0, 1.85, 0.4);
-  scene.add(interiorLight);
-
   // Studio Stage Pedestal
-  const stageMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.35, 2.56, 0.28, 48),
-    new THREE.MeshStandardMaterial({ color: 0x162033, roughness: 0.45, metalness: 0.25 })
-  );
+  const stageGeo = new THREE.CylinderGeometry(2.15, 2.36, 0.28, 48);
+  const stageMat = new THREE.MeshStandardMaterial({
+    color: 0x162033,
+    roughness: 0.45,
+    metalness: 0.25
+  });
+  const stageMesh = new THREE.Mesh(stageGeo, stageMat);
   stageMesh.position.y = -1.36;
   stageMesh.receiveShadow = true;
   scene.add(stageMesh);
 
-  const goldRing = new THREE.Mesh(
-    new THREE.TorusGeometry(2.34, 0.045, 16, 64),
-    new THREE.MeshStandardMaterial({ color: 0xfcc419, metalness: 0.72, roughness: 0.24 })
-  );
+  const goldRingGeo = new THREE.TorusGeometry(2.14, 0.045, 16, 64);
+  const goldRingMat = new THREE.MeshStandardMaterial({ color: 0xfcc419, metalness: 0.7, roughness: 0.25 });
+  const goldRing = new THREE.Mesh(goldRingGeo, goldRingMat);
   goldRing.rotation.x = Math.PI / 2;
   goldRing.position.y = -1.22;
   scene.add(goldRing);
 
-  // ==================== Root Barrel Group & Dynamic Geometry ====================
+  // ==================== Root Barrel Group (for shake/recoil) ====================
   const barrelRig = new THREE.Group();
   scene.add(barrelRig);
 
-  const barrelGeometryGroup = new THREE.Group();
-  barrelRig.add(barrelGeometryGroup);
+  const SIZE_SCALES = { S: 0.85, M: 1.0, L: 1.15, XL: 1.30 };
+  function applyBarrelSize() {
+    const s = SIZE_SCALES[sizeSelect?.value || 'M'] || 1.0;
+    barrelRig.scale.setScalar(s);
+  }
+  sizeSelect?.addEventListener('change', applyBarrelSize);
+  applyBarrelSize();
 
-  const swordsGroup = new THREE.Group();
-  barrelRig.add(swordsGroup);
+  // 1. Dark hollow core cylinder
+  const coreGeo = new THREE.CylinderGeometry(1.14, 1.06, 2.28, 32);
+  const coreMat = new THREE.MeshStandardMaterial({ color: 0x160d08, roughness: 0.95 });
+  const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+  barrelRig.add(coreMesh);
 
-  // ==================== Articulated 3D Pirate Uncle ====================
+  // 2. Sculpted 3D Wooden Staves around barrel
+  const STAVE_COUNT = 18;
+  const staveMatA = new THREE.MeshStandardMaterial({ color: 0x8d4f25, roughness: 0.65, metalness: 0.05 });
+  const staveMatB = new THREE.MeshStandardMaterial({ color: 0x733d1a, roughness: 0.7, metalness: 0.05 });
+
+  for (let i = 0; i < STAVE_COUNT; i++) {
+    const angle = (i / STAVE_COUNT) * Math.PI * 2;
+    const staveGroup = new THREE.Group();
+    staveGroup.rotation.y = angle;
+
+    // 3 vertical segments to form authentic curved barrel belly!
+    const midPlank = new THREE.Mesh(new RoundedBoxGeometry(0.41, 1.02, 0.14, 3, 0.03), i % 2 === 0 ? staveMatA : staveMatB);
+    midPlank.position.set(0, 0, 1.24);
+    midPlank.castShadow = true;
+    midPlank.receiveShadow = true;
+
+    const topPlank = new THREE.Mesh(new RoundedBoxGeometry(0.39, 0.72, 0.14, 3, 0.03), i % 2 === 0 ? staveMatA : staveMatB);
+    topPlank.position.set(0, 0.81, 1.18);
+    topPlank.rotation.x = -0.14;
+    topPlank.castShadow = true;
+
+    const botPlank = new THREE.Mesh(new RoundedBoxGeometry(0.39, 0.72, 0.14, 3, 0.03), i % 2 === 0 ? staveMatA : staveMatB);
+    botPlank.position.set(0, -0.81, 1.18);
+    botPlank.rotation.x = 0.14;
+    botPlank.castShadow = true;
+
+    staveGroup.add(midPlank, topPlank, botPlank);
+    barrelRig.add(staveGroup);
+  }
+
+  // Top Wooden Lip Rim
+  const lipGeo = new THREE.TorusGeometry(1.13, 0.09, 16, 48);
+  const lipMesh = new THREE.Mesh(lipGeo, staveMatA);
+  lipMesh.rotation.x = Math.PI / 2;
+  lipMesh.position.y = 1.15;
+  barrelRig.add(lipMesh);
+
+  // 3. Iron Barrel Hoops & Brass Rivets
+  const ironMat = new THREE.MeshStandardMaterial({ color: 0x272a30, metalness: 0.82, roughness: 0.3 });
+  const rivetMat = new THREE.MeshStandardMaterial({ color: 0xd4a359, metalness: 0.85, roughness: 0.25 });
+
+  [
+    { y: 0.92, r: 1.21 },
+    { y: 0.0, r: 1.31 },
+    { y: -0.92, r: 1.21 }
+  ].forEach(({ y, r }) => {
+    const hoop = new THREE.Mesh(new THREE.TorusGeometry(r, 0.055, 14, 54), ironMat);
+    hoop.rotation.x = Math.PI / 2;
+    hoop.position.y = y;
+    hoop.castShadow = true;
+    barrelRig.add(hoop);
+
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), rivetMat);
+      rivet.position.set(Math.sin(a) * (r + 0.045), y, Math.cos(a) * (r + 0.045));
+      barrelRig.add(rivet);
+    }
+  });
+
+  // ==================== 3D Sculpted Uncle Barrel (立體桶大叔) ====================
+  function createStripedTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const cx = c.getContext('2d');
+    for (let i = 0; i < 8; i++) {
+      cx.fillStyle = i % 2 === 0 ? '#dc2626' : '#f8fafc';
+      cx.fillRect(0, i * 16, 128, 16);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  function createSkullTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const cx = c.getContext('2d');
+    cx.fillStyle = '#18181b';
+    cx.fillRect(0, 0, 128, 128);
+    cx.fillStyle = '#ffffff';
+    cx.font = 'bold 76px sans-serif';
+    cx.textAlign = 'center';
+    cx.textBaseline = 'middle';
+    cx.fillText('☠', 64, 66);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
   const pirateGroup = new THREE.Group();
   barrelRig.add(pirateGroup);
 
-  function buildPirateCharacter() {
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.6 });
-    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xeef2ff, roughness: 0.7 });
-    const stripeMat = new THREE.MeshStandardMaterial({ color: 0xef3b42, roughness: 0.6 });
-    const hatMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5, metalness: 0.12 });
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.78, roughness: 0.22 });
-    const beardMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+  // Pirate Torso
+  const torsoMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.46, 0.52, 0.9, 24),
+    new THREE.MeshStandardMaterial({ map: createStripedTexture(), roughness: 0.6 })
+  );
+  torsoMesh.position.y = 0.95;
+  torsoMesh.castShadow = true;
+  pirateGroup.add(torsoMesh);
 
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.42, 0.74, 24), shirtMat);
-    torso.position.y = 0.0;
-    torso.castShadow = true;
-    pirateGroup.add(torso);
+  // Pirate Arms
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4c29f, roughness: 0.55 });
+  const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.42, 8, 12), skinMat);
+  leftArm.position.set(-0.56, 1.1, 0.1);
+  leftArm.rotation.z = 0.45;
+  const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.42, 8, 12), skinMat);
+  rightArm.position.set(0.56, 1.1, 0.1);
+  rightArm.rotation.z = -0.45;
+  pirateGroup.add(leftArm, rightArm);
 
-    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.45, 0.16, 24), stripeMat);
-    stripe.position.y = 0.08;
-    pirateGroup.add(stripe);
+  // Pirate Head Group
+  const headGroup = new THREE.Group();
+  headGroup.position.y = 1.62;
+  pirateGroup.add(headGroup);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.41, 24, 24), skinMat);
-    head.position.y = 0.58;
-    head.castShadow = true;
-    pirateGroup.add(head);
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.48, 28, 24), skinMat);
+  headMesh.castShadow = true;
+  headGroup.add(headMesh);
 
-    const bandana = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.16, 24), stripeMat);
-    bandana.position.y = 0.74;
-    pirateGroup.add(bandana);
+  // Big Red Nose
+  const noseMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0xe78c73, roughness: 0.45 })
+  );
+  noseMesh.position.set(0, -0.02, 0.47);
+  headGroup.add(noseMesh);
 
-    const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.64, 0.08, 24), hatMat);
-    hatBrim.position.y = 0.88;
-    hatBrim.castShadow = true;
-    pirateGroup.add(hatBrim);
+  // Expressive Left Eye + Right Pirate Eyepatch
+  const eyeWhite = new THREE.Mesh(
+    new THREE.SphereGeometry(0.095, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 })
+  );
+  eyeWhite.position.set(-0.17, 0.1, 0.42);
+  const eyePupil = new THREE.Mesh(
+    new THREE.SphereGeometry(0.048, 12, 12),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a })
+  );
+  eyePupil.position.set(-0.17, 0.1, 0.495);
+  headGroup.add(eyeWhite, eyePupil);
 
-    const hatCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.44, 0.36, 24), hatMat);
-    hatCrown.position.y = 1.08;
-    hatCrown.castShadow = true;
-    pirateGroup.add(hatCrown);
+  const patchMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5 });
+  const eyePatch = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 16), patchMat);
+  eyePatch.scale.z = 0.45;
+  eyePatch.position.set(0.17, 0.1, 0.44);
+  const patchStrap = new THREE.Mesh(new THREE.TorusGeometry(0.485, 0.022, 8, 36), patchMat);
+  patchStrap.rotation.x = Math.PI / 2 - 0.22;
+  patchStrap.rotation.y = 0.2;
+  patchStrap.position.y = 0.12;
+  headGroup.add(eyePatch, patchStrap);
 
-    const hatGoldBand = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.44, 0.06, 24), goldMat);
-    hatGoldBand.position.y = 0.94;
-    pirateGroup.add(hatGoldBand);
+  // Full 3D Beard & Curled Mustache
+  const beardMat = new THREE.MeshStandardMaterial({ color: 0x24160e, roughness: 0.8 });
+  const beardChin = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16), beardMat);
+  beardChin.position.set(0, -0.18, 0.14);
+  beardChin.scale.set(1.06, 0.85, 0.95);
+  headGroup.add(beardChin);
 
-    const skullBadge = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-    skullBadge.position.set(0, 1.07, 0.40);
-    pirateGroup.add(skullBadge);
+  const stacheL = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.22, 8, 10), beardMat);
+  stacheL.rotation.z = Math.PI / 2 + 0.28;
+  stacheL.position.set(-0.15, -0.11, 0.46);
+  const stacheR = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.22, 8, 10), beardMat);
+  stacheR.rotation.z = Math.PI / 2 - 0.28;
+  stacheR.position.set(0.15, -0.11, 0.46);
+  headGroup.add(stacheL, stacheR);
 
-    const beard = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), beardMat);
-    beard.position.set(0, 0.47, 0.14);
-    pirateGroup.add(beard);
+  // Red Bandana + 3D Pirate Captain Hat
+  const bandana = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.49, 0.5, 0.16, 28),
+    new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.55 })
+  );
+  bandana.position.y = 0.26;
+  headGroup.add(bandana);
 
-    const patch = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.12, 0.06), hatMat);
-    patch.position.set(-0.14, 0.63, 0.38);
-    pirateGroup.add(patch);
+  const hatMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.5 });
+  const hatCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.48, 0.36, 24), hatMat);
+  hatCrown.position.y = 0.46;
+  const hatBrim = new THREE.Mesh(new RoundedBoxGeometry(1.18, 0.26, 0.72, 4, 0.08), hatMat);
+  hatBrim.position.set(0, 0.42, 0.03);
+  const skullBadge = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.28, 0.28),
+    new THREE.MeshBasicMaterial({ map: createSkullTexture() })
+  );
+  skullBadge.position.set(0, 0.45, 0.4);
+  headGroup.add(hatCrown, hatBrim, skullBadge);
 
-    const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 12), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-    eyeWhite.position.set(0.14, 0.63, 0.37);
-    pirateGroup.add(eyeWhite);
-
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), hatMat);
-    pupil.position.set(0.14, 0.63, 0.42);
-    pirateGroup.add(pupil);
-
-    const armGeo = new THREE.CapsuleGeometry(0.11, 0.34, 8, 12);
-    const leftArm = new THREE.Mesh(armGeo, skinMat);
-    leftArm.position.set(-0.56, 0.14, 0.08);
-    leftArm.rotation.z = 0.55;
-    pirateGroup.add(leftArm);
-
-    const rightArm = new THREE.Mesh(armGeo, skinMat);
-    rightArm.position.set(0.56, 0.14, 0.08);
-    rightArm.rotation.z = -0.55;
-    pirateGroup.add(rightArm);
-  }
-  buildPirateCharacter();
-
-  // ==================== 3D Sword Factory ====================
-  function createSwordMesh(colorHex, isPreview = false) {
-    const sword = new THREE.Group();
-    const matOpts = isPreview ? { transparent: true, opacity: 0.55 } : {};
-
-    const blade = new THREE.Mesh(
-      new THREE.BoxGeometry(0.09, 0.03, 0.85),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.88, roughness: 0.18, ...matOpts })
+  // ==================== 18 Interactive 3D Keyhole Slots & 3D Sword Factory ====================
+  function buildSwordMesh(colorHex, ghost = false) {
+    const group = new THREE.Group();
+    const matOpts = ghost
+      ? { color: colorHex, transparent: true, opacity: 0.52, emissive: colorHex, emissiveIntensity: 0.45, roughness: 0.25 }
+      : { color: colorHex, roughness: 0.28, metalness: 0.15 };
+    const plasticMat = new THREE.MeshStandardMaterial(matOpts);
+    const bladeMat = new THREE.MeshStandardMaterial(
+      ghost
+        ? matOpts
+        : { color: 0xe2e8f0, metalness: 0.72, roughness: 0.22 }
     );
-    blade.position.z = -0.45;
-    if (!isPreview) blade.castShadow = true;
-    sword.add(blade);
 
-    const guard = new THREE.Mesh(
-      new RoundedBoxGeometry(0.32, 0.12, 0.07, 3, 0.02),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.65, roughness: 0.25, ...matOpts })
-    );
-    guard.position.z = -0.02;
-    sword.add(guard);
+    // Blade pointing toward -Z (into barrel center)
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.032, 0.78), bladeMat);
+    blade.position.z = -0.39;
+    blade.castShadow = !ghost;
 
-    const grip = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.055, 0.065, 0.38, 12),
-      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.4, metalness: 0.1, ...matOpts })
-    );
+    // Crossguard
+    const guard = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.09, 0.07, 2, 0.02), plasticMat);
+    guard.position.z = 0;
+    guard.castShadow = !ghost;
+
+    // Handle grip
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.3, 14), plasticMat);
     grip.rotation.x = Math.PI / 2;
-    grip.position.z = 0.20;
-    if (!isPreview) grip.castShadow = true;
-    sword.add(grip);
+    grip.position.z = 0.17;
+    grip.castShadow = !ghost;
 
-    const pommel = new THREE.Mesh(
-      new THREE.SphereGeometry(0.08, 12, 12),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.65, roughness: 0.25, ...matOpts })
-    );
-    pommel.position.z = 0.41;
-    sword.add(pommel);
+    // Ring Pommel (iconic Pop-Up Pirate sword ring!)
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.028, 10, 24), plasticMat);
+    ring.position.z = 0.38;
+    ring.castShadow = !ghost;
 
-    return sword;
+    group.add(blade, guard, grip, ring);
+    return group;
   }
 
-  let hoverPreviewSword = createSwordMesh(SWORD_COLORS.red, true);
-  hoverPreviewSword.visible = false;
-  barrelRig.add(hoverPreviewSword);
+  const slots = [];
+  const slotHitMeshes = [];
+  const slotBezelMat = new THREE.MeshStandardMaterial({ color: 0xd99b4e, metalness: 0.55, roughness: 0.35 });
+  const slotHoleMat = new THREE.MeshBasicMaterial({ color: 0x070403 });
+  const hitInvisibleMat = new THREE.MeshBasicMaterial({ visible: false });
 
-  // ==================== Game State & Customisation ====================
-  let slots = [];
-  let activeHoleMeshes = [];
-  let activeSwords = [];
+  const TIERS = [
+    { y: 0.45, radius: 1.29, count: 9, offset: 0 },
+    { y: -0.45, radius: 1.29, count: 9, offset: Math.PI / 9 }
+  ];
 
-  let currentMode = modeSelect?.value || 'classic';
-  let currentDiff = diffSelect?.value || 'normal';
-  let currentSizeKey = sizeSelect?.value || 'M';
-  let heightScale = (Number(heightSlider?.value) || 100) / 100;
-  let currentThemeKey = themeSelect?.value || 'classic';
-  let swordCount = Number(swordsSelect?.value) || 18;
-  let playerCount = Number(playersSelect?.value) || 4;
+  TIERS.forEach((tier, tIdx) => {
+    for (let i = 0; i < tier.count; i++) {
+      const idx = slots.length;
+      const angle = tier.offset + (i / tier.count) * Math.PI * 2;
+      const anchor = new THREE.Group();
+      anchor.position.set(Math.sin(angle) * tier.radius, tier.y, Math.cos(angle) * tier.radius);
+      anchor.rotation.y = angle;
+      barrelRig.add(anchor);
 
-  let trapIndices = new Set();
-  let insertedCount = 0;
-  let gameOver = false;
-  let roundSettled = false;
-  let isAnimatingTurn = false;
-  let actors = [];
-  let currentTurnIdx = 0;
-  let roundId = 1;
-  let survivalScore = 0;
+      // 3D Keyhole Bezel
+      const bezel = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.11, 0.05, 2, 0.02), slotBezelMat.clone());
+      const hole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.048, 0.06), slotHoleMat);
+      hole.position.z = 0.005;
 
-  let barrelShake = 0;
-  let cameraShake = 0;
-  let pirateVel = new THREE.Vector3();
-  let pirateRotVel = new THREE.Vector3();
-  let pirateFlying = false;
+      // Generous invisible collider for smooth mouse & touch picking
+      const hitBox = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 10), hitInvisibleMat);
+      hitBox.userData.slotIdx = idx;
 
-  function buildActors() {
-    const rawNames = (namesInput?.value || '')
-      .split(/[,，\n]/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    const list = [];
-    for (let i = 0; i < playerCount; i += 1) {
-      const name = rawNames[i] || DEFAULT_RM_NAMES[i] || `玩家 ${i + 1}`;
-      list.push({
-        id: i,
-        name,
-        isHuman: i === 0,
-        eliminated: false
+      anchor.add(bezel, hole, hitBox);
+      slotHitMeshes.push(hitBox);
+      slots.push({
+        idx,
+        angle,
+        tier: tIdx,
+        anchor,
+        bezel,
+        used: false,
+        swordMesh: null
       });
     }
-    actors = list;
-    currentTurnIdx = 0;
-  }
+  });
 
-  function getRewardTier(isWin) {
-    if (isWin) {
-      if (currentDiff === 'hard' || currentMode === 'survival') return 'difficultWin';
-      return 'normalWin';
+  // Hover preview ghost dagger
+  let ghostSword = buildSwordMesh(SWORD_COLORS[selectedColorKey], true);
+  ghostSword.visible = false;
+  scene.add(ghostSword);
+
+  // 3D Burst Confetti Pool
+  const burstParticles = [];
+
+  // ==================== Game Logic & Turn Roster ====================
+  let trapIdx = 0;
+  let usedCount = 0;
+  let gameOver = false;
+  let busyAnimating = false;
+  let hoveredSlotIdx = -1;
+  let matchSeq = 0;
+  let currentMatchId = '';
+  let trapTimer = null;
+
+  // Animation states
+  let barrelShake = 0;
+  let pirateLaunched = false;
+  let pirateVelY = 0;
+  let pirateSpinVel = 0;
+  let activeStabAnims = []; // { mesh, fromZ, toZ, startTs, duration, onDone }
+  let cameraTargetAzimuth = null;
+
+  let roster = [];
+  let turnPtr = 0;
+
+  function buildRoster() {
+    const mode = modeSelect.value;
+    if (mode === 'vs-rm') {
+      roster = [
+        { name: '你 (玩家)', isHuman: true, colorKey: selectedColorKey },
+        { name: '李光洙 🦒 (臭手)', isHuman: false, colorKey: 'yellow', unluckyBias: 0.24 },
+        { name: '劉在錫 🦗', isHuman: false, colorKey: 'green', unluckyBias: 0.0 },
+        { name: '宋智孝 🃏 (金手)', isHuman: false, colorKey: 'blue', luckyGold: true }
+      ];
+    } else if (mode === 'party-2') {
+      roster = [
+        { name: '玩家 1 (P1)', isHuman: true, colorKey: 'red' },
+        { name: '玩家 2 (P2)', isHuman: true, colorKey: 'blue' }
+      ];
+    } else if (mode === 'party-4') {
+      roster = [
+        { name: '玩家 1 (紅)', isHuman: true, colorKey: 'red' },
+        { name: '玩家 2 (藍)', isHuman: true, colorKey: 'blue' },
+        { name: '玩家 3 (黃)', isHuman: true, colorKey: 'yellow' },
+        { name: '玩家 4 (綠)', isHuman: true, colorKey: 'green' }
+      ];
+    } else {
+      roster = [{ name: '你 (單人極限)', isHuman: true, colorKey: selectedColorKey }];
     }
-    return currentDiff === 'hard' ? 'difficultLoss' : 'normalLoss';
+    turnPtr = 0;
   }
 
-  function updateRewardPreview() {
-    if (!rewardBadge) return;
-    const cfg = app?.getGameRewards?.('pirate') || { normalWin: 50, difficultWin: 100, normalLoss: -20, difficultLoss: -40 };
-    const winVal = cfg[getRewardTier(true)] ?? 50;
-    const lossVal = cfg[getRewardTier(false)] ?? -20;
-    rewardBadge.textContent = `💰 勝 +${winVal} / 敗 ${lossVal}`;
-  }
-
-  function rebuildBarrelGeometry() {
-    disposeObject3D(barrelGeometryGroup);
-    barrelGeometryGroup.clear();
-    disposeObject3D(swordsGroup);
-    swordsGroup.clear();
-    activeHoleMeshes = [];
-    activeSwords = [];
-    slots = [];
-
-    const sizeCfg = BARREL_SIZES[currentSizeKey] || BARREL_SIZES.M;
-    const theme = BARREL_THEMES[currentThemeKey] || BARREL_THEMES.classic;
-    const r = sizeCfg.radius;
-    const h = 2.28 * heightScale;
-
-    // 1. Hollow interior core (visible from top)
-    const coreMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(r * 0.99, r * 0.92, h, 32),
-      new THREE.MeshStandardMaterial({ color: theme.inner, roughness: 0.95 })
-    );
-    barrelGeometryGroup.add(coreMesh);
-
-    // 2. Wooden Staves
-    const staveCount = 18;
-    const staveMatA = new THREE.MeshStandardMaterial({ color: theme.woodA, roughness: 0.64, metalness: 0.06 });
-    const staveMatB = new THREE.MeshStandardMaterial({ color: theme.woodB, roughness: 0.70, metalness: 0.05 });
-    const staveW = (r * 2 * Math.PI) / staveCount * 0.95;
-
-    for (let i = 0; i < staveCount; i += 1) {
-      const angle = (i / staveCount) * Math.PI * 2;
-      const staveGroup = new THREE.Group();
-      staveGroup.rotation.y = angle;
-      const stave = new THREE.Mesh(
-        new RoundedBoxGeometry(staveW, h, 0.14, 3, 0.03),
-        i % 2 === 0 ? staveMatA : staveMatB
-      );
-      stave.position.z = r + 0.03;
-      stave.castShadow = true;
-      stave.receiveShadow = true;
-      staveGroup.add(stave);
-      barrelGeometryGroup.add(staveGroup);
-    }
-
-    // 3. Metallic Hoops & Top Rim
-    const hoopMat = new THREE.MeshStandardMaterial({ color: theme.hoop, roughness: 0.34, metalness: 0.78 });
-    [-0.95 * heightScale, -0.32 * heightScale, 0.34 * heightScale, 0.96 * heightScale].forEach((hy) => {
-      const hoop = new THREE.Mesh(new THREE.TorusGeometry(r + 0.08, 0.048, 12, 48), hoopMat);
-      hoop.rotation.x = Math.PI / 2;
-      hoop.position.y = hy;
-      hoop.castShadow = true;
-      barrelGeometryGroup.add(hoop);
-    });
-
-    const topRim = new THREE.Mesh(
-      new THREE.TorusGeometry(r * 0.98, 0.085, 14, 48),
-      new THREE.MeshStandardMaterial({ color: theme.rim, roughness: 0.55 })
-    );
-    topRim.rotation.x = Math.PI / 2;
-    topRim.position.y = h * 0.5;
-    barrelGeometryGroup.add(topRim);
-
-    // Adjust pedestal & pirate resting height to match barrel height/size
-    stageMesh.position.y = -h * 0.5 - 0.22;
-    goldRing.position.y = -h * 0.5 - 0.08;
-    pirateGroup.scale.setScalar(0.88 + (sizeCfg.scale - 1) * 0.45);
-    pirateGroup.position.set(0, h * 0.45 - 0.34, 0);
-    interiorLight.position.y = h * 0.5 + 0.65;
-
-    // 4. Keyhole Slots (6, 12, 18, or 24) aligned strictly to barrel surface
-    const ringConfigs =
-      swordCount === 6
-        ? [{ y: 0.0, count: 6, offset: 0 }]
-        : swordCount === 12
-        ? [
-            { y: -0.45 * heightScale, count: 6, offset: 0 },
-            { y: 0.45 * heightScale, count: 6, offset: Math.PI / 6 }
-          ]
-        : swordCount === 24
-        ? [
-            { y: -0.62 * heightScale, count: 8, offset: 0 },
-            { y: 0.0, count: 8, offset: Math.PI / 8 },
-            { y: 0.62 * heightScale, count: 8, offset: 0 }
-          ]
-        : [
-            { y: -0.62 * heightScale, count: 6, offset: 0 },
-            { y: 0.0, count: 6, offset: Math.PI / 6 },
-            { y: 0.62 * heightScale, count: 6, offset: Math.PI / 12 }
-          ];
-
-    const slotRingGeo = new THREE.TorusGeometry(0.11, 0.025, 10, 24);
-    const slotHoleGeo = new THREE.CircleGeometry(0.095, 18);
-    const slotHitGeo = new THREE.CylinderGeometry(0.19, 0.19, 0.16, 12);
-
-    let idx = 0;
-    ringConfigs.forEach((ring) => {
-      for (let i = 0; i < ring.count; i += 1) {
-        const theta = (i / ring.count) * Math.PI * 2 + ring.offset;
-        const holeGroup = new THREE.Group();
-        holeGroup.position.set(Math.sin(theta) * (r + 0.06), ring.y, Math.cos(theta) * (r + 0.06));
-        holeGroup.rotation.y = theta;
-
-        const frameMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.62, roughness: 0.3 });
-        const frame = new THREE.Mesh(slotRingGeo, frameMat);
-        holeGroup.add(frame);
-
-        const holeMat = new THREE.MeshBasicMaterial({ color: 0x050505 });
-        const hole = new THREE.Mesh(slotHoleGeo, holeMat);
-        hole.position.z = 0.01;
-        holeGroup.add(hole);
-
-        const hitMesh = new THREE.Mesh(slotHitGeo, new THREE.MeshBasicMaterial({ visible: false }));
-        hitMesh.rotation.x = Math.PI / 2;
-        hitMesh.userData.slotIndex = idx;
-        holeGroup.add(hitMesh);
-
-        barrelGeometryGroup.add(holeGroup);
-        activeHoleMeshes.push(hitMesh);
-
-        slots.push({
-          index: idx,
-          theta,
-          y: ring.y,
-          radius: r + 0.06,
-          occupied: false,
-          frameMat,
-          holeGroup
-        });
-        idx += 1;
-      }
-    });
-
-    const aspect = container.clientWidth / Math.max(1, container.clientHeight);
-    fitOrbitCamera(
-      camera,
-      controls,
-      aspect,
-      { centerY: 0.35, worldWidth: sizeCfg.worldW, worldHeight: sizeCfg.worldH * Math.max(0.95, heightScale), defaultPhi: 1.24, defaultTheta: 0 },
-      false
-    );
-  }
-
-  function updateHud() {
-    const actor = actors[currentTurnIdx] || { name: '你', isHuman: true };
-    if (turnBadge) {
-      turnBadge.textContent = gameOver ? '💥 機關觸發！' : `🗡️ 輪到：${actor.name}`;
+  function updatePirateHud() {
+    const cur = roster[turnPtr];
+    if (turnBadge && cur) {
+      turnBadge.textContent = `🗡️ 當前輪到：${cur.name}`;
     }
     if (countBadge) {
-      countBadge.textContent = `${insertedCount} / ${swordCount}`;
+      countBadge.textContent = `${usedCount} / ${slots.length}`;
     }
+    const remaining = Math.max(1, slots.length - usedCount);
+    const pct = gameOver ? 100 : Math.min(99, Math.round((1 / remaining) * 100));
     if (tensionBadge) {
-      const remaining = Math.max(1, swordCount - insertedCount);
-      const pct = gameOver ? 100 : Math.min(99, Math.round((trapIndices.size / remaining) * 100));
       tensionBadge.textContent = `${pct}%`;
     }
-    updateRewardPreview();
   }
 
-  function startNewGame(keepActors = false) {
-    roundId += 1;
-    currentMode = modeSelect?.value || 'classic';
-    currentDiff = diffSelect?.value || 'normal';
-    currentSizeKey = sizeSelect?.value || 'M';
-    heightScale = (Number(heightSlider?.value) || 100) / 100;
-    if (heightValEl) heightValEl.textContent = `${heightScale.toFixed(2).replace(/\.00$/, '.0')}x`;
-    currentThemeKey = themeSelect?.value || 'classic';
-    swordCount = Number(swordsSelect?.value) || 18;
-    playerCount = Number(playersSelect?.value) || 4;
-
-    if (!keepActors || actors.length !== playerCount) {
-      buildActors();
-    } else {
-      actors.forEach((a) => { a.eliminated = false; });
-      currentTurnIdx = 0;
+  function resetPirateGame() {
+    if (trapTimer) {
+      clearTimeout(trapTimer);
+      trapTimer = null;
     }
-
-    rebuildBarrelGeometry();
-
-    // Assign trap indices based on difficulty
-    trapIndices = new Set();
-    const trapCount =
-      currentDiff === 'hard' ? 2 : currentDiff === 'random' ? 1 + Math.floor(Math.random() * 3) : 1;
-    while (trapIndices.size < Math.min(trapCount, swordCount - 1)) {
-      trapIndices.add(Math.floor(Math.random() * swordCount));
-    }
-
-    insertedCount = 0;
+    matchSeq += 1;
+    currentMatchId = `${Date.now().toString(36)}_${matchSeq}`;
+    trapIdx = Math.floor(Math.random() * slots.length);
+    usedCount = 0;
     gameOver = false;
-    roundSettled = false;
-    isAnimatingTurn = false;
-    survivalScore = 0;
-    pirateFlying = false;
+    busyAnimating = false;
+    pirateLaunched = false;
+    pirateVelY = 0;
+    pirateSpinVel = 0;
     barrelShake = 0;
-    cameraShake = 0;
+    activeStabAnims = [];
+    sound.setPirateTension(0.05);
+
+    pirateGroup.position.set(0, 0, 0);
     pirateGroup.rotation.set(0, 0, 0);
-    hoverPreviewSword.visible = false;
+    eyeWhite.scale.setScalar(1);
 
-    updateHud();
-    if (statusEl) {
-      statusEl.textContent = `新機關已設好（${currentSizeKey} 桶・${swordCount} 劍・${actors.length} 人）！點擊任何鎖匙窿插劍！`;
-    }
-  }
-
-  function recordOutcomeOnce(isWin, detailText) {
-    if (roundSettled) return;
-    roundSettled = true;
-    const tier = getRewardTier(isWin);
-    const res = app?.recordGameOutcome?.({
-      matchKey: `pirate:${roundId}`,
-      gameId: 'pirate',
-      outcome: isWin ? 'win' : 'loss',
-      tier,
-      detail: detailText
-    });
-    if (res?.applied && statusEl) {
-      const sign = res.delta >= 0 ? `+${res.delta}` : String(res.delta);
-      statusEl.textContent += ` 💰 ${sign} R Coin`;
-    }
-  }
-
-  function advanceTurn() {
-    const alive = actors.filter((a) => !a.eliminated);
-    if (alive.length <= 1) {
-      const winner = alive[0];
-      gameOver = true;
-      const humanWon = Boolean(winner?.isHuman);
-      sound.playPirateSurprise(humanWon);
-      recordOutcomeOnce(humanWon, `Sudden Death 最後生還：${winner?.name || '玩家'}`);
-      if (statusEl) {
-        statusEl.textContent = humanWon
-          ? `🎉 最後生還者係【${winner.name}】！你贏咗！`
-          : `🏆 【${winner?.name}】成為最後生還者！`;
+    slots.forEach((s) => {
+      s.used = false;
+      s.bezel.material.color.setHex(0xd99b4e);
+      if (s.swordMesh) {
+        s.anchor.remove(s.swordMesh);
+        s.swordMesh = null;
       }
-      updateHud();
+    });
+
+    burstParticles.forEach((p) => scene.remove(p.mesh));
+    burstParticles.length = 0;
+
+    buildRoster();
+    refreshGhostColor();
+    updatePirateHud();
+    if (statusEl) {
+      statusEl.textContent = '新機關已設好！拖曳 360° 轉動立體木桶，點擊任何鎖匙窿插劍！';
+    }
+  }
+
+  function refreshGhostColor() {
+    const cur = roster[turnPtr];
+    const key = (cur && !cur.isHuman ? cur.colorKey : selectedColorKey) || 'red';
+    scene.remove(ghostSword);
+    ghostSword = buildSwordMesh(SWORD_COLORS[key], true);
+    ghostSword.visible = false;
+    scene.add(ghostSword);
+  }
+
+  function stabSlot(slotIdx) {
+    const slot = slots[slotIdx];
+    if (!slot || slot.used || gameOver || busyAnimating) return;
+
+    const actor = roster[turnPtr];
+    const swordColorKey = roster.length > 1 && modeSelect.value !== 'vs-rm'
+      ? actor.colorKey
+      : actor.isHuman
+        ? selectedColorKey
+        : actor.colorKey;
+
+    slot.used = true;
+    busyAnimating = true;
+    ghostSword.visible = false;
+
+    const sword = buildSwordMesh(SWORD_COLORS[swordColorKey], false);
+    sword.position.set(0, 0, 0.95);
+    slot.anchor.add(sword);
+    slot.swordMesh = sword;
+
+    sound.playSwordInsert(usedCount / slots.length);
+
+    activeStabAnims.push({
+      mesh: sword,
+      fromZ: 0.95,
+      toZ: 0.07,
+      startTs: performance.now(),
+      duration: 210,
+      onDone: () => evaluateStabResult(slotIdx, actor)
+    });
+  }
+
+  function evaluateStabResult(slotIdx, actor) {
+    if (slotIdx === trapIdx) {
+      // TRAP TRIGGERED! Brief suspense rumble then 3D LAUNCH!
+      barrelShake = 0.14;
+      sound.playPirateSuspense();
+      if (statusEl) statusEl.textContent = `😨 咔嚓... 機關鬆咗！！`;
+      const matchToken = currentMatchId;
+
+      trapTimer = setTimeout(() => {
+        if (matchToken !== currentMatchId) return;
+        trapTimer = null;
+        gameOver = true;
+        busyAnimating = false;
+        pirateLaunched = true;
+        pirateVelY = 0.27;
+        pirateSpinVel = 0.26;
+        barrelShake = 0.24;
+        slots[slotIdx].bezel.material.color.setHex(0xef3b42);
+
+        sound.playPiratePop();
+        sound.playPirateSurprise(!actor.isHuman);
+        sound.setPirateTension(0.1);
+        spawn3DBurst();
+        updatePirateHud();
+
+        if (actor.isHuman) {
+          const firstShot = usedCount === 0;
+          const tier = firstShot ? 'difficultLoss' : 'normalLoss';
+          const res = app.recordGameOutcome({
+            matchKey: `pirate:${matchToken}`,
+            gameId: 'pirate',
+            outcome: 'loss',
+            tier,
+            detail: firstShot ? '第一劍即爆' : `第 ${usedCount + 1} 劍中機關`
+          });
+          const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
+          const msg = firstShot
+            ? `💀 第一劍即爆！${actor.name} 獲封「李光洙級終極臭手王」（${coinTxt}）！`
+            : `💥 桶大叔彈飛上天！${actor.name} 喺第 ${usedCount + 1} 劍中咗機關（${coinTxt}）！`;
+          if (statusEl) statusEl.textContent = msg;
+          app.showVarietyCaption(
+            firstShot ? `💀 第一劍即彈！${coinTxt}` : `💥 ${actor.name} 引爆 OUT！${coinTxt}`,
+            'danger'
+          );
+        } else {
+          const tier = usedCount >= 10 ? 'difficultWin' : 'normalWin';
+          const res = app.recordGameOutcome({
+            matchKey: `pirate:${matchToken}`,
+            gameId: 'pirate',
+            outcome: 'win',
+            tier,
+            detail: `${actor.name} 引爆・撐過 ${usedCount} 劍`
+          });
+          const msg = `🤣 ${actor.name} 一劍篤中機關！桶大叔飛上天！你安全生還贏取 +${res.appliedDelta} R幣！`;
+          if (statusEl) statusEl.textContent = msg;
+          app.showVarietyCaption(`🤣 ${actor.name} 臭手引爆！+${res.appliedDelta} R幣`, 'win');
+        }
+      }, 320);
       return;
     }
 
-    let next = (currentTurnIdx + 1) % actors.length;
-    while (actors[next].eliminated) {
-      next = (next + 1) % actors.length;
-    }
-    currentTurnIdx = next;
-    updateHud();
+    // SAFE STAB!
+    usedCount++;
+    barrelShake = 0.055;
+    sound.playMetallicImpact();
+    sound.setPirateTension(usedCount / (slots.length - 1));
+    // Uncle Barrel flinches & turns toward the sword!
+    pirateGroup.rotation.y = slots[slotIdx].angle;
+    eyeWhite.scale.setScalar(1 + Math.min(0.45, usedCount * 0.03));
 
-    const nextActor = actors[currentTurnIdx];
+    if (usedCount >= slots.length - 1) {
+      // All 17 safe slots cleared!
+      gameOver = true;
+      busyAnimating = false;
+      const res = app.recordGameOutcome({
+        matchKey: `pirate:${currentMatchId}`,
+        gameId: 'pirate',
+        outcome: 'win',
+        tier: 'specialWin',
+        detail: '插滿 17 劍完美通關'
+      });
+      sound.playPirateSurprise(true);
+      sound.setPirateTension(0.1);
+      if (statusEl) statusEl.textContent = `🏆 神級金手！插滿 17 把劍完美避開唯一機關！+${res.appliedDelta} R幣！`;
+      app.showVarietyCaption(`🏆 宋智孝級神之金手！+${res.appliedDelta} R幣`, 'win');
+      updatePirateHud();
+      return;
+    }
+
+    if (statusEl) {
+      statusEl.textContent = `✅ ${actor.name} 安全過關！木桶震咗一下... 剩餘 ${slots.length - usedCount} 個窿！`;
+    }
+
+    // Advance turn
+    turnPtr = (turnPtr + 1) % roster.length;
+    busyAnimating = false;
+    refreshGhostColor();
+    updatePirateHud();
+
+    const nextActor = roster[turnPtr];
     if (!nextActor.isHuman && !gameOver) {
-      setTimeout(() => {
-        if (gameOver || paused) return;
-        const available = slots.filter((s) => !s.occupied);
-        if (available.length > 0) {
-          const pick = available[Math.floor(Math.random() * available.length)];
-          insertSwordAtSlot(pick.index);
-        }
-      }, 650);
+      scheduleAiPirateTurn(nextActor);
     }
   }
 
-  function insertSwordAtSlot(slotIndex) {
-    if (gameOver || isAnimatingTurn) return;
-    const slot = slots[slotIndex];
-    if (!slot || slot.occupied) return;
-
-    slot.occupied = true;
-    isAnimatingTurn = true;
-    hoverPreviewSword.visible = false;
-    insertedCount += 1;
-
-    const actor = actors[currentTurnIdx];
-    const swordColor = actor.isHuman
-      ? SWORD_COLORS[selectedColorKey]
-      : Object.values(SWORD_COLORS)[actor.id % 4];
-    const swordMesh = createSwordMesh(swordColor, false);
-
-    // Position outside barrel and animate inward thrust
-    const dirX = Math.sin(slot.theta);
-    const dirZ = Math.cos(slot.theta);
-    swordMesh.position.set(dirX * (slot.radius + 0.9), slot.y, dirZ * (slot.radius + 0.9));
-    swordMesh.rotation.y = slot.theta;
-    swordsGroup.add(swordMesh);
-
-    const startDist = slot.radius + 0.9;
-    const endDist = slot.radius + 0.14;
-    const animObj = { mesh: swordMesh, dirX, dirZ, y: slot.y, dist: startDist, targetDist: endDist, speed: 9.5 };
-    activeSwords.push(animObj);
-
-    const tension = insertedCount / Math.max(1, swordCount);
-    sound.playPirateSwordInsert(tension);
-    barrelShake = 0.06;
-
+  function scheduleAiPirateTurn(aiActor) {
+    busyAnimating = true;
     setTimeout(() => {
-      if (paused) {
-        isAnimatingTurn = false;
-        return;
-      }
+      if (gameOver) return;
+      const available = slots.filter((s) => !s.used);
+      if (available.length === 0) return;
 
-      if (trapIndices.has(slotIndex)) {
-        // BOOM! Pirate Pops!
-        sound.playPirateSuspense();
-        setTimeout(() => {
-          sound.playPiratePop();
-          barrelShake = 0.24;
-          cameraShake = 0.14;
-          pirateFlying = true;
-          pirateVel.set((Math.random() - 0.5) * 3.5, 11.5, (Math.random() - 0.5) * 3.5);
-          pirateRotVel.set(6, 9, 5);
-
-          if (currentMode === 'sudden-death' && actors.filter((a) => !a.eliminated).length > 2) {
-            actor.eliminated = true;
-            if (actor.isHuman) {
-              gameOver = true;
-              sound.playPirateSurprise(false);
-              recordOutcomeOnce(false, `Sudden Death 觸發機關淘汰 (${insertedCount}/${swordCount})`);
-              if (statusEl) statusEl.textContent = `💥 【${actor.name}】篤中機關被淘汰！`;
-              app?.showVarietyCaption?.(`💥 ${actor.name} 淘汰！`, 'danger');
-            } else {
-              if (statusEl) statusEl.textContent = `💥 【${actor.name}】篤中機關出局！繼續下一位！`;
-              isAnimatingTurn = false;
-              setTimeout(() => {
-                if (!gameOver) {
-                  pirateFlying = false;
-                  const sizeCfg = BARREL_SIZES[currentSizeKey] || BARREL_SIZES.M;
-                  pirateGroup.position.set(0, 2.28 * heightScale * 0.45 - 0.34, 0);
-                  pirateGroup.rotation.set(0, 0, 0);
-                  pirateGroup.scale.setScalar(0.88 + (sizeCfg.scale - 1) * 0.45);
-                  trapIndices.delete(slotIndex);
-                  const remaining = slots.filter((s) => !s.occupied);
-                  if (remaining.length > 0) {
-                    trapIndices.add(remaining[Math.floor(Math.random() * remaining.length)].index);
-                  }
-                  advanceTurn();
-                }
-              }, 1100);
-            }
-            updateHud();
-            return;
-          }
-
-          gameOver = true;
-          const humanWon = !actor.isHuman;
-          sound.playPirateSurprise(humanWon);
-          recordOutcomeOnce(humanWon, `${actor.name} 篤中機關 (${insertedCount}/${swordCount})`);
-          if (statusEl) {
-            statusEl.textContent = humanWon
-              ? `🎉 【${actor.name}】篤中機關飛起啦！你贏咗！`
-              : `💥 哎呀！【${actor.name}】篤中機關，桶大叔飛上天啦！`;
-          }
-          app?.showVarietyCaption?.(humanWon ? '🎉 臭手對手出局！' : '💥 桶大叔飛走啦！', humanWon ? 'win' : 'danger');
-          isAnimatingTurn = false;
-          updateHud();
-        }, 240);
+      let chosen;
+      if (aiActor.luckyGold && available.length > 1) {
+        // Song Ji-hyo "Gold Hand" avoids trap 85% of the time!
+        const safeOnes = available.filter((s) => s.idx !== trapIdx);
+        chosen = Math.random() < 0.85
+          ? safeOnes[Math.floor(Math.random() * safeOnes.length)]
+          : available[Math.floor(Math.random() * available.length)];
+      } else if (aiActor.unluckyBias && Math.random() < aiActor.unluckyBias) {
+        // Lee Kwang-soo "Unlucky Hand" extra chance to find the trap!
+        chosen = slots[trapIdx].used
+          ? available[Math.floor(Math.random() * available.length)]
+          : slots[trapIdx];
       } else {
-        if (actor.isHuman && currentMode === 'survival') {
-          survivalScore += 1;
-        }
-        isAnimatingTurn = false;
-        if (insertedCount >= swordCount - trapIndices.size) {
-          gameOver = true;
-          sound.playPirateSurprise(true);
-          recordOutcomeOnce(true, `安全插滿 ${insertedCount} 劍通關！`);
-          if (statusEl) statusEl.textContent = `🏆 奇蹟！全部安全鎖匙窿插滿，你贏晒！`;
-          updateHud();
-          return;
-        }
-        if (statusEl) {
-          statusEl.textContent = `😮 【${actor.name}】安全過關！(${insertedCount}/${swordCount})`;
-        }
-        advanceTurn();
+        chosen = available[Math.floor(Math.random() * available.length)];
       }
-    }, 180);
+
+      // Smoothly rotate camera azimuth toward AI's chosen slot so player watches it in 3D!
+      cameraTargetAzimuth = chosen.angle;
+
+      setTimeout(() => {
+        cameraTargetAzimuth = null;
+        busyAnimating = false;
+        stabSlot(chosen.idx);
+      }, 520);
+    }, 550);
   }
 
-  // ==================== Raycasting & Pointer Interaction ====================
-  const raycaster = new THREE.Raycaster();
-  const pointerNdc = new THREE.Vector2();
-  let pointerDownPos = { x: 0, y: 0 };
+  function spawn3DBurst() {
+    const palette = [0xfcc419, 0xef3b42, 0x1e78f0, 0x20c078, 0xffffff];
+    for (let i = 0; i < 42; i++) {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(0.11, 0.11, 0.04),
+        new THREE.MeshStandardMaterial({
+          color: palette[i % palette.length],
+          emissive: palette[i % palette.length],
+          emissiveIntensity: 0.35
+        })
+      );
+      m.position.set(0, 1.35, 0);
+      const a = Math.random() * Math.PI * 2;
+      const sp = 0.06 + Math.random() * 0.14;
+      scene.add(m);
+      burstParticles.push({
+        mesh: m,
+        vx: Math.cos(a) * sp,
+        vy: 0.12 + Math.random() * 0.18,
+        vz: Math.sin(a) * sp,
+        rx: (Math.random() - 0.5) * 0.3,
+        ry: (Math.random() - 0.5) * 0.3
+      });
+    }
+  }
 
-  function updateRaycaster(clientX, clientY) {
+  // ==================== Raycasting Pointer Interaction ====================
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let downPos = { x: 0, y: 0 };
+
+  function updatePointer(e) {
     const rect = renderer.domElement.getBoundingClientRect();
-    if (!rect.width || !rect.height) return false;
-    pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-    pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-    raycaster.setFromCamera(pointerNdc, camera);
-    return true;
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   }
 
   renderer.domElement.addEventListener('pointermove', (e) => {
-    if (gameOver || isAnimatingTurn || !actors[currentTurnIdx]?.isHuman) {
-      hoverPreviewSword.visible = false;
+    const cur = roster[turnPtr];
+    if (gameOver || busyAnimating || (cur && !cur.isHuman)) {
+      ghostSword.visible = false;
       return;
     }
-    if (!updateRaycaster(e.clientX, e.clientY)) return;
-    const hits = raycaster.intersectObjects(activeHoleMeshes, false);
-    if (hits.length > 0) {
-      const idx = hits[0].object.userData.slotIndex;
-      const slot = slots[idx];
-      if (slot && !slot.occupied) {
-        hoverPreviewSword.visible = true;
-        hoverPreviewSword.position.set(
-          Math.sin(slot.theta) * (slot.radius + 0.42),
-          slot.y,
-          Math.cos(slot.theta) * (slot.radius + 0.42)
-        );
-        hoverPreviewSword.rotation.y = slot.theta;
-        renderer.domElement.style.cursor = 'pointer';
-        return;
+    updatePointer(e);
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(slotHitMeshes, false);
+    const valid = hits.find((h) => !slots[h.object.userData.slotIdx].used);
+
+    if (valid) {
+      const s = slots[valid.object.userData.slotIdx];
+      if (hoveredSlotIdx !== s.idx) {
+        hoveredSlotIdx = s.idx;
+        sound.playSwordHover();
       }
+      const worldPos = new THREE.Vector3();
+      const worldQuat = new THREE.Quaternion();
+      s.anchor.getWorldPosition(worldPos);
+      s.anchor.getWorldQuaternion(worldQuat);
+
+      ghostSword.position.copy(worldPos);
+      ghostSword.quaternion.copy(worldQuat);
+      ghostSword.translateZ(0.45 + Math.sin(performance.now() * 0.01) * 0.06);
+      ghostSword.visible = true;
+      renderer.domElement.style.cursor = 'pointer';
+    } else {
+      hoveredSlotIdx = -1;
+      ghostSword.visible = false;
+      renderer.domElement.style.cursor = 'grab';
     }
-    hoverPreviewSword.visible = false;
-    renderer.domElement.style.cursor = 'grab';
   });
 
   renderer.domElement.addEventListener('pointerdown', (e) => {
-    pointerDownPos = { x: e.clientX, y: e.clientY };
+    downPos = { x: e.clientX, y: e.clientY };
   });
 
   renderer.domElement.addEventListener('pointerup', (e) => {
-    if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 8) return;
-    if (gameOver || isAnimatingTurn || !actors[currentTurnIdx]?.isHuman) return;
-    if (!updateRaycaster(e.clientX, e.clientY)) return;
-    const hits = raycaster.intersectObjects(activeHoleMeshes, false);
-    if (hits.length > 0) {
-      const idx = hits[0].object.userData.slotIndex;
-      sound.unlockAudio();
-      insertSwordAtSlot(idx);
+    const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+    if (dist > 9) return; // Was an OrbitControls camera drag, not a stab click!
+
+    const cur = roster[turnPtr];
+    if (gameOver || busyAnimating || (cur && !cur.isHuman)) return;
+
+    updatePointer(e);
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(slotHitMeshes, false);
+    const valid = hits.find((h) => !slots[h.object.userData.slotIdx].used);
+    if (valid) {
+      stabSlot(valid.object.userData.slotIdx);
     }
   });
 
-  // ==================== UI Bindings ====================
+  // ==================== UI Controls ====================
   colorBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      sound.unlockAudio();
-      sound.playTick();
-      selectedColorKey = btn.dataset.color || 'red';
+      selectedColorKey = btn.dataset.color;
       colorBtns.forEach((b) => b.setAttribute('aria-checked', String(b === btn)));
-      disposeObject3D(hoverPreviewSword);
-      barrelRig.remove(hoverPreviewSword);
-      hoverPreviewSword = createSwordMesh(SWORD_COLORS[selectedColorKey], true);
-      hoverPreviewSword.visible = false;
-      barrelRig.add(hoverPreviewSword);
-    });
-  });
-
-  [modeSelect, diffSelect, sizeSelect, themeSelect, swordsSelect, playersSelect].forEach((sel) => {
-    sel?.addEventListener('change', () => {
-      sound.unlockAudio();
+      if (roster[turnPtr]?.isHuman) {
+        roster[turnPtr].colorKey = selectedColorKey;
+      }
+      refreshGhostColor();
       sound.playTick();
-      startNewGame(false);
     });
   });
 
-  heightSlider?.addEventListener('input', () => {
-    heightScale = (Number(heightSlider.value) || 100) / 100;
-    if (heightValEl) heightValEl.textContent = `${heightScale.toFixed(2).replace(/\.00$/, '.0')}x`;
-    startNewGame(false);
+  modeSelect.addEventListener('change', () => resetPirateGame());
+  btnNew.addEventListener('click', () => {
+    sound.playClap(true);
+    resetPirateGame();
   });
 
-  namesInput?.addEventListener('change', () => {
-    startNewGame(false);
-  });
-
-  shuffleBtn?.addEventListener('click', () => {
-    sound.unlockAudio();
-    sound.playTick();
-    buildActors();
-    shuffleArray(actors);
-    currentTurnIdx = 0;
-    startNewGame(true);
-    if (statusEl) {
-      statusEl.textContent = `🔀 已隨機排位！順序：${actors.map((a) => a.name).join(' → ')}`;
-    }
-  });
-
-  btnNew?.addEventListener('click', () => {
-    sound.unlockAudio();
-    sound.playTick();
-    startNewGame(false);
-  });
-
-  btnCamLeft?.addEventListener('click', () => {
+  function rotateOrbitBy(deltaAngle) {
     const offset = camera.position.clone().sub(controls.target);
-    offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.45);
+    const spherical = new THREE.Spherical().setFromVector3(offset);
+    spherical.theta += deltaAngle;
+    offset.setFromSpherical(spherical);
     camera.position.copy(controls.target).add(offset);
     controls.update();
+  }
+
+  let hasFramedOnce = false;
+  const vpObserver = observeViewport3D(container, renderer, camera, (_w, _h, aspect) => {
+    fitOrbitCamera(camera, controls, aspect, PIRATE_BOUNDS, !hasFramedOnce);
+    hasFramedOnce = true;
   });
 
-  btnCamRight?.addEventListener('click', () => {
-    const offset = camera.position.clone().sub(controls.target);
-    offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.45);
-    camera.position.copy(controls.target).add(offset);
-    controls.update();
+  btnCamLeft.addEventListener('click', () => rotateOrbitBy(-0.58));
+  btnCamRight.addEventListener('click', () => rotateOrbitBy(0.58));
+  btnCamReset.addEventListener('click', () => {
+    fitOrbitCamera(camera, controls, camera.aspect || 1, PIRATE_BOUNDS, true);
   });
 
-  btnCamReset?.addEventListener('click', () => {
-    const sizeCfg = BARREL_SIZES[currentSizeKey] || BARREL_SIZES.M;
-    const aspect = container.clientWidth / Math.max(1, container.clientHeight);
-    fitOrbitCamera(
-      camera,
-      controls,
-      aspect,
-      { centerY: 0.35, worldWidth: sizeCfg.worldW, worldHeight: sizeCfg.worldH * Math.max(0.95, heightScale), defaultPhi: 1.24, defaultTheta: 0 },
-      true
-    );
-  });
-
-  const resizeSub = observeViewport3D(container, renderer, camera, (_w, _h, aspect) => {
-    const sizeCfg = BARREL_SIZES[currentSizeKey] || BARREL_SIZES.M;
-    fitOrbitCamera(
-      camera,
-      controls,
-      aspect,
-      { centerY: 0.35, worldWidth: sizeCfg.worldW, worldHeight: sizeCfg.worldH * Math.max(0.95, heightScale), defaultPhi: 1.24, defaultTheta: 0 },
-      false
-    );
-  });
-
-  // ==================== Animation Loop ====================
-  let lastTs = performance.now();
-
+  // ==================== 60fps 3D Animation Loop ====================
   function animate(now) {
-    rafId = requestAnimationFrame(animate);
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
-    lastTs = now;
-    if (paused || (app?.isActive && !app.isActive())) return;
+    if (paused) return;
 
-    // Sword thrust-in animation
-    for (let i = 0; i < activeSwords.length; i += 1) {
-      const s = activeSwords[i];
-      if (s.dist > s.targetDist) {
-        s.dist = Math.max(s.targetDist, s.dist - s.speed * dt);
-        s.mesh.position.set(s.dirX * s.dist, s.y, s.dirZ * s.dist);
+    // Smooth camera pan toward AI chosen slot
+    if (cameraTargetAzimuth !== null) {
+      const offset = camera.position.clone().sub(controls.target);
+      const sph = new THREE.Spherical().setFromVector3(offset);
+      let diff = cameraTargetAzimuth - sph.theta;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      sph.theta += diff * 0.14;
+      offset.setFromSpherical(sph);
+      camera.position.copy(controls.target).add(offset);
+    }
+
+    controls.update();
+
+    // Sword thrust animations
+    activeStabAnims = activeStabAnims.filter((anim) => {
+      const t = Math.min(1, (now - anim.startTs) / anim.duration);
+      const ease = 1 - Math.pow(1 - t, 3);
+      anim.mesh.position.z = anim.fromZ + (anim.toZ - anim.fromZ) * ease;
+      if (t >= 1) {
+        anim.onDone?.();
+        return false;
+      }
+      return true;
+    });
+
+    // Barrel shake recoil
+    if (barrelShake > 0.001) {
+      barrelRig.position.x = (Math.random() - 0.5) * barrelShake;
+      barrelRig.position.z = (Math.random() - 0.5) * barrelShake;
+      barrelRig.rotation.z = (Math.random() - 0.5) * barrelShake * 0.6;
+      barrelShake *= 0.88;
+    } else {
+      barrelRig.position.set(0, 0, 0);
+      barrelRig.rotation.z = 0;
+    }
+
+    // Uncle Barrel idle nervous breathing vs explosive 3D launch!
+    if (pirateLaunched) {
+      pirateGroup.position.y += pirateVelY;
+      pirateVelY -= 0.0095; // gravity
+      pirateGroup.rotation.y += pirateSpinVel;
+      pirateGroup.rotation.x = Math.sin(now * 0.015) * 0.35;
+      leftArm.rotation.z = 2.4 + Math.sin(now * 0.04) * 0.35;
+      rightArm.rotation.z = -2.4 - Math.sin(now * 0.04) * 0.35;
+
+      // Settle floating / bouncing above rim so user can admire the launched pirate!
+      if (pirateGroup.position.y < 1.15 && pirateVelY < 0) {
+        pirateGroup.position.y = 1.15;
+        pirateVelY = Math.abs(pirateVelY) * 0.42;
+        pirateSpinVel *= 0.7;
+        if (pirateVelY < 0.02) pirateVelY = 0;
+      }
+    } else {
+      const nervousSpeed = 0.004 + usedCount * 0.0012;
+      pirateGroup.position.y = Math.sin(now * nervousSpeed) * 0.045;
+      headGroup.rotation.y = Math.sin(now * 0.0023) * 0.25;
+      leftArm.rotation.z = 0.45;
+      rightArm.rotation.z = -0.45;
+    }
+
+    // 3D confetti particles
+    for (let i = burstParticles.length - 1; i >= 0; i--) {
+      const p = burstParticles[i];
+      p.mesh.position.x += p.vx;
+      p.mesh.position.y += p.vy;
+      p.mesh.position.z += p.vz;
+      p.vy -= 0.006;
+      p.mesh.rotation.x += p.rx;
+      p.mesh.rotation.y += p.ry;
+      if (p.mesh.position.y < -1.3) {
+        scene.remove(p.mesh);
+        burstParticles.splice(i, 1);
       }
     }
 
-    // Barrel shake recoil
-    if (barrelShake > 0.002) {
-      barrelRig.position.set(
-        (Math.random() - 0.5) * barrelShake,
-        (Math.random() - 0.5) * barrelShake * 0.5,
-        (Math.random() - 0.5) * barrelShake
-      );
-      barrelShake *= Math.exp(-14 * dt);
-    } else {
-      barrelRig.position.set(0, 0, 0);
-    }
-
-    // Camera shake on pop
-    if (cameraShake > 0.002) {
-      controls.target.set(
-        (Math.random() - 0.5) * cameraShake,
-        0.55 + (Math.random() - 0.5) * cameraShake,
-        (Math.random() - 0.5) * cameraShake
-      );
-      cameraShake *= Math.exp(-10 * dt);
-    } else {
-      controls.target.set(0, 0.55, 0);
-    }
-
-    // Pirate flying physics
-    if (pirateFlying) {
-      pirateVel.y -= 18 * dt;
-      pirateGroup.position.addScaledVector(pirateVel, dt);
-      pirateGroup.rotation.x += pirateRotVel.x * dt;
-      pirateGroup.rotation.y += pirateRotVel.y * dt;
-      pirateGroup.rotation.z += pirateRotVel.z * dt;
-    }
-
-    controls.update();
     renderer.render(scene, camera);
+    rafId = requestAnimationFrame(animate);
   }
 
-  startNewGame(false);
-  resizeSub.syncSize();
-  rafId = requestAnimationFrame(animate);
+  resetPirateGame();
 
   return {
     onPause() {
       paused = true;
+      if (rafId) cancelAnimationFrame(rafId);
     },
     onResume() {
       paused = false;
-      lastTs = performance.now();
-      resizeSub.syncSize();
-    },
-    destroy() {
-      cancelAnimationFrame(rafId);
-      resizeSub.disconnect();
-      disposeObject3D(scene);
-      renderer.dispose();
+      vpObserver.syncSize();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(animate);
     }
   };
 }

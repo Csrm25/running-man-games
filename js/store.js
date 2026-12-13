@@ -10,7 +10,7 @@ export const MAX_TRANSACTIONS = 200;
 export const MAX_DEDUPE_KEYS = 500;
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
-export const GAME_IDS = ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun'];
+export const GAME_IDS = ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart'];
 
 export const GAME_META = {
   mouse: { id: 'mouse', name: '捉老鼠 (쥐를 잡자)', emoji: '🐭' },
@@ -19,7 +19,8 @@ export const GAME_META = {
   ddakji: { id: 'ddakji', name: '3D 拍畫片大戰', emoji: '🟦' },
   bokbulbok: { id: 'bokbulbok', name: '3D 福不福懲罰台', emoji: '💦' },
   tugofwar: { id: 'tugofwar', name: 'RM 熱血拔河對決', emoji: '🪢' },
-  watergun: { id: 'watergun', name: 'RM 水槍大戰', emoji: '🔫' }
+  watergun: { id: 'watergun', name: 'RM 水槍大戰', emoji: '🔫' },
+  dart: { id: 'dart', name: '3D 飛鏢大轉盤', emoji: '🎯' }
 };
 
 export const REWARD_TIERS = [

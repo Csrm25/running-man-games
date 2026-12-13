@@ -1293,6 +1293,52 @@ class SoundEngine {
       this._playTone(this.sfxGain, { type: 'sawtooth', freq: f, startTime: now + 0.08 + i * 0.1, duration: 0.26, gain: 0.12 });
     });
   }
+
+  // ==================== 8. DART CHALLENGE SOUND SUITE ====================
+  playDartThrow() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this._playFilteredNoise(this.sfxGain, { filterType: 'bandpass', freq: 1800, endFreq: 750, q: 1.5, startTime: now, duration: 0.12, gain: 0.16 });
+    this._playTone(this.sfxGain, { type: 'sine', freq: 380, endFreq: 190, startTime: now, duration: 0.09, gain: 0.1 });
+  }
+
+  playDartHit(points = 20) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const isHigh = points >= 50;
+    this._playTone(this.sfxGain, { type: 'triangle', freq: 150, endFreq: 58, startTime: now, duration: 0.1, gain: 0.24 });
+    this._playFilteredNoise(this.sfxGain, { filterType: 'lowpass', freq: 1100, q: 1.2, startTime: now, duration: 0.06, gain: 0.18 });
+    if (isHigh) {
+      this._playTone(this.sfxGain, { type: 'sine', freq: 880, endFreq: 1174.66, startTime: now + 0.03, duration: 0.16, gain: 0.14 });
+    }
+  }
+
+  playDartWheelTick() {
+    const ctx = this.ensure();
+    if (!ctx || !this._canTrigger('dart-tick', 75)) return;
+    const now = ctx.currentTime;
+    this._playTone(this.sfxGain, { type: 'triangle', freq: 620, endFreq: 380, startTime: now, duration: 0.025, gain: 0.05 });
+  }
+
+  playDartVictory() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this._playTone(this.sfxGain, { type: 'triangle', freq: f, startTime: now + i * 0.07, duration: 0.34, gain: 0.18 });
+    });
+  }
+
+  playDartDefeat() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [329.63, 293.66, 246.94, 196.0].forEach((f, i) => {
+      this._playTone(this.sfxGain, { type: 'sawtooth', freq: f, startTime: now + 0.06 + i * 0.1, duration: 0.24, gain: 0.12 });
+    });
+  }
 }
 
 export const sound = new SoundEngine();
