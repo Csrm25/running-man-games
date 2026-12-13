@@ -3,9 +3,9 @@
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213e';
-import { sound } from './audio.js?v=20261213e';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261213e';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213f';
+import { sound } from './audio.js?v=20261213f';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261213f';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,

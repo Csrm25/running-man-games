@@ -1,515 +1,830 @@
-// Three.js 3D Physics Ddakji Duel ("3D 拍畫片大戰 / 딱지치기")
-// Interactive 3D floor aim reticle dragging + oscillating power charge + 3D folded paper slap,
-// wind shockwave ring, and rigid-body edge-pivot flip physics!
+// Three.js 3D Interactive Physics Ddakji Arena (딱지치기・真實物理摺紙對決)
+// Driven 100% by ddakji-physics.js rigid-body + aerodynamic edge-wedge simulation.
 
 import * as THREE from 'three';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261213e';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213e';
-import { sound } from './audio.js?v=20261213e';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261213e';
-
-const DDAKJI_BOUNDS = {
-  centerY: 0.18,
-  worldWidth: 5.15,
-  worldHeight: 4.1,
-  defaultPhi: 0.88,
-  defaultTheta: 0
-};
-
-const OPPONENTS = {
-  sukjin: { name: '池錫辰', mass: 0.78 },
-  jaesuk: { name: '劉在錫 (畫片王)', mass: 1.0 },
-  jongkook: { name: '金鍾國 (鋼鐵重畫片)', mass: 1.26 }
-};
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261213f';
+import { sound } from './audio.js?v=20261213f';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261213f';
+import {
+  classifyAimZone,
+  createDdakjiWorld,
+  getBodyUpY,
+  HALF_H,
+  OPPONENT_PROFILES,
+  TILE_D,
+  TILE_H,
+  TILE_W
+} from './ddakji-physics.js?v=20261213f';
 
 const MAX_ATTEMPTS = 3;
+
+function createWoodFloorTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#c89b62';
+  ctx.fillRect(0, 0, 512, 512);
+
+  for (let i = 0; i < 8; i += 1) {
+    const y = i * 64;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(130, 82, 34, 0.14)' : 'rgba(255, 224, 178, 0.10)';
+    ctx.fillRect(0, y, 512, 62);
+    ctx.fillStyle = 'rgba(78, 46, 16, 0.28)';
+    ctx.fillRect(0, y + 62, 512, 2);
+
+    const jointX = ((i * 173 + 90) % 440) + 32;
+    ctx.fillRect(jointX, y, 2, 62);
+  }
+
+  for (let i = 0; i < 42; i += 1) {
+    const x = (i * 53) % 512;
+    const y = (i * 97) % 512;
+    ctx.fillStyle = 'rgba(92, 56, 22, 0.08)';
+    ctx.fillRect(x, y, 90, 2);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  return tex;
+}
+
+function createContactShadowTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createRadialGradient(64, 64, 10, 64, 64, 60);
+  grad.addColorStop(0, 'rgba(18, 12, 6, 0.56)');
+  grad.addColorStop(0.55, 'rgba(18, 12, 6, 0.24)');
+  grad.addColorStop(1, 'rgba(18, 12, 6, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(canvas);
+}
+
+function createUndersideBadgeTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#f5c542';
+  ctx.fillRect(0, 0, 256, 256);
+
+  ctx.strokeStyle = '#92400e';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(14, 14, 228, 228);
+
+  ctx.fillStyle = '#78350f';
+  ctx.font = 'bold 44px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('RM ★', 128, 112);
+  ctx.font = 'bold 34px system-ui, sans-serif';
+  ctx.fillText('FLIPPED!', 128, 168);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createDeformableDdakjiTile(primaryColor, trimColor, showFlippedBadge = false, badgeTex = null) {
+  const group = new THREE.Group();
+
+  const slabH = TILE_H * 0.72;
+  const baseGeo = new THREE.BoxGeometry(TILE_W, slabH, TILE_D, 4, 1, 4);
+  const posAttr = baseGeo.attributes.position;
+  const restPositions = Float32Array.from(posAttr.array);
+
+  const baseMat = new THREE.MeshStandardMaterial({
+    color: primaryColor,
+    roughness: 0.62,
+    metalness: 0.04
+  });
+  const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+  baseMesh.castShadow = true;
+  baseMesh.receiveShadow = true;
+  group.add(baseMesh);
+
+  // Interlocking origami folded top pinwheel flaps + crease ribs
+  const flapGeo = new THREE.BoxGeometry(TILE_W * 0.48, 0.024, TILE_D * 0.48);
+  const flapMat = new THREE.MeshStandardMaterial({
+    color: trimColor,
+    roughness: 0.56,
+    metalness: 0.05
+  });
+  const flapPositions = [
+    [-0.31, slabH * 0.52, -0.31, 0.03, 0.03],
+    [0.31, slabH * 0.52, -0.31, 0.03, -0.03],
+    [-0.31, slabH * 0.52, 0.31, -0.03, 0.03],
+    [0.31, slabH * 0.52, 0.31, -0.03, -0.03]
+  ];
+  const flaps = [];
+  for (const [fx, fy, fz, rx, rz] of flapPositions) {
+    const f = new THREE.Mesh(flapGeo, flapMat);
+    f.position.set(fx, fy, fz);
+    f.rotation.set(rx, Math.PI / 4, rz);
+    f.castShadow = true;
+    f.receiveShadow = true;
+    group.add(f);
+    flaps.push({ mesh: f, baseY: fy, baseRx: rx, baseRz: rz });
+  }
+
+  // Center X-crease ridge emblem
+  const seamMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
+  const seam1 = new THREE.Mesh(new THREE.BoxGeometry(TILE_W * 0.92, 0.02, 0.09), seamMat);
+  seam1.position.y = slabH * 0.55;
+  seam1.rotation.y = Math.PI / 4;
+  group.add(seam1);
+
+  const seam2 = new THREE.Mesh(new THREE.BoxGeometry(TILE_W * 0.92, 0.02, 0.09), seamMat);
+  seam2.position.y = slabH * 0.55;
+  seam2.rotation.y = -Math.PI / 4;
+  group.add(seam2);
+
+  if (showFlippedBadge && badgeTex) {
+    const badgeMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(TILE_W * 0.74, TILE_D * 0.74),
+      new THREE.MeshStandardMaterial({ map: badgeTex, roughness: 0.42, metalness: 0.1 })
+    );
+    badgeMesh.rotation.x = Math.PI / 2;
+    badgeMesh.position.y = -slabH * 0.505;
+    group.add(badgeMesh);
+  }
+
+  return {
+    group,
+    baseGeo,
+    posAttr,
+    restPositions,
+    flaps,
+    wasBent: false
+  };
+}
+
+function applyPaperBend(rig, bend, axisX, axisZ, flapFlutter) {
+  const activeBend = Math.abs(bend) > 0.002;
+  if (activeBend || rig.wasBent) {
+    const arr = rig.posAttr.array;
+    const rest = rig.restPositions;
+    const applied = activeBend ? bend : 0;
+    for (let i = 0; i < arr.length; i += 3) {
+      const rx = rest[i];
+      const ry = rest[i + 1];
+      const rz = rest[i + 2];
+      const proj = rx * axisX + rz * axisZ;
+      arr[i + 1] = ry + applied * (proj * proj * 0.85 - 0.14);
+    }
+    rig.posAttr.needsUpdate = true;
+    rig.baseGeo.computeVertexNormals();
+    rig.wasBent = activeBend;
+  }
+
+  const flutterAmt = Math.min(0.32, (flapFlutter || 0) * 0.24 + Math.abs(bend) * 0.35);
+  for (let i = 0; i < rig.flaps.length; i += 1) {
+    const fl = rig.flaps[i];
+    const dir = i % 2 === 0 ? 1 : -1;
+    fl.mesh.position.y = fl.baseY + Math.max(0, bend) * 0.06 + flutterAmt * 0.04;
+    fl.mesh.rotation.x = fl.baseRx + dir * flutterAmt * 0.5;
+    fl.mesh.rotation.z = fl.baseRz - dir * flutterAmt * 0.5;
+  }
+}
+
+function syncBodyTransform(group, body) {
+  group.position.set(body.pos.x, body.pos.y, body.pos.z);
+  group.quaternion.set(body.quat.x, body.quat.y, body.quat.z, body.quat.w);
+}
+
+function updateContactShadow(mesh, body) {
+  if (!body.active) {
+    mesh.visible = false;
+    return;
+  }
+  mesh.visible = true;
+  mesh.position.set(body.pos.x, 0.003, body.pos.z);
+  const h = Math.max(0, body.pos.y - HALF_H);
+  const flatness = 0.55 + 0.45 * Math.abs(getBodyUpY(body));
+  const scale = (0.95 + Math.min(1.6, h * 0.28)) * (0.72 + 0.28 * flatness);
+  mesh.scale.set(scale, scale, 1);
+  mesh.material.opacity = Math.max(0.08, 0.62 * Math.exp(-h * 0.72) * flatness);
+}
 
 export function initDdakji3D(app) {
   const container = document.getElementById('ddakji-3d-container');
   const oppSelect = document.getElementById('ddakji-opponent-select');
   const resetBtn = document.getElementById('ddakji-reset-btn');
-  const strikeBtn = document.getElementById('ddakji-strike-btn');
-  const powerBar = document.getElementById('ddakji-power-bar');
   const scoreEl = document.getElementById('ddakji-player-score');
   const hpEl = document.getElementById('ddakji-enemy-hp');
+  const aimBadgeEl = document.getElementById('ddakji-aim-badge');
+  const powerBarEl = document.getElementById('ddakji-power-bar');
+  const strikeBtn = document.getElementById('ddakji-strike-btn');
+  const forceSlider = document.getElementById('ddakji-force-slider');
+  const forceValEl = document.getElementById('ddakji-force-val');
+  const angleSlider = document.getElementById('ddakji-angle-slider');
+  const angleValEl = document.getElementById('ddakji-angle-val');
   const statusEl = document.getElementById('ddakji-status-text');
 
-  let paused = false;
-  let rafId = null;
-  let wins = 0;
-  let enemyToughness = 100;
-  let attemptsLeft = MAX_ATTEMPTS;
-  let roundSeq = 1;
-  let currentRoundId = `${Date.now().toString(36)}_1`;
-  let roundResetTimer = null;
+  if (!container) return { onPause() {}, onResume() {} };
 
-  function updateEnemyHpHud() {
-    if (hpEl) {
-      hpEl.textContent = `${enemyToughness}% ・ 剩 ${attemptsLeft} 拍`;
-    }
-  }
+  const world = createDdakjiWorld();
 
-  // ==================== Three.js Scene ====================
+  // Three.js Scene
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 100);
-  camera.position.set(0, 4.4, 5.2);
+  scene.background = new THREE.Color(0x131b2e);
+  scene.fog = new THREE.Fog(0x131b2e, 10, 24);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 40);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const isMobileScreen = (window.innerWidth || 1024) < 768 || (window.devicePixelRatio || 1) > 2;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  container.replaceChildren();
   container.appendChild(renderer.domElement);
 
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, 0.1, 0);
   controls.enableDamping = true;
   controls.enablePan = false;
-  controls.minDistance = 3.6;
-  controls.maxDistance = 7.8;
-  controls.maxPolarAngle = 1.38;
+  controls.minPolarAngle = 0.25;
+  controls.maxPolarAngle = Math.PI * 0.44;
+  controls.target.set(0, 0.25, 0);
 
+  // Studio Lighting with tightened shadow frustum matching floor bounds
   scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e1b18, 0.95));
   const dirLight = new THREE.DirectionalLight(0xfffbeb, 2.2);
   dirLight.position.set(3.5, 7, 4);
   dirLight.castShadow = true;
-  dirLight.shadow.mapSize.set(1024, 1024);
+  const shadowRes = isMobileScreen ? 512 : 1024;
+  dirLight.shadow.mapSize.set(shadowRes, shadowRes);
+  dirLight.shadow.camera.left = -4.5;
+  dirLight.shadow.camera.right = 4.5;
+  dirLight.shadow.camera.top = 4.5;
+  dirLight.shadow.camera.bottom = -4.5;
+  dirLight.shadow.camera.near = 1;
+  dirLight.shadow.camera.far = 16;
+  dirLight.shadow.bias = -0.0005;
+  dirLight.shadow.normalBias = 0.02;
   scene.add(dirLight);
 
-  // Wooden Studio Gymnasium Floor
-  function createWoodFloorTexture() {
-    const c = document.createElement('canvas');
-    c.width = 512;
-    c.height = 512;
-    const cx = c.getContext('2d');
-    cx.fillStyle = '#8b5a2b';
-    cx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 8; i++) {
-      cx.fillStyle = i % 2 === 0 ? '#7c4d23' : '#966232';
-      cx.fillRect(0, i * 64, 512, 62);
-      cx.fillStyle = '#4a2c11';
-      cx.fillRect(0, i * 64 + 62, 512, 2);
-    }
-    const tex = new THREE.CanvasTexture(c);
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(3, 3);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
-  }
+  const rimLight = new THREE.PointLight(0x60a5fa, 1.0, 14);
+  rimLight.position.set(-4, 3, -3);
+  scene.add(rimLight);
 
+  // Hardwood Gym Arena Stage — cylinder top surface sits strictly at y = 0.000
   const floorMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(4.2, 4.35, 0.25, 48),
-    new THREE.MeshStandardMaterial({ map: createWoodFloorTexture(), roughness: 0.55 })
+    new THREE.CylinderGeometry(4.2, 4.35, 0.24, 48),
+    new THREE.MeshStandardMaterial({ map: createWoodFloorTexture(), roughness: 0.56 })
   );
-  floorMesh.position.y = -0.13;
+  floorMesh.position.y = -0.12;
   floorMesh.receiveShadow = true;
   scene.add(floorMesh);
 
-  // Build Authentic 3D Folded Paper Ddakji Tile (4 interlocking folded triangles + emblem!)
-  function createDdakjiTile(mainColor, accentColor, undersideColor) {
-    const group = new THREE.Group();
+  // Subtle play-zone boundary ring
+  const playBoundary = new THREE.Mesh(
+    new THREE.RingGeometry(1.75, 1.80, 48),
+    new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide, transparent: true, opacity: 0.28 })
+  );
+  playBoundary.rotation.x = -Math.PI / 2;
+  playBoundary.position.y = 0.004;
+  scene.add(playBoundary);
 
-    const base = new THREE.Mesh(
-      new RoundedBoxGeometry(1.42, 0.11, 1.42, 2, 0.025),
-      new THREE.MeshStandardMaterial({ color: mainColor, roughness: 0.48 })
+  // Deformable Opponent (Red) & Player Striker (Blue) 3D Folded Ddakji Tiles
+  const badgeTex = createUndersideBadgeTexture();
+  const enemyRig = createDeformableDdakjiTile(0xdc2626, 0x991b1b, true, badgeTex);
+  const attackerRig = createDeformableDdakjiTile(0x2563eb, 0x1d4ed8, false, null);
+  attackerRig.group.visible = false;
+  scene.add(enemyRig.group);
+  scene.add(attackerRig.group);
+
+  // Soft Ground Contact Shadow Discs
+  const shadowTex = createContactShadowTexture();
+  const enemyShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(TILE_W * 1.35, TILE_D * 1.35),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.58, depthWrite: false })
+  );
+  enemyShadow.rotation.x = -Math.PI / 2;
+  scene.add(enemyShadow);
+
+  const attackerShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(TILE_W * 1.35, TILE_D * 1.35),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.0, depthWrite: false })
+  );
+  attackerShadow.rotation.x = -Math.PI / 2;
+  attackerShadow.visible = false;
+  scene.add(attackerShadow);
+
+  // Interactive Aiming Reticle + Attack-Bevel Tilt Indicator
+  const aimGroup = new THREE.Group();
+  const aimRingMat = new THREE.MeshBasicMaterial({
+    color: 0x22c55e,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.85
+  });
+  const aimRingMesh = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.54, 32), aimRingMat);
+  aimRingMesh.rotation.x = -Math.PI / 2;
+  aimGroup.add(aimRingMesh);
+
+  const bevelPreviewMat = new THREE.MeshBasicMaterial({
+    color: 0xfacc15,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.55
+  });
+  const bevelPreview = new THREE.Mesh(new THREE.BoxGeometry(TILE_W * 0.94, 0.02, TILE_D * 0.94), bevelPreviewMat);
+  bevelPreview.position.y = 0.06;
+  aimGroup.add(bevelPreview);
+
+  aimGroup.position.set(0.68, 0.012, 0.06);
+  scene.add(aimGroup);
+
+  // Air-Wedge Shockwave Ring + Pre-Allocated 12-Sphere Dust Puff Pool
+  const shockMat = new THREE.MeshBasicMaterial({
+    color: 0xfef08a,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0
+  });
+  const shockwave = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.36, 32), shockMat);
+  shockwave.rotation.x = -Math.PI / 2;
+  shockwave.position.y = 0.015;
+  shockwave.visible = false;
+  scene.add(shockwave);
+
+  const dustGeo = new THREE.SphereGeometry(0.085, 8, 6);
+  const dustPool = [];
+  for (let i = 0; i < 12; i += 1) {
+    const mat = new THREE.MeshBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0 });
+    const mesh = new THREE.Mesh(dustGeo, mat);
+    mesh.visible = false;
+    scene.add(mesh);
+    dustPool.push({ mesh, mat, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.45 });
+  }
+  let dustCursor = 0;
+
+  function spawnDustBurst(x, z, intensity = 0.8) {
+    const count = intensity > 0.7 ? 8 : 4;
+    for (let i = 0; i < count; i += 1) {
+      const p = dustPool[dustCursor];
+      dustCursor = (dustCursor + 1) % dustPool.length;
+      const a = (i / count) * Math.PI * 2 + Math.random() * 0.45;
+      const spd = (1.6 + Math.random() * 2.4) * Math.max(0.5, intensity);
+      p.mesh.position.set(x + Math.cos(a) * 0.22, 0.06, z + Math.sin(a) * 0.22);
+      p.mesh.scale.setScalar(0.65 + intensity * 0.5);
+      p.vx = Math.cos(a) * spd;
+      p.vy = 0.8 + Math.random() * 1.4 * intensity;
+      p.vz = Math.sin(a) * spd;
+      p.life = 0.34 + Math.random() * 0.16;
+      p.maxLife = p.life;
+      p.mat.opacity = 0.65;
+      p.mesh.visible = true;
+    }
+  }
+
+  // Viewport Framing & HiDPI ResizeSync
+  const resizeSub = observeViewport3D(container, renderer, camera, (_w, _h, aspect) => {
+    fitOrbitCamera(
+      camera,
+      controls,
+      aspect,
+      { centerY: 0.25, worldWidth: 4.5, worldHeight: 3.4, defaultPhi: 1.12, defaultTheta: 0.22 },
+      false
     );
-    base.castShadow = true;
-    base.receiveShadow = true;
-    group.add(base);
-
-    // Underside contrasting folded star badge (clearly visible when flipped 180°!)
-    const under = new THREE.Mesh(
-      new THREE.BoxGeometry(1.18, 0.02, 1.18),
-      new THREE.MeshStandardMaterial({ color: undersideColor, roughness: 0.4 })
-    );
-    under.position.y = -0.052;
-    group.add(under);
-
-    // 4 Interlocking Folded Paper Flaps on Top Face
-    const flapMatA = new THREE.MeshStandardMaterial({ color: mainColor, roughness: 0.42 });
-    const flapMatB = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.42 });
-
-    for (let i = 0; i < 4; i++) {
-      const flap = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.035, 0.66), i % 2 === 0 ? flapMatA : flapMatB);
-      const a = (i * Math.PI) / 2;
-      flap.position.set(Math.cos(a) * 0.31 - Math.sin(a) * 0.31, 0.062 + i * 0.004, Math.sin(a) * 0.31 + Math.cos(a) * 0.31);
-      flap.rotation.z = 0.03;
-      flap.castShadow = true;
-      group.add(flap);
-    }
-
-    return group;
-  }
-
-  // Target Red Ddakji on Floor
-  const enemyPivot = new THREE.Group();
-  scene.add(enemyPivot);
-  const enemyTile = createDdakjiTile(0xef3b42, 0xc81e2b, 0xfcc419);
-  enemyTile.position.y = 0.065;
-  enemyPivot.add(enemyTile);
-
-  // Player Blue Striker Ddakji
-  const playerTile = createDdakjiTile(0x1e78f0, 0x1557b8, 0xffffff);
-  playerTile.visible = false;
-  scene.add(playerTile);
-
-  // Draggable 3D Golden Aim Reticle on Floor
-  const reticleGroup = new THREE.Group();
-  reticleGroup.position.set(0.58, 0.02, 0.15); // Default near sweet-spot edge!
-  scene.add(reticleGroup);
-
-  const reticleRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.42, 0.52, 36),
-    new THREE.MeshBasicMaterial({ color: 0xfcc419, side: THREE.DoubleSide })
-  );
-  reticleRing.rotation.x = -Math.PI / 2;
-  const reticleCross = new THREE.Mesh(
-    new THREE.RingGeometry(0.06, 0.12, 20),
-    new THREE.MeshBasicMaterial({ color: 0x20c078, side: THREE.DoubleSide })
-  );
-  reticleCross.rotation.x = -Math.PI / 2;
-  reticleGroup.add(reticleRing, reticleCross);
-
-  // Wind Shockwave Ring
-  const shockRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.3, 0.55, 40),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide })
-  );
-  shockRing.rotation.x = -Math.PI / 2;
-  shockRing.position.y = 0.04;
-  scene.add(shockRing);
-
-  // ==================== Drag Reticle on 3D Floor ====================
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
-  let draggingReticle = false;
-
-  function getFloorPoint(e) {
-    const rect = renderer.domElement.getBoundingClientRect();
-    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-    raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObject(floorMesh, false);
-    return hits.length ? hits[0].point : null;
-  }
-
-  renderer.domElement.addEventListener('pointerdown', (e) => {
-    if (strikeAnim) return;
-    const pt = getFloorPoint(e);
-    if (pt && pt.distanceTo(reticleGroup.position) < 1.15) {
-      draggingReticle = true;
-      controls.enabled = false;
-      moveReticleTo(pt);
-    }
   });
 
-  renderer.domElement.addEventListener('pointermove', (e) => {
-    if (!draggingReticle) return;
-    const pt = getFloorPoint(e);
-    if (pt) moveReticleTo(pt);
-  });
+  // Game State
+  let currentOppKey = oppSelect?.value || 'jaesuk';
+  let wins = 0;
+  let attemptsLeft = MAX_ATTEMPTS;
+  let roundFinished = false;
+  let roundId = 1;
+  let throwPower = (Number(forceSlider?.value) || 85) / 100;
+  let throwAngleDeg = Number(angleSlider?.value) || 12;
 
-  window.addEventListener('pointerup', () => {
-    if (draggingReticle) {
-      draggingReticle = false;
-      controls.enabled = true;
-    }
-  });
-
-  function moveReticleTo(pt) {
-    const maxR = 1.65;
-    const clampedX = Math.max(-maxR, Math.min(maxR, pt.x));
-    const clampedZ = Math.max(-maxR, Math.min(maxR, pt.z));
-    reticleGroup.position.set(clampedX, 0.02, clampedZ);
-
-    // Highlight green when positioned near the aerodynamic edge sweet spot (0.48 ~ 0.92 distance from tile center)!
-    const dist = Math.hypot(clampedX, clampedZ);
-    const isSweetEdge = dist >= 0.45 && dist <= 0.96;
-    reticleRing.material.color.setHex(isSweetEdge ? 0x20c078 : 0xfcc419);
-  }
-
-  // ==================== Power Charging & 3D Slam Physics ====================
-  let charging = false;
-  let chargeVal = 0; // 0..100
+  let isCharging = false;
+  let chargePct = 0;
   let chargeDir = 1;
-  let strikeAnim = null;
+  let lastChargeSoundMs = 0;
+  let shockLife = 0;
+  let shakeIntensity = 0;
+  const aimPos = { x: 0.68, z: 0.06 };
 
-  function beginCharge() {
-    if (charging || strikeAnim) return;
-    charging = true;
-    chargeVal = 0;
-    chargeDir = 1;
+  function updateAimVisuals() {
+    aimGroup.position.set(aimPos.x, 0.012, aimPos.z);
+
+    // Visually orient bevel preview frame along approach direction & attack angle
+    const dx = aimPos.x - world.enemy.pos.x;
+    const dz = aimPos.z - world.enemy.pos.z;
+    const len = Math.hypot(dx, dz) || 1;
+    const yaw = Math.atan2(-(dz / len), dx / len);
+    bevelPreview.rotation.set(0, yaw, (throwAngleDeg * Math.PI) / 180);
+
+    const cls = classifyAimZone(aimPos.x, aimPos.z, world.enemy.pos);
+    aimRingMat.color.setHex(cls.colorHex);
+    bevelPreviewMat.color.setHex(cls.colorHex);
+    if (aimBadgeEl) {
+      aimBadgeEl.textContent = `🎯 ${cls.label}`;
+    }
   }
 
-  function releaseStrike() {
-    if (!charging || strikeAnim) return;
-    charging = false;
-
-    const powerPct = chargeVal / 100;
-    const sweetBonus = chargeVal >= 74 && chargeVal <= 90 ? 1.28 : 1.0;
-
-    sound.playDdakjiWhoosh(powerPct);
-
-    // Launch 3D Player Blue Ddakji from high above down onto reticle!
-    playerTile.visible = true;
-    playerTile.position.set(reticleGroup.position.x, 3.6, reticleGroup.position.z);
-    playerTile.rotation.set(0.35, 0.2, -0.25);
-
-    strikeAnim = {
-      phase: 'DROP',
-      startTs: performance.now(),
-      powerPct,
-      sweetBonus,
-      flipAngle: 0,
-      targetFlip: 0,
-      willFlipOver: false,
-      tiltAxis: new THREE.Vector3(0, 0, 1),
-      shockT: 0
-    };
+  function updateHud() {
+    const profile = OPPONENT_PROFILES[currentOppKey] || OPPONENT_PROFILES.jaesuk;
+    if (scoreEl) scoreEl.textContent = String(wins);
+    if (hpEl) hpEl.textContent = `${world.getToughnessPct()}%`;
+    if (forceValEl) forceValEl.textContent = `${Math.round(throwPower * 100)}%`;
+    if (angleValEl) angleValEl.textContent = `${throwAngleDeg > 0 ? '+' : ''}${throwAngleDeg}°`;
+    if (strikeBtn) {
+      if (world.isThrowActive()) {
+        strikeBtn.disabled = true;
+      } else {
+        strikeBtn.disabled = false;
+        strikeBtn.innerHTML = roundFinished
+          ? '🔄 再開一局・蓄力拍落去！ <span class="kbd-hint">Space</span>'
+          : `💥 按住蓄力（餘 ${attemptsLeft} 擊） <span class="kbd-hint">Space</span>`;
+      }
+    }
+    if (statusEl && !world.isThrowActive() && attemptsLeft === MAX_ATTEMPTS && !roundFinished) {
+      statusEl.textContent = `對決【${profile.name}｜${profile.weightLabel}】！拖動瞄準環去邊緣破風位，較好力度同切角再按住蓄力拍落去！`;
+    }
   }
 
-  function resolveImpact(anim) {
-    const opp = OPPONENTS[oppSelect.value] || OPPONENTS.jaesuk;
-    const rx = reticleGroup.position.x;
-    const rz = reticleGroup.position.z;
-    const dist = Math.hypot(rx, rz);
+  function startNewRound(silent = false) {
+    currentOppKey = oppSelect?.value || 'jaesuk';
+    world.resetRound(currentOppKey);
+    attemptsLeft = MAX_ATTEMPTS;
+    roundFinished = false;
+    roundId += 1;
+    isCharging = false;
+    chargePct = 0;
+    if (powerBarEl) powerBarEl.style.width = '0%';
 
-    const isSweetEdge = dist >= 0.45 && dist <= 0.98;
-    sound.playDdakjiSmack(anim.powerPct, isSweetEdge);
+    aimPos.x = 0.68;
+    aimPos.z = 0.06;
+    attackerRig.group.visible = false;
+    applyPaperBend(enemyRig, 0, 1, 0, 0);
+    applyPaperBend(attackerRig, 0, 1, 0, 0);
+    syncBodyTransform(enemyRig.group, world.enemy);
+    updateAimVisuals();
+    updateHud();
 
-    shockRing.position.set(rx, 0.04, rz);
-    shockRing.scale.setScalar(0.5);
-    shockRing.material.opacity = 0.9;
-    anim.shockT = 1.0;
+    if (!silent && statusEl) {
+      const profile = world.getProfile();
+      statusEl.textContent = `已重新擺好【${profile.name} (${profile.weightLabel})】畫片！你有 ${MAX_ATTEMPTS} 次物理機會。`;
+    }
+  }
 
-    // Missed completely?
-    if (dist > 1.28) {
-      attemptsLeft = Math.max(0, attemptsLeft - 1);
-      updateEnemyHpHud();
-      anim.phase = 'SETTLE';
-      anim.targetFlip = 0.08;
-      if (statusEl) statusEl.textContent = `💨 拍落空地度！將瞄準環拖近紅色畫片嘅邊緣再拍（仲有 ${attemptsLeft} 拍）！`;
+  function handlePhysicsEvent(ev) {
+    if (ev.type === 'tile_hit') {
+      sound.playDdakjiTileHit(ev.speed, ev.edgeRatio);
+      spawnDustBurst(ev.point.x, ev.point.z, Math.min(1, ev.speed / 16));
       return;
     }
 
-    // Edge sweet-spot aerodynamic multiplier: best at dist ~ 0.68! Dead center (dist < 0.25) traps air poorly.
-    let edgeFactor = 0.45;
-    if (dist >= 0.45 && dist <= 0.98) {
-      edgeFactor = 1.18 - Math.abs(dist - 0.68) * 0.7;
-    } else if (dist < 0.45) {
-      edgeFactor = 0.48 + dist * 0.6;
-    } else {
-      edgeFactor = 0.72;
+    if (ev.type === 'air_slap') {
+      sound.playDdakjiSmack(ev.power, ev.isSweetEdge, ev.flatness);
+      shockwave.position.set(ev.point.x, 0.015, ev.point.z);
+      shockwave.scale.setScalar(0.35);
+      shockwave.visible = true;
+      shockMat.opacity = 0.85;
+      shockLife = 0.38;
+      shakeIntensity = 0.08 + ev.power * 0.14;
+      spawnDustBurst(ev.point.x, ev.point.z, Math.max(0.55, ev.power));
+      return;
     }
 
-    // Chip enemy toughness on every solid hit
-    const chip = Math.round(anim.powerPct * edgeFactor * anim.sweetBonus * 42);
-    enemyToughness = Math.max(15, enemyToughness - chip);
-    attemptsLeft = Math.max(0, attemptsLeft - 1);
-    updateEnemyHpHud();
+    if (ev.type === 'floor_bounce') {
+      sound.playDdakjiBounce(ev.speed);
+      return;
+    }
 
-    const fatigueBonus = (100 - enemyToughness) * 0.0055;
-    const totalTorque = (anim.powerPct * edgeFactor * anim.sweetBonus + fatigueBonus) / opp.mass;
+    if (ev.type === 'floor_slide') {
+      sound.playDdakjiSlide(ev.speed);
+      return;
+    }
 
-    // Axis perpendicular to impact vector so tile flips away realistically!
-    const angle = Math.atan2(rz, rx);
-    anim.tiltAxis.set(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+    if (ev.type === 'settled') {
+      const profile = world.getProfile();
+      const rewards = app?.getGameRewards?.('ddakji') || {};
 
-    if (totalTorque >= 0.92) {
-      anim.willFlipOver = true;
-      anim.targetFlip = Math.PI; // Full 180° flip!
-      anim.phase = 'FLIP';
-      sound.playDdakjiFlip(true);
-    } else {
-      anim.willFlipOver = false;
-      anim.targetFlip = Math.min(Math.PI * 0.72, totalTorque * Math.PI * 0.8);
-      anim.phase = 'TEETER';
-      sound.playDdakjiFlip(false);
+      if (ev.flipped) {
+        wins += 1;
+        roundFinished = true;
+        sound.playDdakjiFlip(true);
+        sound.playDdakjiVictory();
+
+        const tier =
+          currentOppKey === 'jongkook' ? 'specialWin' : currentOppKey === 'jaesuk' ? 'difficultWin' : 'normalWin';
+        const res = app?.recordGameOutcome?.({
+          matchKey: `ddakji:${roundId}`,
+          gameId: 'ddakji',
+          outcome: 'win',
+          tier,
+          detail: `成功物理拍翻 ${profile.name} (${ev.maxTiltDeg}° 反轉)`
+        });
+        const coinNote = res?.applied ? ` 💰 +${res.delta} R Coin` : '';
+        if (statusEl) {
+          statusEl.textContent = `🎉 完美破風氣流！對手畫片凌空 180° 反面落地！${coinNote}（按 Reset 或拍擊開新局）`;
+        }
+        app?.showVarietyCaption?.(
+          `💥 物理反殺 ${profile.name}！+${rewards[tier] ?? 50} 金幣！`,
+          'win'
+        );
+      } else {
+        attemptsLeft -= 1;
+        sound.playDdakjiFlip(false);
+
+        if (attemptsLeft <= 0) {
+          roundFinished = true;
+          const lossTier = currentOppKey === 'jongkook' ? 'difficultLoss' : 'normalLoss';
+          const res = app?.recordGameOutcome?.({
+            matchKey: `ddakji:${roundId}`,
+            gameId: 'ddakji',
+            outcome: 'loss',
+            tier: lossTier,
+            detail: `${profile.name} 反轉失敗 (最大翻起 ${ev.maxTiltDeg}°)`
+          });
+          const coinNote = res?.applied ? ` (${res.delta} R Coin)` : '';
+          if (statusEl) {
+            statusEl.textContent = `😅 3 擊未能完全翻面（最高掀起 ${ev.maxTiltDeg}°）${coinNote}！試下校準邊緣位 + 前傾切角(+12°) + 強力度！`;
+          }
+          app?.showVarietyCaption?.(`🟥 ${profile.name} 塊畫片穩如泰山！`, 'danger');
+        } else {
+          world.clampEnemyToPlayZone();
+          aimPos.x = world.enemy.pos.x + 0.68;
+          aimPos.z = world.enemy.pos.z + 0.06;
+          updateAimVisuals();
+
+          let hint = '再加大力度同貼實邊緣黃金位！';
+          if (ev.maxTiltDeg < 12) hint = '打太正中 / 太遠或角度負太深，移去邊緣位同校前傾角！';
+          else if (ev.maxTiltDeg >= 60) hint = '差半吋就翻過去！摺痕已經軟化，趁勢再拍邊緣！';
+
+          if (statusEl) {
+            statusEl.textContent = `😮 最高掀起 ${ev.maxTiltDeg}° 跌返落嚟！剩餘 ${attemptsLeft} 擊 — ${hint}`;
+          }
+        }
+      }
+      updateHud();
     }
   }
 
-  function resetRound(fullReset = false) {
-    if (roundResetTimer) {
-      clearTimeout(roundResetTimer);
-      roundResetTimer = null;
-    }
-    strikeAnim = null;
-    roundSeq += 1;
-    currentRoundId = `${Date.now().toString(36)}_${roundSeq}`;
-    enemyPivot.position.set(0, 0, 0);
-    enemyPivot.rotation.set(0, 0, 0);
-    playerTile.visible = false;
-    enemyToughness = 100;
-    attemptsLeft = MAX_ATTEMPTS;
-    updateEnemyHpHud();
-    if (fullReset && statusEl) {
-      statusEl.textContent = '新畫片擺好啦！拖曳金色瞄準圈去畫片邊位，蓄力一擊拍翻佢（每局限 3 拍）！';
-    }
-  }
-  updateEnemyHpHud();
+  // Pointer Dragging for Floor Aim Reticle
+  const raycaster = new THREE.Raycaster();
+  const pointerNdc = new THREE.Vector2();
+  const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const hitVec = new THREE.Vector3();
+  let draggingAim = false;
 
-  strikeBtn.addEventListener('pointerdown', (e) => {
+  function projectToFloor(clientX, clientY) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return false;
+    pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNdc, camera);
+    return raycaster.ray.intersectPlane(floorPlane, hitVec) !== null;
+  }
+
+  function applyAimFromHit() {
+    const rx = hitVec.x - world.enemy.pos.x;
+    const rz = hitVec.z - world.enemy.pos.z;
+    const d = Math.hypot(rx, rz);
+    const maxR = 1.68;
+    const scale = d > maxR ? maxR / d : 1;
+    aimPos.x = world.enemy.pos.x + rx * scale;
+    aimPos.z = world.enemy.pos.z + rz * scale;
+    updateAimVisuals();
+  }
+
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    if (world.isThrowActive()) return;
+    if (!projectToFloor(e.clientX, e.clientY)) return;
+    const distToReticle = Math.hypot(hitVec.x - aimPos.x, hitVec.z - aimPos.z);
+    if (distToReticle <= 0.95) {
+      draggingAim = true;
+      controls.enabled = false;
+      applyAimFromHit();
+    }
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!draggingAim) return;
+    if (projectToFloor(e.clientX, e.clientY)) {
+      applyAimFromHit();
+    }
+  });
+
+  function stopAimDrag() {
+    if (!draggingAim) return;
+    draggingAim = false;
+    controls.enabled = true;
+  }
+  window.addEventListener('pointerup', stopAimDrag);
+  window.addEventListener('pointercancel', stopAimDrag);
+
+  // Power & Angle Sliders
+  forceSlider?.addEventListener('input', () => {
+    throwPower = Math.max(0.4, Math.min(1.0, (Number(forceSlider.value) || 85) / 100));
+    if (forceValEl) forceValEl.textContent = `${Math.round(throwPower * 100)}%`;
+  });
+
+  angleSlider?.addEventListener('input', () => {
+    throwAngleDeg = Math.max(-20, Math.min(25, Number(angleSlider.value) || 0));
+    if (angleValEl) angleValEl.textContent = `${throwAngleDeg > 0 ? '+' : ''}${throwAngleDeg}°`;
+    updateAimVisuals();
+  });
+
+  // Charge & Throw Controls
+  function beginCharge() {
+    if (world.isThrowActive()) return;
+    sound.unlockAudio();
+    if (roundFinished) {
+      startNewRound(true);
+    }
+    if (isCharging) return;
+    isCharging = true;
+    chargePct = 8;
+    chargeDir = 1;
+    lastChargeSoundMs = 0;
+  }
+
+  function releaseThrow() {
+    if (!isCharging) return;
+    isCharging = false;
+    const finalCharge = Math.round(chargePct);
+    const snapTiming = finalCharge >= 74 && finalCharge <= 90;
+
+    attackerRig.group.visible = true;
+    world.launchThrow({
+      aimX: aimPos.x,
+      aimZ: aimPos.z,
+      throwPower,
+      chargePct: finalCharge,
+      throwAngleDeg
+    });
+    sound.playDdakjiWhoosh(throwPower * (snapTiming ? 1.0 : 0.72));
+
+    if (statusEl) {
+      statusEl.textContent = snapTiming
+        ? `⚡ 黃金破風出手！（力量 ${Math.round(throwPower * 100)}% / 切角 ${throwAngleDeg}° / 時機 ${finalCharge}%）`
+        : `💨 拍落去！（力量 ${Math.round(throwPower * 100)}% / 切角 ${throwAngleDeg}° / 時機 ${finalCharge}%）`;
+    }
+    updateHud();
+  }
+
+  strikeBtn?.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     beginCharge();
   });
-  window.addEventListener('pointerup', () => {
-    if (charging) releaseStrike();
-  });
+  strikeBtn?.addEventListener('pointerup', releaseThrow);
+  strikeBtn?.addEventListener('pointerleave', releaseThrow);
+  strikeBtn?.addEventListener('pointercancel', releaseThrow);
 
   window.addEventListener('keydown', (e) => {
-    if (!app.isActive()) return;
-    if (e.code === 'Space' && !e.repeat) {
-      e.preventDefault();
-      beginCharge();
-    }
+    if (e.code !== 'Space' || !app?.isActive?.()) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+    e.preventDefault();
+    if (!e.repeat) beginCharge();
   });
   window.addEventListener('keyup', (e) => {
-    if (!app.isActive()) return;
-    if (e.code === 'Space' && charging) {
+    if (e.code === 'Space' && isCharging) {
       e.preventDefault();
-      releaseStrike();
+      releaseThrow();
     }
   });
 
-  resetBtn.addEventListener('click', () => resetRound(true));
-  oppSelect.addEventListener('change', () => resetRound(true));
-
-  let hasFramedOnce = false;
-  const vpObserver = observeViewport3D(container, renderer, camera, (_w, _h, aspect) => {
-    fitOrbitCamera(camera, controls, aspect, DDAKJI_BOUNDS, !hasFramedOnce);
-    hasFramedOnce = true;
+  oppSelect?.addEventListener('change', () => {
+    sound.unlockAudio();
+    sound.playTick();
+    startNewRound(false);
+  });
+  resetBtn?.addEventListener('click', () => {
+    sound.unlockAudio();
+    sound.playTick();
+    startNewRound(false);
   });
 
-  // ==================== 60fps Render Loop ====================
+  // Main Animation & Fixed-Substep Physics Loop
+  let lastTs = performance.now();
+  let running = true;
+  let rafId = 0;
+
   function animate(now) {
-    if (paused) return;
-    controls.update();
-
-    if (charging) {
-      chargeVal += chargeDir * 2.4;
-      if (chargeVal >= 100) { chargeVal = 100; chargeDir = -1; }
-      if (chargeVal <= 0) { chargeVal = 0; chargeDir = 1; }
-      if (powerBar) powerBar.style.width = `${chargeVal}%`;
-      sound.playDdakjiCharge(chargeVal / 100);
-    }
-
-    reticleGroup.rotation.y = now * 0.0015;
-
-    if (strikeAnim) {
-      if (strikeAnim.shockT > 0.01) {
-        strikeAnim.shockT *= 0.86;
-        shockRing.scale.setScalar(0.5 + (1 - strikeAnim.shockT) * 3.4);
-        shockRing.material.opacity = strikeAnim.shockT;
-      } else {
-        shockRing.material.opacity = 0;
-      }
-
-      if (strikeAnim.phase === 'DROP') {
-        const t = Math.min(1, (now - strikeAnim.startTs) / 150);
-        const ease = t * t;
-        playerTile.position.y = 3.6 - 3.46 * ease;
-        playerTile.rotation.x = 0.35 * (1 - ease);
-        playerTile.rotation.z = -0.25 * (1 - ease);
-        if (t >= 1) {
-          strikeAnim.startTs = now;
-          resolveImpact(strikeAnim);
-        }
-      } else if (strikeAnim.phase === 'FLIP') {
-        const t = Math.min(1, (now - strikeAnim.startTs) / 480);
-        const ease = 1 - Math.pow(1 - t, 3);
-        const angle = Math.PI * ease;
-        enemyPivot.setRotationFromAxisAngle(strikeAnim.tiltAxis, angle);
-        enemyPivot.position.y = Math.sin(t * Math.PI) * 1.15;
-
-        // Bounce player tile slightly aside
-        playerTile.position.y = 0.14 + Math.sin(t * Math.PI) * 0.25;
-        playerTile.position.x += 0.015;
-
-        if (t >= 1) {
-          enemyPivot.position.y = 0.13;
-          wins++;
-          if (scoreEl) scoreEl.textContent = String(wins);
-          const opp = OPPONENTS[oppSelect.value] || OPPONENTS.jaesuk;
-          const tier =
-            oppSelect.value === 'jongkook'
-              ? 'specialWin'
-              : oppSelect.value === 'jaesuk'
-                ? 'difficultWin'
-                : 'normalWin';
-          const res = app.recordGameOutcome({
-            matchKey: `ddakji:${currentRoundId}`,
-            gameId: 'ddakji',
-            outcome: 'win',
-            tier,
-            detail: `對戰 ${opp.name}（剩 ${attemptsLeft} 拍翻轉）`
-          });
-          sound.playDdakjiVictory();
-          app.showVarietyCaption(`💥 뒤집기！完美拍翻 ${opp.name} 塊畫片！+${res.appliedDelta} R幣`, 'win');
-          if (statusEl) {
-            statusEl.textContent = `🏆 完美破風翻轉（金色底朝天）！贏取 +${res.appliedDelta} R幣！1.5 秒後自動擺新局...`;
-          }
-          strikeAnim = null;
-          roundResetTimer = setTimeout(() => resetRound(false), 1550);
-        }
-      } else if (strikeAnim.phase === 'TEETER' || strikeAnim.phase === 'SETTLE') {
-        const t = Math.min(1, (now - strikeAnim.startTs) / 520);
-        // Rise up to targetFlip then fall back down to 0!
-        const arch = Math.sin(t * Math.PI);
-        const angle = strikeAnim.targetFlip * arch;
-        enemyPivot.setRotationFromAxisAngle(strikeAnim.tiltAxis, angle);
-        enemyPivot.position.y = arch * 0.45;
-
-        if (t >= 1) {
-          enemyPivot.rotation.set(0, 0, 0);
-          enemyPivot.position.y = 0;
-          const finishedPhase = strikeAnim.phase;
-          const hadSweet = strikeAnim.sweetBonus > 1;
-          strikeAnim = null;
-
-          if (attemptsLeft <= 0) {
-            const opp = OPPONENTS[oppSelect.value] || OPPONENTS.jaesuk;
-            const tier = oppSelect.value === 'jongkook' ? 'difficultLoss' : 'normalLoss';
-            const res = app.recordGameOutcome({
-              matchKey: `ddakji:${currentRoundId}`,
-              gameId: 'ddakji',
-              outcome: 'loss',
-              tier,
-              detail: `挑戰 ${opp.name} 用盡 3 拍未翻`
-            });
-            const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
-            sound.playDdakjiDefeat();
-            app.showVarietyCaption(`💥 3 拍未翻 ${opp.name}！${coinTxt}`, 'danger');
-            if (statusEl) {
-              statusEl.textContent = `💥 3 拍機會用晒都未拍翻對手（${coinTxt}）！1.5 秒後自動擺新局...`;
-            }
-            roundResetTimer = setTimeout(() => resetRound(false), 1550);
-          } else if (finishedPhase === 'TEETER' && statusEl) {
-            const sweetMsg = hadSweet
-              ? `好近呀！畫片已經翹起咗一半，仲有 ${attemptsLeft} 拍機會！`
-              : `翹起咗少少跌返落嚟！試下喺綠色區放手＋瞄邊位（仲有 ${attemptsLeft} 拍）！`;
-            statusEl.textContent = `😮 ${sweetMsg}`;
-          } else if (statusEl) {
-            statusEl.textContent = `💨 拍落空地！拖近紅色畫片邊緣再試（仲有 ${attemptsLeft} 拍）！`;
-          }
-        }
-      }
-    }
-
-    renderer.render(scene, camera);
     rafId = requestAnimationFrame(animate);
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+    lastTs = now;
+
+    if (!running || (app?.isActive && !app.isActive())) return;
+
+    if (isCharging) {
+      chargePct += chargeDir * dt * 165;
+      if (chargePct >= 100) {
+        chargePct = 100;
+        chargeDir = -1;
+      } else if (chargePct <= 0) {
+        chargePct = 0;
+        chargeDir = 1;
+      }
+      if (powerBarEl) powerBarEl.style.width = `${chargePct}%`;
+      if (now - lastChargeSoundMs > 68) {
+        sound.playDdakjiCharge(chargePct);
+        lastChargeSoundMs = now;
+      }
+    }
+
+    world.step(dt, handlePhysicsEvent);
+
+    // Sync 3D deformable meshes, flaps, and contact shadows from physics bodies
+    syncBodyTransform(enemyRig.group, world.enemy);
+    applyPaperBend(
+      enemyRig,
+      world.enemy.bend,
+      world.enemy.bendAxisX,
+      world.enemy.bendAxisZ,
+      world.enemy.flapFlutter
+    );
+    updateContactShadow(enemyShadow, world.enemy);
+
+    attackerRig.group.visible = world.attacker.active;
+    if (world.attacker.active) {
+      syncBodyTransform(attackerRig.group, world.attacker);
+      applyPaperBend(
+        attackerRig,
+        world.attacker.bend,
+        world.attacker.bendAxisX,
+        world.attacker.bendAxisZ,
+        world.attacker.flapFlutter
+      );
+    }
+    updateContactShadow(attackerShadow, world.attacker);
+
+    // Animate Expanding Shockwave & Dust Puffs
+    if (shockLife > 0) {
+      shockLife = Math.max(0, shockLife - dt);
+      const t = 1 - shockLife / 0.38;
+      shockwave.scale.setScalar(0.35 + t * 4.4);
+      shockMat.opacity = Math.max(0, (1 - t) * 0.8);
+      if (shockLife <= 0) shockwave.visible = false;
+    }
+
+    for (let i = 0; i < dustPool.length; i += 1) {
+      const p = dustPool[i];
+      if (!p.mesh.visible) continue;
+      p.life -= dt;
+      if (p.life <= 0) {
+        p.mesh.visible = false;
+        continue;
+      }
+      p.vy -= 4.5 * dt;
+      p.mesh.position.x += p.vx * dt;
+      p.mesh.position.y = Math.max(0.03, p.mesh.position.y + p.vy * dt);
+      p.mesh.position.z += p.vz * dt;
+      p.mesh.scale.addScalar(dt * 1.4);
+      p.mat.opacity = Math.max(0, (p.life / p.maxLife) * 0.55);
+    }
+
+    // Subtle aim pulse while idle
+    aimRingMat.opacity = world.isThrowActive() ? 0.22 : 0.72 + Math.sin(now * 0.006) * 0.16;
+
+    // Brief camera tremor on hard slap impact
+    if (shakeIntensity > 0.003) {
+      controls.target.set(
+        (Math.random() - 0.5) * shakeIntensity,
+        0.25 + (Math.random() - 0.5) * shakeIntensity * 0.6,
+        (Math.random() - 0.5) * shakeIntensity
+      );
+      shakeIntensity *= Math.exp(-16 * dt);
+    } else {
+      controls.target.set(0, 0.25, 0);
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
   }
+
+  startNewRound(true);
+  resizeSub.syncSize();
+  rafId = requestAnimationFrame(animate);
 
   return {
     onPause() {
-      paused = true;
-      if (rafId) cancelAnimationFrame(rafId);
+      running = false;
+      isCharging = false;
+      stopAimDrag();
     },
     onResume() {
-      paused = false;
-      vpObserver.syncSize();
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(animate);
+      running = true;
+      lastTs = performance.now();
+      resizeSub.syncSize();
+    },
+    destroy() {
+      cancelAnimationFrame(rafId);
+      resizeSub.disconnect();
     }
   };
 }

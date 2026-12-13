@@ -1,14 +1,14 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261213e';
-import { store } from './store.js?v=20261213e';
-import { initHubUI } from './hub-ui.js?v=20261213e';
-import { initMouseGame } from './mouse-game.js?v=20261213e';
-import { initPirate3D } from './pirate3d.js?v=20261213e';
-import { initNametagArena } from './nametag-arena.js?v=20261213e';
-import { initDdakji3D } from './ddakji3d.js?v=20261213e';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261213e';
-import { initTugOfWar } from './tugofwar.js?v=20261213e';
+import { sound } from './audio.js?v=20261213f';
+import { store } from './store.js?v=20261213f';
+import { initHubUI } from './hub-ui.js?v=20261213f';
+import { initMouseGame } from './mouse-game.js?v=20261213f';
+import { initPirate3D } from './pirate3d.js?v=20261213f';
+import { initNametagArena } from './nametag-arena.js?v=20261213f';
+import { initDdakji3D } from './ddakji3d.js?v=20261213f';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261213f';
+import { initTugOfWar } from './tugofwar.js?v=20261213f';
 
 const captionLayer = document.getElementById('variety-caption-layer');
 

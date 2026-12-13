@@ -7,7 +7,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
   <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲網頁：正宗韓國《쥐를 잡자》捉老鼠節拍記憶遊戲、Three.js 360° 立體桶大叔、潛行物理撕名牌、3D 拍畫片對決及福不福生熟蛋懲罰台。" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=20261213e" />
+  <link rel="stylesheet" href="./styles.css?v=20261213f" />
   <script type="importmap">
     {
       "imports": {
@@ -274,12 +274,26 @@
         <div class="stage-hud-bar">
           <div class="hud-badge">🟦 你贏：<span id="ddakji-player-score" class="mono-num">0</span> 局</div>
           <div class="hud-badge">🟥 對手翻轉韌度：<span id="ddakji-enemy-hp" class="mono-num">100%</span></div>
+          <div class="hud-badge" id="ddakji-aim-badge">🎯 邊緣破風位</div>
         </div>
         <div id="ddakji-3d-container" class="viewport-3d"></div>
       </div>
 
+      <div class="ddakji-tune-bar">
+        <label class="ddakji-tune-group" for="ddakji-force-slider">
+          <span>💪 投擲力度</span>
+          <input id="ddakji-force-slider" class="ddakji-slider" type="range" min="40" max="100" step="1" value="85" />
+          <span id="ddakji-force-val" class="mono-num ddakji-tune-val">85%</span>
+        </label>
+        <label class="ddakji-tune-group" for="ddakji-angle-slider">
+          <span>📐 拍擊切角</span>
+          <input id="ddakji-angle-slider" class="ddakji-slider" type="range" min="-20" max="25" step="1" value="12" />
+          <span id="ddakji-angle-val" class="mono-num ddakji-tune-val">+12°</span>
+        </label>
+      </div>
+
       <div class="toolbar-group" style="align-items: center;">
-        <div class="power-meter-track" title="綠色虛線區為黃金破風力度">
+        <div class="power-meter-track" title="綠色虛線區為黃金破風時機">
           <div class="power-sweet-zone"></div>
           <div id="ddakji-power-bar" class="power-meter-fill"></div>
         </div>
@@ -289,7 +303,7 @@
       </div>
 
       <div id="ddakji-status-text" class="feed-bar">
-        先喺 3D 畫面拖動金色瞄準圈去紅色畫片邊緣，再按住蓄力掣喺綠色區放手！
+        先喺 3D 畫面拖動瞄準環去紅色畫片邊緣位，校好投擲力度同切角（+12° 前傾最佳），再按住蓄力掣喺綠色區放手！
       </div>
     </section>
 
@@ -550,6 +564,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261213e"></script>
+  <script type="module" src="./js/app.js?v=20261213f"></script>
 </body>
 </html>

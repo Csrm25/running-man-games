@@ -886,22 +886,49 @@ class SoundEngine {
     });
   }
 
-  playDdakjiSmack(power = 0.8, isSweetEdge = false) {
+  playDdakjiSmack(power = 0.8, isSweetEdge = false, flatness = 0.85) {
     const ctx = this.ensure();
     if (!ctx) return;
     const now = ctx.currentTime;
-    // Layered hardwood gym sub-thump + heavy folded paper crack + air shockwave
-    this._playTone(this.sfxGain, { type: 'sine', freq: 155, endFreq: 48, startTime: now, duration: 0.14, gain: 0.26 + power * 0.12 });
-    this._playFilteredNoise(this.sfxGain, {
-      filterType: 'lowpass',
-      freq: 1100 + power * 1800 + (isSweetEdge ? 600 : 0),
-      q: 1.1,
+    const p = Math.max(0.15, Math.min(1.0, Number(power) || 0.8));
+    const flat = Math.max(0.35, Math.min(1.0, Number(flatness) || 0.85));
+
+    // Layered hardwood gym sub-thump + heavy folded paper crack + air-pocket boom scaled by angle flatness
+    this._playTone(this.sfxGain, {
+      type: 'sine',
+      freq: 145 + flat * 25,
+      endFreq: 44,
       startTime: now,
       duration: 0.14,
-      gain: 0.24 + power * 0.22
+      gain: 0.20 + p * 0.18 * flat
+    });
+    this._playFilteredNoise(this.sfxGain, {
+      filterType: 'lowpass',
+      freq: 950 + p * 1750 * flat + (isSweetEdge ? 650 : 0),
+      q: 1.1,
+      startTime: now,
+      duration: 0.13,
+      gain: 0.18 + p * 0.24 * flat
+    });
+    this._playFilteredNoise(this.sfxGain, {
+      filterType: 'bandpass',
+      freq: 1900 + p * 1200 * flat,
+      endFreq: 950,
+      q: 1.8,
+      startTime: now,
+      duration: 0.055,
+      gain: 0.14 + p * 0.16 * flat
     });
     if (isSweetEdge) {
-      this._playFilteredNoise(this.sfxGain, { filterType: 'bandpass', freq: 2400, q: 2.2, startTime: now + 0.01, duration: 0.09, gain: 0.18 });
+      // Crisp 2.5ms delayed layered paper-snap transient on rim air-wedge catch
+      this._playFilteredNoise(this.sfxGain, {
+        filterType: 'bandpass',
+        freq: 2600 + p * 1400,
+        q: 2.3,
+        startTime: now + 0.0025,
+        duration: 0.085,
+        gain: 0.18 * flat
+      });
     }
   }
 
@@ -914,6 +941,72 @@ class SoundEngine {
       // Crisp cardboard settle clack when flipped tile lands upside down
       this._playTone(this.sfxGain, { type: 'triangle', freq: 420, endFreq: 180, startTime: now + 0.36, duration: 0.06, gain: 0.2 });
     }
+  }
+
+  playDdakjiTileHit(speed = 10, edgeRatio = 0.5) {
+    const ctx = this.ensure();
+    if (!ctx || !this._canTrigger('ddakji-tile-hit', 55)) return;
+    const now = ctx.currentTime;
+    const s = Math.max(0.15, Math.min(1.0, (Number(speed) || 8) / 22));
+    const edge = Math.max(0, Math.min(1, Number(edgeRatio) || 0.5));
+    // Double-cardboard collision clap + short wood-coupled body thump
+    this._playFilteredNoise(this.sfxGain, {
+      filterType: 'bandpass',
+      freq: 1400 + edge * 1300 + s * 350,
+      q: 1.9,
+      startTime: now,
+      duration: 0.055,
+      gain: 0.10 + s * 0.18
+    });
+    this._playTone(this.sfxGain, {
+      type: 'triangle',
+      freq: 240 - edge * 45,
+      endFreq: 78,
+      startTime: now,
+      duration: 0.05,
+      gain: 0.09 + s * 0.12
+    });
+  }
+
+  playDdakjiBounce(speed = 4) {
+    const ctx = this.ensure();
+    if (!ctx || !this._canTrigger('ddakji-bounce', 45)) return;
+    const now = ctx.currentTime;
+    const s = Math.max(0.12, Math.min(1.0, (Number(speed) || 4) / 12));
+    // Dry folded-paper corner tap on hardwood floor
+    this._playFilteredNoise(this.sfxGain, {
+      filterType: 'bandpass',
+      freq: 850 + s * 750,
+      q: 2.1,
+      startTime: now,
+      duration: 0.04,
+      gain: 0.05 + s * 0.11
+    });
+    this._playTone(this.sfxGain, {
+      type: 'triangle',
+      freq: 220 + s * 60,
+      endFreq: 90,
+      startTime: now,
+      duration: 0.045,
+      gain: 0.06 + s * 0.10
+    });
+  }
+
+  playDdakjiSlide(speed = 3) {
+    const ctx = this.ensure();
+    if (!ctx || !this._canTrigger('ddakji-slide', 90)) return;
+    const now = ctx.currentTime;
+    const s = Math.max(0.15, Math.min(1.0, (Number(speed) || 3) / 10));
+    // Short matte paper-on-wood friction brush
+    this._playFilteredNoise(this.sfxGain, {
+      filterType: 'bandpass',
+      freq: 950 + s * 1150,
+      endFreq: 700,
+      q: 1.4,
+      startTime: now,
+      duration: 0.075,
+      gain: 0.04 + s * 0.07
+    });
   }
 
   playDdakjiVictory() {

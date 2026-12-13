@@ -1283,4 +1283,59 @@ body {
   box-shadow: 0 0 10px rgba(255, 208, 38, 0.85);
 }
 
+/* ==================== Ddakji Physics Force & Angle Controls ==================== */
+.ddakji-tune-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+}
+
+.ddakji-tune-group {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.ddakji-tune-group > span:first-child {
+  white-space: nowrap;
+}
+
+.ddakji-slider {
+  flex: 1 1 auto;
+  min-width: 90px;
+  height: 28px;
+  accent-color: var(--rm-gold, #facc15);
+  cursor: pointer;
+}
+
+.ddakji-tune-val {
+  min-width: 48px;
+  text-align: right;
+  color: var(--rm-gold, #facc15);
+  font-weight: 800;
+}
+
+@media (max-width: 640px) {
+  .ddakji-tune-bar {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .ddakji-tune-group {
+    flex: 1 1 100%;
+    font-size: 0.85rem;
+  }
+}
+
+
 
