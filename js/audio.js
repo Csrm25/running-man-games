@@ -1211,6 +1211,88 @@ class SoundEngine {
       this._playTone(this.sfxGain, { type: 'sawtooth', freq: f, startTime: now + 0.08 + i * 0.1, duration: 0.28, gain: 0.14 });
     });
   }
+
+  // ==================== 7. WATER GUN CHALLENGE SOUND SUITE ====================
+  playWaterGunShoot() {
+    const ctx = this.ensure();
+    if (!ctx || !this._canTrigger('water-shoot', 65)) return;
+    const now = ctx.currentTime;
+    // Pressurized water jet squirt + pump pop
+    this._playFilteredNoise(this.sfxGain, {
+      filterType: 'bandpass',
+      freq: 2200,
+      endFreq: 950,
+      q: 1.6,
+      startTime: now,
+      duration: 0.11,
+      gain: 0.18
+    });
+    this._playTone(this.sfxGain, {
+      type: 'sine',
+      freq: 460,
+      endFreq: 210,
+      startTime: now,
+      duration: 0.08,
+      gain: 0.12
+    });
+  }
+
+  playWaterSplashHit(isPlayerHit = false) {
+    const ctx = this.ensure();
+    if (!ctx || !this._canTrigger('water-hit', 70)) return;
+    const now = ctx.currentTime;
+    this._playFilteredNoise(this.sfxGain, {
+      filterType: 'lowpass',
+      freq: isPlayerHit ? 1400 : 2100,
+      endFreq: 420,
+      q: 1.1,
+      startTime: now,
+      duration: 0.16,
+      gain: 0.24
+    });
+    this._playTone(this.sfxGain, {
+      type: 'triangle',
+      freq: isPlayerHit ? 190 : 520,
+      endFreq: isPlayerHit ? 95 : 780,
+      startTime: now,
+      duration: 0.09,
+      gain: 0.14
+    });
+  }
+
+  playWaterCountdown(step = 3) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const freq = step === 0 ? 880 : 520;
+    this._playTone(this.sfxGain, {
+      type: 'triangle',
+      freq,
+      endFreq: step === 0 ? 1046.5 : freq,
+      startTime: now,
+      duration: step === 0 ? 0.24 : 0.12,
+      gain: 0.2
+    });
+  }
+
+  playWaterVictory() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this._playTone(this.sfxGain, { type: 'triangle', freq: f, startTime: now + i * 0.07, duration: 0.34, gain: 0.18 });
+    });
+  }
+
+  playWaterDefeat() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this._playFilteredNoise(this.sfxGain, { filterType: 'lowpass', freq: 1200, endFreq: 300, q: 1.0, startTime: now, duration: 0.35, gain: 0.22 });
+    [329.63, 293.66, 246.94, 196.0].forEach((f, i) => {
+      this._playTone(this.sfxGain, { type: 'sawtooth', freq: f, startTime: now + 0.08 + i * 0.1, duration: 0.26, gain: 0.12 });
+    });
+  }
 }
 
 export const sound = new SoundEngine();

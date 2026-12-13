@@ -89,6 +89,9 @@
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="tugofwar" id="tabbtn-tugofwar">
         <span>🪢</span> RM 熱血拔河大戰 <span class="tab-tag">節奏發力</span>
       </button>
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="watergun" id="tabbtn-watergun">
+        <span>🔫</span> RM 水槍大戰 <span class="tab-tag">閃避射擊</span>
+      </button>
     </nav>
 
     <!-- ==================== TAB 1: 正宗 RM 捉老鼠 (쥐를 잡자!) ==================== -->
@@ -425,6 +428,54 @@
 
       <div id="tug-status-text" class="feed-bar">
         揀好對手隊伍後撳「開始拔河」，聽住裁判哨聲對準節奏區猛拉！
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: RM 水槍大戰 (Water Gun Challenge) ==================== -->
+    <section id="tab-watergun" role="tabpanel" aria-labelledby="tabbtn-watergun" class="game-panel" hidden>
+      <div class="panel-topbar">
+        <div class="panel-title-box">
+          <h2>🔫 RM 水槍大戰 (Water Gun Challenge)</h2>
+          <p>
+            Running Man 泳池邊水槍對決！用<b>滑鼠／觸控點擊畫面瞄準射水</b>（或按 <b>Space</b>），配合<b>左右方向鍵 / A D / 下方左右掣</b>閃避對手水彈！
+          </p>
+        </div>
+
+        <div class="toolbar-group">
+          <select id="wg-diff-select" class="studio-select" aria-label="選擇水槍大戰難度">
+            <option value="easy">簡單：池錫辰</option>
+            <option value="normal" selected>普通：劉在錫</option>
+            <option value="hard">困難：金鍾國</option>
+          </select>
+          <button id="wg-start-btn" type="button" class="btn-3d btn-gold" style="padding:8px 14px; font-size:0.84rem;">
+            🔫 開始水槍戰
+          </button>
+        </div>
+      </div>
+
+      <div class="viewport-frame">
+        <div class="stage-hud-bar">
+          <div class="hud-badge">💙 你嘅乾爽度：<span id="wg-player-hp" class="mono-num">100%</span></div>
+          <div class="hud-badge">❤️ 對手乾爽度：<span id="wg-ai-hp" class="mono-num">100%</span></div>
+          <div class="hud-badge">🎯 得分：<span id="wg-score-badge" class="mono-num">0</span></div>
+        </div>
+        <div id="wg-stage-wrap" class="viewport-studio-2d">
+          <canvas id="wg-stage-canvas" width="960" height="440"></canvas>
+        </div>
+      </div>
+
+      <div class="toolbar-group" style="justify-content: space-between; align-items: center;">
+        <div style="display:flex; gap:8px;">
+          <button id="wg-left-btn" type="button" class="btn-3d btn-neutral" style="min-width:64px;">◀ 左移</button>
+          <button id="wg-right-btn" type="button" class="btn-3d btn-neutral" style="min-width:64px;">右移 ▶</button>
+        </div>
+        <button id="wg-shoot-btn" type="button" class="btn-3d btn-blue" style="flex:1; max-width:240px;">
+          💦 射水！ <span class="kbd-hint">Space</span>
+        </button>
+      </div>
+
+      <div id="wg-status-text" class="feed-bar">
+        揀好難度後撳「開始水槍戰」，點擊畫面瞄準對手射水！
       </div>
     </section>
   </div>

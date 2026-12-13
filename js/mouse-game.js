@@ -899,7 +899,7 @@ export function initMouseGame(app) {
   function drawTableCenterMice(tcx, tcy, now) {
     if (targetMice <= 0) {
       ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-      ctx.font = '900 18px "Noto Sans HK", sans-serif';
+      ctx.font = '900 20px "Noto Sans HK", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('RUNNING MAN STUDIO', tcx, tcy + 6);
       return;
@@ -917,7 +917,7 @@ export function initMouseGame(app) {
       ctx.ellipse(tcx, tcy + 8, 52, 12, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#ffd026';
-      ctx.font = '900 15px "Noto Sans HK", sans-serif';
+      ctx.font = '900 17px "Noto Sans HK", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(`目標 ${targetMice} 隻 (盲數中🧠)`, tcx, tcy - 8);
       return;
@@ -966,7 +966,7 @@ export function initMouseGame(app) {
     ctx.roundRect(tcx - 56, tcy + 36, 112, 24, 8);
     ctx.fill();
     ctx.fillStyle = caughtMice >= targetMice ? '#ffd026' : '#e2e8f0';
-    ctx.font = '800 12px "Noto Sans HK", sans-serif';
+    ctx.font = '800 14px "Noto Sans HK", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`已捉 ${caughtMice} / ${targetMice} 隻`, tcx, tcy + 52);
   }
@@ -1023,7 +1023,7 @@ export function initMouseGame(app) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(-16, 4 + bounceY, 32, 13);
     ctx.fillStyle = '#111827';
-    ctx.font = '900 9px "Noto Sans HK", sans-serif';
+    ctx.font = '900 14px "Noto Sans HK", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(p.isPlayer ? 'PLAYER' : p.kor, 0, 14 + bounceY);
 
@@ -1046,10 +1046,10 @@ export function initMouseGame(app) {
     // Eyes / Expression
     ctx.fillStyle = '#1e293b';
     if (activePose === 'bonked' || !p.alive) {
-      ctx.font = '900 11px sans-serif';
+      ctx.font = '900 17px sans-serif';
       ctx.fillText('✖  ✖', 0, headY + 3);
     } else if (activePose === 'manse') {
-      ctx.font = '900 11px sans-serif';
+      ctx.font = '900 17px sans-serif';
       ctx.fillText('^  ^', 0, headY + 3);
     } else {
       ctx.beginPath();
@@ -1108,13 +1108,13 @@ export function initMouseGame(app) {
     ctx.stroke();
 
     ctx.fillStyle = p.alive ? '#ffffff' : '#94a3b8';
-    ctx.font = '800 11px "Noto Sans HK", sans-serif';
+    ctx.font = '800 13px "Noto Sans HK", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`${p.badge} ${p.name}`, 0, 46);
 
     // Speech Bubble above head
     if (now < p.bubbleUntil && p.bubble) {
-      ctx.font = '900 12px "Noto Sans HK", sans-serif';
+      ctx.font = '900 14px "Noto Sans HK", sans-serif';
       const tw = Math.max(76, ctx.measureText(p.bubble).width + 18);
       const by = -68 + bounceY;
       ctx.fillStyle = '#0f172a';
@@ -1155,7 +1155,7 @@ export function initMouseGame(app) {
     ctx.stroke();
 
     ctx.fillStyle = '#ef3b42';
-    ctx.font = '900 13px sans-serif';
+    ctx.font = '900 17px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('뿅! 100t', 0, -16);
     ctx.restore();

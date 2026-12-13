@@ -93,6 +93,121 @@ export function initBokbulbok3D(app) {
     eggsStage.add(cup);
   });
 
+  // Seated Human Challenger behind the table
+  const challenger = new THREE.Group();
+  challenger.position.set(0, 0.22, -1.72);
+  eggsStage.add(challenger);
+
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.58 });
+  const hoodieMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.65 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+
+  const cTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 1.05, 24), hoodieMat);
+  cTorso.position.y = 0.28;
+  cTorso.castShadow = true;
+  challenger.add(cTorso);
+
+  const charTex = new THREE.TextureLoader().load('./assets/rm-character.jpeg');
+  charTex.colorSpace = THREE.SRGBColorSpace;
+  const chestBadge = new THREE.Mesh(
+    new THREE.CircleGeometry(0.32, 24),
+    new THREE.MeshBasicMaterial({ map: charTex })
+  );
+  chestBadge.position.set(0, 0.42, 0.57);
+  challenger.add(chestBadge);
+
+  const cHead = new THREE.Group();
+  cHead.position.set(0, 1.15, 0);
+  challenger.add(cHead);
+
+  const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.46, 24, 24), skinMat);
+  headSphere.castShadow = true;
+  cHead.add(headSphere);
+
+  const hair = new THREE.Mesh(
+    new THREE.SphereGeometry(0.48, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
+    darkMat
+  );
+  hair.position.y = 0.04;
+  cHead.add(hair);
+
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), whiteMat);
+  eyeL.position.set(-0.16, 0.06, 0.41);
+  const eyeR = eyeL.clone();
+  eyeR.position.x = 0.16;
+  cHead.add(eyeL, eyeR);
+
+  const pupilL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), darkMat);
+  pupilL.position.set(-0.16, 0.06, 0.46);
+  const pupilR = pupilL.clone();
+  pupilR.position.x = 0.16;
+  cHead.add(pupilL, pupilR);
+
+  const browL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.035, 0.04), darkMat);
+  browL.position.set(-0.16, 0.18, 0.43);
+  const browR = browL.clone();
+  browR.position.x = 0.16;
+  cHead.add(browL, browR);
+
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.04), darkMat);
+  mouth.position.set(0, -0.16, 0.43);
+  cHead.add(mouth);
+
+  const foreheadYolk = new THREE.Mesh(
+    new THREE.SphereGeometry(0.16, 14, 14),
+    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.15, metalness: 0.08 })
+  );
+  foreheadYolk.scale.set(1.2, 0.9, 0.4);
+  foreheadYolk.position.set(0.04, 0.26, 0.42);
+  foreheadYolk.visible = false;
+  cHead.add(foreheadYolk);
+
+  const armPivot = new THREE.Group();
+  armPivot.position.set(0.62, 0.62, 0.08);
+  challenger.add(armPivot);
+  const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.55, 8, 12), hoodieMat);
+  rightArm.position.set(0, -0.25, 0.22);
+  rightArm.rotation.x = -0.85;
+  armPivot.add(rightArm);
+
+  let challengerMood = 'idle';
+  function setChallengerMood(mood) {
+    challengerMood = mood;
+    if (mood === 'idle') {
+      foreheadYolk.visible = false;
+      eyeL.scale.set(1, 1, 1);
+      eyeR.scale.set(1, 1, 1);
+      browL.rotation.z = 0;
+      browR.rotation.z = 0;
+      mouth.scale.set(1, 1, 1);
+      cHead.rotation.set(0, 0, 0);
+      armPivot.rotation.set(0, 0, 0);
+    } else if (mood === 'suspense') {
+      eyeL.scale.set(1, 0.35, 1);
+      eyeR.scale.set(1, 0.35, 1);
+      browL.rotation.z = -0.25;
+      browR.rotation.z = 0.25;
+      mouth.scale.set(0.7, 1.3, 1);
+    } else if (mood === 'raw') {
+      foreheadYolk.visible = true;
+      eyeL.scale.set(1.35, 1.35, 1);
+      eyeR.scale.set(1.35, 1.35, 1);
+      browL.rotation.z = 0.3;
+      browR.rotation.z = -0.3;
+      mouth.scale.set(1.1, 2.8, 1);
+      cHead.rotation.x = -0.22;
+    } else if (mood === 'safe') {
+      foreheadYolk.visible = false;
+      eyeL.scale.set(1.1, 0.65, 1);
+      eyeR.scale.set(1.1, 0.65, 1);
+      browL.rotation.z = 0.15;
+      browR.rotation.z = -0.15;
+      mouth.scale.set(1.4, 1.1, 1);
+      cHead.rotation.x = 0.1;
+    }
+  }
+
   function setupEggs() {
     traySeq += 1;
     currentTrayId = `${Date.now().toString(36)}_${traySeq}`;
@@ -136,6 +251,7 @@ export function initBokbulbok3D(app) {
       });
     });
 
+    setChallengerMood('idle');
     updateEggHud();
     if (statusEl && subMode === 'eggs') {
       statusEl.textContent = '🥚 6 隻立體雞蛋入面藏住 2 隻生雞蛋！點擊揀一隻敲頭試運氣！';
@@ -154,7 +270,8 @@ export function initBokbulbok3D(app) {
     const e = eggs[idx];
     if (!e || e.cracked || e.anim) return;
     const trayToken = currentTrayId;
-    e.anim = { startTs: performance.now() };
+    e.anim = { startTs: performance.now(), startX: e.group.position.x, startZ: e.group.position.z };
+    setChallengerMood('suspense');
     sound.playEggSuspenseCountdown();
 
     setTimeout(() => {
@@ -180,6 +297,7 @@ export function initBokbulbok3D(app) {
         yolk.scale.set(1.15, 0.65, 1.15);
         yolk.position.y = -0.26;
 
+        setChallengerMood('raw');
         e.group.add(whitePuddle, yolk);
         const tier = crackedInTray === 1 ? 'difficultLoss' : 'normalLoss';
         const res = app.recordGameOutcome({
@@ -199,6 +317,7 @@ export function initBokbulbok3D(app) {
           new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
         );
         boiled.scale.set(1, 1.28, 1);
+        setChallengerMood('safe');
         e.group.add(boiled);
 
         const safeLeft = eggs.filter((x) => !x.cracked && !x.isRaw).length;
@@ -515,8 +634,11 @@ export function initBokbulbok3D(app) {
       eggs.forEach((e) => {
         if (e.anim) {
           const t = Math.min(1, (now - e.anim.startTs) / 210);
-          e.group.position.y = 0.28 + Math.sin(t * Math.PI) * 1.1;
+          e.group.position.x = THREE.MathUtils.lerp(e.anim.startX, 0.08, t);
+          e.group.position.y = 0.28 + Math.sin(t * Math.PI * 0.65) * 1.18;
+          e.group.position.z = THREE.MathUtils.lerp(e.anim.startZ, -1.24, t);
           e.group.rotation.x = t * 0.9;
+          armPivot.rotation.x = -t * 1.35;
         } else if (!e.cracked) {
           e.group.rotation.z = Math.sin(now * 0.003 + e.idx) * 0.04;
         }
