@@ -86,15 +86,21 @@ export function fitFixedCamera(camera, aspect, bounds) {
 export function observeViewport3D(container, renderer, camera, onResizeFrame) {
   function syncSize() {
     if (!container) return;
-    const rect = container.getBoundingClientRect();
-    const w = Math.max(1, Math.round(rect.width));
-    const h = Math.max(1, Math.round(rect.height));
+    const w = Math.max(1, Math.round(container.clientWidth));
+    const h = Math.max(1, Math.round(container.clientHeight));
     if (w <= 2 || h <= 2) return; // Hidden tab; will fire again immediately when shown
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
     // CRITICAL: pass `true` so CSS style width/height matches container CSS pixels on Retina/HiDPI screens!
     renderer.setSize(w, h, true);
+    // Belt & braces for iOS/iPadOS Safari: the canvas must always fill exactly the container box.
+    const cv = renderer.domElement;
+    cv.style.position = 'absolute';
+    cv.style.left = '0';
+    cv.style.top = '0';
+    cv.style.width = '100%';
+    cv.style.height = '100%';
 
     const aspect = w / h;
     camera.aspect = aspect;
@@ -109,6 +115,9 @@ export function observeViewport3D(container, renderer, camera, onResizeFrame) {
   ro.observe(container);
   window.addEventListener('resize', syncSize);
   window.addEventListener('orientationchange', () => setTimeout(syncSize, 60));
+  window.visualViewport?.addEventListener('resize', syncSize);
+  requestAnimationFrame(() => { syncSize(); requestAnimationFrame(syncSize); });
+  setTimeout(syncSize, 300);
 
   return { syncSize, disconnect: () => ro.disconnect() };
 }

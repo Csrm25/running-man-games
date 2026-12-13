@@ -2,7 +2,7 @@
 // Restores classic Korean variety / RM EP.811 rules:
 // "쥐를 잡자~ 쥐를 잡자~ 찍찍찍! 몇 마리?" -> N 마리 -> Clockwise "잡았다 (捉到了)" / "놓쳤다 (走甩了)" (+ EP.811 "풀어줬다" / "빵마리" / "고양이-야옹") -> Simultaneous ALL-PLAYER "만세! (萬歲!)" when the N-th mouse is caught!
 
-import { sound } from './audio.js';
+import { sound } from './audio.js?v=20261213d';
 
 const KOR_NUMS = ['빵 마리!', '한 마리!', '두 마리!', '세 마리!', '네 마리!', '다섯 마리!'];
 
@@ -50,6 +50,9 @@ export function initMouseGame(app) {
   let players = [];
   let roundNum = 1;
   let speedMult = 1.0;
+  let matchSeq = 0;
+  let currentMatchId = '';
+  let eliminatedAis = 0;
 
   let callerIdx = 1;
   let turnIdx = 1;
@@ -221,6 +224,9 @@ export function initMouseGame(app) {
     running = true;
     roundNum = 1;
     speedMult = 1.0;
+    matchSeq += 1;
+    currentMatchId = `${Date.now().toString(36)}_${matchSeq}`;
+    eliminatedAis = 0;
     callerIdx = 1; // Yoo Jae-suk opens Round 1, or player soon after!
     hammerAnim = null;
     updateHud();
@@ -519,8 +525,6 @@ export function initMouseGame(app) {
     sound.speak(type === 'manse' ? '만세!' : '야옹!', 'ko-KR', 1.25, 1.2);
     spawnConfetti(viewW / 2, viewH * 0.48);
 
-    app.addRCoins(15);
-
     // Check if an AI member hilariously messed up on this climax beat!
     const aliveAis = players.filter((p) => p.alive && !p.isPlayer);
     const unluckyAi = aliveAis.find((ai) => Math.random() < ai.blunder * 0.55);
@@ -539,8 +543,8 @@ export function initMouseGame(app) {
     speedMult = Math.min(1.75, 1.0 + (roundNum - 1) * 0.08);
     callerIdx = nextAliveIdx(lastActor);
     updateHud();
-    app.showVarietyCaption(type === 'manse' ? '🙌 全員同步萬歲！節奏加速！' : '🐾 全員喵喵重置！+15 R幣', 'win');
-    setFeed(`🙌 完美同步！+15 R幣！緊接住由 ${players[callerIdx].name} 直接喊下一輪隻數！`);
+    app.showVarietyCaption(type === 'manse' ? '🙌 全員同步萬歲！節奏加速！' : '🐾 全員喵喵重置！', 'win');
+    setFeed(`🙌 完美同步！緊接住由 ${players[callerIdx].name} 直接喊下一輪隻數！`);
 
     phaseTimer = setTimeout(() => beginCallNumber(), 750);
   }
@@ -560,20 +564,31 @@ export function initMouseGame(app) {
 
     if (victimIdx === 0) {
       victim.alive = false;
-      app.showVarietyCaption('🔨 뿅！遊戲黑洞認證！你被氣錘淘汰！', 'danger');
+      const isHard = ruleSelect.value === 'ep811' || blindMemory;
+      const tier = isHard ? 'difficultLoss' : 'normalLoss';
+      const res = app.recordGameOutcome({
+        matchKey: `mouse:${currentMatchId}`,
+        gameId: 'mouse',
+        outcome: 'loss',
+        tier,
+        detail: `淘汰 ${eliminatedAis} 人・第 ${roundNum} 回合`
+      });
+      const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
+      app.showVarietyCaption(`🔨 뿅！遊戲黑洞淘汰！${coinTxt}`, 'danger');
+      setFeed(`🔨 뿅！${reason}（結算：${coinTxt}）`);
       updateHud();
       phaseTimer = setTimeout(() => {
         running = false;
         phase = 'IDLE';
         centerBanner = '💥 你被大型氣錘淘汰咗！';
-        subBanner = reason;
+        subBanner = `${reason}（${coinTxt}）`;
         btnStart.textContent = '🎬 再挑戰一局';
         syncActionButtons();
       }, 1750);
     } else {
       victim.alive = false;
-      app.addRCoins(25);
-      app.showVarietyCaption(`🔨 ${victim.name} 失誤 OUT！+25 R幣`, 'win');
+      eliminatedAis += 1;
+      app.showVarietyCaption(`🔨 ${victim.name} 失誤 OUT！`, 'win');
       updateHud();
 
       const remainingAis = players.filter((p) => p.alive && !p.isPlayer);
@@ -581,12 +596,21 @@ export function initMouseGame(app) {
         phaseTimer = setTimeout(() => {
           running = false;
           phase = 'VICTORY';
-          app.addRCoins(80);
+          const isEp = ruleSelect.value === 'ep811';
+          const tier = isEp && blindMemory ? 'specialWin' : isEp || blindMemory ? 'difficultWin' : 'normalWin';
+          const res = app.recordGameOutcome({
+            matchKey: `mouse:${currentMatchId}`,
+            gameId: 'mouse',
+            outcome: 'win',
+            tier,
+            detail: `生還冠軍・${roundNum} 回合`
+          });
           sound.playManse();
           spawnConfetti(viewW / 2, viewH / 2);
-          app.showVarietyCaption('🏆 捉老鼠最終生還優勝者！+80 R幣', 'win');
+          app.showVarietyCaption(`🏆 捉老鼠最終生還優勝者！+${res.appliedDelta} R幣`, 'win');
           centerBanner = '🏆 恭喜！你淘汰晒全部 RM 成員奪冠！';
-          subBanner = '連金鍾國同宋智孝都敗喺你嘅節奏之下！';
+          subBanner = `連金鍾國同宋智孝都敗喺你嘅節奏之下！（+${res.appliedDelta} R幣・連勝 ${res.streakAfter}）`;
+          setFeed(`🏆 恭喜奪冠！結算贏取 +${res.appliedDelta} R幣！`);
           btnStart.textContent = '🎬 再玩一局';
           syncActionButtons();
         }, 1600);

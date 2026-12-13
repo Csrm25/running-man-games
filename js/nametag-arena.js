@@ -1,6 +1,6 @@
 // Running Man 2.5D SBS Studio Stealth Name-Tag Chase + Physical Drag-to-Peel Velcro Minigame ("이름표 뜯기")
 
-import { sound } from './audio.js';
+import { sound } from './audio.js?v=20261213d';
 
 const PILLARS = [
   { x: 210, y: 120, w: 74, h: 74 },
@@ -42,6 +42,9 @@ export function initNametagArena(app) {
   let paused = false;
   let rafId = null;
   let level = 1;
+  let matchSeq = 0;
+  let currentMatchId = '';
+  let rippedCount = 0;
 
   // Game modes: 'READY' | 'ARENA' | 'PEELING' | 'CAUGHT' | 'CLEAR'
   let state = 'READY';
@@ -115,6 +118,9 @@ export function initNametagArena(app) {
 
   function startArenaMatch(nextLevel = 1) {
     level = nextLevel;
+    matchSeq += 1;
+    currentMatchId = `${Date.now().toString(36)}_${matchSeq}`;
+    rippedCount = 0;
     player.x = 480;
     player.y = 432;
     player.angle = -Math.PI / 2;
@@ -301,8 +307,17 @@ export function initNametagArena(app) {
       if (hDist < player.r + hunter.r - 2) {
         state = 'CAUGHT';
         sound.playToyHammer();
-        app.showVarietyCaption('🐯 金鍾國一秒撕走你塊名牌！OUT！', 'danger');
-        setStatus('💀 被能力者金鍾國捉住撕走名牌！撳右上角「重新部署」再戰！');
+        const tier = level >= 2 ? 'difficultLoss' : 'normalLoss';
+        const res = app.recordGameOutcome({
+          matchKey: `nametag:${currentMatchId}`,
+          gameId: 'nametag',
+          outcome: 'loss',
+          tier,
+          detail: `第 ${level} 關被能力者反撕（已撕 ${rippedCount} 人）`
+        });
+        const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
+        app.showVarietyCaption(`🐯 金鍾國一秒撕走你塊名牌！${coinTxt}`, 'danger');
+        setStatus(`💀 被能力者金鍾國捉住撕走名牌（${coinTxt}）！撳右上角「重新部署」再戰！`);
       }
     }
   }
@@ -339,14 +354,21 @@ export function initNametagArena(app) {
         const remaining = npcs.filter((n) => !n.out).length;
         if (remaining === 0) {
           state = 'CLEAR';
-          app.addRCoins(70);
+          const tier = level >= 3 ? 'specialWin' : level === 2 ? 'difficultWin' : 'normalWin';
+          const res = app.recordGameOutcome({
+            matchKey: `nametag:${currentMatchId}`,
+            gameId: 'nametag',
+            outcome: 'win',
+            tier,
+            detail: `第 ${level} 關全數淘汰`
+          });
           sound.playManse();
-          app.showVarietyCaption(`🏆 第 ${level} 關全數淘汰！撕名牌霸主 +70 R幣`, 'win');
-          setStatus(`🏆 恭喜清空第 ${level} 關所有目標！撳「下一關挑戰」迎戰更快嘅金鍾國！`);
+          app.showVarietyCaption(`🏆 第 ${level} 關全數淘汰！+${res.appliedDelta} R幣`, 'win');
+          setStatus(`🏆 恭喜清空第 ${level} 關所有目標（+${res.appliedDelta} R幣・連勝 ${res.streakAfter}）！撳「下一關挑戰」迎戰更快嘅金鍾國！`);
           startBtn.textContent = `🔥 進入第 ${level + 1} 關`;
         } else {
           state = 'ARENA';
-          setStatus(`💥 ${victim.name} OUT！+35 R幣！仲有 ${remaining} 位成員未淘汰，繼續潛行！`);
+          setStatus(`💥 ${victim.name} OUT！仲有 ${remaining} 位成員未淘汰，繼續潛行！`);
         }
       }
       return;
@@ -770,10 +792,10 @@ export function initNametagArena(app) {
         if (peelState.progress >= 0.98) {
           peelState.complete = true;
           peelState.dragging = false;
-          app.addRCoins(35);
+          rippedCount += 1;
           sound.playManse();
           sound.speak(`${peelState.npc.kor} 아웃!`, 'ko-KR', 1.1, 0.95);
-          app.showVarietyCaption(`🏷️ 쩍—！${peelState.npc.name} 名牌撕落 OUT！+35 R幣`, 'win');
+          app.showVarietyCaption(`🏷️ 쩍—！${peelState.npc.name} 名牌撕落 OUT！`, 'win');
         }
       }
       return;

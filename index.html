@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Running Man 3D 互動遊戲樂園 | 捉老鼠・立體桶大叔・撕名牌・拍畫片</title>
+  <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
   <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲網頁：正宗韓國《쥐를 잡자》捉老鼠節拍記憶遊戲、Three.js 360° 立體桶大叔、潛行物理撕名牌、3D 拍畫片對決及福不福生熟蛋懲罰台。" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261213d" />
   <script type="importmap">
     {
       "imports": {
@@ -30,11 +31,18 @@
       </div>
 
       <div class="header-controls">
-        <div class="rcoin-badge" title="累積贏取嘅 RM R幣">
+        <button id="btn-wallet-hub" type="button" class="rcoin-badge rcoin-btn" title="共用 R 幣錢包（點擊查看收支紀錄）">
           <span class="rcoin-icon">R</span>
           <span>R幣</span>
           <span id="r-coin-count" class="mono-num">0</span>
-        </div>
+        </button>
+        <span id="header-streak-badge" class="streak-pill" data-hot="false" title="當前連勝場數">🔥 連勝 0</span>
+        <button id="btn-daily-login" type="button" class="chip-toggle daily-login-btn" aria-pressed="true">
+          🎁 每日簽到 +20
+        </button>
+        <button id="btn-open-hub" type="button" class="chip-toggle hub-open-btn">
+          🏃 RM 挑戰者・玩家中心
+        </button>
         <button id="btn-voice-toggle" type="button" class="chip-toggle" aria-pressed="true">
           🗣️ 韓語口號：開
         </button>
@@ -324,6 +332,159 @@
     </section>
   </div>
 
-  <script type="module" src="./js/app.js"></script>
+  <!-- ==================== Player Hub Modal (Wallet, Profile, Rewards, Records, Transactions, JSON Backup) ==================== -->
+  <div id="rm-hub-modal" class="hub-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rm-hub-title" hidden>
+    <div class="hub-dialog">
+      <header class="hub-dialog-header">
+        <div>
+          <h2 id="rm-hub-title">🏃 玩家中心・共用 R 幣 & 本機存檔管理</h2>
+          <p class="hub-dialog-sub">單機 LocalStorage 即時存檔・交易防重複保護・餘額永不低於 0</p>
+        </div>
+        <button id="btn-hub-close" type="button" class="chip-toggle" aria-label="關閉玩家中心">✕ 關閉</button>
+      </header>
+
+      <nav class="hub-tabs" role="tablist" aria-label="玩家中心分頁">
+        <button type="button" role="tab" class="hub-tab-btn" aria-selected="true" data-hub-tab="overview">👤 個人統計</button>
+        <button type="button" role="tab" class="hub-tab-btn" aria-selected="false" data-hub-tab="rewards">⚙️ 獎懲設定</button>
+        <button type="button" role="tab" class="hub-tab-btn" aria-selected="false" data-hub-tab="records">🏆 對戰紀錄 (50)</button>
+        <button type="button" role="tab" class="hub-tab-btn" aria-selected="false" data-hub-tab="transactions">💰 交易明細</button>
+        <button type="button" role="tab" class="hub-tab-btn" aria-selected="false" data-hub-tab="backup">💾 JSON 匯出/匯入</button>
+      </nav>
+
+      <div class="hub-dialog-body">
+        <!-- Pane 1: Overview & Profile -->
+        <section data-hub-pane="overview" class="hub-pane">
+          <form id="hub-profile-form" class="hub-card hub-profile-form">
+            <div class="hub-profile-row">
+              <label class="hub-field">
+                <span>玩家名稱</span>
+                <input id="hub-profile-name" type="text" class="studio-input" maxlength="24" required placeholder="輸入你嘅稱號..." />
+              </label>
+              <div class="hub-field">
+                <span>頭像代表</span>
+                <div id="hub-avatar-group" class="hub-avatar-group" role="radiogroup" aria-label="揀選頭像"></div>
+              </div>
+              <button type="submit" class="btn-3d btn-gold" style="padding:9px 16px; font-size:0.84rem; align-self:flex-end;">
+                💾 儲存檔案
+              </button>
+            </div>
+            <div id="hub-profile-msg" class="hub-msg" hidden></div>
+          </form>
+
+          <div id="hub-kpi-grid" class="hub-kpi-grid"></div>
+
+          <div class="hub-card">
+            <h3 class="hub-section-title">📊 五大遊戲持久統計</h3>
+            <div class="hub-table-wrap">
+              <table class="hub-table">
+                <thead>
+                  <tr>
+                    <th>遊戲</th>
+                    <th>總局數</th>
+                    <th>勝 / 負</th>
+                    <th>勝率</th>
+                    <th>當前 / 最佳連勝</th>
+                    <th>淨賺 R 幣</th>
+                  </tr>
+                </thead>
+                <tbody id="hub-stats-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pane 2: Configurable Rewards & Penalties -->
+        <section data-hub-pane="rewards" class="hub-pane" hidden>
+          <form id="hub-rewards-form" class="hub-card">
+            <div class="hub-rewards-top">
+              <label class="hub-field" style="max-width:260px;">
+                <span>🎁 每日簽到獎勵 (R幣，≥ 0)</span>
+                <input id="hub-daily-reward-input" type="number" min="0" max="100000" step="1" class="studio-input mono-num" required />
+              </label>
+              <div class="toolbar-group">
+                <button id="hub-rewards-reset-btn" type="button" class="chip-toggle">🔄 還原預設值</button>
+                <button type="submit" class="btn-3d btn-gold" style="padding:9px 16px; font-size:0.84rem;">💾 儲存規則</button>
+              </div>
+            </div>
+            <p class="hub-hint">
+              預設值：普通勝 +50・困難勝 +100・特別勝 +150・普通敗 -20・困難敗 -40・每日簽到 +20。勝利須 ≥ 0，失敗須 ≤ 0；錢包結算最低保底為 0。
+            </p>
+            <div class="hub-table-wrap">
+              <table class="hub-table">
+                <thead>
+                  <tr>
+                    <th>遊戲</th>
+                    <th>普通勝</th>
+                    <th>困難勝</th>
+                    <th>特別勝</th>
+                    <th>普通敗</th>
+                    <th>困難敗</th>
+                  </tr>
+                </thead>
+                <tbody id="hub-rewards-tbody"></tbody>
+              </table>
+            </div>
+            <div id="hub-rewards-msg" class="hub-msg" hidden></div>
+          </form>
+        </section>
+
+        <!-- Pane 3: Latest 50 Game Records -->
+        <section data-hub-pane="records" class="hub-pane" hidden>
+          <div class="hub-card">
+            <div class="hub-list-toolbar">
+              <span id="hub-records-count" class="hub-count-label"></span>
+              <select id="hub-records-filter" class="studio-select" aria-label="篩選遊戲紀錄">
+                <option value="all">全部五大遊戲</option>
+                <option value="mouse">🐭 捉老鼠 (쥐를 잡자)</option>
+                <option value="pirate">🏴‍☠️ 3D 立體桶大叔</option>
+                <option value="nametag">🏷️ 潛行撕名牌追擊</option>
+                <option value="ddakji">🟦 3D 拍畫片大戰</option>
+                <option value="bokbulbok">💦 3D 福不福懲罰台</option>
+              </select>
+            </div>
+            <div id="hub-records-list" class="hub-log-list"></div>
+          </div>
+        </section>
+
+        <!-- Pane 4: Transaction History -->
+        <section data-hub-pane="transactions" class="hub-pane" hidden>
+          <div class="hub-card">
+            <div class="hub-list-toolbar">
+              <span id="hub-tx-count" class="hub-count-label"></span>
+            </div>
+            <div id="hub-tx-list" class="hub-log-list"></div>
+          </div>
+        </section>
+
+        <!-- Pane 5: JSON Export / Import Backup -->
+        <section data-hub-pane="backup" class="hub-pane" hidden>
+          <div class="hub-card" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="toolbar-group" style="justify-content:space-between;">
+              <div class="toolbar-group">
+                <button id="hub-export-download-btn" type="button" class="btn-3d btn-gold" style="padding:8px 14px; font-size:0.82rem;">⬇️ 下載 JSON 備份</button>
+                <button id="hub-export-copy-btn" type="button" class="chip-toggle">📋 複製 JSON</button>
+                <label class="chip-toggle" style="cursor:pointer;">
+                  📂 揀選 .json 檔案
+                  <input id="hub-import-file" type="file" accept=".json,application/json" hidden />
+                </label>
+              </div>
+              <button id="hub-reset-all-btn" type="button" class="chip-toggle hub-danger-btn">🗑️ 清空本機存檔</button>
+            </div>
+
+            <textarea id="hub-import-textarea" class="studio-input hub-json-area mono-num" rows="9" placeholder="撳上面下載/複製可產生完整 JSON 備份；或者貼上之前匯出嘅 JSON 再按「驗證並匯入」。"></textarea>
+
+            <div class="toolbar-group" style="justify-content:space-between;">
+              <span class="hub-hint">匯入時會嚴格驗證版本、負數防呆、連勝合理性及欄位類型；驗證失敗時原有存檔絲毫無損。</span>
+              <button id="hub-import-btn" type="button" class="btn-3d btn-green" style="padding:9px 16px; font-size:0.84rem;">✅ 驗證並匯入 JSON</button>
+            </div>
+
+            <div id="hub-backup-msg" class="hub-msg" hidden></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js?v=20261213d"></script>
 </body>
 </html>

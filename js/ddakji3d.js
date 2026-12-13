@@ -3,10 +3,10 @@
 // wind shockwave ring, and rigid-body edge-pivot flip physics!
 
 import * as THREE from 'three';
-import { OrbitControls } from '../vendor/OrbitControls.js';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
-import { sound } from './audio.js';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261213d';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213d';
+import { sound } from './audio.js?v=20261213d';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261213d';
 
 const DDAKJI_BOUNDS = {
   centerY: 0.18,
@@ -17,10 +17,12 @@ const DDAKJI_BOUNDS = {
 };
 
 const OPPONENTS = {
-  sukjin: { name: '池錫辰', mass: 0.78, reward: 30 },
-  jaesuk: { name: '劉在錫 (畫片王)', mass: 1.0, reward: 45 },
-  jongkook: { name: '金鍾國 (鋼鐵重畫片)', mass: 1.26, reward: 70 }
+  sukjin: { name: '池錫辰', mass: 0.78 },
+  jaesuk: { name: '劉在錫 (畫片王)', mass: 1.0 },
+  jongkook: { name: '金鍾國 (鋼鐵重畫片)', mass: 1.26 }
 };
+
+const MAX_ATTEMPTS = 3;
 
 export function initDdakji3D(app) {
   const container = document.getElementById('ddakji-3d-container');
@@ -36,6 +38,16 @@ export function initDdakji3D(app) {
   let rafId = null;
   let wins = 0;
   let enemyToughness = 100;
+  let attemptsLeft = MAX_ATTEMPTS;
+  let roundSeq = 1;
+  let currentRoundId = `${Date.now().toString(36)}_1`;
+  let roundResetTimer = null;
+
+  function updateEnemyHpHud() {
+    if (hpEl) {
+      hpEl.textContent = `${enemyToughness}% ・ 剩 ${attemptsLeft} 拍`;
+    }
+  }
 
   // ==================== Three.js Scene ====================
   const scene = new THREE.Scene();
@@ -289,7 +301,8 @@ export function initDdakji3D(app) {
     // Chip enemy toughness on every solid hit
     const chip = Math.round(anim.powerPct * edgeFactor * anim.sweetBonus * 42);
     enemyToughness = Math.max(15, enemyToughness - chip);
-    if (hpEl) hpEl.textContent = `${enemyToughness}%`;
+    attemptsLeft = Math.max(0, attemptsLeft - 1);
+    updateEnemyHpHud();
 
     const fatigueBonus = (100 - enemyToughness) * 0.0055;
     const totalTorque = (anim.powerPct * edgeFactor * anim.sweetBonus + fatigueBonus) / opp.mass;
@@ -310,16 +323,24 @@ export function initDdakji3D(app) {
   }
 
   function resetRound(fullReset = false) {
+    if (roundResetTimer) {
+      clearTimeout(roundResetTimer);
+      roundResetTimer = null;
+    }
     strikeAnim = null;
+    roundSeq += 1;
+    currentRoundId = `${Date.now().toString(36)}_${roundSeq}`;
     enemyPivot.position.set(0, 0, 0);
     enemyPivot.rotation.set(0, 0, 0);
     playerTile.visible = false;
     enemyToughness = 100;
-    if (hpEl) hpEl.textContent = '100%';
+    attemptsLeft = MAX_ATTEMPTS;
+    updateEnemyHpHud();
     if (fullReset && statusEl) {
-      statusEl.textContent = '新畫片擺好啦！拖曳金色瞄準圈去畫片邊位，蓄力一擊拍翻佢！';
+      statusEl.textContent = '新畫片擺好啦！拖曳金色瞄準圈去畫片邊位，蓄力一擊拍翻佢（每局限 3 拍）！';
     }
   }
+  updateEnemyHpHud();
 
   strikeBtn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -402,14 +423,26 @@ export function initDdakji3D(app) {
           wins++;
           if (scoreEl) scoreEl.textContent = String(wins);
           const opp = OPPONENTS[oppSelect.value] || OPPONENTS.jaesuk;
-          app.addRCoins(opp.reward);
+          const tier =
+            oppSelect.value === 'jongkook'
+              ? 'specialWin'
+              : oppSelect.value === 'jaesuk'
+                ? 'difficultWin'
+                : 'normalWin';
+          const res = app.recordGameOutcome({
+            matchKey: `ddakji:${currentRoundId}`,
+            gameId: 'ddakji',
+            outcome: 'win',
+            tier,
+            detail: `對戰 ${opp.name}（剩 ${attemptsLeft} 拍翻轉）`
+          });
           sound.playManse();
-          app.showVarietyCaption(`💥 뒤집기！完美拍翻 ${opp.name} 塊畫片！+${opp.reward} R幣`, 'win');
+          app.showVarietyCaption(`💥 뒤집기！完美拍翻 ${opp.name} 塊畫片！+${res.appliedDelta} R幣`, 'win');
           if (statusEl) {
-            statusEl.textContent = `🏆 完美破風翻轉（金色底朝天）！贏取 +${opp.reward} R幣！1.5 秒後自動擺新局...`;
+            statusEl.textContent = `🏆 完美破風翻轉（金色底朝天）！贏取 +${res.appliedDelta} R幣！1.5 秒後自動擺新局...`;
           }
           strikeAnim = null;
-          setTimeout(() => resetRound(false), 1550);
+          roundResetTimer = setTimeout(() => resetRound(false), 1550);
         }
       } else if (strikeAnim.phase === 'TEETER' || strikeAnim.phase === 'SETTLE') {
         const t = Math.min(1, (now - strikeAnim.startTs) / 520);
@@ -422,13 +455,35 @@ export function initDdakji3D(app) {
         if (t >= 1) {
           enemyPivot.rotation.set(0, 0, 0);
           enemyPivot.position.y = 0;
-          if (strikeAnim.phase === 'TEETER' && statusEl) {
-            const sweetMsg = strikeAnim.sweetBonus > 1
-              ? '好近呀！畫片已經翹起咗一半，對手韌度已削弱，再拍多嘢即反！'
-              : '翹起咗少少跌返落嚟！試下喺綠色虛線區放手＋瞄準邊緣破風位！';
-            statusEl.textContent = `😮 ${sweetMsg}`;
-          }
+          const finishedPhase = strikeAnim.phase;
+          const hadSweet = strikeAnim.sweetBonus > 1;
           strikeAnim = null;
+
+          if (attemptsLeft <= 0) {
+            const opp = OPPONENTS[oppSelect.value] || OPPONENTS.jaesuk;
+            const tier = oppSelect.value === 'jongkook' ? 'difficultLoss' : 'normalLoss';
+            const res = app.recordGameOutcome({
+              matchKey: `ddakji:${currentRoundId}`,
+              gameId: 'ddakji',
+              outcome: 'loss',
+              tier,
+              detail: `挑戰 ${opp.name} 用盡 3 拍未翻`
+            });
+            const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
+            sound.playMiss();
+            app.showVarietyCaption(`💥 3 拍未翻 ${opp.name}！${coinTxt}`, 'danger');
+            if (statusEl) {
+              statusEl.textContent = `💥 3 拍機會用晒都未拍翻對手（${coinTxt}）！1.5 秒後自動擺新局...`;
+            }
+            roundResetTimer = setTimeout(() => resetRound(false), 1550);
+          } else if (finishedPhase === 'TEETER' && statusEl) {
+            const sweetMsg = hadSweet
+              ? `好近呀！畫片已經翹起咗一半，仲有 ${attemptsLeft} 拍機會！`
+              : `翹起咗少少跌返落嚟！試下喺綠色區放手＋瞄邊位（仲有 ${attemptsLeft} 拍）！`;
+            statusEl.textContent = `😮 ${sweetMsg}`;
+          } else if (statusEl) {
+            statusEl.textContent = `💨 拍落空地！拖近紅色畫片邊緣再試（仲有 ${attemptsLeft} 拍）！`;
+          }
         }
       }
     }

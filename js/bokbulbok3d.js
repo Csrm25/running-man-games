@@ -3,9 +3,9 @@
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
-import { sound } from './audio.js';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213d';
+import { sound } from './audio.js?v=20261213d';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261213d';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -37,6 +37,11 @@ export function initBokbulbok3D(app) {
   let paused = false;
   let rafId = null;
   let subMode = 'eggs'; // 'eggs' | 'wheel'
+  let traySeq = 0;
+  let currentTrayId = '';
+  let crackedInTray = 0;
+  let spinSeq = 0;
+  let currentSpinId = '';
 
   // ==================== Three.js Scene ====================
   const scene = new THREE.Scene();
@@ -89,6 +94,9 @@ export function initBokbulbok3D(app) {
   });
 
   function setupEggs() {
+    traySeq += 1;
+    currentTrayId = `${Date.now().toString(36)}_${traySeq}`;
+    crackedInTray = 0;
     eggs.forEach((e) => eggsStage.remove(e.group));
     eggs.length = 0;
     eggHitMeshes.length = 0;
@@ -145,13 +153,16 @@ export function initBokbulbok3D(app) {
   function crackEgg(idx) {
     const e = eggs[idx];
     if (!e || e.cracked || e.anim) return;
+    const trayToken = currentTrayId;
     e.anim = { startTs: performance.now() };
     sound.playEggCrack(e.isRaw);
 
     setTimeout(() => {
+      if (trayToken !== currentTrayId) return;
       e.cracked = true;
       e.anim = null;
       e.eggMesh.visible = false;
+      crackedInTray += 1;
 
       if (e.isRaw) {
         // Build 3D glossy yellow yolk + translucent egg white puddle + cracked half shell!
@@ -169,8 +180,17 @@ export function initBokbulbok3D(app) {
         yolk.position.y = -0.26;
 
         e.group.add(whitePuddle, yolk);
-        app.showVarietyCaption('💀 날달걀！生雞蛋爆漿洗頭！！', 'danger');
-        if (statusEl) statusEl.textContent = '💀 啪嚓！係生雞蛋呀！蛋黃蛋白流晒落額頭，正宗李光洙臭手認證！';
+        const tier = crackedInTray === 1 ? 'difficultLoss' : 'normalLoss';
+        const res = app.recordGameOutcome({
+          matchKey: `bokbulbok:egg:${trayToken}:${e.idx}`,
+          gameId: 'bokbulbok',
+          outcome: 'loss',
+          tier,
+          detail: `第 ${crackedInTray} 隻抽中生雞蛋`
+        });
+        const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
+        app.showVarietyCaption(`💀 날달걀！生雞蛋爆漿洗頭！${coinTxt}`, 'danger');
+        if (statusEl) statusEl.textContent = `💀 啪嚓！係生雞蛋呀（${coinTxt}）！蛋黃蛋白流晒落額頭，正宗李光洙臭手認證！`;
       } else {
         // Clean hard-boiled white egg!
         const boiled = new THREE.Mesh(
@@ -180,10 +200,20 @@ export function initBokbulbok3D(app) {
         boiled.scale.set(1, 1.28, 1);
         e.group.add(boiled);
 
-        app.addRCoins(20);
+        const safeLeft = eggs.filter((x) => !x.cracked && !x.isRaw).length;
+        const rawLeft = eggs.filter((x) => !x.cracked && x.isRaw).length;
+        const tier = safeLeft === 0 && rawLeft === 2 ? 'specialWin' : safeLeft === 0 ? 'difficultWin' : 'normalWin';
+        const detail = safeLeft === 0 ? '完美避開生蛋開齊熟蛋' : `第 ${crackedInTray} 隻安全熟蛋`;
+        const res = app.recordGameOutcome({
+          matchKey: `bokbulbok:egg:${trayToken}:${e.idx}`,
+          gameId: 'bokbulbok',
+          outcome: 'win',
+          tier,
+          detail
+        });
         sound.playCatch();
-        app.showVarietyCaption('🥚 熟雞蛋 SAFE！金手 +20 R幣', 'win');
-        if (statusEl) statusEl.textContent = '✅ 咚！係實心熟雞蛋，安全過關贏取 +20 R幣！';
+        app.showVarietyCaption(`🥚 熟雞蛋 SAFE！+${res.appliedDelta} R幣`, 'win');
+        if (statusEl) statusEl.textContent = `✅ 咚！係實心熟雞蛋，安全過關贏取 +${res.appliedDelta} R幣！`;
       }
       updateEggHud();
     }, 220);
@@ -359,6 +389,9 @@ export function initBokbulbok3D(app) {
   let lastPegSector = -1;
 
   function triggerWheelSpin(initialVel) {
+    if (wheelSpinning) return;
+    spinSeq += 1;
+    currentSpinId = `${Date.now().toString(36)}_${spinSeq}`;
     wheelVel = initialVel || (0.34 + Math.random() * 0.18);
     wheelSpinning = true;
     if (statusEl) statusEl.textContent = '🎡 3D 轉盤高速旋轉中... 聽住指針啪啪聲睇下中邊個懲罰！';
@@ -505,10 +538,25 @@ export function initBokbulbok3D(app) {
           const prize = wheelItems[winIdx];
 
           sound.playManse();
-          const isSafe = prize.includes('免死');
-          if (isSafe) app.addRCoins(30);
-          app.showVarietyCaption(`🎯 命運決定：${prize}！`, isSafe ? 'win' : 'danger');
-          if (statusEl) statusEl.textContent = `🎯 3D 轉盤停定！結果係：【${prize}】！`;
+          const isSafe = /免死|加分|獎|安全|SAFE|WIN/i.test(prize);
+          const isHeavy = /水炮|請全場|終極|雙倍/i.test(prize);
+          const outcome = isSafe ? 'win' : 'loss';
+          const tier = isSafe ? 'difficultWin' : isHeavy ? 'difficultLoss' : 'normalLoss';
+          const res = app.recordGameOutcome({
+            matchKey: `bokbulbok:wheel:${currentSpinId}`,
+            gameId: 'bokbulbok',
+            outcome,
+            tier,
+            detail: `命運轉盤：${prize}`
+          });
+          const coinTxt =
+            res.appliedDelta > 0
+              ? `+${res.appliedDelta} R幣`
+              : res.appliedDelta < 0
+                ? `${res.appliedDelta} R幣`
+                : '0 R幣 (保底)';
+          app.showVarietyCaption(`🎯 命運決定：${prize}（${coinTxt}）`, isSafe ? 'win' : 'danger');
+          if (statusEl) statusEl.textContent = `🎯 3D 轉盤停定！結果係：【${prize}】（${coinTxt}）！`;
         }
       }
 

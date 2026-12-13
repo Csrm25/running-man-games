@@ -1,0 +1,941 @@
+// Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
+// Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
+
+export const STORAGE_KEY = 'rm_games_state_v1';
+export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
+export const SCHEMA_VERSION = 1;
+
+export const MAX_GAME_RECORDS = 50;
+export const MAX_TRANSACTIONS = 200;
+export const MAX_DEDUPE_KEYS = 500;
+export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+
+export const GAME_IDS = ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok'];
+
+export const GAME_META = {
+  mouse: { id: 'mouse', name: '捉老鼠 (쥐를 잡자)', emoji: '🐭' },
+  pirate: { id: 'pirate', name: '3D 立體桶大叔', emoji: '🏴‍☠️' },
+  nametag: { id: 'nametag', name: '潛行撕名牌追擊', emoji: '🏷️' },
+  ddakji: { id: 'ddakji', name: '3D 拍畫片大戰', emoji: '🟦' },
+  bokbulbok: { id: 'bokbulbok', name: '3D 福不福懲罰台', emoji: '💦' }
+};
+
+export const REWARD_TIERS = [
+  'normalWin',
+  'difficultWin',
+  'specialWin',
+  'normalLoss',
+  'difficultLoss'
+];
+
+export const TIER_LABELS = {
+  normalWin: '普通勝',
+  difficultWin: '困難勝',
+  specialWin: '特別勝',
+  normalLoss: '普通敗',
+  difficultLoss: '困難敗'
+};
+
+export const DEFAULT_GAME_REWARDS = {
+  normalWin: 50,
+  difficultWin: 100,
+  specialWin: 150,
+  normalLoss: -20,
+  difficultLoss: -40
+};
+
+export const DEFAULT_DAILY_LOGIN_REWARD = 20;
+
+export const AVATAR_CHOICES = ['🏃', '🐯', '🦗', '🃏', '🦒', '🕶️', '👑', '🐭'];
+
+const VALID_TX_TYPES = new Set(['game', 'daily_login', 'migration', 'adjustment']);
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const WIN_TIERS = new Set(['normalWin', 'difficultWin', 'specialWin']);
+const LOSS_TIERS = new Set(['normalLoss', 'difficultLoss']);
+
+function clone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function isPlainObject(v) {
+  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+}
+
+function isSafeInt(v) {
+  return typeof v === 'number' && Number.isInteger(v) && Number.isSafeInteger(v);
+}
+
+function isValidIsoTimestamp(v) {
+  return typeof v === 'string' && v.length >= 10 && Number.isFinite(Date.parse(v));
+}
+
+function hasForbiddenKeys(value) {
+  if (Array.isArray(value)) {
+    return value.some((item) => hasForbiddenKeys(item));
+  }
+  if (value && typeof value === 'object') {
+    for (const k of Object.keys(value)) {
+      if (FORBIDDEN_KEYS.has(k) || hasForbiddenKeys(value[k])) return true;
+    }
+  }
+  return false;
+}
+
+export function getLocalDateKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getYesterdayDateKey(date = new Date()) {
+  const prev = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1);
+  return getLocalDateKey(prev);
+}
+
+export function isValidDateKey(key) {
+  if (typeof key !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+  const [y, m, d] = key.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+}
+
+function createEmptyGameStats() {
+  return {
+    played: 0,
+    wins: 0,
+    losses: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+    netCoins: 0
+  };
+}
+
+export function createDefaultState(now = new Date()) {
+  const iso = now.toISOString();
+  const gameRewards = {};
+  const byGame = {};
+  for (const id of GAME_IDS) {
+    gameRewards[id] = { ...DEFAULT_GAME_REWARDS };
+    byGame[id] = createEmptyGameStats();
+  }
+
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    wallet: {
+      balance: 0,
+      totalEarned: 0,
+      totalSpent: 0
+    },
+    profile: {
+      name: 'RM 挑戰者',
+      avatar: '🏃',
+      createdAt: iso,
+      updatedAt: iso
+    },
+    rewards: {
+      dailyLogin: DEFAULT_DAILY_LOGIN_REWARD,
+      games: gameRewards
+    },
+    dailyLogin: {
+      lastClaimDate: null,
+      consecutiveDays: 0,
+      totalClaims: 0
+    },
+    streaks: {
+      currentWinStreak: 0,
+      bestWinStreak: 0
+    },
+    stats: {
+      totalPlayed: 0,
+      totalWins: 0,
+      totalLosses: 0,
+      byGame
+    },
+    transactions: [],
+    processedTxKeys: [],
+    records: []
+  };
+}
+
+export function validateRewardsConfigInput(input) {
+  const errors = [];
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['獎勵設定格式不正確'] };
+  }
+
+  const dailyLogin = Number(input.dailyLogin);
+  if (!isSafeInt(dailyLogin) || dailyLogin < 0 || dailyLogin > 100000) {
+    errors.push('每日簽到獎勵必須為 0 至 100,000 之間的整數');
+  }
+
+  if (!isPlainObject(input.games)) {
+    errors.push('缺少各遊戲獎懲設定');
+    return { ok: false, errors };
+  }
+
+  const normalizedGames = {};
+  for (const key of Object.keys(input.games)) {
+    if (!GAME_IDS.includes(key)) {
+      errors.push(`未知的遊戲項目：${key}`);
+    }
+  }
+
+  for (const gameId of GAME_IDS) {
+    const g = input.games[gameId];
+    const label = GAME_META[gameId]?.name || gameId;
+    if (!isPlainObject(g)) {
+      errors.push(`${label} 設定無效`);
+      continue;
+    }
+    const extraKeys = Object.keys(g).filter((k) => !REWARD_TIERS.includes(k));
+    if (extraKeys.length > 0) {
+      errors.push(`${label} 包含不支援的欄位：${extraKeys.join(', ')}`);
+      continue;
+    }
+
+    const row = {};
+    for (const tier of REWARD_TIERS) {
+      const val = Number(g[tier]);
+      if (!isSafeInt(val)) {
+        errors.push(`${label}「${TIER_LABELS[tier]}」必須為整數`);
+        continue;
+      }
+      if (WIN_TIERS.has(tier) && (val < 0 || val > 100000)) {
+        errors.push(`${label}「${TIER_LABELS[tier]}」必須介乎 0 至 100,000`);
+      } else if (LOSS_TIERS.has(tier) && (val > 0 || val < -100000)) {
+        errors.push(`${label}「${TIER_LABELS[tier]}」必須介乎 -100,000 至 0`);
+      } else {
+        row[tier] = val;
+      }
+    }
+    normalizedGames[gameId] = row;
+  }
+
+  if (errors.length > 0) {
+    return { ok: false, errors };
+  }
+  return { ok: true, value: { dailyLogin, games: normalizedGames } };
+}
+
+export function validateImportPayload(raw) {
+  if (!isPlainObject(raw)) {
+    return { ok: false, error: '匯入資料必須為 JSON 物件' };
+  }
+  if (hasForbiddenKeys(raw)) {
+    return { ok: false, error: '偵測到不安全的物件鍵值（__proto__/constructor/prototype）' };
+  }
+
+  let candidate = raw;
+  if ('data' in raw) {
+    if (raw.app !== undefined && raw.app !== 'running-man-games') {
+      return { ok: false, error: '檔案來源標籤並非 Running Man Games' };
+    }
+    if (!isPlainObject(raw.data)) {
+      return { ok: false, error: '匯入檔案內嘅 data 欄位格式無效' };
+    }
+    candidate = raw.data;
+  }
+
+  if (candidate.schemaVersion !== SCHEMA_VERSION) {
+    return { ok: false, error: `不支援的存檔版本：${String(candidate.schemaVersion)}` };
+  }
+
+  // 1. Wallet
+  const w = candidate.wallet;
+  if (
+    !isPlainObject(w) ||
+    !isSafeInt(w.balance) || w.balance < 0 ||
+    !isSafeInt(w.totalEarned) || w.totalEarned < 0 ||
+    !isSafeInt(w.totalSpent) || w.totalSpent < 0
+  ) {
+    return { ok: false, error: '錢包資料無效或出現負數 R 幣' };
+  }
+
+  // 2. Profile
+  const p = candidate.profile;
+  if (
+    !isPlainObject(p) ||
+    typeof p.name !== 'string' ||
+    p.name.trim().length < 1 ||
+    p.name.trim().length > 24 ||
+    typeof p.avatar !== 'string' ||
+    p.avatar.trim().length < 1 ||
+    p.avatar.trim().length > 8 ||
+    !isValidIsoTimestamp(p.createdAt) ||
+    !isValidIsoTimestamp(p.updatedAt)
+  ) {
+    return { ok: false, error: '玩家檔案格式無效（名稱須為 1–24 字）' };
+  }
+
+  // 3. Rewards Config
+  const rwCheck = validateRewardsConfigInput(candidate.rewards);
+  if (!rwCheck.ok) {
+    return { ok: false, error: `獎懲規則驗證失敗：${rwCheck.errors[0]}` };
+  }
+
+  // 4. Daily Login
+  const dl = candidate.dailyLogin;
+  if (
+    !isPlainObject(dl) ||
+    (dl.lastClaimDate !== null && !isValidDateKey(dl.lastClaimDate)) ||
+    !isSafeInt(dl.consecutiveDays) || dl.consecutiveDays < 0 ||
+    !isSafeInt(dl.totalClaims) || dl.totalClaims < 0 ||
+    (dl.lastClaimDate === null && dl.consecutiveDays > 0)
+  ) {
+    return { ok: false, error: '每日簽到記錄格式無效' };
+  }
+
+  // 5. Streaks
+  const st = candidate.streaks;
+  if (
+    !isPlainObject(st) ||
+    !isSafeInt(st.currentWinStreak) || st.currentWinStreak < 0 ||
+    !isSafeInt(st.bestWinStreak) || st.bestWinStreak < st.currentWinStreak
+  ) {
+    return { ok: false, error: '連勝紀錄數值無效' };
+  }
+
+  // 6. Stats
+  const stats = candidate.stats;
+  if (
+    !isPlainObject(stats) ||
+    !isSafeInt(stats.totalPlayed) || stats.totalPlayed < 0 ||
+    !isSafeInt(stats.totalWins) || stats.totalWins < 0 ||
+    !isSafeInt(stats.totalLosses) || stats.totalLosses < 0 ||
+    stats.totalPlayed < stats.totalWins + stats.totalLosses ||
+    !isPlainObject(stats.byGame)
+  ) {
+    return { ok: false, error: '統計數據格式無效' };
+  }
+
+  for (const key of Object.keys(stats.byGame)) {
+    if (!GAME_IDS.includes(key)) {
+      return { ok: false, error: `統計包含未知遊戲：${key}` };
+    }
+  }
+  const cleanByGame = {};
+  for (const id of GAME_IDS) {
+    const g = stats.byGame[id];
+    if (
+      !isPlainObject(g) ||
+      !isSafeInt(g.played) || g.played < 0 ||
+      !isSafeInt(g.wins) || g.wins < 0 ||
+      !isSafeInt(g.losses) || g.losses < 0 ||
+      g.played < g.wins + g.losses ||
+      !isSafeInt(g.currentStreak) || g.currentStreak < 0 ||
+      !isSafeInt(g.bestStreak) || g.bestStreak < g.currentStreak ||
+      !isSafeInt(g.netCoins)
+    ) {
+      return { ok: false, error: `遊戲「${GAME_META[id].name}」統計資料無效` };
+    }
+    cleanByGame[id] = {
+      played: g.played,
+      wins: g.wins,
+      losses: g.losses,
+      currentStreak: g.currentStreak,
+      bestStreak: g.bestStreak,
+      netCoins: g.netCoins
+    };
+  }
+
+  // 7. Transactions
+  if (!Array.isArray(candidate.transactions)) {
+    return { ok: false, error: '交易紀錄必須為陣列' };
+  }
+  const cleanTransactions = [];
+  for (const tx of candidate.transactions.slice(0, MAX_TRANSACTIONS)) {
+    if (
+      !isPlainObject(tx) ||
+      typeof tx.id !== 'string' || !tx.id ||
+      typeof tx.txKey !== 'string' || !tx.txKey ||
+      !VALID_TX_TYPES.has(tx.type) ||
+      (tx.gameId !== null && !GAME_IDS.includes(tx.gameId)) ||
+      (tx.tier !== null && typeof tx.tier !== 'string') ||
+      !isSafeInt(tx.requestedDelta) ||
+      !isSafeInt(tx.appliedDelta) ||
+      !isSafeInt(tx.balanceBefore) || tx.balanceBefore < 0 ||
+      !isSafeInt(tx.balanceAfter) || tx.balanceAfter < 0 ||
+      tx.appliedDelta !== tx.balanceAfter - tx.balanceBefore ||
+      typeof tx.reason !== 'string' ||
+      !isValidIsoTimestamp(tx.timestamp)
+    ) {
+      return { ok: false, error: '交易紀錄包含無效或被竄改的項目' };
+    }
+    cleanTransactions.push({
+      id: tx.id,
+      txKey: tx.txKey,
+      type: tx.type,
+      gameId: tx.gameId,
+      tier: tx.tier,
+      requestedDelta: tx.requestedDelta,
+      appliedDelta: tx.appliedDelta,
+      balanceBefore: tx.balanceBefore,
+      balanceAfter: tx.balanceAfter,
+      reason: tx.reason.slice(0, 140),
+      timestamp: tx.timestamp
+    });
+  }
+
+  // 8. Processed Tx Keys
+  const keyList = [];
+  if (candidate.processedTxKeys !== undefined) {
+    if (!Array.isArray(candidate.processedTxKeys)) {
+      return { ok: false, error: '防重複交易鍵清單格式無效' };
+    }
+    for (const k of candidate.processedTxKeys) {
+      if (typeof k !== 'string' || !k) {
+        return { ok: false, error: '防重複交易鍵包含無效字元' };
+      }
+      keyList.push(k);
+    }
+  }
+  for (let i = cleanTransactions.length - 1; i >= 0; i--) {
+    const k = cleanTransactions[i].txKey;
+    if (!keyList.includes(k)) keyList.push(k);
+  }
+  const cleanDedupeKeys = keyList.slice(-MAX_DEDUPE_KEYS);
+
+  // 9. Game Records (keep latest 50)
+  if (!Array.isArray(candidate.records)) {
+    return { ok: false, error: '對戰紀錄必須為陣列' };
+  }
+  const cleanRecords = [];
+  for (const rec of candidate.records.slice(0, MAX_GAME_RECORDS)) {
+    if (
+      !isPlainObject(rec) ||
+      typeof rec.id !== 'string' || !rec.id ||
+      typeof rec.matchKey !== 'string' || !rec.matchKey ||
+      !GAME_IDS.includes(rec.gameId) ||
+      (rec.outcome !== 'win' && rec.outcome !== 'loss') ||
+      !REWARD_TIERS.includes(rec.tier) ||
+      (rec.outcome === 'win' && !WIN_TIERS.has(rec.tier)) ||
+      (rec.outcome === 'loss' && !LOSS_TIERS.has(rec.tier)) ||
+      !isSafeInt(rec.delta) ||
+      !isSafeInt(rec.requestedDelta) ||
+      !isSafeInt(rec.balanceAfter) || rec.balanceAfter < 0 ||
+      !isSafeInt(rec.streakAfter) || rec.streakAfter < 0 ||
+      typeof rec.detail !== 'string' ||
+      !isValidIsoTimestamp(rec.timestamp)
+    ) {
+      return { ok: false, error: '對戰紀錄包含無效項目' };
+    }
+    cleanRecords.push({
+      id: rec.id,
+      matchKey: rec.matchKey,
+      gameId: rec.gameId,
+      outcome: rec.outcome,
+      tier: rec.tier,
+      delta: rec.delta,
+      requestedDelta: rec.requestedDelta,
+      balanceAfter: rec.balanceAfter,
+      streakAfter: rec.streakAfter,
+      detail: rec.detail.slice(0, 140),
+      timestamp: rec.timestamp
+    });
+  }
+
+  return {
+    ok: true,
+    state: {
+      schemaVersion: SCHEMA_VERSION,
+      wallet: {
+        balance: w.balance,
+        totalEarned: w.totalEarned,
+        totalSpent: w.totalSpent
+      },
+      profile: {
+        name: p.name.trim(),
+        avatar: p.avatar.trim(),
+        createdAt: p.createdAt,
+        updatedAt: p.updatedAt
+      },
+      rewards: rwCheck.value,
+      dailyLogin: {
+        lastClaimDate: dl.lastClaimDate,
+        consecutiveDays: dl.consecutiveDays,
+        totalClaims: dl.totalClaims
+      },
+      streaks: {
+        currentWinStreak: st.currentWinStreak,
+        bestWinStreak: st.bestWinStreak
+      },
+      stats: {
+        totalPlayed: stats.totalPlayed,
+        totalWins: stats.totalWins,
+        totalLosses: stats.totalLosses,
+        byGame: cleanByGame
+      },
+      transactions: cleanTransactions,
+      processedTxKeys: cleanDedupeKeys,
+      records: cleanRecords
+    }
+  };
+}
+
+export function createStore(storage) {
+  let state = createDefaultState();
+  let dedupeSet = new Set();
+  let seq = 0;
+  const listeners = new Set();
+
+  function makeId(prefix) {
+    seq += 1;
+    return `${prefix}_${Date.now().toString(36)}_${seq.toString(36)}`;
+  }
+
+  function rebuildDedupeSet() {
+    dedupeSet = new Set(state.processedTxKeys);
+    for (const tx of state.transactions) {
+      if (tx.txKey) dedupeSet.add(tx.txKey);
+    }
+  }
+
+  function recordTxKey(txKey) {
+    if (!txKey) return;
+    dedupeSet.add(txKey);
+    state.processedTxKeys.push(txKey);
+    if (state.processedTxKeys.length > MAX_DEDUPE_KEYS) {
+      const removed = state.processedTxKeys.shift();
+      if (removed && !state.processedTxKeys.includes(removed)) {
+        dedupeSet.delete(removed);
+      }
+    }
+  }
+
+  function save() {
+    if (!storage) return false;
+    try {
+      storage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function notify(eventType = 'update') {
+    const snap = getState();
+    for (const fn of listeners) {
+      try {
+        fn(snap, eventType);
+      } catch {
+        // Keep store resilient against UI listener exceptions
+      }
+    }
+  }
+
+  function loadInitialState() {
+    if (!storage) {
+      rebuildDedupeSet();
+      return;
+    }
+
+    try {
+      const raw = storage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const res = validateImportPayload(parsed);
+        if (res.ok) {
+          state = res.state;
+          rebuildDedupeSet();
+          return;
+        }
+      }
+    } catch {
+      // Fall back to fresh default state + legacy migration below
+    }
+
+    state = createDefaultState();
+    rebuildDedupeSet();
+
+    // Migrate legacy v2 coin balance if present and positive
+    try {
+      const legacyRaw = storage.getItem(LEGACY_COIN_KEY);
+      if (legacyRaw !== null) {
+        const legacyCoins = Math.floor(Number(legacyRaw));
+        if (Number.isSafeInteger(legacyCoins) && legacyCoins > 0) {
+          commitTransaction({
+            txKey: 'migration:legacy_v2',
+            type: 'migration',
+            gameId: null,
+            tier: null,
+            delta: Math.min(legacyCoins, 1000000),
+            reason: '匯入舊版累積 R 幣'
+          });
+          return;
+        }
+      }
+    } catch {
+      // Ignore invalid legacy value
+    }
+
+    save();
+  }
+
+  function commitTransaction({ txKey, type, gameId = null, tier = null, delta, reason = '' }) {
+    const key = typeof txKey === 'string' && txKey.trim() ? txKey.trim() : makeId('txkey');
+    if (dedupeSet.has(key)) {
+      return {
+        ok: false,
+        duplicate: true,
+        requestedDelta: Number(delta) || 0,
+        appliedDelta: 0,
+        balanceAfter: state.wallet.balance
+      };
+    }
+
+    const reqDelta = isSafeInt(Number(delta)) ? Number(delta) : Math.trunc(Number(delta) || 0);
+    const balanceBefore = state.wallet.balance;
+    const balanceAfter = Math.max(0, balanceBefore + reqDelta);
+    const appliedDelta = balanceAfter - balanceBefore;
+    const nowIso = new Date().toISOString();
+
+    state.wallet.balance = balanceAfter;
+    if (appliedDelta > 0) {
+      state.wallet.totalEarned += appliedDelta;
+    } else if (appliedDelta < 0) {
+      state.wallet.totalSpent += Math.abs(appliedDelta);
+    }
+
+    const tx = {
+      id: makeId('tx'),
+      txKey: key,
+      type: VALID_TX_TYPES.has(type) ? type : 'adjustment',
+      gameId: gameId && GAME_IDS.includes(gameId) ? gameId : null,
+      tier: tier ? String(tier) : null,
+      requestedDelta: reqDelta,
+      appliedDelta,
+      balanceBefore,
+      balanceAfter,
+      reason: String(reason || '').slice(0, 140),
+      timestamp: nowIso
+    };
+
+    state.transactions.unshift(tx);
+    if (state.transactions.length > MAX_TRANSACTIONS) {
+      state.transactions.length = MAX_TRANSACTIONS;
+    }
+    recordTxKey(key);
+    save();
+
+    return {
+      ok: true,
+      duplicate: false,
+      requestedDelta: reqDelta,
+      appliedDelta,
+      balanceAfter,
+      tx
+    };
+  }
+
+  function getState() {
+    return clone(state);
+  }
+
+  function getGameRewardConfig(gameId) {
+    const cfg = state.rewards.games[gameId] || DEFAULT_GAME_REWARDS;
+    return { ...cfg };
+  }
+
+  function applyTransaction(params) {
+    const res = commitTransaction(params || {});
+    if (res.ok) notify('transaction');
+    return res;
+  }
+
+  function recordGameOutcome({ matchKey, gameId, outcome, tier, detail = '' }) {
+    if (!GAME_IDS.includes(gameId)) {
+      return { ok: false, error: `無效遊戲 ID: ${String(gameId)}` };
+    }
+    if (outcome !== 'win' && outcome !== 'loss') {
+      return { ok: false, error: `無效勝負結果: ${String(outcome)}` };
+    }
+    const resolvedTier = REWARD_TIERS.includes(tier)
+      ? tier
+      : outcome === 'win'
+        ? 'normalWin'
+        : 'normalLoss';
+
+    if (outcome === 'win' && !WIN_TIERS.has(resolvedTier)) {
+      return { ok: false, error: `勝利不可配對懲罰檔位: ${resolvedTier}` };
+    }
+    if (outcome === 'loss' && !LOSS_TIERS.has(resolvedTier)) {
+      return { ok: false, error: `失敗不可配對獎勵檔位: ${resolvedTier}` };
+    }
+
+    const cleanMatchKey =
+      typeof matchKey === 'string' && matchKey.trim()
+        ? matchKey.trim()
+        : makeId(`match_${gameId}`);
+
+    if (dedupeSet.has(cleanMatchKey) || state.records.some((r) => r.matchKey === cleanMatchKey)) {
+      return {
+        ok: false,
+        duplicate: true,
+        requestedDelta: 0,
+        appliedDelta: 0,
+        balanceAfter: state.wallet.balance,
+        streakAfter: state.streaks.currentWinStreak
+      };
+    }
+
+    const cfg = state.rewards.games[gameId] || DEFAULT_GAME_REWARDS;
+    const rawDelta = Number(cfg[resolvedTier] ?? DEFAULT_GAME_REWARDS[resolvedTier]);
+    const reqDelta = outcome === 'win' ? Math.max(0, rawDelta) : Math.min(0, rawDelta);
+
+    const gameLabel = GAME_META[gameId].name;
+    const tierLabel = TIER_LABELS[resolvedTier];
+    const reason = detail ? `${gameLabel}・${tierLabel}（${detail}）` : `${gameLabel}・${tierLabel}`;
+
+    const txRes = commitTransaction({
+      txKey: cleanMatchKey,
+      type: 'game',
+      gameId,
+      tier: resolvedTier,
+      delta: reqDelta,
+      reason
+    });
+
+    if (!txRes.ok) {
+      return {
+        ...txRes,
+        streakAfter: state.streaks.currentWinStreak
+      };
+    }
+
+    // Update global & per-game statistics and winning streaks
+    const gStats = state.stats.byGame[gameId];
+    state.stats.totalPlayed += 1;
+    gStats.played += 1;
+    gStats.netCoins += txRes.appliedDelta;
+
+    if (outcome === 'win') {
+      state.stats.totalWins += 1;
+      gStats.wins += 1;
+      state.streaks.currentWinStreak += 1;
+      if (state.streaks.currentWinStreak > state.streaks.bestWinStreak) {
+        state.streaks.bestWinStreak = state.streaks.currentWinStreak;
+      }
+      gStats.currentStreak += 1;
+      if (gStats.currentStreak > gStats.bestStreak) {
+        gStats.bestStreak = gStats.currentStreak;
+      }
+    } else {
+      state.stats.totalLosses += 1;
+      gStats.losses += 1;
+      state.streaks.currentWinStreak = 0;
+      gStats.currentStreak = 0;
+    }
+
+    const record = {
+      id: makeId('rec'),
+      matchKey: cleanMatchKey,
+      gameId,
+      outcome,
+      tier: resolvedTier,
+      delta: txRes.appliedDelta,
+      requestedDelta: txRes.requestedDelta,
+      balanceAfter: txRes.balanceAfter,
+      streakAfter: state.streaks.currentWinStreak,
+      detail: String(detail || tierLabel).slice(0, 140),
+      timestamp: txRes.tx.timestamp
+    };
+
+    state.records.unshift(record);
+    if (state.records.length > MAX_GAME_RECORDS) {
+      state.records.length = MAX_GAME_RECORDS;
+    }
+
+    save();
+    notify('record');
+
+    return {
+      ok: true,
+      duplicate: false,
+      requestedDelta: txRes.requestedDelta,
+      appliedDelta: txRes.appliedDelta,
+      balanceAfter: txRes.balanceAfter,
+      streakAfter: state.streaks.currentWinStreak,
+      tx: txRes.tx,
+      record
+    };
+  }
+
+  function canClaimDailyLogin(now = new Date()) {
+    const today = getLocalDateKey(now);
+    const txKey = `daily:${today}`;
+    return state.dailyLogin.lastClaimDate !== today && !dedupeSet.has(txKey);
+  }
+
+  function claimDailyLogin(now = new Date()) {
+    const today = getLocalDateKey(now);
+    const yesterday = getYesterdayDateKey(now);
+    const txKey = `daily:${today}`;
+
+    if (!canClaimDailyLogin(now)) {
+      return {
+        ok: false,
+        duplicate: true,
+        dateKey: today,
+        appliedDelta: 0,
+        balanceAfter: state.wallet.balance,
+        consecutiveDays: state.dailyLogin.consecutiveDays
+      };
+    }
+
+    const amount = Math.max(0, Number(state.rewards.dailyLogin) || 0);
+    const nextConsecutive =
+      state.dailyLogin.lastClaimDate === yesterday ? state.dailyLogin.consecutiveDays + 1 : 1;
+
+    const txRes = commitTransaction({
+      txKey,
+      type: 'daily_login',
+      gameId: null,
+      tier: null,
+      delta: amount,
+      reason: `每日簽到獎勵 (${today}・連續第 ${nextConsecutive} 日)`
+    });
+
+    if (!txRes.ok) {
+      return {
+        ...txRes,
+        dateKey: today,
+        consecutiveDays: state.dailyLogin.consecutiveDays
+      };
+    }
+
+    state.dailyLogin.lastClaimDate = today;
+    state.dailyLogin.consecutiveDays = nextConsecutive;
+    state.dailyLogin.totalClaims += 1;
+
+    save();
+    notify('daily_login');
+
+    return {
+      ok: true,
+      duplicate: false,
+      dateKey: today,
+      appliedDelta: txRes.appliedDelta,
+      balanceAfter: txRes.balanceAfter,
+      consecutiveDays: nextConsecutive,
+      tx: txRes.tx
+    };
+  }
+
+  function updateProfile({ name, avatar }) {
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+    const cleanAvatar = typeof avatar === 'string' ? avatar.trim() : state.profile.avatar;
+
+    if (cleanName.length < 1 || cleanName.length > 24) {
+      return { ok: false, error: '玩家名稱須為 1 至 24 個字元' };
+    }
+    if (cleanAvatar.length < 1 || cleanAvatar.length > 8) {
+      return { ok: false, error: '頭像無效' };
+    }
+
+    state.profile.name = cleanName;
+    state.profile.avatar = cleanAvatar;
+    state.profile.updatedAt = new Date().toISOString();
+    save();
+    notify('profile');
+    return { ok: true, profile: { ...state.profile } };
+  }
+
+  function updateRewardsConfig(input) {
+    const res = validateRewardsConfigInput(input);
+    if (!res.ok) return res;
+    state.rewards = res.value;
+    save();
+    notify('rewards');
+    return { ok: true, rewards: clone(state.rewards) };
+  }
+
+  function resetRewardsConfig() {
+    const games = {};
+    for (const id of GAME_IDS) {
+      games[id] = { ...DEFAULT_GAME_REWARDS };
+    }
+    state.rewards = {
+      dailyLogin: DEFAULT_DAILY_LOGIN_REWARD,
+      games
+    };
+    save();
+    notify('rewards');
+    return { ok: true, rewards: clone(state.rewards) };
+  }
+
+  function exportStateJson() {
+    return JSON.stringify(
+      {
+        app: 'running-man-games',
+        exportedAt: new Date().toISOString(),
+        data: state
+      },
+      null,
+      2
+    );
+  }
+
+  function importStateJson(jsonString) {
+    if (typeof jsonString !== 'string' || !jsonString.trim()) {
+      return { ok: false, error: '請先貼上或揀選 JSON 存檔內容' };
+    }
+    if (jsonString.length > MAX_IMPORT_BYTES) {
+      return { ok: false, error: 'JSON 檔案過大（上限 2 MB）' };
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(jsonString);
+    } catch {
+      return { ok: false, error: 'JSON 語法錯誤，無法解析' };
+    }
+
+    const validation = validateImportPayload(parsed);
+    if (!validation.ok) {
+      return validation;
+    }
+
+    state = validation.state;
+    rebuildDedupeSet();
+    save();
+    notify('import');
+    return { ok: true, state: getState() };
+  }
+
+  function resetAllData() {
+    state = createDefaultState();
+    rebuildDedupeSet();
+    save();
+    notify('reset');
+    return getState();
+  }
+
+  function subscribe(listener) {
+    if (typeof listener !== 'function') return () => {};
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  }
+
+  loadInitialState();
+
+  return {
+    getState,
+    getGameRewardConfig,
+    applyTransaction,
+    recordGameOutcome,
+    canClaimDailyLogin,
+    claimDailyLogin,
+    updateProfile,
+    updateRewardsConfig,
+    resetRewardsConfig,
+    exportStateJson,
+    importStateJson,
+    resetAllData,
+    subscribe
+  };
+}
+
+export const store = createStore(
+  typeof globalThis.localStorage !== 'undefined' ? globalThis.localStorage : null
+);

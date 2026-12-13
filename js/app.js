@@ -1,33 +1,15 @@
-// Running Man 3D Interactive Games Hub — Coordinator, R-Coin Store & Variety Captions (자막)
+// Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge & Variety Captions (자막)
 
-import { sound } from './audio.js';
-import { initMouseGame } from './mouse-game.js';
-import { initPirate3D } from './pirate3d.js';
-import { initNametagArena } from './nametag-arena.js';
-import { initDdakji3D } from './ddakji3d.js';
-import { initBokbulbok3D } from './bokbulbok3d.js';
+import { sound } from './audio.js?v=20261213d';
+import { store } from './store.js?v=20261213d';
+import { initHubUI } from './hub-ui.js?v=20261213d';
+import { initMouseGame } from './mouse-game.js?v=20261213d';
+import { initPirate3D } from './pirate3d.js?v=20261213d';
+import { initNametagArena } from './nametag-arena.js?v=20261213d';
+import { initDdakji3D } from './ddakji3d.js?v=20261213d';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261213d';
 
-const STORAGE_KEY = 'rm_3d_rcoins_v2';
-let rCoins = Number(localStorage.getItem(STORAGE_KEY) || 0);
-
-const coinEl = document.getElementById('r-coin-count');
 const captionLayer = document.getElementById('variety-caption-layer');
-
-export function addRCoins(amount) {
-  rCoins = Math.max(0, rCoins + amount);
-  localStorage.setItem(STORAGE_KEY, String(rCoins));
-  if (coinEl) {
-    coinEl.textContent = String(rCoins);
-    coinEl.animate(
-      [
-        { transform: 'scale(1)', color: '#ffffff' },
-        { transform: 'scale(1.35)', color: '#ffd026' },
-        { transform: 'scale(1)', color: '#ffffff' }
-      ],
-      { duration: 340, easing: 'ease-out' }
-    );
-  }
-}
 
 export function showVarietyCaption(text, variant = 'normal') {
   if (!captionLayer) return;
@@ -37,9 +19,6 @@ export function showVarietyCaption(text, variant = 'normal') {
   captionLayer.appendChild(el);
   setTimeout(() => el.remove(), 2150);
 }
-
-// Initialize Header Controls
-if (coinEl) coinEl.textContent = String(rCoins);
 
 const sfxBtn = document.getElementById('btn-sfx-toggle');
 const voiceBtn = document.getElementById('btn-voice-toggle');
@@ -62,7 +41,12 @@ let activeTab = 'mouse';
 
 function ensureTabInitialized(tabName) {
   if (controllers[tabName]) return controllers[tabName];
-  const api = { addRCoins, showVarietyCaption, isActive: () => activeTab === tabName };
+  const api = {
+    recordGameOutcome: (opts) => store.recordGameOutcome(opts),
+    getGameRewards: (id) => store.getGameRewardConfig(id),
+    showVarietyCaption,
+    isActive: () => activeTab === tabName
+  };
   if (tabName === 'mouse') controllers.mouse = initMouseGame(api);
   else if (tabName === 'pirate') controllers.pirate = initPirate3D(api);
   else if (tabName === 'nametag') controllers.nametag = initNametagArena(api);
@@ -99,8 +83,9 @@ document.querySelectorAll('.game-tab-btn').forEach((btn) => {
   });
 });
 
-// Boot first tab immediately
+// Boot Hub UI + first tab immediately
 window.addEventListener('DOMContentLoaded', () => {
+  initHubUI(store, { showVarietyCaption });
   const ctrl = ensureTabInitialized('mouse');
   ctrl?.onResume?.();
 });

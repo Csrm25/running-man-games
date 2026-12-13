@@ -4,10 +4,10 @@
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
 import * as THREE from 'three';
-import { OrbitControls } from '../vendor/OrbitControls.js';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
-import { sound } from './audio.js';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261213d';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213d';
+import { sound } from './audio.js?v=20261213d';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261213d';
 
 const PIRATE_BOUNDS = {
   centerY: 0.46,
@@ -393,6 +393,9 @@ export function initPirate3D(app) {
   let gameOver = false;
   let busyAnimating = false;
   let hoveredSlotIdx = -1;
+  let matchSeq = 0;
+  let currentMatchId = '';
+  let trapTimer = null;
 
   // Animation states
   let barrelShake = 0;
@@ -448,6 +451,12 @@ export function initPirate3D(app) {
   }
 
   function resetPirateGame() {
+    if (trapTimer) {
+      clearTimeout(trapTimer);
+      trapTimer = null;
+    }
+    matchSeq += 1;
+    currentMatchId = `${Date.now().toString(36)}_${matchSeq}`;
     trapIdx = Math.floor(Math.random() * slots.length);
     usedCount = 0;
     gameOver = false;
@@ -528,8 +537,11 @@ export function initPirate3D(app) {
       // TRAP TRIGGERED! Brief suspense rumble then 3D LAUNCH!
       barrelShake = 0.14;
       if (statusEl) statusEl.textContent = `😨 咔嚓... 機關鬆咗！！`;
+      const matchToken = currentMatchId;
 
-      setTimeout(() => {
+      trapTimer = setTimeout(() => {
+        if (matchToken !== currentMatchId) return;
+        trapTimer = null;
         gameOver = true;
         busyAnimating = false;
         pirateLaunched = true;
@@ -544,16 +556,35 @@ export function initPirate3D(app) {
 
         if (actor.isHuman) {
           const firstShot = usedCount === 0;
+          const tier = firstShot ? 'difficultLoss' : 'normalLoss';
+          const res = app.recordGameOutcome({
+            matchKey: `pirate:${matchToken}`,
+            gameId: 'pirate',
+            outcome: 'loss',
+            tier,
+            detail: firstShot ? '第一劍即爆' : `第 ${usedCount + 1} 劍中機關`
+          });
+          const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
           const msg = firstShot
-            ? `💀 第一劍即爆！${actor.name} 獲封「李光洙級終極臭手王」！`
-            : `💥 桶大叔彈飛上天！${actor.name} 喺第 ${usedCount + 1} 劍中咗機關，快去福不福懲罰台受罰！`;
+            ? `💀 第一劍即爆！${actor.name} 獲封「李光洙級終極臭手王」（${coinTxt}）！`
+            : `💥 桶大叔彈飛上天！${actor.name} 喺第 ${usedCount + 1} 劍中咗機關（${coinTxt}）！`;
           if (statusEl) statusEl.textContent = msg;
-          app.showVarietyCaption(firstShot ? '💀 第一劍即彈！臭手之神降臨！' : `💥 ${actor.name} 引爆桶大叔 OUT！`, 'danger');
+          app.showVarietyCaption(
+            firstShot ? `💀 第一劍即彈！${coinTxt}` : `💥 ${actor.name} 引爆 OUT！${coinTxt}`,
+            'danger'
+          );
         } else {
-          app.addRCoins(45);
-          const msg = `🤣 ${actor.name} 一劍篤中機關！桶大叔飛上天！你安全生還贏取 +45 R幣！`;
+          const tier = usedCount >= 10 ? 'difficultWin' : 'normalWin';
+          const res = app.recordGameOutcome({
+            matchKey: `pirate:${matchToken}`,
+            gameId: 'pirate',
+            outcome: 'win',
+            tier,
+            detail: `${actor.name} 引爆・撐過 ${usedCount} 劍`
+          });
+          const msg = `🤣 ${actor.name} 一劍篤中機關！桶大叔飛上天！你安全生還贏取 +${res.appliedDelta} R幣！`;
           if (statusEl) statusEl.textContent = msg;
-          app.showVarietyCaption(`🤣 ${actor.name} 臭手引爆！你贏 +45 R幣`, 'win');
+          app.showVarietyCaption(`🤣 ${actor.name} 臭手引爆！+${res.appliedDelta} R幣`, 'win');
         }
       }, 320);
       return;
@@ -566,18 +597,20 @@ export function initPirate3D(app) {
     pirateGroup.rotation.y = slots[slotIdx].angle;
     eyeWhite.scale.setScalar(1 + Math.min(0.45, usedCount * 0.03));
 
-    if (actor.isHuman) {
-      app.addRCoins(12);
-    }
-
     if (usedCount >= slots.length - 1) {
       // All 17 safe slots cleared!
       gameOver = true;
       busyAnimating = false;
-      app.addRCoins(80);
+      const res = app.recordGameOutcome({
+        matchKey: `pirate:${currentMatchId}`,
+        gameId: 'pirate',
+        outcome: 'win',
+        tier: 'specialWin',
+        detail: '插滿 17 劍完美通關'
+      });
       sound.playManse();
-      if (statusEl) statusEl.textContent = '🏆 神級金手！插滿 17 把劍完美避開唯一機關！+80 R幣！';
-      app.showVarietyCaption('🏆 宋智孝級神之金手！完美避開機關！', 'win');
+      if (statusEl) statusEl.textContent = `🏆 神級金手！插滿 17 把劍完美避開唯一機關！+${res.appliedDelta} R幣！`;
+      app.showVarietyCaption(`🏆 宋智孝級神之金手！+${res.appliedDelta} R幣`, 'win');
       updatePirateHud();
       return;
     }
