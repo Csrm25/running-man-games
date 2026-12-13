@@ -84,31 +84,13 @@ body {
 }
 
 .rm-nametag-logo {
-  position: relative;
-  width: 54px;
+  width: 44px;
   height: 44px;
-  border-radius: 10px;
-  background: var(--rm-blue);
-  border: 2.5px solid #fff;
-  box-shadow: 0 4px 0 var(--rm-blue-lip), 0 6px 14px rgba(0, 0, 0, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  font-size: 1.45rem;
-  color: var(--rm-gold);
-  letter-spacing: -0.03em;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
   flex-shrink: 0;
-  transform: rotate(-3deg);
-}
-
-.rm-nametag-logo::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border-radius: 6px;
-  border: 1.5px dashed rgba(255, 208, 38, 0.7);
-  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 .brand-titles h1 {
