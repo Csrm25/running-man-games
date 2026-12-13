@@ -93,44 +93,47 @@ export function initBokbulbok3D(app) {
     eggsStage.add(cup);
   });
 
-  // Seated Human Challenger behind the table
+  // Seated Blue R-Man Mascot Challenger behind the table
   const challenger = new THREE.Group();
   challenger.position.set(0, 0.22, -1.72);
   eggsStage.add(challenger);
 
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.58 });
-  const hoodieMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.65 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
-  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+  const rManBlueMat = new THREE.MeshStandardMaterial({ color: 0x1e78f0, roughness: 0.38, metalness: 0.08 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 });
 
-  const cTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 1.05, 24), hoodieMat);
-  cTorso.position.y = 0.28;
+  const cTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.54, 0.96, 24), rManBlueMat);
+  cTorso.position.y = 0.26;
   cTorso.castShadow = true;
   challenger.add(cTorso);
 
-  const charTex = new THREE.TextureLoader().load('./assets/rm-character.jpeg');
-  charTex.colorSpace = THREE.SRGBColorSpace;
-  const chestBadge = new THREE.Mesh(
-    new THREE.CircleGeometry(0.32, 24),
-    new THREE.MeshBasicMaterial({ map: charTex })
-  );
-  chestBadge.position.set(0, 0.42, 0.57);
-  challenger.add(chestBadge);
-
   const cHead = new THREE.Group();
-  cHead.position.set(0, 1.15, 0);
+  cHead.position.set(0, 1.16, 0);
   challenger.add(cHead);
 
-  const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.46, 24, 24), skinMat);
+  const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.52, 28, 24), rManBlueMat);
   headSphere.castShadow = true;
   cHead.add(headSphere);
 
-  const hair = new THREE.Mesh(
-    new THREE.SphereGeometry(0.48, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
-    darkMat
+  // White 'R' forehead emblem on the R-Man head
+  const rCanvas = document.createElement('canvas');
+  rCanvas.width = 128;
+  rCanvas.height = 128;
+  const rCtx = rCanvas.getContext('2d');
+  rCtx.clearRect(0, 0, 128, 128);
+  rCtx.fillStyle = '#ffffff';
+  rCtx.font = '900 92px "Plus Jakarta Sans", sans-serif';
+  rCtx.textAlign = 'center';
+  rCtx.textBaseline = 'middle';
+  rCtx.fillText('R', 64, 68);
+  const rTex = new THREE.CanvasTexture(rCanvas);
+  rTex.colorSpace = THREE.SRGBColorSpace;
+  const rEmblem = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.42, 0.42),
+    new THREE.MeshBasicMaterial({ map: rTex, transparent: true })
   );
-  hair.position.y = 0.04;
-  cHead.add(hair);
+  rEmblem.position.set(0, 0.22, 0.49);
+  cHead.add(rEmblem);
 
   const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), whiteMat);
   eyeL.position.set(-0.16, 0.06, 0.41);
@@ -166,7 +169,7 @@ export function initBokbulbok3D(app) {
   const armPivot = new THREE.Group();
   armPivot.position.set(0.62, 0.62, 0.08);
   challenger.add(armPivot);
-  const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.55, 8, 12), hoodieMat);
+  const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.55, 8, 12), rManBlueMat);
   rightArm.position.set(0, -0.25, 0.22);
   rightArm.rotation.x = -0.85;
   armPivot.add(rightArm);

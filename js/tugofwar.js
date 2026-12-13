@@ -15,6 +15,9 @@ export function initTugOfWar(app) {
   const ctx = canvas.getContext('2d');
   const stageWrap = document.getElementById('tug-stage-wrap') || canvas.parentElement;
 
+  const rManImg = new Image();
+  rManImg.src = './assets/rm-character.jpeg';
+
   const oppSelect = document.getElementById('tug-opponent-select');
   const posBadge = document.getElementById('tug-rope-pos-badge');
   const comboBadge = document.getElementById('tug-combo-badge');
@@ -424,25 +427,36 @@ export function initTugOfWar(app) {
     ctx.ellipse(0, 2, 16, 6, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Body
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.roundRect(-13, -44 + bounce, 26, 36, 8);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    if (rManImg.complete && rManImg.naturalWidth > 0) {
+      ctx.drawImage(rManImg, -26, -72 + bounce, 52, 72);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(-14, -18 + bounce, 28, 14, 5);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(badge, 0, -8 + bounce);
+    } else {
+      // Fallback Body & Head
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(-13, -44 + bounce, 26, 36, 8);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
 
-    // Head
-    ctx.fillStyle = '#fde2c4';
-    ctx.beginPath();
-    ctx.arc(0, -56 + bounce, 12, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.fillStyle = '#fde2c4';
+      ctx.beginPath();
+      ctx.arc(0, -56 + bounce, 12, 0, Math.PI * 2);
+      ctx.fill();
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 10px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(badge, 0, -23 + bounce);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(badge, 0, -23 + bounce);
+    }
     ctx.restore();
   }
 
