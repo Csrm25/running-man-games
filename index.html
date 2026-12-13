@@ -180,22 +180,22 @@
 
         <div class="toolbar-group">
           <select id="pirate-mode-select" class="studio-select" aria-label="桶大叔對戰模式">
-            <option value="classic">經典模式 (中機關即輸)</option>
-            <option value="sudden-death">淘汰模式 (最後生還贏)</option>
-            <option value="survival">極限生存 (連環插劍)</option>
+            <option value="ai-battle" selected>AI 對戰 (vs RM 成員)</option>
+            <option value="self-play">單人自玩 (Self Play)</option>
+            <option value="multiplayer-preview">多人連線預覽 [PREVIEW]</option>
           </select>
 
           <select id="pirate-difficulty-select" class="studio-select" aria-label="難度設定">
-            <option value="easy">簡單</option>
-            <option value="normal" selected>普通</option>
-            <option value="hard">困難 (雙機關)</option>
+            <option value="easy">簡單 (Easy)</option>
+            <option value="normal" selected>普通 (Normal)</option>
+            <option value="hard">困難 (Hard)</option>
           </select>
 
-          <select id="pirate-size-select" class="studio-select" aria-label="木桶尺寸">
-            <option value="S">木桶：S</option>
-            <option value="M" selected>木桶：M</option>
-            <option value="L">木桶：L</option>
-            <option value="XL">木桶：XL</option>
+          <select id="pirate-holes-select" class="studio-select" aria-label="木桶孔數">
+            <option value="8">8 孔</option>
+            <option value="12">12 孔</option>
+            <option value="18" selected>18 孔</option>
+            <option value="24">24 孔</option>
           </select>
 
           <div class="sword-picker" role="radiogroup" aria-label="選擇短劍顏色">

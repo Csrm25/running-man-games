@@ -27,7 +27,8 @@ const SWORD_COLORS = {
 export function initPirate3D(app) {
   const container = document.getElementById('pirate-3d-container');
   const modeSelect = document.getElementById('pirate-mode-select');
-  const sizeSelect = document.getElementById('pirate-size-select');
+  const diffSelect = document.getElementById('pirate-difficulty-select');
+  const holesSelect = document.getElementById('pirate-holes-select');
   const turnBadge = document.getElementById('pirate-turn-indicator');
   const countBadge = document.getElementById('pirate-swords-count');
   const tensionBadge = document.getElementById('pirate-tension-meter');
@@ -103,14 +104,6 @@ export function initPirate3D(app) {
   // ==================== Root Barrel Group (for shake/recoil) ====================
   const barrelRig = new THREE.Group();
   scene.add(barrelRig);
-
-  const SIZE_SCALES = { S: 0.85, M: 1.0, L: 1.15, XL: 1.30 };
-  function applyBarrelSize() {
-    const s = SIZE_SCALES[sizeSelect?.value || 'M'] || 1.0;
-    barrelRig.scale.setScalar(s);
-  }
-  sizeSelect?.addEventListener('change', applyBarrelSize);
-  applyBarrelSize();
 
   // 1. Dark hollow core cylinder
   const coreGeo = new THREE.CylinderGeometry(1.14, 1.06, 2.28, 32);
@@ -351,42 +344,71 @@ export function initPirate3D(app) {
   const slotHoleMat = new THREE.MeshBasicMaterial({ color: 0x070403 });
   const hitInvisibleMat = new THREE.MeshBasicMaterial({ visible: false });
 
-  const TIERS = [
-    { y: 0.45, radius: 1.29, count: 9, offset: 0 },
-    { y: -0.45, radius: 1.29, count: 9, offset: Math.PI / 9 }
-  ];
-
-  TIERS.forEach((tier, tIdx) => {
-    for (let i = 0; i < tier.count; i++) {
-      const idx = slots.length;
-      const angle = tier.offset + (i / tier.count) * Math.PI * 2;
-      const anchor = new THREE.Group();
-      anchor.position.set(Math.sin(angle) * tier.radius, tier.y, Math.cos(angle) * tier.radius);
-      anchor.rotation.y = angle;
-      barrelRig.add(anchor);
-
-      // 3D Keyhole Bezel
-      const bezel = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.11, 0.05, 2, 0.02), slotBezelMat.clone());
-      const hole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.048, 0.06), slotHoleMat);
-      hole.position.z = 0.005;
-
-      // Generous invisible collider for smooth mouse & touch picking
-      const hitBox = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 10), hitInvisibleMat);
-      hitBox.userData.slotIdx = idx;
-
-      anchor.add(bezel, hole, hitBox);
-      slotHitMeshes.push(hitBox);
-      slots.push({
-        idx,
-        angle,
-        tier: tIdx,
-        anchor,
-        bezel,
-        used: false,
-        swordMesh: null
-      });
+  function getTiersForHoleCount(count) {
+    if (count === 8) {
+      return [{ y: 0.0, radius: 1.29, count: 8, offset: 0 }];
     }
-  });
+    if (count === 12) {
+      return [
+        { y: 0.42, radius: 1.29, count: 6, offset: 0 },
+        { y: -0.42, radius: 1.29, count: 6, offset: Math.PI / 6 }
+      ];
+    }
+    if (count === 24) {
+      return [
+        { y: 0.52, radius: 1.29, count: 8, offset: 0 },
+        { y: 0.0, radius: 1.29, count: 8, offset: Math.PI / 8 },
+        { y: -0.52, radius: 1.29, count: 8, offset: 0 }
+      ];
+    }
+    return [
+      { y: 0.45, radius: 1.29, count: 9, offset: 0 },
+      { y: -0.45, radius: 1.29, count: 9, offset: Math.PI / 9 }
+    ];
+  }
+
+  function rebuildSlots() {
+    slots.forEach((s) => {
+      if (s.swordMesh) barrelRig.remove(s.swordMesh);
+      barrelRig.remove(s.anchor);
+    });
+    slots.length = 0;
+    slotHitMeshes.length = 0;
+
+    const holeCount = Number(holesSelect?.value) || 18;
+    const tiers = getTiersForHoleCount(holeCount);
+
+    tiers.forEach((tier, tIdx) => {
+      for (let i = 0; i < tier.count; i++) {
+        const idx = slots.length;
+        const angle = tier.offset + (i / tier.count) * Math.PI * 2;
+        const anchor = new THREE.Group();
+        anchor.position.set(Math.sin(angle) * tier.radius, tier.y, Math.cos(angle) * tier.radius);
+        anchor.rotation.y = angle;
+        barrelRig.add(anchor);
+
+        const bezel = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.11, 0.05, 2, 0.02), slotBezelMat.clone());
+        const hole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.048, 0.06), slotHoleMat);
+        hole.position.z = 0.005;
+
+        const hitBox = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 10), hitInvisibleMat);
+        hitBox.userData.slotIdx = idx;
+
+        anchor.add(bezel, hole, hitBox);
+        slotHitMeshes.push(hitBox);
+        slots.push({
+          idx,
+          angle,
+          tier: tIdx,
+          anchor,
+          bezel,
+          used: false,
+          swordMesh: null
+        });
+      }
+    });
+  }
+  rebuildSlots();
 
   // Hover preview ghost dagger
   let ghostSword = buildSwordMesh(SWORD_COLORS[selectedColorKey], true);
@@ -418,28 +440,25 @@ export function initPirate3D(app) {
   let turnPtr = 0;
 
   function buildRoster() {
-    const mode = modeSelect.value;
-    if (mode === 'vs-rm') {
+    const mode = modeSelect?.value || 'ai-battle';
+    const diff = diffSelect?.value || 'normal';
+    const aiBias = diff === 'hard' ? 0.0 : diff === 'easy' ? 0.25 : 0.12;
+    if (mode === 'ai-battle') {
       roster = [
         { name: '你 (玩家)', isHuman: true, colorKey: selectedColorKey },
-        { name: '李光洙 🦒 (臭手)', isHuman: false, colorKey: 'yellow', unluckyBias: 0.24 },
+        { name: '李光洙 🦒', isHuman: false, colorKey: 'yellow', unluckyBias: aiBias },
         { name: '劉在錫 🦗', isHuman: false, colorKey: 'green', unluckyBias: 0.0 },
-        { name: '宋智孝 🃏 (金手)', isHuman: false, colorKey: 'blue', luckyGold: true }
+        { name: '宋智孝 🃏', isHuman: false, colorKey: 'blue', luckyGold: diff !== 'hard' }
       ];
-    } else if (mode === 'party-2') {
+    } else if (mode === 'multiplayer-preview') {
       roster = [
-        { name: '玩家 1 (P1)', isHuman: true, colorKey: 'red' },
-        { name: '玩家 2 (P2)', isHuman: true, colorKey: 'blue' }
-      ];
-    } else if (mode === 'party-4') {
-      roster = [
-        { name: '玩家 1 (紅)', isHuman: true, colorKey: 'red' },
-        { name: '玩家 2 (藍)', isHuman: true, colorKey: 'blue' },
-        { name: '玩家 3 (黃)', isHuman: true, colorKey: 'yellow' },
-        { name: '玩家 4 (綠)', isHuman: true, colorKey: 'green' }
+        { name: 'P1 (你・預覽)', isHuman: true, colorKey: 'red' },
+        { name: 'P2 (預覽)', isHuman: true, colorKey: 'blue' },
+        { name: 'P3 (預覽)', isHuman: true, colorKey: 'yellow' },
+        { name: 'P4 (預覽)', isHuman: true, colorKey: 'green' }
       ];
     } else {
-      roster = [{ name: '你 (單人極限)', isHuman: true, colorKey: selectedColorKey }];
+      roster = [{ name: '你 (單人自玩)', isHuman: true, colorKey: selectedColorKey }];
     }
     turnPtr = 0;
   }
@@ -786,6 +805,11 @@ export function initPirate3D(app) {
   });
 
   modeSelect.addEventListener('change', () => resetPirateGame());
+  diffSelect?.addEventListener('change', () => resetPirateGame());
+  holesSelect?.addEventListener('change', () => {
+    rebuildSlots();
+    resetPirateGame();
+  });
   btnNew.addEventListener('click', () => {
     sound.playClap(true);
     resetPirateGame();
