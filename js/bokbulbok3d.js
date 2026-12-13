@@ -3,9 +3,9 @@
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213d';
-import { sound } from './audio.js?v=20261213d';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261213d';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213e';
+import { sound } from './audio.js?v=20261213e';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261213e';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -155,7 +155,7 @@ export function initBokbulbok3D(app) {
     if (!e || e.cracked || e.anim) return;
     const trayToken = currentTrayId;
     e.anim = { startTs: performance.now() };
-    sound.playEggCrack(e.isRaw);
+    sound.playEggSuspenseCountdown();
 
     setTimeout(() => {
       if (trayToken !== currentTrayId) return;
@@ -163,6 +163,7 @@ export function initBokbulbok3D(app) {
       e.anim = null;
       e.eggMesh.visible = false;
       crackedInTray += 1;
+      sound.playEggCrack(e.isRaw);
 
       if (e.isRaw) {
         // Build 3D glossy yellow yolk + translucent egg white puddle + cracked half shell!
@@ -211,7 +212,6 @@ export function initBokbulbok3D(app) {
           tier,
           detail
         });
-        sound.playCatch();
         app.showVarietyCaption(`🥚 熟雞蛋 SAFE！+${res.appliedDelta} R幣`, 'win');
         if (statusEl) statusEl.textContent = `✅ 咚！係實心熟雞蛋，安全過關贏取 +${res.appliedDelta} R幣！`;
       }
@@ -401,6 +401,7 @@ export function initBokbulbok3D(app) {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let wheelDrag = null;
+  let lastHoveredEgg = -1;
 
   function updatePtr(e) {
     const rect = renderer.domElement.getBoundingClientRect();
@@ -414,6 +415,10 @@ export function initBokbulbok3D(app) {
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(eggHitMeshes, false);
       const hitIdx = hits.length ? hits[0].object.userData.eggIdx : -1;
+      if (hitIdx !== lastHoveredEgg) {
+        lastHoveredEgg = hitIdx;
+        if (hitIdx >= 0) sound.playEggSelect();
+      }
       eggs.forEach((egg) => {
         if (!egg.cracked && !egg.anim) {
           egg.group.position.y = egg.idx === hitIdx ? 0.44 : 0.28;
@@ -437,6 +442,7 @@ export function initBokbulbok3D(app) {
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(eggHitMeshes, false);
       if (hits.length) {
+        sound.playEggSelect();
         crackEgg(hits[0].object.userData.eggIdx);
       }
     } else if (!wheelSpinning) {
@@ -485,7 +491,7 @@ export function initBokbulbok3D(app) {
 
   btnModeEggs.addEventListener('click', () => { sound.playTick(); setSubMode('eggs'); });
   btnModeWheel.addEventListener('click', () => { sound.playTick(); setSubMode('wheel'); });
-  btnResetEggs.addEventListener('click', () => { sound.playClap(true); setupEggs(); });
+  btnResetEggs.addEventListener('click', () => { sound.playEggSelect(); setupEggs(); });
   btnSpin.addEventListener('click', () => { if (!wheelSpinning) triggerWheelSpin(); });
 
   itemForm.addEventListener('submit', (e) => {
@@ -525,7 +531,7 @@ export function initBokbulbok3D(app) {
         if (sector !== lastPegSector) {
           lastPegSector = sector;
           clapperPivot.rotation.z = -0.48;
-          sound.playTick();
+          sound.playWheelPeg(wheelVel);
         }
 
         if (wheelVel < 0.0022) {
@@ -537,9 +543,9 @@ export function initBokbulbok3D(app) {
           const winIdx = Math.floor(norm / arc) % n;
           const prize = wheelItems[winIdx];
 
-          sound.playManse();
           const isSafe = /免死|加分|獎|安全|SAFE|WIN/i.test(prize);
           const isHeavy = /水炮|請全場|終極|雙倍/i.test(prize);
+          sound.playWheelResult(isSafe);
           const outcome = isSafe ? 'win' : 'loss';
           const tier = isSafe ? 'difficultWin' : isHeavy ? 'difficultLoss' : 'normalLoss';
           const res = app.recordGameOutcome({

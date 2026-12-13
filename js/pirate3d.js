@@ -4,10 +4,10 @@
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
 import * as THREE from 'three';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261213d';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213d';
-import { sound } from './audio.js?v=20261213d';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261213d';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261213e';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213e';
+import { sound } from './audio.js?v=20261213e';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261213e';
 
 const PIRATE_BOUNDS = {
   centerY: 0.46,
@@ -466,6 +466,7 @@ export function initPirate3D(app) {
     pirateSpinVel = 0;
     barrelShake = 0;
     activeStabAnims = [];
+    sound.setPirateTension(0.05);
 
     pirateGroup.position.set(0, 0, 0);
     pirateGroup.rotation.set(0, 0, 0);
@@ -520,7 +521,7 @@ export function initPirate3D(app) {
     slot.anchor.add(sword);
     slot.swordMesh = sword;
 
-    sound.playSwordInsert();
+    sound.playSwordInsert(usedCount / slots.length);
 
     activeStabAnims.push({
       mesh: sword,
@@ -536,6 +537,7 @@ export function initPirate3D(app) {
     if (slotIdx === trapIdx) {
       // TRAP TRIGGERED! Brief suspense rumble then 3D LAUNCH!
       barrelShake = 0.14;
+      sound.playPirateSuspense();
       if (statusEl) statusEl.textContent = `😨 咔嚓... 機關鬆咗！！`;
       const matchToken = currentMatchId;
 
@@ -551,6 +553,8 @@ export function initPirate3D(app) {
         slots[slotIdx].bezel.material.color.setHex(0xef3b42);
 
         sound.playPiratePop();
+        sound.playPirateSurprise(!actor.isHuman);
+        sound.setPirateTension(0.1);
         spawn3DBurst();
         updatePirateHud();
 
@@ -593,6 +597,8 @@ export function initPirate3D(app) {
     // SAFE STAB!
     usedCount++;
     barrelShake = 0.055;
+    sound.playMetallicImpact();
+    sound.setPirateTension(usedCount / (slots.length - 1));
     // Uncle Barrel flinches & turns toward the sword!
     pirateGroup.rotation.y = slots[slotIdx].angle;
     eyeWhite.scale.setScalar(1 + Math.min(0.45, usedCount * 0.03));
@@ -608,7 +614,8 @@ export function initPirate3D(app) {
         tier: 'specialWin',
         detail: '插滿 17 劍完美通關'
       });
-      sound.playManse();
+      sound.playPirateSurprise(true);
+      sound.setPirateTension(0.1);
       if (statusEl) statusEl.textContent = `🏆 神級金手！插滿 17 把劍完美避開唯一機關！+${res.appliedDelta} R幣！`;
       app.showVarietyCaption(`🏆 宋智孝級神之金手！+${res.appliedDelta} R幣`, 'win');
       updatePirateHud();
@@ -715,7 +722,10 @@ export function initPirate3D(app) {
 
     if (valid) {
       const s = slots[valid.object.userData.slotIdx];
-      hoveredSlotIdx = s.idx;
+      if (hoveredSlotIdx !== s.idx) {
+        hoveredSlotIdx = s.idx;
+        sound.playSwordHover();
+      }
       const worldPos = new THREE.Vector3();
       const worldQuat = new THREE.Quaternion();
       s.anchor.getWorldPosition(worldPos);

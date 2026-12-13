@@ -7,7 +7,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
   <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲網頁：正宗韓國《쥐를 잡자》捉老鼠節拍記憶遊戲、Three.js 360° 立體桶大叔、潛行物理撕名牌、3D 拍畫片對決及福不福生熟蛋懲罰台。" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=20261213d" />
+  <link rel="stylesheet" href="./styles.css?v=20261213e" />
   <script type="importmap">
     {
       "imports": {
@@ -26,7 +26,7 @@
         <div class="rm-nametag-logo" aria-hidden="true">R</div>
         <div class="brand-titles">
           <h1>Running Man 3D 互動綜藝遊戲樂園</h1>
-          <p>正宗《쥐를 잡자》捉老鼠節拍戰・360° 立體桶大叔・潛行物理撕名牌・3D 拍畫片・福不福</p>
+          <p>正宗《쥐를 잡자》捉老鼠・360° 立體桶大叔・潛行撕名牌・3D 拍畫片・福不福・熱血拔河</p>
         </div>
       </div>
 
@@ -43,12 +43,23 @@
         <button id="btn-open-hub" type="button" class="chip-toggle hub-open-btn">
           🏃 RM 挑戰者・玩家中心
         </button>
-        <button id="btn-voice-toggle" type="button" class="chip-toggle" aria-pressed="true">
-          🗣️ 韓語口號：開
-        </button>
-        <button id="btn-sfx-toggle" type="button" class="chip-toggle" aria-pressed="true">
-          🔊 音效：開
-        </button>
+
+        <div class="audio-mixer-bar" aria-label="音訊與音量設定">
+          <button id="btn-mute-toggle" type="button" class="chip-toggle" aria-pressed="false" title="一鍵靜音 / 恢復">
+            🔊 總音訊：開
+          </button>
+          <div class="vol-slider-group">
+            <button id="btn-bgm-toggle" type="button" class="chip-toggle vol-chip-btn" aria-pressed="true">🎵 配樂：開</button>
+            <input id="slider-bgm-vol" type="range" class="studio-range" min="0" max="100" value="55" aria-label="背景音樂音量" />
+          </div>
+          <div class="vol-slider-group">
+            <button id="btn-sfx-toggle" type="button" class="chip-toggle vol-chip-btn" aria-pressed="true">💥 音效：開</button>
+            <input id="slider-sfx-vol" type="range" class="studio-range" min="0" max="100" value="80" aria-label="音效音量" />
+          </div>
+          <button id="btn-voice-toggle" type="button" class="chip-toggle" aria-pressed="true">
+            🗣️ 韓語口號：開
+          </button>
+        </div>
       </div>
     </header>
 
@@ -68,6 +79,9 @@
       </button>
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="bokbulbok" id="tabbtn-bokbulbok">
         <span>💦</span> 3D 福不福懲罰台 <span class="tab-tag">生熟蛋 / 轉盤</span>
+      </button>
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="tugofwar" id="tabbtn-tugofwar">
+        <span>🪢</span> RM 熱血拔河大戰 <span class="tab-tag">節奏發力</span>
       </button>
     </nav>
 
@@ -330,6 +344,56 @@
         點擊 3D 木托盤上任何一隻立體雞蛋敲落額頭，測試你係金手定臭手！
       </div>
     </section>
+
+    <!-- ==================== TAB 6: RM 熱血拔河大戰 (Tug of War) ==================== -->
+    <section id="tab-tugofwar" role="tabpanel" aria-labelledby="tabbtn-tugofwar" class="game-panel" hidden>
+      <div class="panel-topbar">
+        <div class="panel-title-box">
+          <h2>🪢 RM 熱血拔河大戰 (Tug of War・懲罰水池對決)</h2>
+          <p>
+            4v4 Running Man 懲罰水池拔河戰！開波倒數後跟住下方<b>黃金節奏區</b>狂撳<b>「🔥 發力拉繩 [Space]」</b>（命中綠色區大幅度拉贏兼儲滿氣！），儲滿 100% 即撳<b>「⚡ 齊心口號爆發 [E]」</b>全場歡呼一嘢扯對手落水！
+          </p>
+        </div>
+
+        <div class="toolbar-group">
+          <select id="tug-opponent-select" class="studio-select" aria-label="選擇拔河對手">
+            <option value="sukjin">對手：池錫辰王鼻子隊 (Lv.1)</option>
+            <option value="sechan" selected>對手：梁世燦小聰明隊 (Lv.2)</option>
+            <option value="jongkook">對手：金鍾國能力者隊 (Lv.3)</option>
+          </select>
+          <button id="tug-start-btn" type="button" class="btn-3d btn-gold" style="padding:8px 14px; font-size:0.84rem;">
+            🏁 開始拔河
+          </button>
+        </div>
+      </div>
+
+      <div class="viewport-frame">
+        <div class="stage-hud-bar">
+          <div class="hud-badge">🚩 繩索局勢：<span id="tug-rope-pos-badge" class="mono-num">勢均力敵 0%</span></div>
+          <div class="hud-badge">⚡ 齊心爆氣：<span id="tug-combo-badge" class="mono-num">0%</span></div>
+        </div>
+        <div id="tug-stage-wrap" class="viewport-studio-2d">
+          <canvas id="tug-stage-canvas" width="960" height="420"></canvas>
+        </div>
+      </div>
+
+      <div class="toolbar-group" style="align-items: center;">
+        <div class="tug-rhythm-track" title="對準中央綠色區域發力可打出完美一拉！">
+          <div class="tug-sweet-zone"></div>
+          <div id="tug-rhythm-cursor" class="tug-rhythm-cursor" style="left: 50%;"></div>
+        </div>
+        <button id="tug-pull-btn" type="button" class="btn-3d btn-green" disabled>
+          🔥 發力拉繩！ <span class="kbd-hint">Space</span>
+        </button>
+        <button id="tug-burst-btn" type="button" class="btn-3d btn-gold" disabled>
+          ⚡ 齊心爆發 (영차!) <span class="kbd-hint">E</span>
+        </button>
+      </div>
+
+      <div id="tug-status-text" class="feed-bar">
+        揀好對手隊伍後撳「開始拔河」，聽住裁判哨聲對準節奏區猛拉！
+      </div>
+    </section>
   </div>
 
   <!-- ==================== Player Hub Modal (Wallet, Profile, Rewards, Records, Transactions, JSON Backup) ==================== -->
@@ -374,7 +438,7 @@
           <div id="hub-kpi-grid" class="hub-kpi-grid"></div>
 
           <div class="hub-card">
-            <h3 class="hub-section-title">📊 五大遊戲持久統計</h3>
+            <h3 class="hub-section-title">📊 六大遊戲持久統計</h3>
             <div class="hub-table-wrap">
               <table class="hub-table">
                 <thead>
@@ -434,12 +498,13 @@
             <div class="hub-list-toolbar">
               <span id="hub-records-count" class="hub-count-label"></span>
               <select id="hub-records-filter" class="studio-select" aria-label="篩選遊戲紀錄">
-                <option value="all">全部五大遊戲</option>
+                <option value="all">全部六大遊戲</option>
                 <option value="mouse">🐭 捉老鼠 (쥐를 잡자)</option>
                 <option value="pirate">🏴‍☠️ 3D 立體桶大叔</option>
                 <option value="nametag">🏷️ 潛行撕名牌追擊</option>
                 <option value="ddakji">🟦 3D 拍畫片大戰</option>
                 <option value="bokbulbok">💦 3D 福不福懲罰台</option>
+                <option value="tugofwar">🪢 RM 熱血拔河對決</option>
               </select>
             </div>
             <div id="hub-records-list" class="hub-log-list"></div>
@@ -485,6 +550,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261213d"></script>
+  <script type="module" src="./js/app.js?v=20261213e"></script>
 </body>
 </html>

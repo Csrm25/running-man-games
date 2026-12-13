@@ -10,14 +10,15 @@ export const MAX_TRANSACTIONS = 200;
 export const MAX_DEDUPE_KEYS = 500;
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
-export const GAME_IDS = ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok'];
+export const GAME_IDS = ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar'];
 
 export const GAME_META = {
   mouse: { id: 'mouse', name: '捉老鼠 (쥐를 잡자)', emoji: '🐭' },
   pirate: { id: 'pirate', name: '3D 立體桶大叔', emoji: '🏴‍☠️' },
   nametag: { id: 'nametag', name: '潛行撕名牌追擊', emoji: '🏷️' },
   ddakji: { id: 'ddakji', name: '3D 拍畫片大戰', emoji: '🟦' },
-  bokbulbok: { id: 'bokbulbok', name: '3D 福不福懲罰台', emoji: '💦' }
+  bokbulbok: { id: 'bokbulbok', name: '3D 福不福懲罰台', emoji: '💦' },
+  tugofwar: { id: 'tugofwar', name: 'RM 熱血拔河對決', emoji: '🪢' }
 };
 
 export const REWARD_TIERS = [
@@ -158,7 +159,7 @@ export function createDefaultState(now = new Date()) {
   };
 }
 
-export function validateRewardsConfigInput(input) {
+export function validateRewardsConfigInput(input, allowMissingNewGames = false) {
   const errors = [];
   if (!isPlainObject(input)) {
     return { ok: false, errors: ['獎勵設定格式不正確'] };
@@ -182,6 +183,10 @@ export function validateRewardsConfigInput(input) {
   }
 
   for (const gameId of GAME_IDS) {
+    if (allowMissingNewGames && gameId === 'tugofwar' && !(gameId in input.games)) {
+      normalizedGames[gameId] = { ...DEFAULT_GAME_REWARDS };
+      continue;
+    }
     const g = input.games[gameId];
     const label = GAME_META[gameId]?.name || gameId;
     if (!isPlainObject(g)) {
@@ -269,7 +274,7 @@ export function validateImportPayload(raw) {
   }
 
   // 3. Rewards Config
-  const rwCheck = validateRewardsConfigInput(candidate.rewards);
+  const rwCheck = validateRewardsConfigInput(candidate.rewards, true);
   if (!rwCheck.ok) {
     return { ok: false, error: `獎懲規則驗證失敗：${rwCheck.errors[0]}` };
   }
@@ -316,6 +321,10 @@ export function validateImportPayload(raw) {
   }
   const cleanByGame = {};
   for (const id of GAME_IDS) {
+    if (id === 'tugofwar' && !(id in stats.byGame)) {
+      cleanByGame[id] = createEmptyGameStats();
+      continue;
+    }
     const g = stats.byGame[id];
     if (
       !isPlainObject(g) ||

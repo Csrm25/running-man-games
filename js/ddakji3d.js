@@ -3,10 +3,10 @@
 // wind shockwave ring, and rigid-body edge-pivot flip physics!
 
 import * as THREE from 'three';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261213d';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213d';
-import { sound } from './audio.js?v=20261213d';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261213d';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261213e';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213e';
+import { sound } from './audio.js?v=20261213e';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261213e';
 
 const DDAKJI_BOUNDS = {
   centerY: 0.18,
@@ -249,6 +249,8 @@ export function initDdakji3D(app) {
     const powerPct = chargeVal / 100;
     const sweetBonus = chargeVal >= 74 && chargeVal <= 90 ? 1.28 : 1.0;
 
+    sound.playDdakjiWhoosh(powerPct);
+
     // Launch 3D Player Blue Ddakji from high above down onto reticle!
     playerTile.visible = true;
     playerTile.position.set(reticleGroup.position.x, 3.6, reticleGroup.position.z);
@@ -273,7 +275,8 @@ export function initDdakji3D(app) {
     const rz = reticleGroup.position.z;
     const dist = Math.hypot(rx, rz);
 
-    sound.playDdakjiSmack(anim.powerPct);
+    const isSweetEdge = dist >= 0.45 && dist <= 0.98;
+    sound.playDdakjiSmack(anim.powerPct, isSweetEdge);
 
     shockRing.position.set(rx, 0.04, rz);
     shockRing.scale.setScalar(0.5);
@@ -282,9 +285,11 @@ export function initDdakji3D(app) {
 
     // Missed completely?
     if (dist > 1.28) {
+      attemptsLeft = Math.max(0, attemptsLeft - 1);
+      updateEnemyHpHud();
       anim.phase = 'SETTLE';
       anim.targetFlip = 0.08;
-      if (statusEl) statusEl.textContent = '💨 拍落空地度！將瞄準環拖近紅色畫片嘅邊緣再拍！';
+      if (statusEl) statusEl.textContent = `💨 拍落空地度！將瞄準環拖近紅色畫片嘅邊緣再拍（仲有 ${attemptsLeft} 拍）！`;
       return;
     }
 
@@ -315,10 +320,12 @@ export function initDdakji3D(app) {
       anim.willFlipOver = true;
       anim.targetFlip = Math.PI; // Full 180° flip!
       anim.phase = 'FLIP';
+      sound.playDdakjiFlip(true);
     } else {
       anim.willFlipOver = false;
       anim.targetFlip = Math.min(Math.PI * 0.72, totalTorque * Math.PI * 0.8);
       anim.phase = 'TEETER';
+      sound.playDdakjiFlip(false);
     }
   }
 
@@ -384,6 +391,7 @@ export function initDdakji3D(app) {
       if (chargeVal >= 100) { chargeVal = 100; chargeDir = -1; }
       if (chargeVal <= 0) { chargeVal = 0; chargeDir = 1; }
       if (powerBar) powerBar.style.width = `${chargeVal}%`;
+      sound.playDdakjiCharge(chargeVal / 100);
     }
 
     reticleGroup.rotation.y = now * 0.0015;
@@ -436,7 +444,7 @@ export function initDdakji3D(app) {
             tier,
             detail: `對戰 ${opp.name}（剩 ${attemptsLeft} 拍翻轉）`
           });
-          sound.playManse();
+          sound.playDdakjiVictory();
           app.showVarietyCaption(`💥 뒤집기！完美拍翻 ${opp.name} 塊畫片！+${res.appliedDelta} R幣`, 'win');
           if (statusEl) {
             statusEl.textContent = `🏆 完美破風翻轉（金色底朝天）！贏取 +${res.appliedDelta} R幣！1.5 秒後自動擺新局...`;
@@ -470,7 +478,7 @@ export function initDdakji3D(app) {
               detail: `挑戰 ${opp.name} 用盡 3 拍未翻`
             });
             const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
-            sound.playMiss();
+            sound.playDdakjiDefeat();
             app.showVarietyCaption(`💥 3 拍未翻 ${opp.name}！${coinTxt}`, 'danger');
             if (statusEl) {
               statusEl.textContent = `💥 3 拍機會用晒都未拍翻對手（${coinTxt}）！1.5 秒後自動擺新局...`;

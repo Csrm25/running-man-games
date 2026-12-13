@@ -2,7 +2,7 @@
 // Restores classic Korean variety / RM EP.811 rules:
 // "쥐를 잡자~ 쥐를 잡자~ 찍찍찍! 몇 마리?" -> N 마리 -> Clockwise "잡았다 (捉到了)" / "놓쳤다 (走甩了)" (+ EP.811 "풀어줬다" / "빵마리" / "고양이-야옹") -> Simultaneous ALL-PLAYER "만세! (萬歲!)" when the N-th mouse is caught!
 
-import { sound } from './audio.js?v=20261213d';
+import { sound } from './audio.js?v=20261213e';
 
 const KOR_NUMS = ['빵 마리!', '한 마리!', '두 마리!', '세 마리!', '네 마리!', '다섯 마리!'];
 
@@ -53,6 +53,7 @@ export function initMouseGame(app) {
   let matchSeq = 0;
   let currentMatchId = '';
   let eliminatedAis = 0;
+  let comboStreak = 0;
 
   let callerIdx = 1;
   let turnIdx = 1;
@@ -227,6 +228,7 @@ export function initMouseGame(app) {
     matchSeq += 1;
     currentMatchId = `${Date.now().toString(36)}_${matchSeq}`;
     eliminatedAis = 0;
+    comboStreak = 0;
     callerIdx = 1; // Yoo Jae-suk opens Round 1, or player soon after!
     hammerAnim = null;
     updateHud();
@@ -267,7 +269,7 @@ export function initMouseGame(app) {
         centerBanner = '👏 捉老鼠呀～ (쥐를 잡자~)';
         phaseTimer = setTimeout(runBeat, beatMs);
       } else if (chantStep === 3) {
-        sound.playSqueak();
+        sound.playSqueak(0);
         sound.speak('쥐를 잡자 찍찍찍! 몇 마리?', 'ko-KR', 1.25, 1.15);
         centerBanner = '🐭 吱吱吱！幾多隻？(찍찍찍! 몇 마리?)';
         subBanner = `由 ${players[callerIdx].name} 指定今輪捉幾多隻老鼠！`;
@@ -321,6 +323,7 @@ export function initMouseGame(app) {
     const korLabel = KOR_NUMS[num] || `${num} 마리!`;
     setPlayerBubble(whoIdx, `${num} 隻! (${korLabel})`, 'catch', '#ffd026', 1050);
     sound.playClap(true);
+    if (num > 0) sound.playMouseScurry();
     sound.speak(korLabel, 'ko-KR', 1.25, 1.15);
 
     if (num === 0) {
@@ -347,6 +350,9 @@ export function initMouseGame(app) {
     if (!running) return;
     phase = 'TURN';
     syncActionButtons();
+    if (tableMice.some((m) => !m.caught)) {
+      sound.playMouseScurry();
+    }
 
     const actor = players[turnIdx];
     if (turnIdx === 0) {
@@ -409,12 +415,14 @@ export function initMouseGame(app) {
 
     if (action === 'catch') {
       caughtMice++;
+      if (idx === 0) comboStreak += 1;
       // Mark one uncaught visual mouse as caught
       const uncaught = tableMice.find((m) => !m.caught);
       if (uncaught) uncaught.caught = true;
 
       setPlayerBubble(idx, '✊ 捉到了! (잡았다!)', 'catch', '#20c078', 850);
-      sound.playCatch();
+      sound.playCatch(idx === 0 ? comboStreak : 1);
+      if (idx === 0 && comboStreak >= 2) sound.playMouseCombo(comboStreak);
       sound.speak('잡았다!', 'ko-KR', 1.32, 1.08);
       setFeed(`✊ ${p.name}：「捉到了！(잡았다!)」`);
 
@@ -427,6 +435,7 @@ export function initMouseGame(app) {
         phaseTimer = setTimeout(() => beginTurnBeat(), delay);
       }
     } else if (action === 'miss') {
+      if (idx === 0) comboStreak = 0;
       setPlayerBubble(idx, '🤦 走甩了! (놓쳤다!)', 'miss', '#cbd5e1', 850);
       sound.playMiss();
       sound.speak('놓쳤다!', 'ko-KR', 1.28, 0.95);
@@ -441,7 +450,7 @@ export function initMouseGame(app) {
       if (caughtObj) caughtObj.caught = false;
 
       setPlayerBubble(idx, '👐 放生了! (풀어줬다!)', 'release', '#fb923c', 900);
-      sound.playSqueak();
+      sound.playSqueak(1);
       sound.speak('풀어줬다!', 'ko-KR', 1.25, 1.15);
       setFeed(`👐 ${p.name} 搞事：「放生了！(풀어줬다!)」— 放返 1 隻老鼠出嚟！`);
 
@@ -450,7 +459,7 @@ export function initMouseGame(app) {
       phaseTimer = setTimeout(() => beginTurnBeat(), delay);
     } else if (action === 'cat') {
       setPlayerBubble(idx, '🐱 貓呀! (고양이!)', 'manse', '#ef3b42', 950);
-      sound.playSqueak();
+      sound.playSqueak(1);
       sound.speak('고양이!', 'ko-KR', 1.25, 1.25);
       setFeed(`🐱 ${p.name} 突襲大喊：「貓呀！(고양이!)」→ 全場即刻撳「🐾 喵！(Space)」重置！`);
       beginAllMeow(idx);
@@ -521,7 +530,9 @@ export function initMouseGame(app) {
     clearPhaseTimer();
     const lastActor = Number(canvas.dataset.lastActor || 0);
     setPlayerBubble(0, type === 'manse' ? '🙌 萬歲! (만세!)' : '🐾 喵! (야옹!)', 'manse', '#ffd026', 1000);
+    comboStreak += 1;
     sound.playManse();
+    if (comboStreak >= 2) sound.playMouseCombo(comboStreak);
     sound.speak(type === 'manse' ? '만세!' : '야옹!', 'ko-KR', 1.25, 1.2);
     spawnConfetti(viewW / 2, viewH * 0.48);
 
@@ -1181,6 +1192,14 @@ export function initMouseGame(app) {
 
     if (running && deadlineTs > now && (phase === 'TURN' || phase === 'ALL_MANSE' || phase === 'ALL_MEOW' || phase === 'CALL_NUM')) {
       const pct = Math.max(0, Math.min(1, (deadlineTs - now) / windowMs));
+      const isPlayerUrgent =
+        phase === 'ALL_MANSE' ||
+        phase === 'ALL_MEOW' ||
+        (phase === 'TURN' && turnIdx === 0) ||
+        (phase === 'CALL_NUM' && callerIdx === 0);
+      if (isPlayerUrgent && pct < 0.45) {
+        sound.playMouseCountdown(pct < 0.25);
+      }
       ctx.fillStyle = pct < 0.28 ? '#ef3b42' : '#20c078';
       ctx.fillRect(cx + 10, cy + ch - 4, (cw - 20) * pct, 3);
     }

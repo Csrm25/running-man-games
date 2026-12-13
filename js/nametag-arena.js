@@ -1,6 +1,6 @@
 // Running Man 2.5D SBS Studio Stealth Name-Tag Chase + Physical Drag-to-Peel Velcro Minigame ("이름표 뜯기")
 
-import { sound } from './audio.js?v=20261213d';
+import { sound } from './audio.js?v=20261213e';
 
 const PILLARS = [
   { x: 210, y: 120, w: 74, h: 74 },
@@ -80,13 +80,21 @@ export function initNametagArena(app) {
   }
 
   function moveEntity(ent, vx, vy) {
+    let hitPillar = false;
     const nx = Math.max(26, Math.min(LOGICAL_W - 26, ent.x + vx));
     if (!PILLARS.some((p) => circleRectCollide(nx, ent.y, ent.r, p))) {
       ent.x = nx;
+    } else {
+      hitPillar = true;
     }
     const ny = Math.max(32, Math.min(LOGICAL_H - 26, ent.y + vy));
     if (!PILLARS.some((p) => circleRectCollide(ent.x, ny, ent.r, p))) {
       ent.y = ny;
+    } else {
+      hitPillar = true;
+    }
+    if (hitPillar && ent === player) {
+      sound.playCollisionThud();
     }
   }
 
@@ -172,6 +180,7 @@ export function initNametagArena(app) {
   }
 
   // ==================== Arena Update Tick ====================
+  let wasSprinting = false;
   function updateArena() {
     if (state !== 'ARENA') return;
 
@@ -203,14 +212,19 @@ export function initNametagArena(app) {
     const sprinting = keys.sprint && player.stamina > 5 && (dx !== 0 || dy !== 0);
     if (sprinting) {
       player.stamina = Math.max(0, player.stamina - 0.85);
+      if (!wasSprinting) {
+        sound.playMovementWhoosh();
+      }
     } else {
       player.stamina = Math.min(100, player.stamina + 0.38);
     }
+    wasSprinting = sprinting;
 
     const pSpeed = sprinting ? 4.3 : 2.85;
     if (dx !== 0 || dy !== 0) {
       moveEntity(player, dx * pSpeed, dy * pSpeed);
       player.angle = Math.atan2(dy, dx);
+      sound.playFootstep(sprinting);
     }
 
     // 2. Target NPCs Patrol & Stealth Check
@@ -277,7 +291,7 @@ export function initNametagArena(app) {
 
       if (canSee) {
         if (!hunter.chasing) {
-          sound.playSqueak();
+          sound.playHunterBell(1.0);
           setStatus('🚨 鈴鐺響起！能力者金鍾國發現你啦！快啲繞去石柱後面甩開佢！');
         }
         hunter.chasing = true;
@@ -302,11 +316,12 @@ export function initNametagArena(app) {
       hunter.bellTick++;
       if (hunter.bellTick % 26 === 0) {
         bellRipples.push({ x: hunter.x, y: hunter.y, r: 12, alpha: 0.75 });
+        sound.playHunterBell(Math.max(0.15, 1 - hDist / 380));
       }
 
       if (hDist < player.r + hunter.r - 2) {
         state = 'CAUGHT';
-        sound.playToyHammer();
+        sound.playNametagDefeat();
         const tier = level >= 2 ? 'difficultLoss' : 'normalLoss';
         const res = app.recordGameOutcome({
           matchKey: `nametag:${currentMatchId}`,
@@ -337,7 +352,8 @@ export function initNametagArena(app) {
       complete: false,
       flyT: 0
     };
-    sound.playCatch();
+    sound.playCollisionThud();
+    sound.playVelcroGrain(0.1);
     setStatus(`🏷️ 捉住 ${npc.name} 背脊啦！快用滑鼠或手指「按住名牌右上角向下拖拉」撕開魔術貼！`);
   }
 
@@ -362,7 +378,7 @@ export function initNametagArena(app) {
             tier,
             detail: `第 ${level} 關全數淘汰`
           });
-          sound.playManse();
+          sound.playNametagVictory();
           app.showVarietyCaption(`🏆 第 ${level} 關全數淘汰！+${res.appliedDelta} R幣`, 'win');
           setStatus(`🏆 恭喜清空第 ${level} 關所有目標（+${res.appliedDelta} R幣・連勝 ${res.streakAfter}）！撳「下一關挑戰」迎戰更快嘅金鍾國！`);
           startBtn.textContent = `🔥 進入第 ${level + 1} 關`;
@@ -378,6 +394,9 @@ export function initNametagArena(app) {
     peelState.swayPhase += 0.06 * peelState.npc.resist;
     peelState.offsetX = Math.sin(peelState.swayPhase) * 38;
     peelState.escapeTimer -= 0.0042 * peelState.npc.resist;
+    if (peelState.escapeTimer < 0.35 && peelState.escapeTimer > 0) {
+      sound.playPeelCountdown();
+    }
 
     if (peelState.escapeTimer <= 0) {
       // Target broke free! Push NPC away and resume arena chase
@@ -793,7 +812,7 @@ export function initNametagArena(app) {
           peelState.complete = true;
           peelState.dragging = false;
           rippedCount += 1;
-          sound.playManse();
+          sound.playTagTearComplete();
           sound.speak(`${peelState.npc.kor} 아웃!`, 'ko-KR', 1.1, 0.95);
           app.showVarietyCaption(`🏷️ 쩍—！${peelState.npc.name} 名牌撕落 OUT！`, 'win');
         }

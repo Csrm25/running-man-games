@@ -1,13 +1,14 @@
-// Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge & Variety Captions (자막)
+// Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261213d';
-import { store } from './store.js?v=20261213d';
-import { initHubUI } from './hub-ui.js?v=20261213d';
-import { initMouseGame } from './mouse-game.js?v=20261213d';
-import { initPirate3D } from './pirate3d.js?v=20261213d';
-import { initNametagArena } from './nametag-arena.js?v=20261213d';
-import { initDdakji3D } from './ddakji3d.js?v=20261213d';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261213d';
+import { sound } from './audio.js?v=20261213e';
+import { store } from './store.js?v=20261213e';
+import { initHubUI } from './hub-ui.js?v=20261213e';
+import { initMouseGame } from './mouse-game.js?v=20261213e';
+import { initPirate3D } from './pirate3d.js?v=20261213e';
+import { initNametagArena } from './nametag-arena.js?v=20261213e';
+import { initDdakji3D } from './ddakji3d.js?v=20261213e';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261213e';
+import { initTugOfWar } from './tugofwar.js?v=20261213e';
 
 const captionLayer = document.getElementById('variety-caption-layer');
 
@@ -20,22 +21,79 @@ export function showVarietyCaption(text, variant = 'normal') {
   setTimeout(() => el.remove(), 2150);
 }
 
+// Header Audio Mixer Controls (persisted in LocalStorage via sound)
+const muteBtn = document.getElementById('btn-mute-toggle');
+const bgmBtn = document.getElementById('btn-bgm-toggle');
+const bgmSlider = document.getElementById('slider-bgm-vol');
 const sfxBtn = document.getElementById('btn-sfx-toggle');
+const sfxSlider = document.getElementById('slider-sfx-vol');
 const voiceBtn = document.getElementById('btn-voice-toggle');
 
+function syncAudioControls(prefs) {
+  if (muteBtn) {
+    muteBtn.setAttribute('aria-pressed', String(prefs.muted));
+    muteBtn.textContent = prefs.muted ? '🔇 已靜音' : '🔊 總音訊：開';
+  }
+  if (bgmBtn) {
+    bgmBtn.setAttribute('aria-pressed', String(prefs.bgmOn && !prefs.muted));
+    bgmBtn.textContent = prefs.bgmOn ? '🎵 配樂：開' : '🎵 配樂：關';
+  }
+  if (bgmSlider) {
+    bgmSlider.value = String(prefs.bgmVolume);
+    bgmSlider.disabled = prefs.muted || !prefs.bgmOn;
+  }
+  if (sfxBtn) {
+    sfxBtn.setAttribute('aria-pressed', String(prefs.sfxOn && !prefs.muted));
+    sfxBtn.textContent = prefs.sfxOn ? '💥 音效：開' : '💥 音效：關';
+  }
+  if (sfxSlider) {
+    sfxSlider.value = String(prefs.sfxVolume);
+    sfxSlider.disabled = prefs.muted || !prefs.sfxOn;
+  }
+  if (voiceBtn) {
+    voiceBtn.setAttribute('aria-pressed', String(prefs.voiceOn && !prefs.muted));
+    voiceBtn.textContent = prefs.voiceOn ? '🗣️ 韓語口號：開' : '🙊 韓語口號：關';
+  }
+}
+
+sound.subscribe(syncAudioControls);
+syncAudioControls(sound.getPrefs());
+
+muteBtn?.addEventListener('click', () => {
+  sound.unlockAudio();
+  const muted = sound.toggleMute();
+  if (!muted) sound.playTick();
+});
+
+bgmBtn?.addEventListener('click', () => {
+  sound.unlockAudio();
+  sound.setBgmOn(!sound.getPrefs().bgmOn);
+  sound.playTick();
+});
+
 sfxBtn?.addEventListener('click', () => {
-  sound.sfxOn = !sound.sfxOn;
-  sfxBtn.setAttribute('aria-pressed', String(sound.sfxOn));
-  sfxBtn.textContent = sound.sfxOn ? '🔊 音效：開' : '🔇 音效：關';
+  sound.unlockAudio();
+  sound.setSfxOn(!sound.getPrefs().sfxOn);
+  sound.playTick();
 });
 
 voiceBtn?.addEventListener('click', () => {
-  sound.voiceOn = !sound.voiceOn;
-  voiceBtn.setAttribute('aria-pressed', String(sound.voiceOn));
-  voiceBtn.textContent = sound.voiceOn ? '🗣️ 韓語口號：開' : '🙊 韓語口號：關';
+  sound.unlockAudio();
+  sound.setVoiceOn(!sound.getPrefs().voiceOn);
+  sound.playTick();
 });
 
-// Lazy-init & lifecycle management for 5 interactive game tabs
+bgmSlider?.addEventListener('input', () => {
+  sound.unlockAudio();
+  sound.setBgmVolume(bgmSlider.value);
+});
+
+sfxSlider?.addEventListener('input', () => {
+  sound.unlockAudio();
+  sound.setSfxVolume(sfxSlider.value);
+});
+
+// Lazy-init & lifecycle management for all 6 interactive game tabs
 const controllers = {};
 let activeTab = 'mouse';
 
@@ -52,6 +110,7 @@ function ensureTabInitialized(tabName) {
   else if (tabName === 'nametag') controllers.nametag = initNametagArena(api);
   else if (tabName === 'ddakji') controllers.ddakji = initDdakji3D(api);
   else if (tabName === 'bokbulbok') controllers.bokbulbok = initBokbulbok3D(api);
+  else if (tabName === 'tugofwar') controllers.tugofwar = initTugOfWar(api);
   return controllers[tabName];
 }
 
@@ -59,13 +118,14 @@ function switchTab(nextTab) {
   if (activeTab === nextTab) return;
   controllers[activeTab]?.onPause?.();
   activeTab = nextTab;
+  sound.setBgmTheme(nextTab);
 
   document.querySelectorAll('.game-tab-btn').forEach((btn) => {
     const selected = btn.dataset.tab === nextTab;
     btn.setAttribute('aria-selected', String(selected));
   });
 
-  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok'].forEach((name) => {
+  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar'].forEach((name) => {
     const panel = document.getElementById(`tab-${name}`);
     if (panel) panel.hidden = name !== nextTab;
   });
@@ -78,14 +138,16 @@ function switchTab(nextTab) {
 
 document.querySelectorAll('.game-tab-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
+    sound.unlockAudio();
     sound.playTick();
     switchTab(btn.dataset.tab);
   });
 });
 
-// Boot Hub UI + first tab immediately
+// Boot Hub UI + first tab + initial BGM theme
 window.addEventListener('DOMContentLoaded', () => {
   initHubUI(store, { showVarietyCaption });
+  sound.setBgmTheme('mouse');
   const ctrl = ensureTabInitialized('mouse');
   ctrl?.onResume?.();
 });
