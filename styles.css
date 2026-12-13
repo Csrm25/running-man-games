@@ -1319,5 +1319,40 @@ body {
   }
 }
 
+/* ==================== Pirate Barrel Customisation Bar ==================== */
+.pirate-config-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+.pirate-cfg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.pirate-cfg-item .studio-select {
+  padding: 5px 8px;
+  font-size: 0.78rem;
+}
+
+.pirate-names-input {
+  flex: 1 1 200px;
+  min-width: 150px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+}
+
+
 
 

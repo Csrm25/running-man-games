@@ -168,16 +168,28 @@
         <div class="panel-title-box">
           <h2>🏴‍☠️ 3D 立體桶大叔 (해적룰렛・臭手危機一髮)</h2>
           <p>
-            真 3D 立體木桶！<b>按住滑鼠或手指左右拖曳可 360° 旋轉木桶</b>，滾輪可縮放視角；將游標移去木桶上嘅<b>立體鎖匙窿</b>會預覽插劍位置，<b>點擊窿口即刻將短劍推入木桶</b>！小心篤中機關令桶大叔彈飛上天！
+            真 3D 立體木桶！<b>按住滑鼠或手指左右拖曳可 360° 旋轉木桶</b>，滾輪可縮放視角；點擊<b>立體鎖匙窿</b>即刻將短劍推入木桶！支援 S/M/L/XL 木桶尺寸、高度、主題配色、6–24 劍數及 2–12 人本地對戰。
           </p>
         </div>
 
         <div class="toolbar-group">
           <select id="pirate-mode-select" class="studio-select" aria-label="桶大叔對戰模式">
-            <option value="vs-rm">VS RM 成員輪流插劍 (你・李光洙・劉在錫・宋智孝)</option>
-            <option value="party-2">雙人同機對戰 (P1 vs P2)</option>
-            <option value="party-4">四人派對輪流玩 (P1 ~ P4)</option>
-            <option value="solo">單人極限試手氣</option>
+            <option value="classic">經典模式 (中機關即輸)</option>
+            <option value="sudden-death">淘汰模式 (最後生還贏)</option>
+            <option value="survival">極限生存 (連環插劍)</option>
+          </select>
+
+          <select id="pirate-difficulty-select" class="studio-select" aria-label="難度設定">
+            <option value="easy">簡單</option>
+            <option value="normal" selected>普通</option>
+            <option value="hard">困難 (雙機關)</option>
+          </select>
+
+          <select id="pirate-size-select" class="studio-select" aria-label="木桶尺寸">
+            <option value="S">木桶：S</option>
+            <option value="M" selected>木桶：M</option>
+            <option value="L">木桶：L</option>
+            <option value="XL">木桶：XL</option>
           </select>
 
           <div class="sword-picker" role="radiogroup" aria-label="選擇短劍顏色">
@@ -193,6 +205,7 @@
       <div class="viewport-frame">
         <div class="stage-hud-bar">
           <div id="pirate-turn-indicator" class="hud-badge">🗡️ 當前輪到：你 (玩家)</div>
+          <div id="pirate-reward-preview" class="hud-badge">💰 勝 +50 / 敗 -20</div>
           <div class="hud-badge">已插短劍：<span id="pirate-swords-count" class="mono-num">0 / 18</span> ・ 驚險度 <span id="pirate-tension-meter" class="mono-num">5%</span></div>
         </div>
         <div id="pirate-3d-container" class="viewport-3d"></div>

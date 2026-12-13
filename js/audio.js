@@ -724,6 +724,39 @@ class SoundEngine {
     });
   }
 
+  playPirateSwordInsert(tension = 0.2) {
+    const ctx = this.ensure();
+    if (!ctx || !this._canTrigger('pirate-sword-insert', 60)) return;
+    const now = ctx.currentTime;
+    const t = Math.max(0, Math.min(1, Number(tension) || 0.2));
+    // Metallic blade slide ring + hollow wooden barrel thud
+    this._playFilteredNoise(this.sfxGain, {
+      filterType: 'bandpass',
+      freq: 2200 + t * 900,
+      endFreq: 1400,
+      q: 3.2,
+      startTime: now,
+      duration: 0.08,
+      gain: 0.14 + t * 0.08
+    });
+    this._playTone(this.sfxGain, {
+      type: 'triangle',
+      freq: 185 + t * 35,
+      endFreq: 72,
+      startTime: now + 0.025,
+      duration: 0.09,
+      gain: 0.18 + t * 0.08
+    });
+    this._playTone(this.sfxGain, {
+      type: 'sine',
+      freq: 1180 + t * 240,
+      endFreq: 980,
+      startTime: now + 0.01,
+      duration: 0.07,
+      gain: 0.06
+    });
+  }
+
   playPirateSuspense() {
     const ctx = this.ensure();
     if (!ctx) return;
