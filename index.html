@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Running Man 3D 互動遊戲樂園 | 捉老鼠・立體桶大叔・撕名牌・拍畫片</title>
+  <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲網頁：正宗韓國《쥐를 잡자》捉老鼠節拍記憶遊戲、Three.js 360° 立體桶大叔、潛行物理撕名牌、3D 拍畫片對決及福不福生熟蛋懲罰台。" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="variety-caption-layer" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Broadcast Studio Header -->
+    <header class="studio-header">
+      <div class="brand-group">
+        <div class="rm-nametag-logo" aria-hidden="true">R</div>
+        <div class="brand-titles">
+          <h1>Running Man 3D 互動綜藝遊戲樂園</h1>
+          <p>正宗《쥐를 잡자》捉老鼠節拍戰・360° 立體桶大叔・潛行物理撕名牌・3D 拍畫片・福不福</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="rcoin-badge" title="累積贏取嘅 RM R幣">
+          <span class="rcoin-icon">R</span>
+          <span>R幣</span>
+          <span id="r-coin-count" class="mono-num">0</span>
+        </div>
+        <button id="btn-voice-toggle" type="button" class="chip-toggle" aria-pressed="true">
+          🗣️ 韓語口號：開
+        </button>
+        <button id="btn-sfx-toggle" type="button" class="chip-toggle" aria-pressed="true">
+          🔊 音效：開
+        </button>
+      </div>
+    </header>
+
+    <!-- Multi-Tab Game Navigation -->
+    <nav class="game-tabs" role="tablist" aria-label="Running Man 遊戲分頁">
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="true" data-tab="mouse" id="tabbtn-mouse">
+        <span>🐭</span> 捉老鼠 (쥐를 잡자) <span class="tab-tag">正宗 RM 版</span>
+      </button>
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="pirate" id="tabbtn-pirate">
+        <span>🏴‍☠️</span> 3D 立體桶大叔 <span class="tab-tag">360° WebGL</span>
+      </button>
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="nametag" id="tabbtn-nametag">
+        <span>🏷️</span> 潛行撕名牌追擊 <span class="tab-tag">手勢撕魔術貼</span>
+      </button>
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="ddakji" id="tabbtn-ddakji">
+        <span>🟦</span> 3D 拍畫片大戰 <span class="tab-tag">物理翻轉</span>
+      </button>
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="bokbulbok" id="tabbtn-bokbulbok">
+        <span>💦</span> 3D 福不福懲罰台 <span class="tab-tag">生熟蛋 / 轉盤</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: 正宗 RM 捉老鼠 (쥐를 잡자!) ==================== -->
+    <section id="tab-mouse" role="tabpanel" aria-labelledby="tabbtn-mouse" class="game-panel">
+      <div class="panel-topbar">
+        <div class="panel-title-box">
+          <h2>🐭 捉老鼠遊戲 (쥐를 잡자 쥐를 잡자 찍찍찍!)</h2>
+          <p>
+            還原 RM 經典圍圈節拍心理戰！開場齊喊「幾多隻？」定下目標隻數，順時針跟拍子輪流出 <b>「✊ 捉到了 (잡았다)」</b> 或 <b>「🤦 走甩了 (놓쳤다)」</b>。<b>當最後一隻老鼠被捉到嘅下一拍，全場所有人必須一齊撳「🙌 萬歲 (만세!)」</b>！數錯隻數、早嗌萬歲或慢半拍即食氣錘淘汰！
+          </p>
+        </div>
+
+        <div class="toolbar-group">
+          <select id="mouse-rule-mode" class="studio-select" aria-label="捉老鼠規則模式">
+            <option value="classic">經典規則 (1~5隻：捉到了 / 走甩了 / 萬歲)</option>
+            <option value="ep811">EP.811 混亂規則 (+0隻 빵마리 / 放生了 / 貓呀!)</option>
+          </select>
+          <button id="mouse-memory-toggle" type="button" class="chip-toggle" aria-pressed="false">
+            🧠 實戰盲數：關 (顯示提示)
+          </button>
+        </div>
+      </div>
+
+      <div class="viewport-frame">
+        <div class="viewport-hud-top">
+          <div class="hud-badge">生還成員：<span id="mouse-survivors-badge" class="mono-num">8 / 8</span></div>
+          <div class="hud-badge">速度：<span id="mouse-speed-badge" class="mono-num">1.0x</span> ・ 回合 <span id="mouse-round-badge" class="mono-num">1</span></div>
+        </div>
+        <canvas id="mouse-stage-canvas" class="stage-canvas" width="960" height="470"></canvas>
+      </div>
+
+      <!-- Pop-up Number Picker when it is YOUR turn to call "몇 마리? (幾多隻?)" -->
+      <div id="mouse-call-panel" class="mouse-call-Overlay" hidden>
+        <span style="font-weight:900; color: var(--rm-gold);">🎤 輪到你發號施令：「幾多隻？(몇 마리?)」快揀：</span>
+        <button type="button" class="btn-3d btn-red mouse-num-btn" data-num="0" id="mouse-num-0" hidden>0 隻 (빵마리!)</button>
+        <button type="button" class="btn-3d mouse-num-btn" data-num="1">1 隻 (한 마리)</button>
+        <button type="button" class="btn-3d mouse-num-btn" data-num="2">2 隻 (두 마리)</button>
+        <button type="button" class="btn-3d mouse-num-btn" data-num="3">3 隻 (세 마리)</button>
+        <button type="button" class="btn-3d mouse-num-btn" data-num="4">4 隻 (네 마리)</button>
+        <button type="button" class="btn-3d mouse-num-btn" data-num="5">5 隻 (다섯 마리)</button>
+      </div>
+
+      <!-- Tactile Gesture Buttons -->
+      <div id="mouse-action-panel" class="mouse-deck">
+        <button id="btn-mouse-catch" type="button" class="btn-3d btn-green" disabled>
+          ✊ 捉到了！(잡았다) <span class="kbd-hint">1</span>
+        </button>
+        <button id="btn-mouse-miss" type="button" class="btn-3d btn-neutral" disabled>
+          🤦 走甩了！(놓쳤다) <span class="kbd-hint">2</span>
+        </button>
+        <button id="btn-mouse-release" type="button" class="btn-3d btn-orange" hidden disabled>
+          👐 放生了！(풀어줬다) <span class="kbd-hint">3</span>
+        </button>
+        <button id="btn-mouse-cat" type="button" class="btn-3d btn-red" hidden disabled>
+          🐱 貓呀！(고양이!) <span class="kbd-hint">4</span>
+        </button>
+        <button id="btn-mouse-manse" type="button" class="btn-3d btn-gold" disabled>
+          🙌 萬歲！(만세!) <span class="kbd-hint">Space</span>
+        </button>
+      </div>
+
+      <div class="toolbar-group" style="justify-content: space-between;">
+        <div id="mouse-feed-text" class="feed-bar" style="flex: 1;">
+          撳右邊「開始錄影開局」同劉在錫、池錫辰、金鍾國、宋智孝圍圈玩捉老鼠！
+        </div>
+        <button id="mouse-start-btn" type="button" class="btn-3d btn-gold">
+          🎬 開始錄影開局
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: Three.js 3D 立體桶大叔 ==================== -->
+    <section id="tab-pirate" role="tabpanel" aria-labelledby="tabbtn-pirate" class="game-panel" hidden>
+      <div class="panel-topbar">
+        <div class="panel-title-box">
+          <h2>🏴‍☠️ 3D 立體桶大叔 (해적룰렛・臭手危機一髮)</h2>
+          <p>
+            真 3D 立體木桶！<b>按住滑鼠或手指左右拖曳可 360° 旋轉木桶</b>，滾輪可縮放視角；將游標移去木桶上嘅<b>立體鎖匙窿</b>會預覽插劍位置，<b>點擊窿口即刻將短劍推入木桶</b>！小心篤中機關令桶大叔彈飛上天！
+          </p>
+        </div>
+
+        <div class="toolbar-group">
+          <select id="pirate-mode-select" class="studio-select" aria-label="桶大叔對戰模式">
+            <option value="vs-rm">VS RM 成員輪流插劍 (你・李光洙・劉在錫・宋智孝)</option>
+            <option value="party-2">雙人同機對戰 (P1 vs P2)</option>
+            <option value="party-4">四人派對輪流玩 (P1 ~ P4)</option>
+            <option value="solo">單人極限試手氣</option>
+          </select>
+
+          <div class="sword-picker" role="radiogroup" aria-label="選擇短劍顏色">
+            <span style="font-size:0.75rem; color:var(--text-secondary); font-weight:700;">劍色</span>
+            <button type="button" class="sword-color-btn" data-color="red" aria-checked="true" style="background:#ef3b42;" title="紅色短劍"></button>
+            <button type="button" class="sword-color-btn" data-color="blue" aria-checked="false" style="background:#1e78f0;" title="藍色短劍"></button>
+            <button type="button" class="sword-color-btn" data-color="yellow" aria-checked="false" style="background:#fcc419;" title="黃色短劍"></button>
+            <button type="button" class="sword-color-btn" data-color="green" aria-checked="false" style="background:#20c078;" title="綠色短劍"></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pirate-3d-container" class="viewport-frame viewport-3d">
+        <div class="viewport-hud-top">
+          <div id="pirate-turn-indicator" class="hud-badge">🗡️ 當前輪到：你 (玩家)</div>
+          <div class="hud-badge">已插短劍：<span id="pirate-swords-count" class="mono-num">0 / 18</span> ・ 驚險度 <span id="pirate-tension-meter" class="mono-num">5%</span></div>
+        </div>
+        <div class="viewport-hud-bottom">
+          <div style="display:flex; gap:6px;">
+            <button id="pirate-cam-left" type="button" class="chip-toggle">⟲ 左轉木桶</button>
+            <button id="pirate-cam-right" type="button" class="chip-toggle">右轉木桶 ⟳</button>
+            <button id="pirate-cam-reset" type="button" class="chip-toggle">🎯 重置視角</button>
+          </div>
+          <button id="pirate-new-btn" type="button" class="btn-3d btn-gold" style="padding:8px 14px; font-size:0.82rem;">
+            🔄 洗牌新機關
+          </button>
+        </div>
+      </div>
+
+      <div id="pirate-status-text" class="feed-bar">
+        拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 潛行撕名牌追擊戰 ==================== -->
+    <section id="tab-nametag" role="tabpanel" aria-labelledby="tabbtn-nametag" class="game-panel" hidden>
+      <div class="panel-topbar">
+        <div class="panel-title-box">
+          <h2>🏷️ SBS 大樓潛行撕名牌追擊戰 (이름표 뜯기)</h2>
+          <p>
+            控制你嘅角色喺 SBS 錄影廠柱陣潛行（<b>方向鍵 / WASD / 點擊地面 / 左下角方向掣</b>），避開成員正面<b>視線扇區</b>同金鍾國嘅<b>鈴鐺追捕</b>！繞到目標<b>背後貼近</b>即觸發<b>立體名牌特寫——按住名牌邊角用力向下拖曳撕開魔術貼</b>！
+          </p>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="stat-pill">關卡 <strong id="nt-level-badge" class="mono-num">1</strong></span>
+          <span class="stat-pill">剩餘目標 <strong id="nt-targets-left" class="mono-num">4</strong></span>
+          <button id="nt-start-btn" type="button" class="btn-3d btn-gold" style="padding:8px 14px; font-size:0.84rem;">
+            🏃 開始追擊戰
+          </button>
+        </div>
+      </div>
+
+      <div class="viewport-frame">
+        <canvas id="nametag-arena-canvas" class="stage-canvas" width="960" height="480"></canvas>
+        <div class="viewport-hud-bottom">
+          <div class="dpad-cluster" aria-label="移動方向鍵">
+            <span></span>
+            <button type="button" class="dpad-btn" data-dir="up">▲</button>
+            <span></span>
+            <button type="button" class="dpad-btn" data-dir="left">◀</button>
+            <button type="button" class="dpad-btn" data-dir="down">▼</button>
+            <button type="button" class="dpad-btn" data-dir="right">▶</button>
+          </div>
+          <button id="nt-sprint-btn" type="button" class="btn-3d" style="padding:9px 15px; font-size:0.84rem;">
+            ⚡ 衝刺加速 <span class="kbd-hint">Shift</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="nt-status-text" class="feed-bar">
+        撳「開始追擊戰」進入 SBS 錄影廠！記住由背後埋身，再用手拖曳撕開名牌！
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: Three.js 3D 拍畫片大戰 ==================== -->
+    <section id="tab-ddakji" role="tabpanel" aria-labelledby="tabbtn-ddakji" class="game-panel" hidden>
+      <div class="panel-topbar">
+        <div class="panel-title-box">
+          <h2>🟦 3D 物理拍畫片對決 (딱지치기・畫片王爭霸)</h2>
+          <p>
+            Three.js 3D 摺紙畫片物理對決！<b>喺 3D 地面拖曳瞄準環</b>對準對手畫片嘅<b>邊緣破風位</b>，再<b>按住「蓄力拍落去」喺綠色黃金區放開</b>，利用強勁氣流同撞擊力將對手塊 3D 畫片一嘢拍到凌空翻轉！
+          </p>
+        </div>
+
+        <div class="toolbar-group">
+          <select id="ddakji-opponent-select" class="studio-select" aria-label="選擇拍畫片對手">
+            <option value="sukjin">對手：池錫辰 (紙片防禦 Lv.1)</option>
+            <option value="jaesuk" selected>對手：劉在錫 (RM 畫片王 Lv.2)</option>
+            <option value="jongkook">對手：金鍾國 (鋼鐵重畫片 Lv.3)</option>
+          </select>
+          <button id="ddakji-reset-btn" type="button" class="chip-toggle">🔄 重新擺位</button>
+        </div>
+      </div>
+
+      <div id="ddakji-3d-container" class="viewport-frame viewport-3d">
+        <div class="viewport-hud-top">
+          <div class="hud-badge">🟦 你贏：<span id="ddakji-player-score" class="mono-num">0</span> 局</div>
+          <div class="hud-badge">🟥 對手翻轉韌度：<span id="ddakji-enemy-hp" class="mono-num">100%</span></div>
+        </div>
+      </div>
+
+      <div class="toolbar-group" style="align-items: center;">
+        <div class="power-meter-track" title="綠色虛線區為黃金破風力度">
+          <div class="power-sweet-zone"></div>
+          <div id="ddakji-power-bar" class="power-meter-fill"></div>
+        </div>
+        <button id="ddakji-strike-btn" type="button" class="btn-3d btn-gold">
+          💥 按住蓄力・放開拍落去！ <span class="kbd-hint">Space</span>
+        </button>
+      </div>
+
+      <div id="ddakji-status-text" class="feed-bar">
+        先喺 3D 畫面拖動金色瞄準圈去紅色畫片邊緣，再按住蓄力掣喺綠色區放手！
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: Three.js 3D 福不福生熟蛋 & 轉盤懲罰台 ==================== -->
+    <section id="tab-bokbulbok" role="tabpanel" aria-labelledby="tabbtn-bokbulbok" class="game-panel" hidden>
+      <div class="panel-topbar">
+        <div class="panel-title-box">
+          <h2>💦 3D 福不福懲罰台 (生熟雞蛋危機 & 3D 物理轉盤)</h2>
+          <p>
+            輸咗遊戲要受罰！切換 <b>「🥚 3D 生熟雞蛋福不福」</b>（6 隻立體雞蛋入面藏住 2 隻生蛋，點擊揀蛋敲頭爆漿！）或 <b>「🎡 3D 立體命運轉盤」</b>（可直接喺 3D 轉盤上用滑鼠/手指用力撥動旋轉！）。
+          </p>
+        </div>
+
+        <div class="toolbar-group">
+          <button id="bbb-mode-eggs" type="button" class="btn-3d" style="padding:8px 14px; font-size:0.82rem;">
+            🥚 3D 生熟蛋福不福
+          </button>
+          <button id="bbb-mode-wheel" type="button" class="btn-3d btn-neutral" style="padding:8px 14px; font-size:0.82rem;">
+            🎡 3D 物理懲罰轉盤
+          </button>
+        </div>
+      </div>
+
+      <div id="bokbulbok-3d-container" class="viewport-frame viewport-3d">
+        <div class="viewport-hud-top">
+          <div id="bbb-hud-left" class="hud-badge">🥚 剩餘安全熟蛋：4 ・ 危險生蛋：2</div>
+          <div style="display:flex; gap:6px;">
+            <button id="bbb-reset-eggs-btn" type="button" class="btn-3d btn-gold" style="padding:7px 13px; font-size:0.8rem;">
+              🥚 換一盤新雞蛋
+            </button>
+            <button id="bbb-spin-btn" type="button" class="btn-3d btn-gold" style="padding:7px 13px; font-size:0.8rem;" hidden>
+              🎡 大力轉動 3D 轉盤！
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wheel Customizer (shown in 3D Wheel mode) -->
+      <div id="bbb-custom-panel" hidden style="display:flex; flex-direction:column; gap:10px; padding:12px; border-radius:var(--radius-md); background:var(--bg-inset); border:1px solid var(--border-subtle);">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:0.8rem; font-weight:800; color:var(--text-secondary);">自訂 3D 轉盤懲罰項目（亦可以直接喺上面用滑鼠拖曳撥轉盤！）：</span>
+          <form id="bbb-item-form" style="display:flex; gap:6px;">
+            <input id="bbb-item-input" type="text" class="studio-input" maxlength="12" placeholder="新增懲罰，如：忌廉派..." />
+            <button type="submit" class="chip-toggle">＋ 加入</button>
+          </form>
+        </div>
+        <div id="bbb-item-chips" class="chips-wrap"></div>
+      </div>
+
+      <div id="bbb-status-text" class="feed-bar">
+        點擊 3D 木托盤上任何一隻立體雞蛋敲落額頭，測試你係金手定臭手！
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

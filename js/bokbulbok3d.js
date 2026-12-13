@@ -1,0 +1,527 @@
+// Three.js 3D Bokbulbok Punishment Stage ("3D 福不福生熟蛋危機 & 3D 物理懲罰轉盤")
+// Mode A: 6 interactive 3D eggs in a wooden crate (4 boiled safe, 2 raw egg yolk 3D splat!)
+// Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
+
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
+import { sound } from './audio.js';
+
+export function initBokbulbok3D(app) {
+  const container = document.getElementById('bokbulbok-3d-container');
+  const btnModeEggs = document.getElementById('bbb-mode-eggs');
+  const btnModeWheel = document.getElementById('bbb-mode-wheel');
+  const hudLeft = document.getElementById('bbb-hud-left');
+  const btnResetEggs = document.getElementById('bbb-reset-eggs-btn');
+  const btnSpin = document.getElementById('bbb-spin-btn');
+  const customPanel = document.getElementById('bbb-custom-panel');
+  const itemForm = document.getElementById('bbb-item-form');
+  const itemInput = document.getElementById('bbb-item-input');
+  const itemChips = document.getElementById('bbb-item-chips');
+  const statusEl = document.getElementById('bbb-status-text');
+
+  let paused = false;
+  let rafId = null;
+  let subMode = 'eggs'; // 'eggs' | 'wheel'
+
+  // ==================== Three.js Scene ====================
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 100);
+  camera.position.set(0, 3.1, 5.6);
+  camera.lookAt(0, 0.35, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  container.appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1c1917, 1.0));
+  const spot = new THREE.DirectionalLight(0xfff7ed, 2.2);
+  spot.position.set(3, 7, 5);
+  spot.castShadow = true;
+  scene.add(spot);
+
+  // ==================== Group A: 3D Raw vs Boiled Egg Roulette ====================
+  const eggsStage = new THREE.Group();
+  scene.add(eggsStage);
+
+  const trayMesh = new THREE.Mesh(
+    new RoundedBoxGeometry(4.2, 0.34, 2.5, 4, 0.08),
+    new THREE.MeshStandardMaterial({ color: 0x854d27, roughness: 0.65 })
+  );
+  trayMesh.position.y = -0.35;
+  trayMesh.receiveShadow = true;
+  trayMesh.castShadow = true;
+  eggsStage.add(trayMesh);
+
+  const eggs = [];
+  const eggHitMeshes = [];
+  const eggPositions = [
+    { x: -1.32, z: -0.56 },
+    { x: 0, z: -0.56 },
+    { x: 1.32, z: -0.56 },
+    { x: -1.32, z: 0.56 },
+    { x: 0, z: 0.56 },
+    { x: 1.32, z: 0.56 }
+  ];
+
+  const cupMat = new THREE.MeshStandardMaterial({ color: 0x5c3419, roughness: 0.8 });
+  eggPositions.forEach((pos) => {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.22, 24), cupMat);
+    cup.position.set(pos.x, -0.16, pos.z);
+    eggsStage.add(cup);
+  });
+
+  function setupEggs() {
+    eggs.forEach((e) => eggsStage.remove(e.group));
+    eggs.length = 0;
+    eggHitMeshes.length = 0;
+
+    // 2 random raw eggs out of 6!
+    const rawSet = new Set();
+    while (rawSet.size < 2) {
+      rawSet.add(Math.floor(Math.random() * 6));
+    }
+
+    eggPositions.forEach((pos, idx) => {
+      const g = new THREE.Group();
+      g.position.set(pos.x, 0.28, pos.z);
+
+      const shellMat = new THREE.MeshStandardMaterial({
+        color: idx % 2 === 0 ? 0xf6dec5 : 0xf2cfa9,
+        roughness: 0.32,
+        metalness: 0.04
+      });
+      const eggMesh = new THREE.Mesh(new THREE.SphereGeometry(0.38, 26, 22), shellMat);
+      eggMesh.scale.set(1, 1.34, 1);
+      eggMesh.castShadow = true;
+      eggMesh.userData.eggIdx = idx;
+
+      g.add(eggMesh);
+      eggsStage.add(g);
+      eggHitMeshes.push(eggMesh);
+
+      eggs.push({
+        idx,
+        isRaw: rawSet.has(idx),
+        cracked: false,
+        group: g,
+        eggMesh,
+        baseY: 0.28,
+        anim: null
+      });
+    });
+
+    updateEggHud();
+    if (statusEl && subMode === 'eggs') {
+      statusEl.textContent = '🥚 6 隻立體雞蛋入面藏住 2 隻生雞蛋！點擊揀一隻敲頭試運氣！';
+    }
+  }
+
+  function updateEggHud() {
+    const safeLeft = eggs.filter((e) => !e.cracked && !e.isRaw).length;
+    const rawLeft = eggs.filter((e) => !e.cracked && e.isRaw).length;
+    if (hudLeft && subMode === 'eggs') {
+      hudLeft.textContent = `🥚 剩餘熟蛋：${safeLeft} ・ 危險生蛋：${rawLeft}`;
+    }
+  }
+
+  function crackEgg(idx) {
+    const e = eggs[idx];
+    if (!e || e.cracked || e.anim) return;
+    e.anim = { startTs: performance.now() };
+    sound.playEggCrack(e.isRaw);
+
+    setTimeout(() => {
+      e.cracked = true;
+      e.anim = null;
+      e.eggMesh.visible = false;
+
+      if (e.isRaw) {
+        // Build 3D glossy yellow yolk + translucent egg white puddle + cracked half shell!
+        const whitePuddle = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.52, 0.56, 0.05, 24),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.82, roughness: 0.15 })
+        );
+        whitePuddle.position.y = -0.32;
+
+        const yolk = new THREE.Mesh(
+          new THREE.SphereGeometry(0.22, 20, 16),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.12, metalness: 0.1 })
+        );
+        yolk.scale.set(1.15, 0.65, 1.15);
+        yolk.position.y = -0.26;
+
+        e.group.add(whitePuddle, yolk);
+        app.showVarietyCaption('💀 날달걀！生雞蛋爆漿洗頭！！', 'danger');
+        if (statusEl) statusEl.textContent = '💀 啪嚓！係生雞蛋呀！蛋黃蛋白流晒落額頭，正宗李光洙臭手認證！';
+      } else {
+        // Clean hard-boiled white egg!
+        const boiled = new THREE.Mesh(
+          new THREE.SphereGeometry(0.35, 22, 18),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
+        );
+        boiled.scale.set(1, 1.28, 1);
+        e.group.add(boiled);
+
+        app.addRCoins(20);
+        sound.playCatch();
+        app.showVarietyCaption('🥚 熟雞蛋 SAFE！金手 +20 R幣', 'win');
+        if (statusEl) statusEl.textContent = '✅ 咚！係實心熟雞蛋，安全過關贏取 +20 R幣！';
+      }
+      updateEggHud();
+    }, 220);
+  }
+
+  // ==================== Group B: 3D Tilted Punishment Wheel of Fortune ====================
+  const wheelStage = new THREE.Group();
+  wheelStage.visible = false;
+  scene.add(wheelStage);
+
+  let wheelItems = [
+    '💦 大型水炮彈',
+    '🥧 忌廉派洗臉',
+    '✋ 打額頭一下',
+    '☕ 請全場飲嘢',
+    '🛡️ 免死金牌',
+    '🖊️ 墨汁畫花面'
+  ];
+
+  // Stand Pedestal
+  const standMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.7, 2.4, 24),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.4 })
+  );
+  standMesh.position.set(0, -0.3, -0.45);
+  wheelStage.add(standMesh);
+
+  // Tilted Wheel Rig so it shows rich 3D thickness & pegs!
+  const wheelTiltRig = new THREE.Group();
+  wheelTiltRig.rotation.x = -0.26;
+  wheelTiltRig.position.y = 0.52;
+  wheelStage.add(wheelTiltRig);
+
+  const wheelDiscGroup = new THREE.Group();
+  wheelTiltRig.add(wheelDiscGroup);
+
+  let wheelBodyMesh = null;
+  let wheelFaceMesh = null;
+  let pegGroup = new THREE.Group();
+  wheelDiscGroup.add(pegGroup);
+
+  // Gold Rim & Center Cap
+  const rimMesh = new THREE.Mesh(
+    new THREE.TorusGeometry(1.98, 0.1, 18, 64),
+    new THREE.MeshStandardMaterial({ color: 0xfcc419, metalness: 0.72, roughness: 0.25 })
+  );
+  wheelDiscGroup.add(rimMesh);
+
+  const hubCap = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.32, 0.24, 24),
+    new THREE.MeshStandardMaterial({ color: 0x1e78f0, metalness: 0.4, roughness: 0.3 })
+  );
+  hubCap.rotation.x = Math.PI / 2;
+  hubCap.position.z = 0.08;
+  wheelDiscGroup.add(hubCap);
+
+  // 3D Top Clapper Pointer that physically flicks when pegs hit it!
+  const clapperPivot = new THREE.Group();
+  clapperPivot.position.set(0, 2.12, 0.16);
+  wheelTiltRig.add(clapperPivot);
+
+  const clapperMesh = new THREE.Mesh(
+    new THREE.ConeGeometry(0.16, 0.44, 16),
+    new THREE.MeshStandardMaterial({ color: 0xef3b42, roughness: 0.3 })
+  );
+  clapperMesh.rotation.z = Math.PI;
+  clapperMesh.position.y = -0.14;
+  clapperPivot.add(clapperMesh);
+
+  function buildWheelTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 1024;
+    const cx = c.getContext('2d');
+    const palette = ['#1e78f0', '#ef3b42', '#20c078', '#f59e0b', '#0891b2', '#e11d48', '#2563eb', '#d97706'];
+    const n = wheelItems.length;
+    const arc = (Math.PI * 2) / n;
+
+    for (let i = 0; i < n; i++) {
+      // Canvas Y points down, while Three.js XY plane +Y points up; draw clockwise in canvas = counter-clockwise in XY
+      // To make slice i occupy [i*arc, (i+1)*arc] in Three.js standard polar angle (+X=0, +Y=PI/2):
+      const a0 = -(i + 1) * arc;
+      const a1 = -i * arc;
+      cx.beginPath();
+      cx.moveTo(512, 512);
+      cx.arc(512, 512, 504, a0, a1);
+      cx.closePath();
+      cx.fillStyle = palette[i % palette.length];
+      cx.fill();
+      cx.lineWidth = 8;
+      cx.strokeStyle = '#ffffff';
+      cx.stroke();
+
+      cx.save();
+      cx.translate(512, 512);
+      cx.rotate((a0 + a1) / 2);
+      cx.textAlign = 'right';
+      cx.fillStyle = '#ffffff';
+      cx.font = '900 44px "Noto Sans HK", sans-serif';
+      cx.shadowColor = 'rgba(0,0,0,0.45)';
+      cx.shadowBlur = 6;
+      cx.fillText(wheelItems[i], 456, 15);
+      cx.restore();
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  function rebuild3DWheel() {
+    if (!wheelBodyMesh) {
+      const bodyGeo = new THREE.CylinderGeometry(1.96, 1.96, 0.16, 64);
+      const sideMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
+      wheelBodyMesh = new THREE.Mesh(bodyGeo, sideMat);
+      wheelBodyMesh.rotation.x = Math.PI / 2;
+      wheelBodyMesh.castShadow = true;
+      wheelDiscGroup.add(wheelBodyMesh);
+    }
+    if (wheelFaceMesh) {
+      wheelDiscGroup.remove(wheelFaceMesh);
+      wheelFaceMesh.geometry.dispose();
+    }
+    const faceGeo = new THREE.CircleGeometry(1.95, 64);
+    const faceMat = new THREE.MeshStandardMaterial({ map: buildWheelTexture(), roughness: 0.36 });
+    wheelFaceMesh = new THREE.Mesh(faceGeo, faceMat);
+    wheelFaceMesh.position.z = 0.083;
+    wheelDiscGroup.add(wheelFaceMesh);
+
+    // Rebuild 3D Brass Pegs at every slice boundary
+    wheelDiscGroup.remove(pegGroup);
+    pegGroup = new THREE.Group();
+    const pegMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.85, roughness: 0.2 });
+    const n = wheelItems.length;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.18, 12), pegMat);
+      peg.rotation.x = Math.PI / 2;
+      peg.position.set(Math.cos(a) * 1.88, Math.sin(a) * 1.88, 0.12);
+      pegGroup.add(peg);
+    }
+    wheelDiscGroup.add(pegGroup);
+    renderWheelChips();
+  }
+
+  function renderWheelChips() {
+    if (!itemChips) return;
+    itemChips.innerHTML = '';
+    wheelItems.forEach((label, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'wheel-chip';
+      const txt = document.createElement('span');
+      txt.textContent = label;
+      chip.appendChild(txt);
+
+      if (wheelItems.length > 2) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '✕';
+        del.addEventListener('click', () => {
+          wheelItems.splice(idx, 1);
+          rebuild3DWheel();
+        });
+        chip.appendChild(del);
+      }
+      itemChips.appendChild(chip);
+    });
+  }
+
+  let wheelAngle = 0;
+  let wheelVel = 0;
+  let wheelSpinning = false;
+  let lastPegSector = -1;
+
+  function triggerWheelSpin(initialVel) {
+    wheelVel = initialVel || (0.34 + Math.random() * 0.18);
+    wheelSpinning = true;
+    if (statusEl) statusEl.textContent = '🎡 3D 轉盤高速旋轉中... 聽住指針啪啪聲睇下中邊個懲罰！';
+  }
+
+  // ==================== Pointer Raycasting (Click Eggs OR Swipe-Flick 3D Wheel!) ====================
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let wheelDrag = null;
+
+  function updatePtr(e) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  }
+
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    updatePtr(e);
+    if (subMode === 'eggs') {
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(eggHitMeshes, false);
+      const hitIdx = hits.length ? hits[0].object.userData.eggIdx : -1;
+      eggs.forEach((egg) => {
+        if (!egg.cracked && !egg.anim) {
+          egg.group.position.y = egg.idx === hitIdx ? 0.44 : 0.28;
+        }
+      });
+      renderer.domElement.style.cursor = hitIdx >= 0 ? 'pointer' : 'default';
+    } else if (wheelDrag) {
+      const dy = e.clientY - wheelDrag.y;
+      const dx = e.clientX - wheelDrag.x;
+      const delta = (dx - dy) * 0.008;
+      wheelAngle += delta;
+      wheelDrag.vel = delta;
+      wheelDrag.x = e.clientX;
+      wheelDrag.y = e.clientY;
+    }
+  });
+
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    updatePtr(e);
+    if (subMode === 'eggs') {
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(eggHitMeshes, false);
+      if (hits.length) {
+        crackEgg(hits[0].object.userData.eggIdx);
+      }
+    } else if (!wheelSpinning) {
+      wheelDrag = { x: e.clientX, y: e.clientY, vel: 0 };
+    }
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (wheelDrag) {
+      if (Math.abs(wheelDrag.vel) > 0.03) {
+        triggerWheelSpin(Math.min(0.55, Math.max(0.22, Math.abs(wheelDrag.vel) * 3.5)));
+      }
+      wheelDrag = null;
+    }
+  });
+
+  // ==================== UI Mode Switching ====================
+  function setSubMode(mode) {
+    subMode = mode;
+    const isEggs = mode === 'eggs';
+    eggsStage.visible = isEggs;
+    wheelStage.visible = !isEggs;
+    btnResetEggs.hidden = !isEggs;
+    btnSpin.hidden = isEggs;
+    customPanel.hidden = isEggs;
+    customPanel.style.display = isEggs ? 'none' : 'flex';
+
+    btnModeEggs.className = isEggs ? 'btn-3d' : 'btn-3d btn-neutral';
+    btnModeWheel.className = !isEggs ? 'btn-3d' : 'btn-3d btn-neutral';
+
+    if (isEggs) {
+      camera.position.set(0, 3.1, 5.6);
+      camera.lookAt(0, 0.15, 0);
+      updateEggHud();
+      if (statusEl) statusEl.textContent = '🥚 點擊 3D 木托盤上任何一隻立體雞蛋敲頭測試運氣！';
+    } else {
+      camera.position.set(0, 1.5, 6.2);
+      camera.lookAt(0, 0.45, 0);
+      if (hudLeft) hudLeft.textContent = '🎡 用滑鼠直接撥動 3D 轉盤，或撳右邊按鈕旋轉！';
+      if (statusEl) statusEl.textContent = '🎡 試下直接喺 3D 轉盤上用滑鼠或手指用力一撥旋轉！';
+    }
+  }
+
+  btnModeEggs.addEventListener('click', () => { sound.playTick(); setSubMode('eggs'); });
+  btnModeWheel.addEventListener('click', () => { sound.playTick(); setSubMode('wheel'); });
+  btnResetEggs.addEventListener('click', () => { sound.playClap(true); setupEggs(); });
+  btnSpin.addEventListener('click', () => { if (!wheelSpinning) triggerWheelSpin(); });
+
+  itemForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = itemInput.value.trim();
+    if (!v || wheelItems.length >= 10) return;
+    wheelItems.push(v);
+    itemInput.value = '';
+    rebuild3DWheel();
+  });
+
+  function resize() {
+    const w = container.clientWidth || 800;
+    const h = container.clientHeight || 430;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener('resize', resize);
+
+  // ==================== 60fps Animation Loop ====================
+  function animate(now) {
+    if (paused) return;
+
+    if (subMode === 'eggs') {
+      eggs.forEach((e) => {
+        if (e.anim) {
+          const t = Math.min(1, (now - e.anim.startTs) / 210);
+          e.group.position.y = 0.28 + Math.sin(t * Math.PI) * 1.1;
+          e.group.rotation.x = t * 0.9;
+        } else if (!e.cracked) {
+          e.group.rotation.z = Math.sin(now * 0.003 + e.idx) * 0.04;
+        }
+      });
+    } else {
+      if (wheelSpinning) {
+        wheelAngle += wheelVel;
+        wheelVel *= 0.986;
+
+        const n = wheelItems.length;
+        const sector = Math.floor((((wheelAngle % (Math.PI * 2)) + Math.PI * 2) / (Math.PI * 2)) * n);
+        if (sector !== lastPegSector) {
+          lastPegSector = sector;
+          clapperPivot.rotation.z = -0.48;
+          sound.playTick();
+        }
+
+        if (wheelVel < 0.0022) {
+          wheelVel = 0;
+          wheelSpinning = false;
+          // Top pointer is at +Y (PI/2 on the rotated cylinder texture)
+          const arc = (Math.PI * 2) / n;
+          // Determine winning slice at top (12 o'clock)
+          const norm = (((Math.PI / 2 - wheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          const winIdx = Math.floor(norm / arc) % n;
+          const prize = wheelItems[winIdx];
+
+          sound.playManse();
+          const isSafe = prize.includes('免死');
+          if (isSafe) app.addRCoins(30);
+          app.showVarietyCaption(`🎯 命運決定：${prize}！`, isSafe ? 'win' : 'danger');
+          if (statusEl) statusEl.textContent = `🎯 3D 轉盤停定！結果係：【${prize}】！`;
+        }
+      }
+
+      wheelDiscGroup.rotation.z = wheelAngle;
+      clapperPivot.rotation.z *= 0.82; // Spring return of clapper
+    }
+
+    renderer.render(scene, camera);
+    rafId = requestAnimationFrame(animate);
+  }
+
+  setupEggs();
+  rebuild3DWheel();
+  setSubMode('eggs');
+
+  return {
+    onPause() {
+      paused = true;
+      if (rafId) cancelAnimationFrame(rafId);
+    },
+    onResume() {
+      paused = false;
+      resize();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(animate);
+    }
+  };
+}
