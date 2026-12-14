@@ -215,27 +215,24 @@ export function createBettingManager(store) {
         <div class="rm-bet-top">
           <div class="rm-bet-player">
             <span class="rm-bet-player-badge">${playerAvatar} <strong class="rm-player-name-slot">${escapeHtml(playerName)}</strong></span>
-            <span class="rm-bet-balance mono-num">餘額: <strong>${balance}</strong> R幣</span>
-            <button type="button" class="rm-bet-hist-btn" data-action="history">📜 下注紀錄</button>
+            <span class="rm-bet-balance mono-num">${t('bet.balance', { n: `<strong>${balance}</strong>` })}</span>
+            <button type="button" class="rm-bet-hist-btn" data-action="history">${t('bet.historyBtn')}</button>
           </div>
-          <div class="rm-bet-mode-toggle" role="group" aria-label="遊戲模式">
-            <button type="button" class="rm-bet-mode-btn ${st.mode === 'normal' ? 'is-active' : ''}" data-action="mode" data-val="normal" ${hasPending ? 'disabled' : ''}>標準模式</button>
-            <button type="button" class="rm-bet-mode-btn ${st.mode === 'bet' ? 'is-active' : ''}" data-action="mode" data-val="bet" ${hasPending ? 'disabled' : ''}>🎲 R幣下注</button>
+          <div class="rm-bet-mode-toggle" role="group" aria-label="Game Mode">
+            <button type="button" class="rm-bet-mode-btn ${st.mode === 'normal' ? 'is-active' : ''}" data-action="mode" data-val="normal" ${hasPending ? 'disabled' : ''}>${t('bet.modeStandard')}</button>
+            <button type="button" class="rm-bet-mode-btn ${st.mode === 'bet' ? 'is-active' : ''}" data-action="mode" data-val="bet" ${hasPending ? 'disabled' : ''}>${t('bet.modeBet')}</button>
           </div>
         </div>
 
         ${
           st.mode === 'normal'
             ? `<div class="rm-bet-normal-info">
-                <span>標準獎懲：</span>
-                <span class="badge-pos mono-num">勝 +${rewards.normalWin} R幣</span>
-                <span class="badge-neg mono-num">負 ${rewards.normalLoss} R幣</span>
-                <span class="rm-bet-hint">（高難度勝 +${rewards.difficultWin} / 負 ${rewards.difficultLoss}）</span>
+                <span>${t('bet.standardInfo', { win: rewards.normalWin, loss: Math.abs(rewards.normalLoss) })}</span>
               </div>`
             : hasPending
             ? `<div class="rm-bet-locked rm-bet-confirmed-flash">
-                <span>🔥 <strong>${getBetTypeLabel(st.pendingBet.betType)}</strong> 已鎖定：<strong class="mono-num">${st.pendingBet.stake} R幣</strong>（${st.pendingBet.multiplier}x）</span>
-                <span>勝出可得 <strong class="mono-num" style="color:#4ade80;">+${Math.round(st.pendingBet.stake * st.pendingBet.multiplier)} R幣</strong> · 落敗沒收 <strong class="mono-num" style="color:#f87171;">-${st.pendingBet.stake} R幣</strong></span>
+                <span>🔥 <strong>${getBetTypeLabel(st.pendingBet.betType)}</strong> ${t('bet.confirmedBtn', { n: st.pendingBet.stake })} (${st.pendingBet.multiplier}x)</span>
+                <span>${t('bet.summary', { stake: st.pendingBet.stake, payout: Math.round(st.pendingBet.stake * st.pendingBet.multiplier), net: Math.round(st.pendingBet.stake * st.pendingBet.multiplier) - st.pendingBet.stake })}</span>
               </div>`
             : `<div class="rm-bet-controls">
                 <div class="rm-bet-presets">
@@ -243,19 +240,18 @@ export function createBettingManager(store) {
                     (amt) =>
                       `<button type="button" class="rm-bet-chip mono-num ${stakeNum === amt ? 'is-active' : ''}" data-action="preset" data-val="${amt}" ${amt > balance ? 'disabled' : ''}>${amt}</button>`
                   ).join('')}
-                  <button type="button" class="rm-bet-chip rm-bet-allin mono-num ${stakeNum === balance && balance > 0 ? 'is-active' : ''}" data-action="preset" data-val="${balance}" ${balance < 1 ? 'disabled' : ''}>🔥 ALL-IN</button>
-                  <input type="number" class="rm-bet-custom mono-num" data-action="custom" min="1" max="${Math.max(1, balance)}" step="1" value="${stakeNum}" placeholder="自訂" aria-label="自訂下注金額" />
-                  <select class="rm-bet-diff" data-action="betType" aria-label="下注玩法">
-                    <option value="standard" ${st.betType === 'standard' ? 'selected' : ''}>標準賠率 (${getMultiplier(gameId, 'standard')}x)</option>
-                    <option value="double" ${st.betType === 'double' ? 'selected' : ''}>Double or Nothing (2.0x)</option>
-                    <option value="wta" ${st.betType === 'wta' ? 'selected' : ''}>Winner Takes All 獎池 (${getMultiplier(gameId, 'wta')}x)</option>
+                  <button type="button" class="rm-bet-chip rm-bet-allin mono-num ${stakeNum === balance && balance > 0 ? 'is-active' : ''}" data-action="preset" data-val="${balance}" ${balance < 1 ? 'disabled' : ''}>${t('bet.allIn')}</button>
+                  <input type="number" class="rm-bet-custom mono-num" data-action="custom" min="1" max="${Math.max(1, balance)}" step="1" value="${stakeNum}" placeholder="${t('bet.customPlaceholder')}" aria-label="${t('bet.customPlaceholder')}" />
+                  <select class="rm-bet-diff" data-action="betType" aria-label="${t('bet.modeLabel')}">
+                    <option value="standard" ${st.betType === 'standard' ? 'selected' : ''}>${t('bet.optStandard', { m: getMultiplier(gameId, 'standard') })}</option>
+                    <option value="double" ${st.betType === 'double' ? 'selected' : ''}>${t('bet.optDouble')}</option>
+                    <option value="wta" ${st.betType === 'wta' ? 'selected' : ''}>${t('bet.optWta', { m: getMultiplier(gameId, 'wta') })}</option>
                   </select>
                 </div>
                 <div class="rm-bet-preview">
-                  <span>預計派彩：<strong class="mono-num" style="color:#4ade80;">+${potentialPayout} R幣</strong>（淨賺 +${Math.max(0, potentialPayout - stakeNum)}）</span>
-                  <span>預計損失：<strong class="mono-num" style="color:#f87171;">-${stakeNum} R幣</strong></span>
+                  <span>${t('bet.summary', { stake: stakeNum, payout: potentialPayout, net: Math.max(0, potentialPayout - stakeNum) })}</span>
                   <button type="button" class="btn-3d btn-green rm-bet-confirm-btn" data-action="confirm" ${!canAfford ? 'disabled' : ''}>
-                    ${balance < 1 ? '餘額不足' : !canAfford ? '金額無效' : `🎲 確認下注 ${stakeNum} R幣`}
+                    ${t('bet.confirmBtn')} (${stakeNum})
                   </button>
                 </div>
               </div>`
@@ -432,6 +428,9 @@ export function createBettingManager(store) {
   }
 
   store.subscribe(() => {
+    renderAllPanels();
+  });
+  onLangChange(() => {
     renderAllPanels();
   });
 
