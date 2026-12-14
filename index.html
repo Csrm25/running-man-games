@@ -31,19 +31,28 @@
       <div class="brand-group">
         <img src="./assets/rm-left-logo.jpg?v=20261213h" alt="Running Man R" class="rm-nametag-logo" width="44" height="44" />
         <div class="brand-titles">
-          <h1>Running Man 3D 互動綜藝遊戲樂園</h1>
-          <p>正宗《쥐를 잡자》捉老鼠・360° 立體桶大叔・潛行撕名牌・3D 拍畫片・福不福・熱血拔河</p>
+          <h1 data-i18n="app.title">Running Man 3D 互動綜藝遊戲樂園</h1>
+          <p data-i18n="app.subtitle">正宗《쥐를 잡자》捉老鼠・360° 立體桶大叔・潛行撕名牌・3D 拍畫片・福不福・熱血拔河</p>
         </div>
       </div>
 
       <div class="header-controls">
-        <button id="btn-wallet-hub" type="button" class="rcoin-badge rcoin-btn" title="共用 R 幣錢包（點擊查看收支紀錄）">
+        <div class="lang-selector-wrap" style="display:inline-flex; align-items:center; gap:6px;">
+          <label for="lang-selector" class="sr-only" data-i18n="header.langLabel">語言</label>
+          <select id="lang-selector" class="chip-toggle lang-select" aria-label="Language / 語言" style="cursor:pointer; font-weight:700;">
+            <option value="yue">廣東話</option>
+            <option value="zh-TW">繁體中文</option>
+            <option value="en">English</option>
+            <option value="ko">한국어</option>
+          </select>
+        </div>
+        <button id="btn-wallet-hub" type="button" class="rcoin-badge rcoin-btn" data-i18n-title="header.rcoinTitle" title="共用 R 幣錢包（點擊查看收支紀錄）">
           <span class="rcoin-icon">R</span>
-          <span>R幣</span>
+          <span data-i18n="header.rcoin">R幣</span>
           <span id="r-coin-count" class="mono-num">0</span>
         </button>
         <span id="header-streak-badge" class="streak-pill" data-hot="false" title="當前連勝場數">🔥 連勝 0</span>
-        <button id="btn-daily-login" type="button" class="chip-toggle daily-login-btn" aria-pressed="true">
+        <button id="btn-daily-login" type="button" class="chip-toggle daily-login-btn" aria-pressed="true" data-i18n="header.dailyLogin">
           🎁 每日簽到 +20
         </button>
         <button id="btn-open-hub" type="button" class="chip-toggle hub-open-btn">
@@ -71,38 +80,38 @@
 
     <!-- Platform-Wide Game Mode Selector -->
     <div id="platform-mode-bar" class="platform-mode-bar" role="group" aria-label="全平台遊戲模式">
-      <span class="platform-mode-label">🎮 模式：</span>
-      <button type="button" class="chip-toggle platform-mode-btn" data-mode="ai-battle" aria-pressed="true">🤖 AI 對戰</button>
-      <button type="button" class="chip-toggle platform-mode-btn" data-mode="self-play" aria-pressed="false">👤 單人自玩</button>
-      <button type="button" class="chip-toggle platform-mode-btn" data-mode="multiplayer-preview" aria-pressed="false">👥 多人連線預覽 [PREVIEW]</button>
-      <span id="platform-mode-roster" class="platform-mode-roster" hidden>P1 (你) → P2 → P3 → P4 [PREVIEW]</span>
+      <span class="platform-mode-label" data-i18n="mode.label">🎮 模式：</span>
+      <button type="button" class="chip-toggle platform-mode-btn" data-mode="ai-battle" aria-pressed="true" data-i18n="mode.ai">🤖 AI 對戰</button>
+      <button type="button" class="chip-toggle platform-mode-btn" data-mode="self-play" aria-pressed="false" data-i18n="mode.self">👤 單人自玩</button>
+      <button type="button" class="chip-toggle platform-mode-btn" data-mode="multiplayer-preview" aria-pressed="false" data-i18n="mode.multi">👥 多人連線預覽 [PREVIEW]</button>
+      <span id="platform-mode-roster" class="platform-mode-roster" hidden data-i18n="mode.roster">P1 (你) → P2 → P3 → P4 [PREVIEW]</span>
     </div>
 
     <!-- Multi-Tab Game Navigation -->
     <nav class="game-tabs" role="tablist" aria-label="Running Man 遊戲分頁">
       <button type="button" role="tab" class="game-tab-btn" aria-selected="true" data-tab="pirate" id="tabbtn-pirate">
-        <span>🏴‍☠️</span> 3D 立體桶大叔 <span class="tab-tag">360° WebGL</span>
+        <span>🏴‍☠️</span> <span data-i18n="tab.pirate">3D 立體桶大叔</span> <span class="tab-tag" data-i18n="tab.pirateTag">360° WebGL</span>
       </button>
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="bokbulbok" id="tabbtn-bokbulbok">
-        <span>🥚</span> 3D 拍雞蛋 (福不福) <span class="tab-tag">360° 生熟蛋</span>
+        <span>🥚</span> <span data-i18n="tab.bokbulbok">3D 拍雞蛋 (福不福)</span> <span class="tab-tag" data-i18n="tab.bokbulbokTag">360° 生熟蛋</span>
       </button>
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="ddakji" id="tabbtn-ddakji">
-        <span>🟦</span> 3D 拍畫片大戰 <span class="tab-tag">物理翻轉</span>
+        <span>🟦</span> <span data-i18n="tab.ddakji">3D 拍畫片大戰</span> <span class="tab-tag" data-i18n="tab.ddakjiTag">物理翻轉</span>
       </button>
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="nametag" id="tabbtn-nametag">
-        <span>🏷️</span> 潛行撕名牌追擊 <span class="tab-tag">手勢撕魔術貼</span>
+        <span>🏷️</span> <span data-i18n="tab.nametag">潛行撕名牌追擊</span> <span class="tab-tag" data-i18n="tab.nametagTag">手勢撕魔術貼</span>
       </button>
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="mouse" id="tabbtn-mouse">
-        <span>🐭</span> 捉老鼠 (쥐를 잡자) <span class="tab-tag">正宗 RM 版</span>
+        <span>🐭</span> <span data-i18n="tab.mouse">捉老鼠 (쥐를 잡자)</span> <span class="tab-tag" data-i18n="tab.mouseTag">正宗 RM 版</span>
       </button>
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="tugofwar" id="tabbtn-tugofwar">
-        <span>🪢</span> RM 熱血拔河大戰 <span class="tab-tag">節奏發力</span>
+        <span>🪢</span> <span data-i18n="tab.tugofwar">RM 熱血拔河大戰</span> <span class="tab-tag" data-i18n="tab.tugofwarTag">節奏發力</span>
       </button>
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="watergun" id="tabbtn-watergun">
-        <span>🔫</span> RM 水槍大戰 <span class="tab-tag">閃避射擊</span>
+        <span>🔫</span> <span data-i18n="tab.watergun">RM 水槍大戰</span> <span class="tab-tag" data-i18n="tab.watergunTag">閃避射擊</span>
       </button>
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="dart" id="tabbtn-dart">
-        <span>🎯</span> 3D 飛鏢大轉盤 <span class="tab-tag">轉盤瞄準</span>
+        <span>🎯</span> <span data-i18n="tab.dart">3D 飛鏢大轉盤</span> <span class="tab-tag" data-i18n="tab.dartTag">轉盤瞄準</span>
       </button>
     </nav>
 
@@ -718,14 +727,14 @@
     <div class="hub-modal" style="max-width:440px;">
       <div class="hub-modal-head">
         <div>
-          <h2 id="welcome-name-title">🏃 歡迎來到 Running Man Games 2.0</h2>
-          <p class="hub-sub">What should we call you?（請問我們應該點稱呼你？）</p>
+          <h2 id="welcome-name-title" data-i18n="onboard.title">🏃 歡迎來到 Running Man Games 2.0</h2>
+          <p class="hub-sub" data-i18n="onboard.sub">請問我哋應該點稱呼你？</p>
         </div>
       </div>
       <div class="hub-modal-body" style="padding:18px 20px;">
         <form id="welcome-name-form" novalidate style="display:flex; flex-direction:column; gap:12px;">
-          <label for="welcome-name-input" style="font-size:0.88rem; font-weight:700;">
-            What should we call you?
+          <label for="welcome-name-input" style="font-size:0.88rem; font-weight:700;" data-i18n="onboard.label">
+            輸入你嘅玩家稱號：
           </label>
           <input
             id="welcome-name-input"
@@ -733,11 +742,12 @@
             class="studio-input"
             maxlength="24"
             autocomplete="off"
+            data-i18n-placeholder="onboard.placeholder"
             placeholder="輸入你嘅玩家稱號 (例: 劉在錫 / RM Challenger)"
           />
           <div id="welcome-name-error" class="hub-msg hub-msg-error" hidden></div>
-          <button id="welcome-name-confirm" type="submit" class="btn-3d btn-green" style="width:100%; padding:11px 16px; font-size:0.95rem;">
-            Confirm 確認進入遊戲
+          <button id="welcome-name-confirm" type="submit" class="btn-3d btn-green" style="width:100%; padding:11px 16px; font-size:0.95rem;" data-i18n="onboard.confirm">
+            開波！確認進入遊戲
           </button>
         </form>
       </div>

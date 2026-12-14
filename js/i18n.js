@@ -1,0 +1,440 @@
+// Running Man Games 2.0 — Central Multilingual i18n System
+// Supports: yue (廣東話, default), zh-TW (繁體中文), en (English), ko (한국어)
+
+export const LANG_STORAGE_KEY = 'rm_lang_v1';
+export const SUPPORTED_LANGS = ['yue', 'zh-TW', 'en', 'ko'];
+export const LANG_LABELS = {
+  yue: '廣東話',
+  'zh-TW': '繁體中文',
+  en: 'English',
+  ko: '한국어',
+};
+
+const HTML_LANG_MAP = {
+  yue: 'zh-HK',
+  'zh-TW': 'zh-TW',
+  en: 'en',
+  ko: 'ko',
+};
+
+const DICT = {
+  yue: {
+    'app.title': 'Running Man 3D 互動綜藝遊戲樂園',
+    'app.subtitle': '正宗《쥐를 잡자》捉老鼠・360° 立體桶大叔・潛行撕名牌・3D 拍畫片・福不福・熱血拔河',
+    'header.rcoin': 'R幣',
+    'header.rcoinTitle': '共用 R 幣錢包（點擊查看收支紀錄）',
+    'header.streak': '🔥 連勝 {n}',
+    'header.dailyLogin': '🎁 每日簽到 +20',
+    'header.dailyLoginDone': '✅ 今日已簽到',
+    'header.hubBtn': '🏃 {name}・玩家中心',
+    'header.langLabel': '語言',
+    'audio.muteOn': '🔇 總音訊：關',
+    'audio.muteOff': '🔊 總音訊：開',
+    'audio.bgmOn': '🎵 配樂：開',
+    'audio.bgmOff': '🎵 配樂：關',
+    'audio.sfxOn': '💥 音效：開',
+    'audio.sfxOff': '💥 音效：關',
+    'audio.voiceOn': '🗣️ 韓語口號：開',
+    'audio.voiceOff': '🗣️ 韓語口號：關',
+    'mode.label': '🎮 模式：',
+    'mode.ai': '🤖 AI 對戰',
+    'mode.self': '👤 單人自玩',
+    'mode.multi': '👥 多人連線預覽 [PREVIEW]',
+    'mode.roster': 'P1 (你) → P2 → P3 → P4 [PREVIEW]',
+    'tab.pirate': '3D 立體桶大叔',
+    'tab.pirateTag': '360° WebGL',
+    'tab.bokbulbok': '3D 拍雞蛋 (福不福)',
+    'tab.bokbulbokTag': '360° 生熟蛋',
+    'tab.ddakji': '3D 拍畫片大戰',
+    'tab.ddakjiTag': '物理翻轉',
+    'tab.nametag': '潛行撕名牌追擊',
+    'tab.nametagTag': '手勢撕魔術貼',
+    'tab.mouse': '捉老鼠 (쥐를 잡자)',
+    'tab.mouseTag': '正宗 RM 版',
+    'tab.tugofwar': 'RM 熱血拔河大戰',
+    'tab.tugofwarTag': '節奏發力',
+    'tab.watergun': 'RM 水槍大戰',
+    'tab.watergunTag': '閃避射擊',
+    'tab.dart': '3D 飛鏢大轉盤',
+    'tab.dartTag': '轉盤瞄準',
+    'onboard.title': '🏃 歡迎來到 Running Man Games 2.0',
+    'onboard.sub': '請問我哋應該點稱呼你？',
+    'onboard.label': '輸入你嘅玩家稱號：',
+    'onboard.placeholder': '輸入你嘅玩家稱號 (例: 劉在錫 / RM Challenger)',
+    'onboard.confirm': '開波！確認進入遊戲',
+    'onboard.emptyErr': '⚠️ 請輸入稱號，唔可以留空！',
+    'onboard.invalidErr': '⚠️ 稱號無效',
+    'bet.balance': '餘額: {n} R幣',
+    'bet.historyBtn': '📜 下注紀錄',
+    'bet.modeStandard': '標準模式',
+    'bet.modeBet': '🎲 R幣下注',
+    'bet.standardInfo': '標準獎懲：勝 +{win} R幣 / 負 -{loss} R幣（切換「R幣下注」可自訂賭注）',
+    'bet.modeLabel': '🎲 玩法：',
+    'bet.optStandard': '標準賠率 ({m}x)',
+    'bet.optDouble': 'Double or Nothing (2.0x)',
+    'bet.optWta': 'Winner Takes All 獎池 ({m}x)',
+    'bet.stakeLabel': '下注額：',
+    'bet.customPlaceholder': '自訂金額',
+    'bet.allIn': '🔥 ALL-IN',
+    'bet.confirmBtn': '🔒 確認落注開波',
+    'bet.confirmedBtn': '✅ 已落注 {n} R幣',
+    'bet.summary': '下注 {stake} R幣 ｜ 贏咗派彩 +{payout} R幣（淨賺 +{net}）｜ 輸咗沒收 -{stake} R幣',
+    'bet.histTitle': '📜 R 幣下注與結算紀錄',
+    'bet.histSub': '所有下注扣款與派彩結算均具備獨立交易編號，可隨時核對',
+    'bet.histClose': '✕ 關閉',
+    'bet.histTotalStake': '總下注',
+    'bet.histTotalPayout': '總派彩',
+    'bet.histNet': '淨盈虧',
+    'bet.histEmpty': '暫時未有任何 R 幣下注或結算紀錄。',
+    'bet.toastWin': '🎉 恭喜 {name}！贏得 +{n} R幣',
+    'bet.toastLose': '💦 {name} 挑戰失敗！損失 -{n} R幣',
+    'hub.title': '🏃 玩家中心',
+    'hub.close': '✕ 關閉',
+    'hub.tabProfile': '👤 個人資料',
+    'hub.tabMissions': '🎯 每日任務',
+    'hub.tabAchievements': '🏆 成就',
+    'hub.tabHistory': '📜 對戰紀錄',
+    'hub.tabSettings': '⚙️ 設定',
+    'egg.camFront': '正面',
+    'egg.camSide': '側面',
+    'egg.camDiag': '斜角',
+    'egg.camTop': '俯視',
+    'egg.qtyCustom': '自訂',
+    'egg.startBtn': '開波拍雞蛋',
+    'egg.resetBtn': '重設蛋盤',
+    'pirate.startBtn': '開波插劍',
+    'pirate.resetBtn': '重開新局',
+  },
+  'zh-TW': {
+    'app.title': 'Running Man 3D 互動綜藝遊戲樂園',
+    'app.subtitle': '正宗《쥐를 잡자》捉老鼠・360° 立體桶大叔・潛行撕名牌・3D 拍畫片・福不福・熱血拔河',
+    'header.rcoin': 'R幣',
+    'header.rcoinTitle': '共用 R 幣錢包（點擊查看收支紀錄）',
+    'header.streak': '🔥 連勝 {n}',
+    'header.dailyLogin': '🎁 每日簽到 +20',
+    'header.dailyLoginDone': '✅ 今日已簽到',
+    'header.hubBtn': '🏃 {name}・玩家中心',
+    'header.langLabel': '語言',
+    'audio.muteOn': '🔇 總音訊：關閉',
+    'audio.muteOff': '🔊 總音訊：開啟',
+    'audio.bgmOn': '🎵 配樂：開啟',
+    'audio.bgmOff': '🎵 配樂：關閉',
+    'audio.sfxOn': '💥 音效：開啟',
+    'audio.sfxOff': '💥 音效：關閉',
+    'audio.voiceOn': '🗣️ 韓語口號：開啟',
+    'audio.voiceOff': '🗣️ 韓語口號：關閉',
+    'mode.label': '🎮 模式：',
+    'mode.ai': '🤖 AI 對戰',
+    'mode.self': '👤 單人遊玩',
+    'mode.multi': '👥 多人連線預覽 [PREVIEW]',
+    'mode.roster': 'P1 (您) → P2 → P3 → P4 [PREVIEW]',
+    'tab.pirate': '3D 立體桶大叔',
+    'tab.pirateTag': '360° WebGL',
+    'tab.bokbulbok': '3D 拍雞蛋 (福不福)',
+    'tab.bokbulbokTag': '360° 生熟蛋',
+    'tab.ddakji': '3D 拍畫片大戰',
+    'tab.ddakjiTag': '物理翻轉',
+    'tab.nametag': '潛行撕名牌追擊',
+    'tab.nametagTag': '手勢撕魔術貼',
+    'tab.mouse': '捉老鼠 (쥐를 잡자)',
+    'tab.mouseTag': '正宗 RM 版',
+    'tab.tugofwar': 'RM 熱血拔河大戰',
+    'tab.tugofwarTag': '節奏發力',
+    'tab.watergun': 'RM 水槍大戰',
+    'tab.watergunTag': '閃避射擊',
+    'tab.dart': '3D 飛鏢大轉盤',
+    'tab.dartTag': '轉盤瞄準',
+    'onboard.title': '🏃 歡迎來到 Running Man Games 2.0',
+    'onboard.sub': '請問我們應該如何稱呼您？',
+    'onboard.label': '請輸入您的玩家稱號：',
+    'onboard.placeholder': '請輸入您的玩家稱號 (例: 劉在錫 / RM Challenger)',
+    'onboard.confirm': '開始遊戲',
+    'onboard.emptyErr': '⚠️ 請輸入稱號，不可留空！',
+    'onboard.invalidErr': '⚠️ 稱號無效',
+    'bet.balance': '餘額: {n} R幣',
+    'bet.historyBtn': '📜 下注紀錄',
+    'bet.modeStandard': '標準模式',
+    'bet.modeBet': '🎲 R幣下注',
+    'bet.standardInfo': '標準獎懲：勝 +{win} R幣 / 負 -{loss} R幣（切換「R幣下注」可自訂賭注）',
+    'bet.modeLabel': '🎲 玩法：',
+    'bet.optStandard': '標準賠率 ({m}x)',
+    'bet.optDouble': 'Double or Nothing (2.0x)',
+    'bet.optWta': 'Winner Takes All 獎池 ({m}x)',
+    'bet.stakeLabel': '下注金額：',
+    'bet.customPlaceholder': '自訂金額',
+    'bet.allIn': '🔥 ALL-IN',
+    'bet.confirmBtn': '🔒 確認下注並開始',
+    'bet.confirmedBtn': '✅ 已下注 {n} R幣',
+    'bet.summary': '下注 {stake} R幣 ｜ 獲勝派彩 +{payout} R幣（淨賺 +{net}）｜ 落敗沒收 -{stake} R幣',
+    'bet.histTitle': '📜 R 幣下注與結算紀錄',
+    'bet.histSub': '所有下注扣款與派彩結算皆具備獨立交易編號，可隨時查核',
+    'bet.histClose': '✕ 關閉',
+    'bet.histTotalStake': '總下注',
+    'bet.histTotalPayout': '總派彩',
+    'bet.histNet': '淨盈虧',
+    'bet.histEmpty': '目前尚無任何 R 幣下注或結算紀錄。',
+    'bet.toastWin': '🎉 恭喜 {name}！贏得 +{n} R幣',
+    'bet.toastLose': '💦 {name} 挑戰失敗！損失 -{n} R幣',
+    'hub.title': '🏃 玩家中心',
+    'hub.close': '✕ 關閉',
+    'hub.tabProfile': '👤 個人資料',
+    'hub.tabMissions': '🎯 每日任務',
+    'hub.tabAchievements': '🏆 成就',
+    'hub.tabHistory': '📜 對戰紀錄',
+    'hub.tabSettings': '⚙️ 設定',
+    'egg.camFront': '正面',
+    'egg.camSide': '側面',
+    'egg.camDiag': '斜角',
+    'egg.camTop': '俯視',
+    'egg.qtyCustom': '自訂',
+    'egg.startBtn': '開始遊戲',
+    'egg.resetBtn': '重新開始',
+    'pirate.startBtn': '開始遊戲',
+    'pirate.resetBtn': '重新開始',
+  },
+  en: {
+    'app.title': 'Running Man 3D Variety Game Park',
+    'app.subtitle': 'Catch the Mouse · 360° Pirate Barrel · Name Tag Battle · 3D Ddakji · Egg Roulette · Tug of War',
+    'header.rcoin': 'R Coin',
+    'header.rcoinTitle': 'Shared R Coin Wallet (Click to view history)',
+    'header.streak': '🔥 Streak {n}',
+    'header.dailyLogin': '🎁 Daily Check-in +20',
+    'header.dailyLoginDone': '✅ Checked In Today',
+    'header.hubBtn': '🏃 {name} · Player Hub',
+    'header.langLabel': 'Language',
+    'audio.muteOn': '🔇 Master Audio: OFF',
+    'audio.muteOff': '🔊 Master Audio: ON',
+    'audio.bgmOn': '🎵 BGM: ON',
+    'audio.bgmOff': '🎵 BGM: OFF',
+    'audio.sfxOn': '💥 SFX: ON',
+    'audio.sfxOff': '💥 SFX: OFF',
+    'audio.voiceOn': '🗣️ Korean Voice: ON',
+    'audio.voiceOff': '🗣️ Korean Voice: OFF',
+    'mode.label': '🎮 Mode:',
+    'mode.ai': '🤖 AI Battle',
+    'mode.self': '👤 Self Play',
+    'mode.multi': '👥 Multiplayer Preview [PREVIEW]',
+    'mode.roster': 'P1 (You) → P2 → P3 → P4 [PREVIEW]',
+    'tab.pirate': '3D Pirate Barrel',
+    'tab.pirateTag': '360° WebGL',
+    'tab.bokbulbok': '3D Egg Roulette',
+    'tab.bokbulbokTag': '360° Raw/Boiled',
+    'tab.ddakji': '3D Ddakji Battle',
+    'tab.ddakjiTag': 'Physics Flip',
+    'tab.nametag': 'Name Tag Battle',
+    'tab.nametagTag': 'Stealth Rip',
+    'tab.mouse': 'Mouse Catching',
+    'tab.mouseTag': 'Classic RM',
+    'tab.tugofwar': 'RM Tug of War',
+    'tab.tugofwarTag': 'Rhythm Power',
+    'tab.watergun': 'Water Gun Challenge',
+    'tab.watergunTag': 'Dodge & Shoot',
+    'tab.dart': '3D Dart Challenge',
+    'tab.dartTag': 'Spin Aim',
+    'onboard.title': '🏃 Welcome to Running Man Games 2.0',
+    'onboard.sub': 'What should we call you?',
+    'onboard.label': 'Enter your player name:',
+    'onboard.placeholder': 'Enter your name (e.g. Yoo Jae-suk / RM Challenger)',
+    'onboard.confirm': 'Confirm & Start',
+    'onboard.emptyErr': '⚠️ Please enter a player name!',
+    'onboard.invalidErr': '⚠️ Invalid player name',
+    'bet.balance': 'Balance: {n} R Coins',
+    'bet.historyBtn': '📜 Betting History',
+    'bet.modeStandard': 'Standard Mode',
+    'bet.modeBet': '🎲 R Coin Bet',
+    'bet.standardInfo': 'Standard: Win +{win} / Lose -{loss} R Coins (Switch to R Coin Bet to wager)',
+    'bet.modeLabel': '🎲 Bet Type:',
+    'bet.optStandard': 'Standard Odds ({m}x)',
+    'bet.optDouble': 'Double or Nothing (2.0x)',
+    'bet.optWta': 'Winner Takes All Pool ({m}x)',
+    'bet.stakeLabel': 'Stake:',
+    'bet.customPlaceholder': 'Custom amount',
+    'bet.allIn': '🔥 ALL-IN',
+    'bet.confirmBtn': '🔒 Confirm Bet & Play',
+    'bet.confirmedBtn': '✅ Bet Placed: {n} R Coins',
+    'bet.summary': 'Stake {stake} ｜ Win +{payout} (Net +{net}) ｜ Lose -{stake} R Coins',
+    'bet.histTitle': '📜 R Coin Betting & Settlement History',
+    'bet.histSub': 'All wagers and payouts are auditable with unique transaction IDs',
+    'bet.histClose': '✕ Close',
+    'bet.histTotalStake': 'Total Wagered',
+    'bet.histTotalPayout': 'Total Payout',
+    'bet.histNet': 'Net P/L',
+    'bet.histEmpty': 'No R Coin betting or settlement records yet.',
+    'bet.toastWin': '🎉 Congrats {name}! Won +{n} R Coins',
+    'bet.toastLose': '💦 {name} lost! -{n} R Coins',
+    'hub.title': '🏃 Player Hub',
+    'hub.close': '✕ Close',
+    'hub.tabProfile': '👤 Profile',
+    'hub.tabMissions': '🎯 Daily Missions',
+    'hub.tabAchievements': '🏆 Achievements',
+    'hub.tabHistory': '📜 Match History',
+    'hub.tabSettings': '⚙️ Settings',
+    'egg.camFront': 'Front',
+    'egg.camSide': 'Side',
+    'egg.camDiag': 'Diagonal',
+    'egg.camTop': 'Top-Down',
+    'egg.qtyCustom': 'Custom',
+    'egg.startBtn': 'Start Game',
+    'egg.resetBtn': 'Reset Tray',
+    'pirate.startBtn': 'Start Game',
+    'pirate.resetBtn': 'Restart',
+  },
+  ko: {
+    'app.title': '런닝맨 3D 버라이어티 게임 파크',
+    'app.subtitle': '쥐를 잡자 · 360° 통아저씨 · 이름표 떼기 · 3D 딱지치기 · 복불복 달걀 · 줄다리기',
+    'header.rcoin': 'R코인',
+    'header.rcoinTitle': '공용 R코인 지갑 (클릭하여 내역 보기)',
+    'header.streak': '🔥 연승 {n}',
+    'header.dailyLogin': '🎁 일일 출석 +20',
+    'header.dailyLoginDone': '✅ 오늘 출석 완료',
+    'header.hubBtn': '🏃 {name} · 플레이어 허브',
+    'header.langLabel': '언어',
+    'audio.muteOn': '🔇 전체 음소거: 끔',
+    'audio.muteOff': '🔊 전체 오디오: 켬',
+    'audio.bgmOn': '🎵 배경음: 켬',
+    'audio.bgmOff': '🎵 배경음: 끔',
+    'audio.sfxOn': '💥 효과음: 켬',
+    'audio.sfxOff': '💥 효과음: 끔',
+    'audio.voiceOn': '🗣️ 한국어 구호: 켬',
+    'audio.voiceOff': '🗣️ 한국어 구호: 끔',
+    'mode.label': '🎮 모드:',
+    'mode.ai': '🤖 AI 대전',
+    'mode.self': '👤 혼자 하기',
+    'mode.multi': '👥 멀티플레이어 미리보기 [PREVIEW]',
+    'mode.roster': 'P1 (나) → P2 → P3 → P4 [PREVIEW]',
+    'tab.pirate': '3D 통아저씨',
+    'tab.pirateTag': '360° WebGL',
+    'tab.bokbulbok': '3D 달걀 복불복',
+    'tab.bokbulbokTag': '360° 날달걀',
+    'tab.ddakji': '3D 딱지치기',
+    'tab.ddakjiTag': '물리 뒤집기',
+    'tab.nametag': '이름표 떼기',
+    'tab.nametagTag': '은신 추격전',
+    'tab.mouse': '쥐를 잡자',
+    'tab.mouseTag': '오리지널 RM',
+    'tab.tugofwar': 'RM 열혈 줄다리기',
+    'tab.tugofwarTag': '리듬 파워',
+    'tab.watergun': 'RM 물총 대전',
+    'tab.watergunTag': '회피 사격',
+    'tab.dart': '3D 다트 룰렛',
+    'tab.dartTag': '회전 조준',
+    'onboard.title': '🏃 런닝맨 게임즈 2.0에 오신 것을 환영합니다',
+    'onboard.sub': '어떻게 불러드릴까요?',
+    'onboard.label': '플레이어 닉네임 입력:',
+    'onboard.placeholder': '닉네임 입력 (예: 유재석 / RM 도전자)',
+    'onboard.confirm': '확인하고 시작하기',
+    'onboard.emptyErr': '⚠️ 닉네임을 입력해주세요!',
+    'onboard.invalidErr': '⚠️ 올바르지 않은 닉네임입니다',
+    'bet.balance': '잔액: {n} R코인',
+    'bet.historyBtn': '📜 베팅 내역',
+    'bet.modeStandard': '기본 모드',
+    'bet.modeBet': '🎲 R코인 베팅',
+    'bet.standardInfo': '기본 보상: 승리 +{win} / 패배 -{loss} R코인 (R코인 베팅으로 전환 가능)',
+    'bet.modeLabel': '🎲 베팅 방식:',
+    'bet.optStandard': '기본 배당 ({m}x)',
+    'bet.optDouble': '더블 오어 낫띵 (2.0x)',
+    'bet.optWta': '승자 독식 풀 ({m}x)',
+    'bet.stakeLabel': '베팅액:',
+    'bet.customPlaceholder': '직접 입력',
+    'bet.allIn': '🔥 올인 (ALL-IN)',
+    'bet.confirmBtn': '🔒 베팅 확정 및 시작',
+    'bet.confirmedBtn': '✅ 베팅 완료: {n} R코인',
+    'bet.summary': '베팅 {stake} ｜ 승리 +{payout} (순수익 +{net}) ｜ 패배 -{stake} R코인',
+    'bet.histTitle': '📜 R코인 베팅 및 정산 내역',
+    'bet.histSub': '모든 베팅 차감 및 정산 내역은 고유 거래 ID로 기록됩니다',
+    'bet.histClose': '✕ 닫기',
+    'bet.histTotalStake': '총 베팅',
+    'bet.histTotalPayout': '총 정산',
+    'bet.histNet': '순손익',
+    'bet.histEmpty': '아직 R코인 베팅 또는 정산 내역이 없습니다.',
+    'bet.toastWin': '🎉 축하합니다 {name}님! +{n} R코인 획득',
+    'bet.toastLose': '💦 {name}님 도전 실패! -{n} R코인',
+    'hub.title': '🏃 플레이어 허브',
+    'hub.close': '✕ 닫기',
+    'hub.tabProfile': '👤 프로필',
+    'hub.tabMissions': '🎯 일일 미션',
+    'hub.tabAchievements': '🏆 업적',
+    'hub.tabHistory': '📜 대전 기록',
+    'hub.tabSettings': '⚙️ 설정',
+    'egg.camFront': '정면',
+    'egg.camSide': '측면',
+    'egg.camDiag': '대각선',
+    'egg.camTop': '위에서',
+    'egg.qtyCustom': '직접 입력',
+    'egg.startBtn': '게임 시작',
+    'egg.resetBtn': '다시 시작',
+    'pirate.startBtn': '게임 시작',
+    'pirate.resetBtn': '다시 시작',
+  },
+};
+
+const listeners = new Set();
+
+function loadInitialLang() {
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'yue'; // Default to Cantonese for new visitors
+}
+
+let currentLang = loadInitialLang();
+document.documentElement.lang = HTML_LANG_MAP[currentLang] || 'zh-HK';
+
+export function getLang() {
+  return currentLang;
+}
+
+export function t(key, vars = {}) {
+  const dict = DICT[currentLang] || DICT.yue;
+  let str = dict[key] ?? DICT.yue[key] ?? key;
+  for (const [k, v] of Object.entries(vars)) {
+    str = str.replaceAll(`{${k}}`, String(v));
+  }
+  return str;
+}
+
+export function onLangChange(cb) {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+}
+
+export function applyTranslations(root = document) {
+  root.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (key) el.textContent = t(key);
+  });
+  root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (key) el.setAttribute('placeholder', t(key));
+  });
+  root.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-title');
+    if (key) el.setAttribute('title', t(key));
+  });
+  root.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-aria-label');
+    if (key) el.setAttribute('aria-label', t(key));
+  });
+}
+
+export function setLang(lang) {
+  if (!SUPPORTED_LANGS.includes(lang)) return;
+  currentLang = lang;
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+  } catch {
+    // ignore storage errors
+  }
+  document.documentElement.lang = HTML_LANG_MAP[lang] || 'zh-HK';
+  applyTranslations(document);
+  for (const cb of listeners) {
+    try {
+      cb(lang);
+    } catch (err) {
+      console.error('[i18n] listener error:', err);
+    }
+  }
+}

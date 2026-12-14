@@ -12,6 +12,16 @@ import { initTugOfWar } from './tugofwar.js?v=20261213f';
 import { initWaterGun } from './watergun.js?v=20261213f';
 import { initDart3D } from './dart3d.js?v=20261213f';
 import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261214a';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261214b';
+
+const langSelector = document.getElementById('lang-selector');
+if (langSelector) {
+  langSelector.value = getLang();
+  langSelector.addEventListener('change', (e) => {
+    setLang(e.target.value);
+  });
+}
+applyTranslations(document);
 
 const captionLayer = document.getElementById('variety-caption-layer');
 
