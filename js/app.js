@@ -98,7 +98,7 @@ sfxSlider?.addEventListener('input', () => {
 
 // Lazy-init & lifecycle management for all 8 interactive game tabs + Platform-Wide Mode
 const controllers = {};
-let activeTab = 'mouse';
+let activeTab = 'pirate';
 let platformMode = 'ai-battle'; // 'ai-battle' | 'self-play' | 'multiplayer-preview'
 const modeRosterEl = document.getElementById('platform-mode-roster');
 
@@ -208,7 +208,7 @@ window.addEventListener('DOMContentLoaded', () => {
   initFirstTimeNameSetup(store);
   betting = createBettingManager(store);
   window.__rmBetting = betting;
-  sound.setBgmTheme('mouse');
-  const ctrl = ensureTabInitialized('mouse');
+  sound.setBgmTheme('pirate');
+  const ctrl = ensureTabInitialized('pirate');
   ctrl?.onResume?.();
 });

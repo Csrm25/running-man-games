@@ -1670,3 +1670,84 @@ body {
 .rm-economy-toast-error {
   border-left-color: #ef4444;
 }
+
+/* Onboarding Lock & Variety-Show Betting Enhancements */
+body.rm-onboarding-locked {
+  overflow: hidden;
+}
+
+body.rm-onboarding-locked .app-shell,
+body.rm-onboarding-locked main,
+body.rm-onboarding-locked header {
+  pointer-events: none;
+  filter: blur(4px);
+}
+
+#welcome-name-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(6, 10, 20, 0.92);
+  backdrop-filter: blur(10px);
+  align-items: center;
+  justify-content: center;
+}
+
+.rm-bet-hist-btn {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.rm-bet-allin {
+  border-color: #f97316;
+  color: #fb923c;
+}
+
+.rm-bet-confirmed-flash {
+  animation: rmBetPulse 0.45s ease;
+}
+
+@keyframes rmBetPulse {
+  0% { transform: scale(0.98); background: rgba(250, 204, 21, 0.22); }
+  100% { transform: scale(1); background: transparent; }
+}
+
+.rm-bet-hist-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.rm-bet-hist-summary div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rm-bet-hist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rm-bet-hist-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}

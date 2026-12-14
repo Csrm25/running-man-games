@@ -4,6 +4,7 @@
 
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213f';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261213f';
 import { sound } from './audio.js?v=20261213f';
 import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261213f';
 
@@ -33,6 +34,9 @@ export function initBokbulbok3D(app) {
   const itemInput = document.getElementById('bbb-item-input');
   const itemChips = document.getElementById('bbb-item-chips');
   const statusEl = document.getElementById('bbb-status-text');
+  const eggCountSelect = document.getElementById('bbb-egg-count');
+  const eggCustomInput = document.getElementById('bbb-egg-custom');
+  const camPresetBtns = document.querySelectorAll('.bbb-cam-btn');
 
   let paused = false;
   let rafId = null;
@@ -42,11 +46,12 @@ export function initBokbulbok3D(app) {
   let crackedInTray = 0;
   let spinSeq = 0;
   let currentSpinId = '';
+  let eggCount = 6;
 
   // ==================== Three.js Scene ====================
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 100);
-  camera.position.set(0, 3.1, 5.6);
+  camera.position.set(2.4, 3.3, 5.4);
   camera.lookAt(0, 0.35, 0);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -55,6 +60,30 @@ export function initBokbulbok3D(app) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   container.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.enablePan = false;
+  controls.minDistance = 2.8;
+  controls.maxDistance = 12.5;
+  controls.maxPolarAngle = Math.PI * 0.48;
+  controls.target.set(0, 0.35, 0);
+  controls.update();
+
+  function setCameraPreset(preset) {
+    if (preset === 'front') camera.position.set(0, 2.2, 6.2);
+    else if (preset === 'side') camera.position.set(6.0, 2.5, 0.2);
+    else if (preset === 'top') camera.position.set(0, 6.8, 0.8);
+    else camera.position.set(2.4, 3.3, 5.4); // diagonal
+    controls.target.set(0, 0.35, 0);
+    controls.update();
+    camPresetBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.cam === preset));
+  }
+
+  camPresetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+  });
 
   scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1c1917, 1.0));
   const spot = new THREE.DirectionalLight(0xfff7ed, 2.2);
@@ -77,21 +106,27 @@ export function initBokbulbok3D(app) {
 
   const eggs = [];
   const eggHitMeshes = [];
-  const eggPositions = [
-    { x: -1.32, z: -0.56 },
-    { x: 0, z: -0.56 },
-    { x: 1.32, z: -0.56 },
-    { x: -1.32, z: 0.56 },
-    { x: 0, z: 0.56 },
-    { x: 1.32, z: 0.56 }
-  ];
-
+  const cupMeshes = [];
   const cupMat = new THREE.MeshStandardMaterial({ color: 0x5c3419, roughness: 0.8 });
-  eggPositions.forEach((pos) => {
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.22, 24), cupMat);
-    cup.position.set(pos.x, -0.16, pos.z);
-    eggsStage.add(cup);
-  });
+
+  function computeEggLayout(count) {
+    const cols = count <= 4 ? 2 : count <= 6 ? 3 : count <= 12 ? 4 : count <= 18 ? 5 : 6;
+    const rows = Math.ceil(count / cols);
+    const spacingX = cols >= 5 ? 0.96 : 1.15;
+    const spacingZ = rows >= 4 ? 0.94 : 1.08;
+    const trayW = Math.max(3.2, cols * spacingX + 0.9);
+    const trayD = Math.max(2.1, rows * spacingZ + 0.8);
+    const positions = [];
+    for (let i = 0; i < count; i++) {
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      const itemsInRow = r === rows - 1 ? count - r * cols : cols;
+      const x = (c - (itemsInRow - 1) / 2) * spacingX;
+      const z = (r - (rows - 1) / 2) * spacingZ;
+      positions.push({ x, z });
+    }
+    return { positions, trayW, trayD };
+  }
 
   // Seated Blue R-Man Mascot Challenger behind the table
   const challenger = new THREE.Group();
@@ -231,14 +266,28 @@ export function initBokbulbok3D(app) {
     eggs.forEach((e) => eggsStage.remove(e.group));
     eggs.length = 0;
     eggHitMeshes.length = 0;
+    cupMeshes.forEach((c) => eggsStage.remove(c));
+    cupMeshes.length = 0;
 
-    // 2 random raw eggs out of 6!
+    const { positions, trayW, trayD } = computeEggLayout(eggCount);
+    trayMesh.geometry.dispose();
+    trayMesh.geometry = new RoundedBoxGeometry(trayW, 0.34, trayD, 4, 0.08);
+    challenger.position.set(0, 0.22, -(trayD / 2 + 0.55));
+
+    positions.forEach((pos) => {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.32, 0.22, 22), cupMat);
+      cup.position.set(pos.x, -0.16, pos.z);
+      eggsStage.add(cup);
+      cupMeshes.push(cup);
+    });
+
+    const rawCount = Math.max(1, Math.min(eggCount - 1, Math.round(eggCount * 0.33)));
     const rawSet = new Set();
-    while (rawSet.size < 2) {
-      rawSet.add(Math.floor(Math.random() * 6));
+    while (rawSet.size < rawCount) {
+      rawSet.add(Math.floor(Math.random() * eggCount));
     }
 
-    eggPositions.forEach((pos, idx) => {
+    positions.forEach((pos, idx) => {
       const g = new THREE.Group();
       g.position.set(pos.x, 0.28, pos.z);
 
@@ -247,7 +296,7 @@ export function initBokbulbok3D(app) {
         roughness: 0.32,
         metalness: 0.04
       });
-      const eggMesh = new THREE.Mesh(new THREE.SphereGeometry(0.38, 26, 22), shellMat);
+      const eggMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 20), shellMat);
       eggMesh.scale.set(1, 1.34, 1);
       eggMesh.castShadow = true;
       eggMesh.userData.eggIdx = idx;
@@ -270,9 +319,28 @@ export function initBokbulbok3D(app) {
     setChallengerMood('idle');
     updateEggHud();
     if (statusEl && subMode === 'eggs') {
-      statusEl.textContent = '🥚 6 隻立體雞蛋入面藏住 2 隻生雞蛋！點擊揀一隻敲頭試運氣！';
+      statusEl.textContent = `🥚 ${eggCount} 隻立體雞蛋入面藏住 ${rawCount} 隻生雞蛋！點擊揀一隻敲頭試運氣（可 360° 拖曳旋轉視角）！`;
     }
   }
+
+  eggCountSelect?.addEventListener('change', () => {
+    if (eggCountSelect.value === 'custom') {
+      if (eggCustomInput) eggCustomInput.hidden = false;
+      const v = Math.max(2, Math.min(24, Math.floor(Number(eggCustomInput?.value) || 6)));
+      eggCount = v;
+    } else {
+      if (eggCustomInput) eggCustomInput.hidden = true;
+      eggCount = Math.max(2, Math.min(24, Math.floor(Number(eggCountSelect.value) || 6)));
+    }
+    setupEggs();
+  });
+
+  eggCustomInput?.addEventListener('change', () => {
+    const v = Math.max(2, Math.min(24, Math.floor(Number(eggCustomInput.value) || 6)));
+    eggCustomInput.value = String(v);
+    eggCount = v;
+    setupEggs();
+  });
 
   function updateEggHud() {
     const safeLeft = eggs.filter((e) => !e.cracked && !e.isRaw).length;
@@ -714,6 +782,7 @@ export function initBokbulbok3D(app) {
       clapperPivot.rotation.z *= 0.82; // Spring return of clapper
     }
 
+    controls.update();
     renderer.render(scene, camera);
     rafId = requestAnimationFrame(animate);
   }

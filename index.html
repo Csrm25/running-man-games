@@ -80,20 +80,20 @@
 
     <!-- Multi-Tab Game Navigation -->
     <nav class="game-tabs" role="tablist" aria-label="Running Man 遊戲分頁">
-      <button type="button" role="tab" class="game-tab-btn" aria-selected="true" data-tab="mouse" id="tabbtn-mouse">
-        <span>🐭</span> 捉老鼠 (쥐를 잡자) <span class="tab-tag">正宗 RM 版</span>
-      </button>
-      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="pirate" id="tabbtn-pirate">
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="true" data-tab="pirate" id="tabbtn-pirate">
         <span>🏴‍☠️</span> 3D 立體桶大叔 <span class="tab-tag">360° WebGL</span>
       </button>
-      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="nametag" id="tabbtn-nametag">
-        <span>🏷️</span> 潛行撕名牌追擊 <span class="tab-tag">手勢撕魔術貼</span>
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="bokbulbok" id="tabbtn-bokbulbok">
+        <span>🥚</span> 3D 拍雞蛋 (福不福) <span class="tab-tag">360° 生熟蛋</span>
       </button>
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="ddakji" id="tabbtn-ddakji">
         <span>🟦</span> 3D 拍畫片大戰 <span class="tab-tag">物理翻轉</span>
       </button>
-      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="bokbulbok" id="tabbtn-bokbulbok">
-        <span>💦</span> 3D 福不福懲罰台 <span class="tab-tag">生熟蛋 / 轉盤</span>
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="nametag" id="tabbtn-nametag">
+        <span>🏷️</span> 潛行撕名牌追擊 <span class="tab-tag">手勢撕魔術貼</span>
+      </button>
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="mouse" id="tabbtn-mouse">
+        <span>🐭</span> 捉老鼠 (쥐를 잡자) <span class="tab-tag">正宗 RM 版</span>
       </button>
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="tugofwar" id="tabbtn-tugofwar">
         <span>🪢</span> RM 熱血拔河大戰 <span class="tab-tag">節奏發力</span>
@@ -106,8 +106,8 @@
       </button>
     </nav>
 
-    <!-- ==================== TAB 1: 正宗 RM 捉老鼠 (쥐를 잡자!) ==================== -->
-    <section id="tab-mouse" role="tabpanel" aria-labelledby="tabbtn-mouse" class="game-panel">
+    <!-- ==================== TAB 5: 正宗 RM 捉老鼠 (쥐를 잡자!) ==================== -->
+    <section id="tab-mouse" role="tabpanel" aria-labelledby="tabbtn-mouse" class="game-panel" hidden>
       <div class="panel-topbar">
         <div class="panel-title-box">
           <h2>🐭 捉老鼠遊戲 (쥐를 잡자 쥐를 잡자 찍찍찍!)</h2>
@@ -178,7 +178,7 @@
     </section>
 
     <!-- ==================== TAB 2: Three.js 3D 立體桶大叔 ==================== -->
-    <section id="tab-pirate" role="tabpanel" aria-labelledby="tabbtn-pirate" class="game-panel" hidden>
+    <section id="tab-pirate" role="tabpanel" aria-labelledby="tabbtn-pirate" class="game-panel">
       <div class="panel-topbar">
         <div class="panel-title-box">
           <h2>🏴‍☠️ 3D 立體桶大叔 (해적룰렛・臭手危機一髮)</h2>
@@ -362,8 +362,27 @@
       </div>
 
       <div class="viewport-frame">
-        <div class="stage-hud-bar">
+        <div class="stage-hud-bar" style="flex-wrap:wrap; gap:8px;">
           <div id="bbb-hud-left" class="hud-badge">🥚 剩餘熟蛋：4 ・ 危險生蛋：2</div>
+          <div id="bbb-egg-qty-bar" style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
+            <span style="font-size:0.76rem; font-weight:700; color:var(--text-secondary);">蛋數：</span>
+            <select id="bbb-egg-count" class="studio-input mono-num" style="padding:4px 8px; font-size:0.78rem;" aria-label="選擇雞蛋數量">
+              <option value="4">4 隻</option>
+              <option value="6" selected>6 隻</option>
+              <option value="8">8 隻</option>
+              <option value="10">10 隻</option>
+              <option value="12">12 隻</option>
+              <option value="16">16 隻</option>
+              <option value="custom">自訂</option>
+            </select>
+            <input id="bbb-egg-custom" type="number" min="2" max="24" value="6" class="studio-input mono-num" style="width:58px; padding:4px 6px; font-size:0.78rem;" hidden aria-label="自訂雞蛋數量" />
+          </div>
+          <div id="bbb-cam-presets" style="display:flex; flex-wrap:wrap; gap:4px;">
+            <button type="button" class="chip-toggle bbb-cam-btn" data-cam="front">正面</button>
+            <button type="button" class="chip-toggle bbb-cam-btn" data-cam="side">側面</button>
+            <button type="button" class="chip-toggle bbb-cam-btn is-active" data-cam="diagonal">斜角</button>
+            <button type="button" class="chip-toggle bbb-cam-btn" data-cam="top">俯視</button>
+          </div>
           <div style="display:flex; gap:6px;">
             <button id="bbb-reset-eggs-btn" type="button" class="btn-3d btn-gold" style="padding:7px 13px; font-size:0.8rem;">
               🥚 換一盤新雞蛋

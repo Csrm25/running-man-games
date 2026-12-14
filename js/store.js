@@ -10,7 +10,7 @@ export const MAX_TRANSACTIONS = 200;
 export const MAX_DEDUPE_KEYS = 500;
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
-export const GAME_IDS = ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart'];
+export const GAME_IDS = ['pirate', 'bokbulbok', 'ddakji', 'nametag', 'mouse', 'tugofwar', 'watergun', 'dart'];
 
 export const GAME_META = {
   mouse: { id: 'mouse', name: '捉老鼠 (쥐를 잡자)', emoji: '🐭' },
