@@ -4,10 +4,10 @@
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
 import * as THREE from 'three';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261213f';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261213f';
-import { sound } from './audio.js?v=20261213f';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261213f';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261214i';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261214i';
+import { sound } from './audio.js?v=20261214i';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261214i';
 
 const PIRATE_BOUNDS = {
   centerY: 0.46,

@@ -1,7 +1,7 @@
-import { t, onLangChange } from './i18n.js?v=20261214c';
+import { t, onLangChange } from './i18n.js?v=20261214i';
 // Running Man Games — Header Wallet/Streak/Daily Controls & Player Hub Modal UI
 
-import { sound } from './audio.js?v=20261213f';
+import { sound } from './audio.js?v=20261214i';
 import {
   AVATAR_CHOICES,
   GAME_IDS,
@@ -9,13 +9,13 @@ import {
   REWARD_TIERS,
   TIER_LABELS,
   getLocalDateKey
-} from './store.js?v=20261213f';
+} from './store.js?v=20261214i';
 
 const TX_TYPE_LABELS = {
-  game: '🎮 遊戲結算',
-  daily_login: '🎁 每日簽到',
-  migration: '📦 舊版匯入',
-  adjustment: '🛠️ 系統調整'
+  get game() { return t('tx.game'); },
+  get daily_login() { return t('tx.daily_login'); },
+  get migration() { return t('tx.migration'); },
+  get adjustment() { return t('tx.adjustment'); }
 };
 
 function formatTime(iso) {
@@ -121,8 +121,8 @@ export function initHubUI(store, { showVarietyCaption }) {
     if (streakBadgeEl) {
       const cur = state.streaks.currentWinStreak;
       const best = state.streaks.bestWinStreak;
-      streakBadgeEl.textContent = `🔥 連勝 ${cur}`;
-      streakBadgeEl.title = `當前連勝 ${cur} 場・個人最高連勝 ${best} 場`;
+      streakBadgeEl.textContent = t('hx.streakBadge',{n:cur});
+      streakBadgeEl.title = t('hx.streakTitle',{cur,best});
       streakBadgeEl.dataset.hot = cur > 0 ? 'true' : 'false';
     }
 
@@ -130,19 +130,19 @@ export function initHubUI(store, { showVarietyCaption }) {
       const canClaim = store.canClaimDailyLogin();
       if (canClaim) {
         dailyBtn.disabled = false;
-        dailyBtn.textContent = `🎁 每日簽到 +${state.rewards.dailyLogin}`;
+        dailyBtn.textContent = t('hx.dailyBtn',{n:state.rewards.dailyLogin});
         dailyBtn.setAttribute('aria-pressed', 'true');
-        dailyBtn.title = '領取今日登入 R 幣獎勵';
+        dailyBtn.title = t('hx.dailyTip');
       } else {
         dailyBtn.disabled = true;
-        dailyBtn.textContent = `✅ 今日已簽 (連${state.dailyLogin.consecutiveDays}日)`;
+        dailyBtn.textContent = t('hx.dailyDone',{n:state.dailyLogin.consecutiveDays});
         dailyBtn.setAttribute('aria-pressed', 'false');
-        dailyBtn.title = `今日已領取簽到獎勵（${state.dailyLogin.lastClaimDate || ''}）`;
+        dailyBtn.title = t('hx.dailyDoneTip',{date:state.dailyLogin.lastClaimDate || ''});
       }
     }
 
     if (openHubBtn) {
-      openHubBtn.textContent = `${state.profile.avatar} ${state.profile.name}・玩家中心`;
+      openHubBtn.textContent = t('hx.hubBtn',{avatar:state.profile.avatar,name:state.profile.name});
     }
   }
 
@@ -178,21 +178,21 @@ export function initHubUI(store, { showVarietyCaption }) {
           : '0%';
       const canDaily = store.canClaimDailyLogin();
       const cards = [
-        { label: '錢包餘額', value: `${state.wallet.balance} R幣`, sub: '保底不低於 0' },
+        { label: t('hx.kpiBal'), value: t('hx.coins',{n:state.wallet.balance}), sub: t('hx.floor') },
         {
-          label: '連勝紀錄',
-          value: `${state.streaks.currentWinStreak} 連勝`,
-          sub: `最高紀錄：${state.streaks.bestWinStreak} 場`
+          label: t('hx.kpiStreak'),
+          value: t('hx.wins',{n:state.streaks.currentWinStreak}),
+          sub: t('hx.bestRec',{n:state.streaks.bestWinStreak})
         },
         {
-          label: '總對戰勝率',
+          label: t('hx.kpiRate'),
           value: winRate,
-          sub: `${state.stats.totalWins} 勝 / ${state.stats.totalLosses} 敗（共 ${state.stats.totalPlayed} 局）`
+          sub: t('hx.wl',{w:state.stats.totalWins,l:state.stats.totalLosses,p:state.stats.totalPlayed})
         },
         {
-          label: '累積收支',
+          label: t('hx.kpiNet'),
           value: `+${state.wallet.totalEarned} / -${state.wallet.totalSpent}`,
-          sub: `每日簽到累計 ${state.dailyLogin.totalClaims} 次（連簽 ${state.dailyLogin.consecutiveDays} 日）`
+          sub: t('hx.dailyStat',{n:state.dailyLogin.totalClaims,d:state.dailyLogin.consecutiveDays})
         }
       ];
 
@@ -217,13 +217,13 @@ export function initHubUI(store, { showVarietyCaption }) {
         const banner = document.createElement('div');
         banner.className = 'hub-daily-callouts';
         const txt = document.createElement('span');
-        txt.textContent = `🎁 今日尚未領取每日簽到獎勵 (+${state.rewards.dailyLogin} R幣)！`;
+        txt.textContent = t('hx.dailyPrompt',{n:state.rewards.dailyLogin});
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'btn-3d btn-gold';
         btn.style.padding = '7px 14px';
         btn.style.fontSize = '0.82rem';
-        btn.textContent = `立即領取 +${state.rewards.dailyLogin}`;
+        btn.textContent = t('hx.claimNow',{n:state.rewards.dailyLogin});
         btn.addEventListener('click', handleDailyClaim);
         banner.append(txt, btn);
         kpiGrid.appendChild(banner);
@@ -316,7 +316,7 @@ export function initHubUI(store, { showVarietyCaption }) {
         : state.records.filter((r) => r.gameId === filterVal);
 
     if (recordsCountLabel) {
-      recordsCountLabel.textContent = `顯示 ${filtered.length} 筆（共保存最新 ${state.records.length} / 50 局）`;
+      recordsCountLabel.textContent = t('hx.recCount',{a:filtered.length,b:state.records.length});
     }
     if (!recordsList) return;
     recordsList.innerHTML = '';
@@ -324,7 +324,7 @@ export function initHubUI(store, { showVarietyCaption }) {
     if (filtered.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'hub-empty';
-      empty.textContent = '暫無對戰紀錄，去玩返局遊戲先！';
+      empty.textContent = t('hx.noRecords');
       recordsList.appendChild(empty);
       return;
     }
@@ -342,7 +342,7 @@ export function initHubUI(store, { showVarietyCaption }) {
 
       const outcomeBadge = document.createElement('span');
       outcomeBadge.className = `hub-pill ${rec.outcome === 'win' ? 'win' : 'loss'}`;
-      outcomeBadge.textContent = rec.outcome === 'win' ? '勝' : '敗';
+      outcomeBadge.textContent = rec.outcome === 'win' ? t('hx.win') : t('hx.loss');
 
       const tierBadge = document.createElement('span');
       tierBadge.className = 'hub-pill neutral';
@@ -355,7 +355,7 @@ export function initHubUI(store, { showVarietyCaption }) {
 
       const subLine = document.createElement('div');
       subLine.className = 'hub-log-sub';
-      subLine.textContent = `${rec.detail} ・ ${formatTime(rec.timestamp)} ・ 連勝 ${rec.streakAfter}`;
+      subLine.textContent = `${rec.detail} ・ ${formatTime(rec.timestamp)} ・ ${t('hx.streakAfter',{n:rec.streakAfter})}`;
 
       left.append(topLine, subLine);
 
@@ -366,12 +366,12 @@ export function initHubUI(store, { showVarietyCaption }) {
       deltaSpan.className = `mono-num hub-delta ${rec.delta > 0 ? 'text-win' : rec.delta < 0 ? 'text-loss' : ''}`;
       deltaSpan.textContent =
         rec.delta !== rec.requestedDelta
-          ? `${formatSignedCoins(rec.delta)} R幣 (保底)`
-          : `${formatSignedCoins(rec.delta)} R幣`;
+          ? t('hx.deltaFloor',{d:formatSignedCoins(rec.delta)})
+          : t('hx.delta',{d:formatSignedCoins(rec.delta)});
 
       const balSpan = document.createElement('div');
       balSpan.className = 'hub-log-sub mono-num';
-      balSpan.textContent = `餘額：${rec.balanceAfter}`;
+      balSpan.textContent = t('hx.balAfter',{n:rec.balanceAfter});
 
       right.append(deltaSpan, balSpan);
       row.append(left, right);
@@ -381,7 +381,7 @@ export function initHubUI(store, { showVarietyCaption }) {
 
   function renderTransactions(state) {
     if (txCountLabel) {
-      txCountLabel.textContent = `共 ${state.transactions.length} 筆交易紀錄（已啟用 txKey 防重複保護）`;
+      txCountLabel.textContent = t('hx.txCount',{n:state.transactions.length});
     }
     if (!txList) return;
     txList.innerHTML = '';
@@ -389,7 +389,7 @@ export function initHubUI(store, { showVarietyCaption }) {
     if (state.transactions.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'hub-empty';
-      empty.textContent = '暫無金幣交易紀錄。';
+      empty.textContent = t('hx.noTx');
       txList.appendChild(empty);
       return;
     }
@@ -415,7 +415,7 @@ export function initHubUI(store, { showVarietyCaption }) {
 
       const subLine = document.createElement('div');
       subLine.className = 'hub-log-sub';
-      subLine.textContent = `${formatTime(tx.timestamp)} ・ 編號：${tx.txKey}`;
+      subLine.textContent = `${formatTime(tx.timestamp)} ・ ${t('hx.txId',{id:tx.txKey})}`;
 
       left.append(topLine, subLine);
 
@@ -426,8 +426,8 @@ export function initHubUI(store, { showVarietyCaption }) {
       deltaSpan.className = `mono-num hub-delta ${tx.appliedDelta > 0 ? 'text-win' : tx.appliedDelta < 0 ? 'text-loss' : ''}`;
       deltaSpan.textContent =
         tx.appliedDelta !== tx.requestedDelta
-          ? `${formatSignedCoins(tx.appliedDelta)} (原 ${formatSignedCoins(tx.requestedDelta)} 保底)`
-          : `${formatSignedCoins(tx.appliedDelta)} R幣`;
+          ? t('hx.deltaOrig',{a:formatSignedCoins(tx.appliedDelta),b:formatSignedCoins(tx.requestedDelta)})
+          : t('hx.delta',{d:formatSignedCoins(tx.appliedDelta)});
 
       const balSpan = document.createElement('div');
       balSpan.className = 'hub-log-sub mono-num';
@@ -528,7 +528,7 @@ export function initHubUI(store, { showVarietyCaption }) {
     });
     if (res.ok) {
       sound.playCatch();
-      setBannerMsg(profileMsg, '✅ 玩家資料已儲存！', 'ok');
+      setBannerMsg(profileMsg, t('hx.profileSaved'), 'ok');
     } else {
       setBannerMsg(profileMsg, `⚠️ ${res.error}`, 'error');
     }
@@ -555,7 +555,7 @@ export function initHubUI(store, { showVarietyCaption }) {
     });
     if (res.ok) {
       sound.playCatch();
-      setBannerMsg(rewardsMsg, '✅ 各遊戲獎懲與每日簽到數值已儲存！', 'ok');
+      setBannerMsg(rewardsMsg, t('hx.rewardsSaved'), 'ok');
     } else {
       setBannerMsg(rewardsMsg, `⚠️ ${res.errors[0]}`, 'error');
     }
@@ -565,7 +565,7 @@ export function initHubUI(store, { showVarietyCaption }) {
     store.resetRewardsConfig();
     renderRewards(store.getState());
     sound.playTick();
-    setBannerMsg(rewardsMsg, '🔄 已還原預設獎懲（勝 +50/+100/+150、敗 -20/-40、每日 +20）', 'ok');
+    setBannerMsg(rewardsMsg, t('hx.rewardsReset'), 'ok');
   });
 
   // Records filter
@@ -587,7 +587,7 @@ export function initHubUI(store, { showVarietyCaption }) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     sound.playCatch();
-    setBannerMsg(backupMsg, '💾 已下載 JSON 存檔備份！', 'ok');
+    setBannerMsg(backupMsg, t('hx.downloaded'), 'ok');
   });
 
   exportCopyBtn?.addEventListener('click', async () => {
@@ -595,10 +595,10 @@ export function initHubUI(store, { showVarietyCaption }) {
     if (importTextarea) importTextarea.value = json;
     try {
       await navigator.clipboard.writeText(json);
-      setBannerMsg(backupMsg, '📋 JSON 存檔已複製到剪貼簿！', 'ok');
+      setBannerMsg(backupMsg, t('hx.copied'), 'ok');
     } catch {
       importTextarea?.select();
-      setBannerMsg(backupMsg, '📄 已顯示於下方文字框，請手動複製。', 'ok');
+      setBannerMsg(backupMsg, t('hx.shownBelow'), 'ok');
     }
     sound.playTick();
   });
@@ -607,16 +607,16 @@ export function initHubUI(store, { showVarietyCaption }) {
     const file = importFileInput.files?.[0];
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-      setBannerMsg(backupMsg, '⚠️ 檔案超過 2MB 上限！', 'error');
+      setBannerMsg(backupMsg, t('hx.tooBig'), 'error');
       return;
     }
     const reader = new FileReader();
     reader.onload = () => {
       if (importTextarea) importTextarea.value = String(reader.result || '');
-      setBannerMsg(backupMsg, `📂 已載入檔案「${file.name}」，請按「驗證並匯入」完成還原。`, 'ok');
+      setBannerMsg(backupMsg, t('hx.fileLoaded',{name:file.name}), 'ok');
     };
     reader.onerror = () => {
-      setBannerMsg(backupMsg, '⚠️ 讀取檔案失敗', 'error');
+      setBannerMsg(backupMsg, t('hx.readFail'), 'error');
     };
     reader.readAsText(file);
   });
@@ -626,32 +626,32 @@ export function initHubUI(store, { showVarietyCaption }) {
     const res = store.importStateJson(text);
     if (res.ok) {
       sound.playManse();
-      setBannerMsg(backupMsg, '✅ 驗證通過！已成功匯入並儲存 JSON 存檔。', 'ok');
-      showVarietyCaption('📥 JSON 存檔還原成功！', 'win');
+      setBannerMsg(backupMsg, t('hx.importOk'), 'ok');
+      showVarietyCaption(t('hx.importOkCaption'), 'win');
     } else {
       sound.playMiss();
-      setBannerMsg(backupMsg, `❌ 匯入被拒（原有資料絲毫未改）：${res.error}`, 'error');
+      setBannerMsg(backupMsg, t('hx.importRejected',{err:res.error}), 'error');
     }
   });
 
   resetAllBtn?.addEventListener('click', () => {
     if (!resetConfirmArm) {
       resetConfirmArm = true;
-      resetAllBtn.textContent = '⚠️ 再撳一次確認重置所有本機資料';
+      resetAllBtn.textContent = t('hx.resetConfirm');
       clearTimeout(resetConfirmTimer);
       resetConfirmTimer = setTimeout(() => {
         resetConfirmArm = false;
-        resetAllBtn.textContent = '🗑️ 清空本機存檔';
+        resetAllBtn.textContent = t('hx.resetBtn');
       }, 4000);
       return;
     }
     clearTimeout(resetConfirmTimer);
     resetConfirmArm = false;
-    resetAllBtn.textContent = '🗑️ 清空本機存檔';
+    resetAllBtn.textContent = t('hx.resetBtn');
     store.resetAllData();
     if (importTextarea) importTextarea.value = '';
     sound.playToyHammer();
-    setBannerMsg(backupMsg, '🗑️ 所有本機資料已重置為初始狀態。', 'ok');
+    setBannerMsg(backupMsg, t('hx.resetDone'), 'ok');
   });
 
   // Subscribe to store updates & initial render

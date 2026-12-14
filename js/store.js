@@ -1,7 +1,7 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
-import { t } from './i18n.js?v=20261214c';
+import { t } from './i18n.js?v=20261214i';
 
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
@@ -16,14 +16,14 @@ export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 export const GAME_IDS = ['pirate', 'bokbulbok', 'ddakji', 'nametag', 'mouse', 'tugofwar', 'watergun', 'dart'];
 
 export const GAME_META = {
-  mouse: { id: 'mouse', name: '捉老鼠 (쥐를 잡자)', emoji: '🐭' },
-  pirate: { id: 'pirate', name: '3D 立體桶大叔', emoji: '🏴‍☠️' },
-  nametag: { id: 'nametag', name: '潛行撕名牌追擊', emoji: '🏷️' },
-  ddakji: { id: 'ddakji', name: '3D 拍畫片大戰', emoji: '🟦' },
-  bokbulbok: { id: 'bokbulbok', name: '3D 福不福懲罰台', emoji: '💦' },
-  tugofwar: { id: 'tugofwar', name: 'RM 熱血拔河對決', emoji: '🪢' },
-  watergun: { id: 'watergun', name: 'RM 水槍大戰', emoji: '🔫' },
-  dart: { id: 'dart', name: '3D 飛鏢大轉盤', emoji: '🎯' }
+  mouse: { id: 'mouse', get name() { return t('gopt.mouse').replace(/^\S+\s/, ''); }, emoji: '🐭' },
+  pirate: { id: 'pirate', get name() { return t('gopt.pirate').replace(/^\S+\s/, ''); }, emoji: '🏴‍☠️' },
+  nametag: { id: 'nametag', get name() { return t('gopt.nametag').replace(/^\S+\s/, ''); }, emoji: '🏷️' },
+  ddakji: { id: 'ddakji', get name() { return t('gopt.ddakji').replace(/^\S+\s/, ''); }, emoji: '🟦' },
+  bokbulbok: { id: 'bokbulbok', get name() { return t('gopt.bokbulbok').replace(/^\S+\s/, ''); }, emoji: '💦' },
+  tugofwar: { id: 'tugofwar', get name() { return t('gopt.tugofwar').replace(/^\S+\s/, ''); }, emoji: '🪢' },
+  watergun: { id: 'watergun', get name() { return t('gopt.watergun').replace(/^\S+\s/, ''); }, emoji: '🔫' },
+  dart: { id: 'dart', get name() { return t('gopt.dart').replace(/^\S+\s/, ''); }, emoji: '🎯' }
 };
 
 export const REWARD_TIERS = [
@@ -35,11 +35,11 @@ export const REWARD_TIERS = [
 ];
 
 export const TIER_LABELS = {
-  normalWin: '普通勝',
-  difficultWin: '困難勝',
-  specialWin: '特別勝',
-  normalLoss: '普通敗',
-  difficultLoss: '困難敗'
+  get normalWin() { return t('hh.tNW'); },
+  get difficultWin() { return t('hh.tDW'); },
+  get specialWin() { return t('hh.tSW'); },
+  get normalLoss() { return t('hh.tNL'); },
+  get difficultLoss() { return t('hh.tDL'); }
 };
 
 export const DEFAULT_GAME_REWARDS = {

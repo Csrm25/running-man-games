@@ -1,6 +1,6 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
 import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js';
-import { t, onLangChange } from './i18n.js?v=20261214c';
+import { t, onLangChange } from './i18n.js?v=20261214i';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -42,7 +42,7 @@ export function initFirstTimeNameSetup(store) {
     const raw = (input.value || '').trim();
     if (!raw) {
       if (errEl) {
-        errEl.textContent = '⚠️ 請輸入稱號，不能留空！';
+        errEl.textContent = t('bx.nameEmpty');
         errEl.hidden = false;
       }
       input.focus();
@@ -52,7 +52,7 @@ export function initFirstTimeNameSetup(store) {
     const res = store.updateProfile({ name: raw });
     if (!res.ok) {
       if (errEl) {
-        errEl.textContent = `⚠️ ${res.error || '稱號無效'}`;
+        errEl.textContent = `⚠️ ${res.error || t('bx.nameInvalid')}`;
         errEl.hidden = false;
       }
       return;
@@ -111,9 +111,9 @@ export function createBettingManager(store) {
   }
 
   function getBetTypeLabel(betType) {
-    if (betType === 'double') return 'Double or Nothing (2.0x)';
-    if (betType === 'wta') return 'Winner Takes All 獎池';
-    return '標準挑戰';
+    if (betType === 'double') return t('bx.typeDouble');
+    if (betType === 'wta') return t('bx.typeWta');
+    return t('bx.typeStd');
   }
 
   function ensureHistoryModal() {
@@ -127,10 +127,10 @@ export function createBettingManager(store) {
       <div class="hub-modal" style="max-width:620px;">
         <div class="hub-modal-head">
           <div>
-            <h2>🎲 Running Man 下注紀錄 (Betting History)</h2>
-            <p class="hub-sub">所有 R 幣下注與派彩均經獨立交易 ID 核實記錄</p>
+            <h2>${t('bx.histTitle')}</h2>
+            <p class="hub-sub">${t('bx.histSub')}</p>
           </div>
-          <button type="button" class="hub-close-btn" id="rm-bet-history-close" aria-label="關閉">✕</button>
+          <button type="button" class="hub-close-btn" id="rm-bet-history-close" aria-label="${t('bx.close')}">✕</button>
         </div>
         <div class="hub-modal-body" id="rm-bet-history-body" style="padding:16px 20px; max-height:65vh; overflow-y:auto;"></div>
       </div>
@@ -149,45 +149,45 @@ export function createBettingManager(store) {
     const modal = ensureHistoryModal();
     const body = document.getElementById('rm-bet-history-body');
     const txs = (store.getState().transactions || []).filter(
-      (t) => t.type === 'bet_stake' || t.type === 'bet_payout'
+      (tx) => tx.type === 'bet_stake' || tx.type === 'bet_payout'
     );
 
     let totalStaked = 0;
     let totalWon = 0;
-    for (const t of txs) {
-      if (t.type === 'bet_stake') totalStaked += Math.abs(t.appliedDelta || 0);
-      if (t.type === 'bet_payout') totalWon += Math.max(0, t.appliedDelta || 0);
+    for (const tx of txs) {
+      if (tx.type === 'bet_stake') totalStaked += Math.abs(tx.appliedDelta || 0);
+      if (tx.type === 'bet_payout') totalWon += Math.max(0, tx.appliedDelta || 0);
     }
     const net = totalWon - totalStaked;
 
     const summaryHtml = `
       <div class="rm-bet-hist-summary">
-        <div><span>總下注</span><strong class="mono-num">${totalStaked} R幣</strong></div>
-        <div><span>總派彩</span><strong class="mono-num" style="color:#4ade80;">+${totalWon} R幣</strong></div>
-        <div><span>淨盈虧</span><strong class="mono-num" style="color:${net >= 0 ? '#4ade80' : '#f87171'};">${net >= 0 ? '+' : ''}${net} R幣</strong></div>
+        <div><span>${t('bx.totStake')}</span><strong class="mono-num">${t('bx.coins',{n:totalStaked})}</strong></div>
+        <div><span>${t('bx.totWon')}</span><strong class="mono-num" style="color:#4ade80;">+${t('bx.coins',{n:totalWon})}</strong></div>
+        <div><span>${t('bx.net')}</span><strong class="mono-num" style="color:${net >= 0 ? '#4ade80' : '#f87171'};">${net >= 0 ? '+' : ''}${t('bx.coins',{n:net})}</strong></div>
       </div>
     `;
 
     const listHtml = txs.length
       ? `<div class="rm-bet-hist-list">${txs
           .slice(0, 60)
-          .map((t) => {
-            const isWin = t.type === 'bet_payout';
-            const sign = t.appliedDelta >= 0 ? '+' : '';
-            const timeStr = (t.timestamp || '').replace('T', ' ').slice(0, 19);
+          .map((tx) => {
+            const isWin = tx.type === 'bet_payout';
+            const sign = tx.appliedDelta >= 0 ? '+' : '';
+            const timeStr = (tx.timestamp || '').replace('T', ' ').slice(0, 19);
             return `<div class="rm-bet-hist-row">
               <div>
-                <div style="font-weight:700; font-size:0.86rem;">${escapeHtml(t.reason || t.type)}</div>
-                <div class="mono-num" style="font-size:0.72rem; color:#94a3b8;">${timeStr} · ID: ${escapeHtml(t.id)}</div>
+                <div style="font-weight:700; font-size:0.86rem;">${escapeHtml(tx.reason || tx.type)}</div>
+                <div class="mono-num" style="font-size:0.72rem; color:#94a3b8;">${timeStr} · ID: ${escapeHtml(tx.id)}</div>
               </div>
               <div style="text-align:right;">
-                <div class="mono-num" style="font-weight:700; color:${isWin ? '#4ade80' : '#f87171'};">${sign}${t.appliedDelta} R幣</div>
-                <div class="mono-num" style="font-size:0.72rem; color:#94a3b8;">餘額 ${t.balanceAfter}</div>
+                <div class="mono-num" style="font-weight:700; color:${isWin ? '#4ade80' : '#f87171'};">${sign}${tx.appliedDelta} ${t('bx.coinWord')}</div>
+                <div class="mono-num" style="font-size:0.72rem; color:#94a3b8;">${t('bx.bal',{n:tx.balanceAfter})}</div>
               </div>
             </div>`;
           })
           .join('')}</div>`
-      : `<div style="text-align:center; padding:28px; color:#94a3b8;">暫時未有 R 幣下注紀錄，試下喺任何遊戲揀「🎲 R幣下注」！</div>`;
+      : `<div style="text-align:center; padding:28px; color:#94a3b8;">${t('bx.empty')}</div>`;
 
     if (body) body.innerHTML = summaryHtml + listHtml;
     modal.hidden = false;
@@ -307,13 +307,13 @@ export function createBettingManager(store) {
           const preview = host.querySelector('.rm-bet-preview');
           if (preview) {
             const strongs = preview.querySelectorAll('strong');
-            if (strongs[0]) strongs[0].textContent = `+${payout} R幣`;
-            if (strongs[1]) strongs[1].textContent = `-${stakeNum} R幣`;
+            if (strongs[0]) strongs[0].textContent = `+${t('bx.coins',{n:payout})}`;
+            if (strongs[1]) strongs[1].textContent = `-${t('bx.coins',{n:stakeNum})}`;
             const cBtn = preview.querySelector('[data-action="confirm"]');
             if (cBtn) {
               const valid = stakeNum >= 1 && stakeNum <= balance;
               cBtn.disabled = !valid;
-              cBtn.textContent = valid ? `🎲 確認下注 ${stakeNum} R幣` : '金額無效';
+              cBtn.textContent = valid ? t('bx.confirm',{n:stakeNum}) : t('bx.invalidAmt');
             }
           }
         }
@@ -337,7 +337,7 @@ export function createBettingManager(store) {
     const balance = store.getState().wallet.balance;
     const stake = Math.floor(Number(st.stake) || 0);
     if (!Number.isSafeInteger(stake) || stake < 1 || stake > balance) {
-      showEconomyToast('⚠️ 下注金額無效或超過可用 R幣餘額！', 'error');
+      showEconomyToast(t('bx.invalidToast'), 'error');
       return;
     }
 
@@ -350,11 +350,11 @@ export function createBettingManager(store) {
       type: 'bet_stake',
       gameId,
       delta: -stake,
-      reason: `${gameName}・${getBetTypeLabel(st.betType)}下注 (${mult}x)`
+      reason: t('bx.reasonStake',{game:gameName,type:getBetTypeLabel(st.betType),m:mult})
     });
 
     if (!txRes.ok) {
-      showEconomyToast(`⚠️ 下注失敗：${txRes.error || '重複交易'}`, 'error');
+      showEconomyToast(t('bx.failed',{err:txRes.error || t('bx.dup')}), 'error');
       return;
     }
 
@@ -368,7 +368,7 @@ export function createBettingManager(store) {
     };
     renderGamePanel(gameId);
     showEconomyToast(
-      `🎲 ${escapeHtml(store.getState().profile.name)} 已鎖定 <strong>${stake} R幣</strong>（${getBetTypeLabel(st.betType)}）！`,
+      t('bx.locked',{name:escapeHtml(store.getState().profile.name),stake,type:getBetTypeLabel(st.betType)}),
       'info'
     );
   }
@@ -389,18 +389,18 @@ export function createBettingManager(store) {
           type: 'bet_payout',
           gameId,
           delta: payout,
-          reason: `${gameName}・${getBetTypeLabel(bet.betType)}勝出派彩 (${bet.multiplier}x)`
+          reason: t('bx.reasonPay',{game:gameName,type:getBetTypeLabel(bet.betType),m:bet.multiplier})
         });
         const finalBal = payRes.ok ? payRes.balanceAfter : store.getState().wallet.balance;
         const net = payout - bet.stake;
         showEconomyToast(
-          `🎉 ${escapeHtml(playerName)} 下注大勝！派彩 <strong>+${payout} R幣</strong>（淨賺 +${net}），餘額：<strong>${finalBal} R幣</strong>`,
+          t('bx.win',{name:escapeHtml(playerName),payout,net,bal:finalBal}),
           'win'
         );
       } else {
         const finalBal = store.getState().wallet.balance;
         showEconomyToast(
-          `💸 ${escapeHtml(playerName)} 下注落敗！沒收 <strong>-${bet.stake} R幣</strong>，餘額：<strong>${finalBal} R幣</strong>`,
+          t('bx.loss',{name:escapeHtml(playerName),stake:bet.stake,bal:finalBal}),
           'loss'
         );
       }
@@ -414,7 +414,7 @@ export function createBettingManager(store) {
       const d = normalRes.appliedDelta;
       const sign = d >= 0 ? '+' : '';
       showEconomyToast(
-        `${d >= 0 ? '🏆' : '💥'} ${escapeHtml(playerName)} 完成 ${gameName}：<strong>${sign}${d} R幣</strong>（餘額：<strong>${normalRes.balanceAfter} R幣</strong>）`,
+        t('bx.done',{icon:d >= 0 ? '🏆' : '💥',name:escapeHtml(playerName),game:gameName,d:sign+d,bal:normalRes.balanceAfter}),
         d >= 0 ? 'win' : 'loss'
       );
     }
@@ -443,3 +443,5 @@ export function createBettingManager(store) {
     getPendingBet: (gameId) => gameStates[gameId]?.pendingBet || null
   };
 }
+
+onLangChange(() => { document.getElementById('rm-bet-history-modal')?.remove(); });
