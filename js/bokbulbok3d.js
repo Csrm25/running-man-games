@@ -3,10 +3,10 @@
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261214k';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261214k';
-import { sound } from './audio.js?v=20261214k';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261214k';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261214l';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261214l';
+import { sound } from './audio.js?v=20261214l';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261214l';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -35,7 +35,6 @@ export function initBokbulbok3D(app) {
   const itemChips = document.getElementById('bbb-item-chips');
   const statusEl = document.getElementById('bbb-status-text');
   const eggCountSelect = document.getElementById('bbb-egg-count');
-  const traySizeSelect = document.getElementById('bbb-tray-size');
   const eggCustomInput = document.getElementById('bbb-egg-custom');
   const camPresetBtns = document.querySelectorAll('.bbb-cam-btn');
 
@@ -130,7 +129,7 @@ export function initBokbulbok3D(app) {
       );
       half.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
       shellDebrisGroup.add(half);
-      const tx = targetPos.x + (h === 0 ? -0.22 : 0.22) + (Math.random() - 0.5) * 0.18;
+      const tx = targetPos.x + (h === 0 ? -0.14 : 0.14) + (Math.random() - 0.5) * 0.18;
       const tz = targetPos.z + (Math.random() - 0.5) * 0.24;
       brokenShellPieces.push({
         mesh: half,
@@ -152,8 +151,8 @@ export function initBokbulbok3D(app) {
       frag.castShadow = true;
       frag.position.set((Math.random() - 0.5) * 0.5, startY, startZ + 0.25);
       shellDebrisGroup.add(frag);
-      const tx = targetPos.x + (Math.random() - 0.5) * 0.65;
-      const tz = targetPos.z + (Math.random() - 0.5) * 0.65;
+      const tx = targetPos.x + (Math.random() - 0.5) * 0.28;
+      const tz = targetPos.z + (Math.random() - 0.5) * 0.28;
       brokenShellPieces.push({
         mesh: frag,
         vx: (tx - frag.position.x) * 2.3,
@@ -181,7 +180,7 @@ export function initBokbulbok3D(app) {
 
     if (isRaw) {
       const white = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.42, 0.46, 0.03, 18),
+        new THREE.CylinderGeometry(0.32, 0.35, 0.025, 18),
         new THREE.MeshStandardMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.72, roughness: 0.12 })
       );
       white.position.set(targetPos.x, -0.16, targetPos.z);
@@ -365,7 +364,6 @@ export function initBokbulbok3D(app) {
     currentTrayId = `${Date.now().toString(36)}_${traySeq}`;
     crackedInTray = 0;
     traySettled = false;
-    if (traySizeSelect) traySizeSelect.disabled = false;
     brokenShellPieces.length = 0;
     while (shellDebrisGroup.children.length) {
       const c = shellDebrisGroup.children.pop();
@@ -432,10 +430,6 @@ export function initBokbulbok3D(app) {
     }
   }
 
-  traySizeSelect?.addEventListener('change', () => {
-    if (crackedInTray === 0 || traySettled) resetEggTray();
-  });
-
   eggCountSelect?.addEventListener('change', () => {
     if (eggCountSelect.value === 'custom') {
       if (eggCustomInput) eggCustomInput.hidden = false;
@@ -479,7 +473,6 @@ export function initBokbulbok3D(app) {
       e.anim = null;
       e.eggMesh.visible = false;
       crackedInTray += 1;
-    if (traySizeSelect) traySizeSelect.disabled = true;
     spawnBrokenEggDebris(e.isRaw, e.group.position, e.shellColor);
       sound.playEggCrack(e.isRaw);
 
