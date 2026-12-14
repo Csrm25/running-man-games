@@ -1,6 +1,6 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
 import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js';
-import { t, onLangChange } from './i18n.js?v=20261214i';
+import { t, onLangChange } from './i18n.js?v=20261214j';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -74,6 +74,7 @@ export function createBettingManager(store) {
   const gameStates = {};
   for (const id of GAME_IDS) {
     gameStates[id] = {
+      prompted: false,
       mode: 'normal',
       stake: 25,
       betType: 'standard', // 'standard' | 'double' | 'wta'
@@ -145,6 +146,173 @@ export function createBettingManager(store) {
     return modal;
   }
 
+  let activeModalGameId = null;
+
+  function ensureModeModal() {
+    let modal = document.getElementById('rm-bet-mode-modal');
+    if (modal) return modal;
+    modal = document.createElement('div');
+    modal.id = 'rm-bet-mode-modal';
+    modal.className = 'hub-modal-backdrop';
+    modal.hidden = true;
+    modal.innerHTML = `
+      <div class="hub-modal" style="max-width:480px;">
+        <div class="hub-modal-head">
+          <div>
+            <h2 id="rm-bet-modal-title"></h2>
+            <p class="hub-sub" id="rm-bet-modal-sub"></p>
+          </div>
+          <button type="button" class="hub-close-btn" id="rm-bet-mode-close" aria-label="${t('bx.close')}">✕</button>
+        </div>
+        <div class="hub-modal-body" id="rm-bet-mode-body" style="padding:18px 20px;"></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal || e.target.id === 'rm-bet-mode-close') {
+        if (activeModalGameId && gameStates[activeModalGameId]) {
+          gameStates[activeModalGameId].prompted = true;
+        }
+        modal.hidden = true;
+        modal.style.display = 'none';
+      }
+    });
+    return modal;
+  }
+
+  function renderModeModalBody(gameId) {
+    const body = document.getElementById('rm-bet-mode-body');
+    const titleEl = document.getElementById('rm-bet-modal-title');
+    const subEl = document.getElementById('rm-bet-modal-sub');
+    if (!body) return;
+    const st = gameStates[gameId];
+    const storeState = store.getState();
+    const balance = storeState.wallet.balance;
+    const rewards = store.getGameRewardConfig(gameId) || DEFAULT_GAME_REWARDS;
+    const gameMeta = GAME_META[gameId] || { emoji: '🎮', name: gameId };
+    const mult = getMultiplier(gameId, st.betType);
+    const stakeNum = Math.max(0, Math.floor(Number(st.stake) || 0));
+    const potentialPayout = Math.round(stakeNum * mult);
+    const hasPending = Boolean(st.pendingBet && !st.pendingBet.settled);
+    const canAfford = stakeNum >= 1 && stakeNum <= balance;
+
+    if (titleEl) titleEl.textContent = `${gameMeta.emoji} ${gameMeta.name}`;
+    if (subEl) subEl.innerHTML = t('bet.balance', { n: `<strong>${balance}</strong>` });
+
+    body.innerHTML = `
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+        <button type="button" class="btn-3d ${st.mode === 'normal' ? 'btn-gold' : ''}" data-modal-action="choose-normal" ${hasPending ? 'disabled' : ''} style="padding:12px 10px; font-size:0.9rem;">
+          ${t('bet.modeStandard')}
+        </button>
+        <button type="button" class="btn-3d ${st.mode === 'bet' ? 'btn-green' : ''}" data-modal-action="choose-bet" ${hasPending ? 'disabled' : ''} style="padding:12px 10px; font-size:0.9rem;">
+          ${t('bet.modeBet')}
+        </button>
+      </div>
+      ${
+        st.mode === 'normal'
+          ? `<div class="rm-bet-normal-info" style="margin-bottom:12px;">
+              <span>${t('bet.standardInfo', { win: rewards.normalWin, loss: Math.abs(rewards.normalLoss) })}</span>
+            </div>
+            <button type="button" class="btn-3d btn-gold" data-modal-action="start-normal" style="width:100%; padding:11px;">
+              ${t('hh.onbGo')}
+            </button>`
+          : hasPending
+          ? `<div class="rm-bet-locked rm-bet-confirmed-flash">
+              <span>🔥 <strong>${getBetTypeLabel(st.pendingBet.betType)}</strong> ${t('bet.confirmedBtn', { n: st.pendingBet.stake })} (${st.pendingBet.multiplier}x)</span>
+              <span>${t('bet.summary', { stake: st.pendingBet.stake, payout: Math.round(st.pendingBet.stake * st.pendingBet.multiplier), net: Math.round(st.pendingBet.stake * st.pendingBet.multiplier) - st.pendingBet.stake })}</span>
+            </div>`
+          : `<div class="rm-bet-controls">
+              <div class="rm-bet-presets">
+                ${PRESET_STAKES.map(
+                  (amt) =>
+                    `<button type="button" class="rm-bet-chip mono-num ${stakeNum === amt ? 'is-active' : ''}" data-modal-action="preset" data-val="${amt}" ${amt > balance ? 'disabled' : ''}>${amt}</button>`
+                ).join('')}
+                <button type="button" class="rm-bet-chip rm-bet-allin mono-num ${stakeNum === balance && balance > 0 ? 'is-active' : ''}" data-modal-action="preset" data-val="${balance}" ${balance < 1 ? 'disabled' : ''}>${t('bet.allIn')}</button>
+                <input type="number" class="rm-bet-custom mono-num" data-modal-action="custom" min="1" max="${Math.max(1, balance)}" step="1" value="${stakeNum}" placeholder="${t('bet.customPlaceholder')}" aria-label="${t('bet.customPlaceholder')}" />
+                <select class="rm-bet-diff" data-modal-action="betType" aria-label="${t('bet.modeLabel')}">
+                  <option value="standard" ${st.betType === 'standard' ? 'selected' : ''}>${t('bet.optStandard', { m: getMultiplier(gameId, 'standard') })}</option>
+                  <option value="double" ${st.betType === 'double' ? 'selected' : ''}>${t('bet.optDouble')}</option>
+                  <option value="wta" ${st.betType === 'wta' ? 'selected' : ''}>${t('bet.optWta', { m: getMultiplier(gameId, 'wta') })}</option>
+                </select>
+              </div>
+              <div class="rm-bet-preview" style="margin-top:10px;">
+                <span>${t('bet.summary', { stake: stakeNum, payout: potentialPayout, net: Math.max(0, potentialPayout - stakeNum) })}</span>
+                <button type="button" class="btn-3d btn-green rm-bet-confirm-btn" data-modal-action="confirm" ${!canAfford ? 'disabled' : ''}>
+                  ${t('bet.confirmBtn')} (${stakeNum})
+                </button>
+              </div>
+            </div>`
+      }
+    `;
+
+    body.onclick = (e) => {
+      const btn = e.target.closest('[data-modal-action]');
+      if (!btn) return;
+      const act = btn.dataset.modalAction;
+      if (act === 'choose-normal') {
+        st.mode = 'normal';
+        renderModeModalBody(gameId);
+      } else if (act === 'choose-bet') {
+        st.mode = 'bet';
+        renderModeModalBody(gameId);
+      } else if (act === 'start-normal') {
+        st.mode = 'normal';
+        st.prompted = true;
+        renderGamePanel(gameId);
+        const modal = document.getElementById('rm-bet-mode-modal');
+        if (modal) { modal.hidden = true; modal.style.display = 'none'; }
+      } else if (act === 'preset') {
+        st.stake = Math.max(1, Math.floor(Number(btn.dataset.val) || 0));
+        renderModeModalBody(gameId);
+      } else if (act === 'confirm') {
+        st.prompted = true;
+        confirmBet(gameId);
+        const modal = document.getElementById('rm-bet-mode-modal');
+        if (modal && st.pendingBet) { modal.hidden = true; modal.style.display = 'none'; }
+      }
+    };
+    body.oninput = (e) => {
+      if (e.target?.dataset?.modalAction === 'custom') {
+        st.stake = Math.max(0, Math.floor(Number(e.target.value) || 0));
+        const b = store.getState().wallet.balance;
+        const sn = st.stake;
+        const m = getMultiplier(gameId, st.betType);
+        const p = Math.round(sn * m);
+        const pv = body.querySelector('.rm-bet-preview');
+        if (pv) {
+          const strongs = pv.querySelectorAll('strong');
+          if (strongs[0]) strongs[0].textContent = `+${t('bx.coins', { n: p })}`;
+          if (strongs[1]) strongs[1].textContent = `-${t('bx.coins', { n: sn })}`;
+          const cBtn = pv.querySelector('[data-modal-action="confirm"]');
+          if (cBtn) {
+            const valid = sn >= 1 && sn <= b;
+            cBtn.disabled = !valid;
+            cBtn.textContent = valid ? t('bx.confirm', { n: sn }) : t('bx.invalidAmt');
+          }
+        }
+      }
+    };
+    body.onchange = (e) => {
+      if (e.target?.dataset?.modalAction === 'betType') {
+        st.betType = e.target.value;
+        renderModeModalBody(gameId);
+      }
+    };
+  }
+
+  function openModeModal(gameId, onlyIfUnprompted = false) {
+    if (!gameStates[gameId]) return;
+    if (onlyIfUnprompted && (gameStates[gameId].prompted || gameStates[gameId].pendingBet)) return;
+    // Don't overlap with mandatory onboarding modal
+    const welcome = document.getElementById('welcome-name-modal');
+    if (welcome && !welcome.hidden && welcome.style.display !== 'none') return;
+    activeModalGameId = gameId;
+    const modal = ensureModeModal();
+    renderModeModalBody(gameId);
+    modal.hidden = false;
+    modal.style.display = 'flex';
+  }
+
   function openBetHistory() {
     const modal = ensureHistoryModal();
     const body = document.getElementById('rm-bet-history-body');
@@ -200,62 +368,24 @@ export function createBettingManager(store) {
     const st = gameStates[gameId];
     const storeState = store.getState();
     const balance = storeState.wallet.balance;
-    const playerName = storeState.profile.name || 'RM 挑戰者';
-    const playerAvatar = storeState.profile.avatar || '🏃';
-    const rewards = store.getGameRewardConfig(gameId) || DEFAULT_GAME_REWARDS;
-    const mult = getMultiplier(gameId, st.betType);
-
-    const stakeNum = Math.max(0, Math.floor(Number(st.stake) || 0));
-    const potentialPayout = Math.round(stakeNum * mult);
     const hasPending = Boolean(st.pendingBet && !st.pendingBet.settled);
-    const canAfford = stakeNum >= 1 && stakeNum <= balance;
 
     host.innerHTML = `
-      <div class="rm-bet-panel" data-game-id="${gameId}">
-        <div class="rm-bet-top">
+      <div class="rm-bet-panel" data-game-id="${gameId}" style="padding:6px 12px; margin-bottom:8px;">
+        <div class="rm-bet-top" style="margin-bottom:0;">
           <div class="rm-bet-player">
-            <span class="rm-bet-player-badge">${playerAvatar} <strong class="rm-player-name-slot">${escapeHtml(playerName)}</strong></span>
             <span class="rm-bet-balance mono-num">${t('bet.balance', { n: `<strong>${balance}</strong>` })}</span>
+            ${
+              hasPending
+                ? `<span class="rm-bet-player-badge">🔥 ${getBetTypeLabel(st.pendingBet.betType)} (${st.pendingBet.stake})</span>`
+                : `<span class="rm-bet-player-badge">${t('bet.modeStandard')}</span>`
+            }
+          </div>
+          <div class="rm-bet-mode-toggle" style="display:flex; gap:6px;">
+            <button type="button" class="rm-bet-hist-btn" data-action="open-mode">${t('bet.modeBet')} / ${t('bet.modeStandard')}</button>
             <button type="button" class="rm-bet-hist-btn" data-action="history">${t('bet.historyBtn')}</button>
           </div>
-          <div class="rm-bet-mode-toggle" role="group" aria-label="Game Mode">
-            <button type="button" class="rm-bet-mode-btn ${st.mode === 'normal' ? 'is-active' : ''}" data-action="mode" data-val="normal" ${hasPending ? 'disabled' : ''}>${t('bet.modeStandard')}</button>
-            <button type="button" class="rm-bet-mode-btn ${st.mode === 'bet' ? 'is-active' : ''}" data-action="mode" data-val="bet" ${hasPending ? 'disabled' : ''}>${t('bet.modeBet')}</button>
-          </div>
         </div>
-
-        ${
-          st.mode === 'normal'
-            ? `<div class="rm-bet-normal-info">
-                <span>${t('bet.standardInfo', { win: rewards.normalWin, loss: Math.abs(rewards.normalLoss) })}</span>
-              </div>`
-            : hasPending
-            ? `<div class="rm-bet-locked rm-bet-confirmed-flash">
-                <span>🔥 <strong>${getBetTypeLabel(st.pendingBet.betType)}</strong> ${t('bet.confirmedBtn', { n: st.pendingBet.stake })} (${st.pendingBet.multiplier}x)</span>
-                <span>${t('bet.summary', { stake: st.pendingBet.stake, payout: Math.round(st.pendingBet.stake * st.pendingBet.multiplier), net: Math.round(st.pendingBet.stake * st.pendingBet.multiplier) - st.pendingBet.stake })}</span>
-              </div>`
-            : `<div class="rm-bet-controls">
-                <div class="rm-bet-presets">
-                  ${PRESET_STAKES.map(
-                    (amt) =>
-                      `<button type="button" class="rm-bet-chip mono-num ${stakeNum === amt ? 'is-active' : ''}" data-action="preset" data-val="${amt}" ${amt > balance ? 'disabled' : ''}>${amt}</button>`
-                  ).join('')}
-                  <button type="button" class="rm-bet-chip rm-bet-allin mono-num ${stakeNum === balance && balance > 0 ? 'is-active' : ''}" data-action="preset" data-val="${balance}" ${balance < 1 ? 'disabled' : ''}>${t('bet.allIn')}</button>
-                  <input type="number" class="rm-bet-custom mono-num" data-action="custom" min="1" max="${Math.max(1, balance)}" step="1" value="${stakeNum}" placeholder="${t('bet.customPlaceholder')}" aria-label="${t('bet.customPlaceholder')}" />
-                  <select class="rm-bet-diff" data-action="betType" aria-label="${t('bet.modeLabel')}">
-                    <option value="standard" ${st.betType === 'standard' ? 'selected' : ''}>${t('bet.optStandard', { m: getMultiplier(gameId, 'standard') })}</option>
-                    <option value="double" ${st.betType === 'double' ? 'selected' : ''}>${t('bet.optDouble')}</option>
-                    <option value="wta" ${st.betType === 'wta' ? 'selected' : ''}>${t('bet.optWta', { m: getMultiplier(gameId, 'wta') })}</option>
-                  </select>
-                </div>
-                <div class="rm-bet-preview">
-                  <span>${t('bet.summary', { stake: stakeNum, payout: potentialPayout, net: Math.max(0, potentialPayout - stakeNum) })}</span>
-                  <button type="button" class="btn-3d btn-green rm-bet-confirm-btn" data-action="confirm" ${!canAfford ? 'disabled' : ''}>
-                    ${t('bet.confirmBtn')} (${stakeNum})
-                  </button>
-                </div>
-              </div>`
-        }
       </div>
     `;
   }
@@ -291,6 +421,8 @@ export function createBettingManager(store) {
           renderGamePanel(gameId);
         } else if (action === 'confirm') {
           confirmBet(gameId);
+        } else if (action === 'open-mode') {
+          openModeModal(gameId, false);
         } else if (action === 'history') {
           openBetHistory();
         }
