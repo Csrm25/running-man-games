@@ -262,10 +262,12 @@ body {
 }
 
 .panel-title-box p {
-  margin: 4px 0 0;
-  font-size: 0.83rem;
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
   color: var(--text-secondary);
-  max-width: 68ch;
+  opacity: 0.9;
+  max-width: 72ch;
 }
 
 .toolbar-group {
