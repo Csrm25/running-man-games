@@ -1693,6 +1693,13 @@ body.rm-onboarding-locked header {
   justify-content: center;
 }
 
+body.rm-onboarding-locked #welcome-name-modal {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
 .rm-bet-hist-btn {
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.08);

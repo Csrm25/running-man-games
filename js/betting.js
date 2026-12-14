@@ -25,6 +25,7 @@ export function initFirstTimeNameSetup(store) {
   };
 
   if (!isDone) {
+    modal.removeAttribute('hidden');
     modal.hidden = false;
     modal.style.display = 'flex';
     lockDashboard(true);
