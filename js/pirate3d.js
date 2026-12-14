@@ -346,7 +346,10 @@ export function initPirate3D(app) {
 
   function getTiersForHoleCount(count) {
     if (count === 8) {
-      return [{ y: 0.0, radius: 1.29, count: 8, offset: 0 }];
+      return [
+        { y: 0.45, radius: 1.29, count: 4, offset: Math.PI / 4 },
+        { y: -0.45, radius: 1.29, count: 4, offset: 0 }
+      ];
     }
     if (count === 12) {
       return [
@@ -444,7 +447,7 @@ export function initPirate3D(app) {
   function buildRoster() {
     const mode = modeSelect?.value || 'ai-battle';
     const diff = diffSelect?.value || 'normal';
-    const aiBias = diff === 'hard' ? 0.0 : diff === 'easy' ? 0.25 : 0.12;
+    const aiBias = diff === 'hard' ? 0.0 : diff === 'easy' ? 0.4 : 0.2;
     if (mode === 'ai-battle') {
       roster = [
         { name: '你 (玩家)', isHuman: true, colorKey: selectedColorKey },
@@ -564,6 +567,15 @@ export function initPirate3D(app) {
   }
 
   function evaluateStabResult(slotIdx, actor) {
+    // Easier modes: sometimes the trap shifts away from a human's pick (never in hard)
+    if (slotIdx === trapIdx && actor && actor.isHuman) {
+      const dz = diffSelect?.value || 'normal';
+      const forgive = dz === 'easy' ? 0.5 : dz === 'normal' ? 0.25 : 0;
+      const others = slots.filter((sl) => !sl.used && sl.idx !== slotIdx);
+      if (forgive && others.length > 1 && Math.random() < forgive) {
+        trapIdx = others[Math.floor(Math.random() * others.length)].idx;
+      }
+    }
     if (slotIdx === trapIdx) {
       // TRAP TRIGGERED! Brief suspense rumble then 3D LAUNCH!
       barrelShake = 0.14;
