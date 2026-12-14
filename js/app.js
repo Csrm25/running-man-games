@@ -11,6 +11,7 @@ import { initBokbulbok3D } from './bokbulbok3d.js?v=20261213f';
 import { initTugOfWar } from './tugofwar.js?v=20261213f';
 import { initWaterGun } from './watergun.js?v=20261213f';
 import { initDart3D } from './dart3d.js?v=20261213f';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261214a';
 
 const captionLayer = document.getElementById('variety-caption-layer');
 
@@ -133,7 +134,11 @@ function ensureTabInitialized(tabName) {
       if (activeTab !== tabName) {
         return { applied: false, delta: 0, appliedDelta: 0, blockedByTabSwitch: true };
       }
-      return store.recordGameOutcome(opts);
+      const gId = opts?.gameId || tabName;
+      const hasBet = Boolean(betting?.getPendingBet?.(gId) && !betting.getPendingBet(gId).settled);
+      const res = store.recordGameOutcome({ ...opts, skipCoinDelta: hasBet });
+      betting.settleGameOutcome(gId, opts?.outcome, res);
+      return res;
     },
     getGameRewards: (id) => store.getGameRewardConfig(id),
     getPlatformMode: () => platformMode,
@@ -195,9 +200,14 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+let betting;
+
 // Boot Hub UI + first tab + initial BGM theme
 window.addEventListener('DOMContentLoaded', () => {
   initHubUI(store, { showVarietyCaption });
+  initFirstTimeNameSetup(store);
+  betting = createBettingManager(store);
+  window.__rmBetting = betting;
   sound.setBgmTheme('mouse');
   const ctrl = ensureTabInitialized('mouse');
   ctrl?.onResume?.();

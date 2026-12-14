@@ -40,18 +40,29 @@ export const TIER_LABELS = {
 };
 
 export const DEFAULT_GAME_REWARDS = {
-  normalWin: 50,
-  difficultWin: 100,
-  specialWin: 150,
-  normalLoss: -20,
-  difficultLoss: -40
+  normalWin: 30,
+  difficultWin: 65,
+  specialWin: 100,
+  normalLoss: -15,
+  difficultLoss: -35
+};
+
+export const BET_MULTIPLIERS = {
+  mouse: { normal: 1.5, hard: 2.0 },
+  pirate: { normal: 1.6, hard: 2.2 },
+  nametag: { normal: 1.8, hard: 2.5 },
+  ddakji: { normal: 1.6, hard: 2.2 },
+  bokbulbok: { normal: 1.7, hard: 2.3 },
+  tugofwar: { normal: 1.6, hard: 2.2 },
+  watergun: { normal: 1.7, hard: 2.4 },
+  dart: { normal: 1.5, hard: 2.1 }
 };
 
 export const DEFAULT_DAILY_LOGIN_REWARD = 20;
 
 export const AVATAR_CHOICES = ['🏃', '🐯', '🦗', '🃏', '🦒', '🕶️', '👑', '🐭'];
 
-const VALID_TX_TYPES = new Set(['game', 'daily_login', 'migration', 'adjustment']);
+const VALID_TX_TYPES = new Set(['game', 'daily_login', 'migration', 'adjustment', 'bet_stake', 'bet_payout']);
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const WIN_TIERS = new Set(['normalWin', 'difficultWin', 'specialWin']);
 const LOSS_TIERS = new Set(['normalLoss', 'difficultLoss']);
@@ -654,7 +665,7 @@ export function createStore(storage) {
     return res;
   }
 
-  function recordGameOutcome({ matchKey, gameId, outcome, tier, detail = '' }) {
+  function recordGameOutcome({ matchKey, gameId, outcome, tier, detail = '', skipCoinDelta = false }) {
     if (!GAME_IDS.includes(gameId)) {
       return { ok: false, error: `無效遊戲 ID: ${String(gameId)}` };
     }
@@ -692,7 +703,7 @@ export function createStore(storage) {
 
     const cfg = state.rewards.games[gameId] || DEFAULT_GAME_REWARDS;
     const rawDelta = Number(cfg[resolvedTier] ?? DEFAULT_GAME_REWARDS[resolvedTier]);
-    const reqDelta = outcome === 'win' ? Math.max(0, rawDelta) : Math.min(0, rawDelta);
+    const reqDelta = skipCoinDelta ? 0 : outcome === 'win' ? Math.max(0, rawDelta) : Math.min(0, rawDelta);
 
     const gameLabel = GAME_META[gameId].name;
     const tierLabel = TIER_LABELS[resolvedTier];

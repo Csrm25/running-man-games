@@ -693,8 +693,40 @@
         </section>
       </div>
     </div>
+  <!-- First-Time Player Name Setup Modal -->
+  <div id="welcome-name-modal" class="hub-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-name-title" hidden>
+    <div class="hub-modal" style="max-width:440px;">
+      <div class="hub-modal-head">
+        <div>
+          <h2 id="welcome-name-title">🏃 歡迎來到 Running Man Games 2.0</h2>
+          <p class="hub-sub">What should we call you?（請問我們應該點稱呼你？）</p>
+        </div>
+      </div>
+      <div class="hub-modal-body" style="padding:18px 20px;">
+        <form id="welcome-name-form" novalidate style="display:flex; flex-direction:column; gap:12px;">
+          <label for="welcome-name-input" style="font-size:0.88rem; font-weight:700;">
+            What should we call you?
+          </label>
+          <input
+            id="welcome-name-input"
+            type="text"
+            class="studio-input"
+            maxlength="24"
+            autocomplete="off"
+            placeholder="輸入你嘅玩家稱號 (例: 劉在錫 / RM Challenger)"
+          />
+          <div id="welcome-name-error" class="hub-msg hub-msg-error" hidden></div>
+          <button id="welcome-name-confirm" type="submit" class="btn-3d btn-green" style="width:100%; padding:11px 16px; font-size:0.95rem;">
+            Confirm 確認進入遊戲
+          </button>
+        </form>
+      </div>
+    </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261213f"></script>
+  <!-- Post-Game R Coin & Betting Result Toast -->
+  <div id="rm-economy-toast" class="rm-economy-toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/app.js?v=20261214a"></script>
 </body>
 </html>
