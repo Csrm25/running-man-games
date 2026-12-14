@@ -1,8 +1,11 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
+import { t } from './i18n.js?v=20261214b';
+
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
+export const USED_NAMES_KEY = 'rm_used_names_v1';
 export const SCHEMA_VERSION = 1;
 
 export const MAX_GAME_RECORDS = 50;
@@ -844,6 +847,30 @@ export function createStore(storage) {
     };
   }
 
+  function normalizeName(n) {
+    return typeof n === 'string' ? n.trim().toLowerCase() : '';
+  }
+
+  function loadUsedNames() {
+    if (typeof localStorage === 'undefined') return [];
+    try {
+      const raw = localStorage.getItem(USED_NAMES_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveUsedNames(arr) {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      localStorage.setItem(USED_NAMES_KEY, JSON.stringify(arr));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
   function updateProfile({ name, avatar }) {
     const cleanName = typeof name === 'string' ? name.trim() : '';
     const cleanAvatar = typeof avatar === 'string' ? avatar.trim() : state.profile.avatar;
@@ -853,6 +880,17 @@ export function createStore(storage) {
     }
     if (cleanAvatar.length < 1 || cleanAvatar.length > 8) {
       return { ok: false, error: '頭像無效' };
+    }
+
+    const normNew = normalizeName(cleanName);
+    const normCurrent = normalizeName(state.profile.name);
+    const usedNames = loadUsedNames();
+    if (normNew !== normCurrent && usedNames.includes(normNew)) {
+      return { ok: false, code: 'NAME_TAKEN', error: t('name.taken') };
+    }
+    if (!usedNames.includes(normNew)) {
+      usedNames.push(normNew);
+      saveUsedNames(usedNames);
     }
 
     state.profile.name = cleanName;
