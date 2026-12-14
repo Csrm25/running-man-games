@@ -442,7 +442,9 @@ function loadInitialLang() {
 }
 
 let currentLang = loadInitialLang();
-document.documentElement.lang = HTML_LANG_MAP[currentLang] || 'zh-HK';
+if (typeof document !== 'undefined') {
+  document.documentElement.lang = HTML_LANG_MAP[currentLang] || 'zh-HK';
+}
 
 export function getLang() {
   return currentLang;
@@ -509,8 +511,10 @@ export function setLang(lang) {
   } catch {
     // ignore storage errors
   }
-  document.documentElement.lang = HTML_LANG_MAP[lang] || 'zh-HK';
-  applyTranslations(document);
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = HTML_LANG_MAP[lang] || 'zh-HK';
+    applyTranslations(document);
+  }
   for (const cb of listeners) {
     try {
       cb(lang);
