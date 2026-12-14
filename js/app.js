@@ -45,11 +45,11 @@ const voiceBtn = document.getElementById('btn-voice-toggle');
 function syncAudioControls(prefs) {
   if (muteBtn) {
     muteBtn.setAttribute('aria-pressed', String(prefs.muted));
-    muteBtn.textContent = prefs.muted ? '🔇 已靜音' : '🔊 總音訊：開';
+    muteBtn.textContent = prefs.muted ? t('audio.muteOn') : t('audio.muteOff');
   }
   if (bgmBtn) {
     bgmBtn.setAttribute('aria-pressed', String(prefs.bgmOn && !prefs.muted));
-    bgmBtn.textContent = prefs.muted ? '🎵 配樂：靜音' : prefs.bgmOn ? '🎵 配樂：開' : '🎵 配樂：關';
+    bgmBtn.textContent = (prefs.muted || !prefs.bgmOn) ? t('audio.bgmOff') : t('audio.bgmOn');
   }
   if (bgmSlider) {
     bgmSlider.value = String(prefs.bgmVolume);
@@ -57,7 +57,7 @@ function syncAudioControls(prefs) {
   }
   if (sfxBtn) {
     sfxBtn.setAttribute('aria-pressed', String(prefs.sfxOn && !prefs.muted));
-    sfxBtn.textContent = prefs.muted ? '💥 音效：靜音' : prefs.sfxOn ? '💥 音效：開' : '💥 音效：關';
+    sfxBtn.textContent = (prefs.muted || !prefs.sfxOn) ? t('audio.sfxOff') : t('audio.sfxOn');
   }
   if (sfxSlider) {
     sfxSlider.value = String(prefs.sfxVolume);
@@ -65,12 +65,13 @@ function syncAudioControls(prefs) {
   }
   if (voiceBtn) {
     voiceBtn.setAttribute('aria-pressed', String(prefs.voiceOn && !prefs.muted));
-    voiceBtn.textContent = prefs.muted ? '🗣️ 口號：靜音' : prefs.voiceOn ? '🗣️ 韓語口號：開' : '🙊 韓語口號：關';
+    voiceBtn.textContent = (prefs.muted || !prefs.voiceOn) ? t('audio.voiceOff') : t('audio.voiceOn');
   }
 }
 
 sound.subscribe(syncAudioControls);
 syncAudioControls(sound.getPrefs());
+onLangChange(() => syncAudioControls(sound.getPrefs()));
 
 muteBtn?.addEventListener('click', () => {
   sound.unlockAudio();
