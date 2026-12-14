@@ -35,6 +35,7 @@ export function initBokbulbok3D(app) {
   const itemChips = document.getElementById('bbb-item-chips');
   const statusEl = document.getElementById('bbb-status-text');
   const eggCountSelect = document.getElementById('bbb-egg-count');
+  const traySizeSelect = document.getElementById('bbb-tray-size');
   const eggCustomInput = document.getElementById('bbb-egg-custom');
   const camPresetBtns = document.querySelectorAll('.bbb-cam-btn');
 
@@ -104,18 +105,119 @@ export function initBokbulbok3D(app) {
   trayMesh.castShadow = true;
   eggsStage.add(trayMesh);
 
+  const shellDebrisGroup = new THREE.Group();
+  eggsStage.add(shellDebrisGroup);
+  const brokenShellPieces = [];
+
+  function spawnBrokenEggDebris(isRaw, targetPos, shellColor) {
+    const halfGeo = new THREE.SphereGeometry(0.31, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52);
+    const shellMat = new THREE.MeshStandardMaterial({
+      color: shellColor || 0xfef3c7,
+      roughness: 0.55,
+      side: THREE.DoubleSide
+    });
+    const startY = 1.45;
+    const startZ = -(currentTrayDims.d / 2 + 0.25);
+
+    for (let h = 0; h < 2; h++) {
+      const half = new THREE.Mesh(halfGeo, shellMat);
+      half.castShadow = true;
+      half.receiveShadow = true;
+      half.position.set(
+        (Math.random() - 0.5) * 0.4,
+        startY + Math.random() * 0.25,
+        startZ + 0.2
+      );
+      half.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+      shellDebrisGroup.add(half);
+      const tx = targetPos.x + (h === 0 ? -0.22 : 0.22) + (Math.random() - 0.5) * 0.18;
+      const tz = targetPos.z + (Math.random() - 0.5) * 0.24;
+      brokenShellPieces.push({
+        mesh: half,
+        vx: (tx - half.position.x) * 2.1,
+        vy: 1.6 + Math.random() * 1.2,
+        vz: (tz - half.position.z) * 2.1,
+        rx: (Math.random() - 0.5) * 9,
+        ry: (Math.random() - 0.5) * 9,
+        rz: (Math.random() - 0.5) * 9,
+        settled: false,
+        floorY: -0.08 + Math.random() * 0.04
+      });
+    }
+
+    const fragGeo = new THREE.TetrahedronGeometry(0.11, 0);
+    for (let f = 0; f < 4; f++) {
+      const frag = new THREE.Mesh(fragGeo, shellMat);
+      frag.scale.set(1.2, 0.35, 1.0);
+      frag.castShadow = true;
+      frag.position.set((Math.random() - 0.5) * 0.5, startY, startZ + 0.25);
+      shellDebrisGroup.add(frag);
+      const tx = targetPos.x + (Math.random() - 0.5) * 0.65;
+      const tz = targetPos.z + (Math.random() - 0.5) * 0.65;
+      brokenShellPieces.push({
+        mesh: frag,
+        vx: (tx - frag.position.x) * 2.3,
+        vy: 1.8 + Math.random() * 1.5,
+        vz: (tz - frag.position.z) * 2.3,
+        rx: (Math.random() - 0.5) * 14,
+        ry: (Math.random() - 0.5) * 14,
+        rz: (Math.random() - 0.5) * 14,
+        settled: false,
+        floorY: -0.15 + Math.random() * 0.03
+      });
+    }
+
+    for (const p of brokenShellPieces) {
+      if (!p.settled) continue;
+      const dx = p.mesh.position.x - targetPos.x;
+      const dz = p.mesh.position.z - targetPos.z;
+      if (dx * dx + dz * dz < 0.65) {
+        p.settled = false;
+        p.vx = dx * 1.6 + (Math.random() - 0.5) * 0.5;
+        p.vy = 0.7 + Math.random() * 0.6;
+        p.vz = dz * 1.6 + (Math.random() - 0.5) * 0.5;
+      }
+    }
+
+    if (isRaw) {
+      const white = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.46, 0.03, 18),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.72, roughness: 0.12 })
+      );
+      white.position.set(targetPos.x, -0.16, targetPos.z);
+      const yolk = new THREE.Mesh(
+        new THREE.SphereGeometry(0.2, 16, 12),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.12, metalness: 0.05 })
+      );
+      yolk.scale.set(1.15, 0.45, 1.15);
+      yolk.position.set(targetPos.x, -0.13, targetPos.z);
+      shellDebrisGroup.add(white, yolk);
+    }
+  }
+
+
   const eggs = [];
   const eggHitMeshes = [];
   const cupMeshes = [];
   const cupMat = new THREE.MeshStandardMaterial({ color: 0x5c3419, roughness: 0.8 });
 
-  function computeEggLayout(count) {
+  const TRAY_SIZES = {
+    small:  { minW: 3.0, minD: 2.0, padX: 0.7, padZ: 0.7 },
+    medium: { minW: 4.0, minD: 2.6, padX: 1.0, padZ: 0.9 },
+    large:  { minW: 5.2, minD: 3.4, padX: 1.4, padZ: 1.2 },
+    xlarge: { minW: 6.4, minD: 4.2, padX: 1.8, padZ: 1.5 }
+  };
+  let currentTrayDims = { w: 4.0, d: 2.6 };
+
+  function computeEggLayout(count, sizeKey = traySizeSelect?.value || 'medium') {
+    const cfg = TRAY_SIZES[sizeKey] || TRAY_SIZES.medium;
     const cols = count <= 4 ? 2 : count <= 6 ? 3 : count <= 12 ? 4 : count <= 18 ? 5 : 6;
     const rows = Math.ceil(count / cols);
-    const spacingX = cols >= 5 ? 0.96 : 1.15;
-    const spacingZ = rows >= 4 ? 0.94 : 1.08;
-    const trayW = Math.max(3.2, cols * spacingX + 0.9);
-    const trayD = Math.max(2.1, rows * spacingZ + 0.8);
+    const spacingX = Math.max(0.86, (cfg.minW - cfg.padX) / Math.max(1, cols));
+    const spacingZ = Math.max(0.86, (cfg.minD - cfg.padZ) / Math.max(1, rows));
+    const trayW = Math.max(cfg.minW, cols * spacingX + cfg.padX);
+    const trayD = Math.max(cfg.minD, rows * spacingZ + cfg.padZ);
+    currentTrayDims = { w: trayW, d: trayD };
     const positions = [];
     for (let i = 0; i < count; i++) {
       const r = Math.floor(i / cols);
@@ -263,6 +365,13 @@ export function initBokbulbok3D(app) {
     currentTrayId = `${Date.now().toString(36)}_${traySeq}`;
     crackedInTray = 0;
     traySettled = false;
+    if (traySizeSelect) traySizeSelect.disabled = false;
+    brokenShellPieces.length = 0;
+    while (shellDebrisGroup.children.length) {
+      const c = shellDebrisGroup.children.pop();
+      c.geometry?.dispose?.();
+      c.material?.dispose?.();
+    }
     eggs.forEach((e) => eggsStage.remove(e.group));
     eggs.length = 0;
     eggHitMeshes.length = 0;
@@ -323,6 +432,10 @@ export function initBokbulbok3D(app) {
     }
   }
 
+  traySizeSelect?.addEventListener('change', () => {
+    if (crackedInTray === 0 || traySettled) resetEggTray();
+  });
+
   eggCountSelect?.addEventListener('change', () => {
     if (eggCountSelect.value === 'custom') {
       if (eggCustomInput) eggCustomInput.hidden = false;
@@ -366,6 +479,8 @@ export function initBokbulbok3D(app) {
       e.anim = null;
       e.eggMesh.visible = false;
       crackedInTray += 1;
+    if (traySizeSelect) traySizeSelect.disabled = true;
+    spawnBrokenEggDebris(e.isRaw, e.group.position, e.shellColor);
       sound.playEggCrack(e.isRaw);
 
       if (e.isRaw) {
@@ -783,6 +898,45 @@ export function initBokbulbok3D(app) {
     }
 
     controls.update();
+    const dt = 0.016;
+    const maxX = Math.max(0.8, currentTrayDims.w / 2 - 0.25);
+    const maxZ = Math.max(0.6, currentTrayDims.d / 2 - 0.25);
+    for (const p of brokenShellPieces) {
+      if (p.settled) continue;
+      p.vy -= 9.8 * dt;
+      p.mesh.position.x += p.vx * dt;
+      p.mesh.position.y += p.vy * dt;
+      p.mesh.position.z += p.vz * dt;
+      p.mesh.rotation.x += p.rx * dt;
+      p.mesh.rotation.y += p.ry * dt;
+      p.mesh.rotation.z += p.rz * dt;
+      if (p.mesh.position.x > maxX || p.mesh.position.x < -maxX) {
+        p.mesh.position.x = Math.max(-maxX, Math.min(maxX, p.mesh.position.x));
+        p.vx *= -0.45;
+      }
+      if (p.mesh.position.z > maxZ || p.mesh.position.z < -maxZ) {
+        p.mesh.position.z = Math.max(-maxZ, Math.min(maxZ, p.mesh.position.z));
+        p.vz *= -0.45;
+      }
+      if (p.mesh.position.y <= p.floorY) {
+        p.mesh.position.y = p.floorY;
+        if (Math.abs(p.vy) < 0.75) {
+          p.vy = 0; p.vx = 0; p.vz = 0;
+          p.settled = true;
+        } else {
+          p.vy = -p.vy * 0.35;
+          p.vx *= 0.6;
+          p.vz *= 0.6;
+        }
+      }
+    }
+    for (let i = 0; i < eggs.length; i++) {
+      const eg = eggs[i];
+      if (!eg.cracked && eg.group) {
+        eg.group.rotation.z = Math.sin(now * 0.003 + i * 1.3) * 0.035;
+      }
+    }
+
     renderer.render(scene, camera);
     rafId = requestAnimationFrame(animate);
   }
