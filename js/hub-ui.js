@@ -489,6 +489,9 @@ export function initHubUI(store, { showVarietyCaption }) {
 
   // Wire header controls
   dailyBtn?.addEventListener('click', handleDailyClaim);
+  onLangChange(() => {
+    renderHeader();
+  });
   openHubBtn?.addEventListener('click', () => {
     sound.playTick();
     openHub('overview');

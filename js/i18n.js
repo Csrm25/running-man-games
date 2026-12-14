@@ -1,24 +1,24 @@
 // Running Man Games 2.0 — Central Multilingual i18n System
-// Supports: yue (廣東話, default), zh-TW (繁體中文), en (English), ko (한국어)
+// Supports: yue-HK (廣東話, default), zh-TW (繁體中文), en (English), ko (한국어)
 
 export const LANG_STORAGE_KEY = 'rm_lang_v1';
-export const SUPPORTED_LANGS = ['yue', 'zh-TW', 'en', 'ko'];
+export const SUPPORTED_LANGS = ['yue-HK', 'zh-TW', 'en', 'ko'];
 export const LANG_LABELS = {
-  yue: '廣東話',
+  'yue-HK': '廣東話',
   'zh-TW': '繁體中文',
   en: 'English',
   ko: '한국어',
 };
 
 const HTML_LANG_MAP = {
-  yue: 'zh-HK',
+  'yue-HK': 'zh-HK',
   'zh-TW': 'zh-TW',
   en: 'en',
   ko: 'ko',
 };
 
 const DICT = {
-  yue: {
+  'yue-HK': {
     'app.title': 'Running Man 3D 互動綜藝遊戲樂園',
     'app.subtitle': '正宗《쥐를 잡자》捉老鼠・360° 立體桶大叔・潛行撕名牌・3D 拍畫片・福不福・熱血拔河',
     'header.rcoin': 'R幣',
@@ -376,12 +376,13 @@ const listeners = new Set();
 
 function loadInitialLang() {
   try {
-    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    let saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'yue') saved = 'yue-HK';
     if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
   } catch {
     // ignore storage errors
   }
-  return 'yue'; // Default to Cantonese for new visitors
+  return 'yue-HK'; // Default to Hong Kong Cantonese for new visitors
 }
 
 let currentLang = loadInitialLang();
@@ -391,9 +392,29 @@ export function getLang() {
   return currentLang;
 }
 
+function resolveKey(dict, key) {
+  if (!dict || !key) return undefined;
+  if (Object.prototype.hasOwnProperty.call(dict, key)) return dict[key];
+  const parts = key.split('.');
+  let cur = dict;
+  for (const p of parts) {
+    if (cur && typeof cur === 'object' && Object.prototype.hasOwnProperty.call(cur, p)) {
+      cur = cur[p];
+    } else {
+      return undefined;
+    }
+  }
+  return typeof cur === 'string' ? cur : undefined;
+}
+
 export function t(key, vars = {}) {
-  const dict = DICT[currentLang] || DICT.yue;
-  let str = dict[key] ?? DICT.yue[key] ?? key;
+  const dict = DICT[currentLang] || DICT['yue-HK'];
+  let str =
+    resolveKey(dict, key) ??
+    resolveKey(DICT['yue-HK'], key) ??
+    resolveKey(DICT['zh-TW'], key) ??
+    resolveKey(DICT.en, key) ??
+    key;
   for (const [k, v] of Object.entries(vars)) {
     str = str.replaceAll(`{${k}}`, String(v));
   }
