@@ -95,9 +95,36 @@ sfxSlider?.addEventListener('input', () => {
   sound.setSfxVolume(sfxSlider.value);
 });
 
-// Lazy-init & lifecycle management for all 6 interactive game tabs
+// Lazy-init & lifecycle management for all 8 interactive game tabs + Platform-Wide Mode
 const controllers = {};
 let activeTab = 'mouse';
+let platformMode = 'ai-battle'; // 'ai-battle' | 'self-play' | 'multiplayer-preview'
+const modeRosterEl = document.getElementById('platform-mode-roster');
+
+function setPlatformMode(nextMode) {
+  if (!nextMode || platformMode === nextMode) return;
+  platformMode = nextMode;
+  document.querySelectorAll('.platform-mode-btn').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.mode === nextMode));
+  });
+  if (modeRosterEl) {
+    modeRosterEl.hidden = nextMode !== 'multiplayer-preview';
+  }
+  const pirateSelect = document.getElementById('pirate-mode-select');
+  if (pirateSelect && pirateSelect.value !== nextMode) {
+    pirateSelect.value = nextMode;
+    pirateSelect.dispatchEvent(new Event('change'));
+  }
+  Object.values(controllers).forEach((ctrl) => ctrl?.onModeChange?.(nextMode));
+}
+
+document.querySelectorAll('.platform-mode-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    sound.unlockAudio();
+    sound.playTick();
+    setPlatformMode(btn.dataset.mode);
+  });
+});
 
 function ensureTabInitialized(tabName) {
   if (controllers[tabName]) return controllers[tabName];
@@ -109,6 +136,7 @@ function ensureTabInitialized(tabName) {
       return store.recordGameOutcome(opts);
     },
     getGameRewards: (id) => store.getGameRewardConfig(id),
+    getPlatformMode: () => platformMode,
     showVarietyCaption: (text, variant) => {
       if (activeTab !== tabName) return;
       showVarietyCaption(text, variant);

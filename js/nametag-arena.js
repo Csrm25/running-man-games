@@ -882,6 +882,10 @@ export function initNametagArena(app) {
       paused = false;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(loop);
+    },
+    onModeChange(mode) {
+      const label = mode === 'self-play' ? '單人練習' : mode === 'multiplayer-preview' ? '多人預覽 [PREVIEW]' : 'AI 對戰';
+      app?.showVarietyCaption?.(`🏷️ 撕名牌已切換至：${label}`, 'info');
     }
   };
 }

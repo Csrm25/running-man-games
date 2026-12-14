@@ -732,6 +732,10 @@ export function initBokbulbok3D(app) {
       vpObserver.syncSize();
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(animate);
+    },
+    onModeChange(mode) {
+      const label = mode === 'self-play' ? '單人練習' : mode === 'multiplayer-preview' ? '多人預覽 [PREVIEW]' : 'AI 對戰';
+      app?.showVarietyCaption?.(`🥚 福不福挑戰已切換至：${label}`, 'info');
     }
   };
 }

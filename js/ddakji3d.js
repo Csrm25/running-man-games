@@ -401,7 +401,10 @@ export function initDdakji3D(app) {
   // Game State
   let currentOppKey = oppSelect?.value || 'jaesuk';
   let wins = 0;
-  let attemptsLeft = MAX_ATTEMPTS;
+  let currentTurn = 'p1'; // 'p1' | 'p2'
+  let turnCount = 1;
+  let platformMode = app?.getPlatformMode?.() || 'ai-battle';
+  let aiTurnTimer = null;
   let roundFinished = false;
   let roundId = 1;
   let throwPower = (Number(forceSlider?.value) || 85) / 100;
@@ -440,24 +443,38 @@ export function initDdakji3D(app) {
     if (forceValEl) forceValEl.textContent = `${Math.round(throwPower * 100)}%`;
     if (angleValEl) angleValEl.textContent = `${throwAngleDeg > 0 ? '+' : ''}${throwAngleDeg}°`;
     if (strikeBtn) {
-      if (world.isThrowActive()) {
+      if (world.isThrowActive() || (!roundFinished && currentTurn === 'p2' && platformMode === 'ai-battle')) {
         strikeBtn.disabled = true;
+        if (!roundFinished && currentTurn === 'p2' && platformMode === 'ai-battle' && !world.isThrowActive()) {
+          strikeBtn.innerHTML = '🤖 對手蓄力反擊中...';
+        }
       } else {
         strikeBtn.disabled = false;
+        const who = currentTurn === 'p1' ? 'P1' : (platformMode === 'multiplayer-preview' ? 'P2 [PREVIEW]' : 'P2');
         strikeBtn.innerHTML = roundFinished
           ? '🔄 再開一局・蓄力拍落去！ <span class="kbd-hint">Space</span>'
-          : `💥 按住蓄力（餘 ${attemptsLeft} 擊） <span class="kbd-hint">Space</span>`;
+          : `💥 ${who} 按住蓄力（第 ${turnCount} 回合） <span class="kbd-hint">Space</span>`;
       }
     }
-    if (statusEl && !world.isThrowActive() && attemptsLeft === MAX_ATTEMPTS && !roundFinished) {
-      statusEl.textContent = `對決【${profile.name}｜${profile.weightLabel}】！拖動瞄準環去邊緣破風位，較好力度同切角再按住蓄力拍落去！`;
+    if (statusEl && !world.isThrowActive() && turnCount === 1 && currentTurn === 'p1' && !roundFinished) {
+      statusEl.textContent = `傳統輪流對決【${profile.name}｜${profile.weightLabel}】！P1 先攻，未翻面即換 P2 反擊，先拍翻對手即勝！`;
+    }
+  }
+
+  function clearAiTurnTimer() {
+    if (aiTurnTimer) {
+      clearTimeout(aiTurnTimer);
+      aiTurnTimer = null;
     }
   }
 
   function startNewRound(silent = false) {
+    clearAiTurnTimer();
     currentOppKey = oppSelect?.value || 'jaesuk';
+    platformMode = app?.getPlatformMode?.() || 'ai-battle';
     world.resetRound(currentOppKey);
-    attemptsLeft = MAX_ATTEMPTS;
+    currentTurn = 'p1';
+    turnCount = 1;
     roundFinished = false;
     roundId += 1;
     isCharging = false;
@@ -475,7 +492,7 @@ export function initDdakji3D(app) {
 
     if (!silent && statusEl) {
       const profile = world.getProfile();
-      statusEl.textContent = `已重新擺好【${profile.name} (${profile.weightLabel})】畫片！你有 ${MAX_ATTEMPTS} 次物理機會。`;
+      statusEl.textContent = `已重新擺好【${profile.name} (${profile.weightLabel})】畫片！P1 先攻，雙方輪流各拍一次直到翻面！`;
     }
   }
 
@@ -513,59 +530,82 @@ export function initDdakji3D(app) {
       const rewards = app?.getGameRewards?.('ddakji') || {};
 
       if (ev.flipped) {
-        wins += 1;
         roundFinished = true;
-        sound.playDdakjiFlip(true);
-        sound.playDdakjiVictory();
+        if (currentTurn === 'p1') {
+          wins += 1;
+          sound.playDdakjiFlip(true);
+          sound.playDdakjiVictory();
 
-        const tier =
-          currentOppKey === 'jongkook' ? 'specialWin' : currentOppKey === 'jaesuk' ? 'difficultWin' : 'normalWin';
-        const res = app?.recordGameOutcome?.({
-          matchKey: `ddakji:${roundId}`,
-          gameId: 'ddakji',
-          outcome: 'win',
-          tier,
-          detail: `成功物理拍翻 ${profile.name} (${ev.maxTiltDeg}° 反轉)`
-        });
-        const coinNote = res?.applied ? ` 💰 +${res.delta} R Coin` : '';
-        if (statusEl) {
-          statusEl.textContent = `🎉 完美破風氣流！對手畫片凌空 180° 反面落地！${coinNote}（按 Reset 或拍擊開新局）`;
-        }
-        app?.showVarietyCaption?.(
-          `💥 物理反殺 ${profile.name}！+${rewards[tier] ?? 50} 金幣！`,
-          'win'
-        );
-      } else {
-        attemptsLeft -= 1;
-        sound.playDdakjiFlip(false);
-
-        if (attemptsLeft <= 0) {
-          roundFinished = true;
+          const tier =
+            currentOppKey === 'jongkook' ? 'specialWin' : currentOppKey === 'jaesuk' ? 'difficultWin' : 'normalWin';
+          const res = app?.recordGameOutcome?.({
+            matchKey: `ddakji:${roundId}`,
+            gameId: 'ddakji',
+            outcome: 'win',
+            tier,
+            detail: `第 ${turnCount} 回合物理拍翻 ${profile.name} (${ev.maxTiltDeg}° 反轉)`
+          });
+          const coinNote = res?.applied ? ` 💰 +${res.delta} R Coin` : '';
+          if (statusEl) {
+            statusEl.textContent = `🎉 P1 勝出！第 ${turnCount} 回合將對手畫片凌空 180° 拍翻！${coinNote}（按 Reset 或拍擊開新局）`;
+          }
+          app?.showVarietyCaption?.(
+            `💥 P1 物理反殺 ${profile.name}！+${rewards[tier] ?? 50} 金幣！`,
+            'win'
+          );
+        } else {
+          sound.playDdakjiFlip(false);
           const lossTier = currentOppKey === 'jongkook' ? 'difficultLoss' : 'normalLoss';
           const res = app?.recordGameOutcome?.({
             matchKey: `ddakji:${roundId}`,
             gameId: 'ddakji',
             outcome: 'loss',
             tier: lossTier,
-            detail: `${profile.name} 反轉失敗 (最大翻起 ${ev.maxTiltDeg}°)`
+            detail: `第 ${turnCount} 回合被 ${profile.name} 拍翻 (${ev.maxTiltDeg}°)`
           });
           const coinNote = res?.applied ? ` (${res.delta} R Coin)` : '';
+          const p2Label = platformMode === 'ai-battle' ? profile.name : 'P2';
           if (statusEl) {
-            statusEl.textContent = `😅 3 擊未能完全翻面（最高掀起 ${ev.maxTiltDeg}°）${coinNote}！試下校準邊緣位 + 前傾切角(+12°) + 強力度！`;
+            statusEl.textContent = `😱 ${p2Label} 第 ${turnCount} 回合反擊成功，將你嘅畫片拍翻！${coinNote}`;
           }
-          app?.showVarietyCaption?.(`🟥 ${profile.name} 塊畫片穩如泰山！`, 'danger');
-        } else {
-          world.clampEnemyToPlayZone();
-          aimPos.x = world.enemy.pos.x + 0.68;
-          aimPos.z = world.enemy.pos.z + 0.06;
-          updateAimVisuals();
+          app?.showVarietyCaption?.(`🟥 ${p2Label} 拍翻成功！`, 'danger');
+        }
+      } else {
+        sound.playDdakjiFlip(false);
+        currentTurn = currentTurn === 'p1' ? 'p2' : 'p1';
+        turnCount += 1;
+        world.clampEnemyToPlayZone();
+        aimPos.x = world.enemy.pos.x + 0.68;
+        aimPos.z = world.enemy.pos.z + 0.06;
+        updateAimVisuals();
 
-          let hint = '再加大力度同貼實邊緣黃金位！';
-          if (ev.maxTiltDeg < 12) hint = '打太正中 / 太遠或角度負太深，移去邊緣位同校前傾角！';
-          else if (ev.maxTiltDeg >= 60) hint = '差半吋就翻過去！摺痕已經軟化，趁勢再拍邊緣！';
-
+        if (currentTurn === 'p2' && platformMode === 'ai-battle') {
           if (statusEl) {
-            statusEl.textContent = `😮 最高掀起 ${ev.maxTiltDeg}° 跌返落嚟！剩餘 ${attemptsLeft} 擊 — ${hint}`;
+            statusEl.textContent = `😮 最高掀起 ${ev.maxTiltDeg}° 未翻面！輪到【${profile.name}】反擊...`;
+          }
+          clearAiTurnTimer();
+          aiTurnTimer = setTimeout(() => {
+            aiTurnTimer = null;
+            if (!running || roundFinished || world.isThrowActive() || currentTurn !== 'p2') return;
+            const aiSpread = currentOppKey === 'jongkook' ? 0.14 : currentOppKey === 'jaesuk' ? 0.24 : 0.34;
+            const aiAimX = world.enemy.pos.x + 0.56 + (Math.random() - 0.5) * aiSpread;
+            const aiAimZ = world.enemy.pos.z + (Math.random() - 0.5) * aiSpread;
+            const aiPower = currentOppKey === 'jongkook' ? 0.92 : currentOppKey === 'jaesuk' ? 0.84 : 0.74;
+            const aiAngle = 10 + (Math.random() - 0.5) * 8;
+            world.launchThrow({
+              aimX: aiAimX,
+              aimZ: aiAimZ,
+              power: aiPower,
+              chargeRatio: 0.82,
+              angleDeg: aiAngle,
+              snapTiming: currentOppKey === 'jongkook'
+            });
+            updateHud();
+          }, 850);
+        } else {
+          const nextWho = currentTurn === 'p1' ? 'P1' : (platformMode === 'multiplayer-preview' ? 'P2 [PREVIEW]' : 'P2');
+          if (statusEl) {
+            statusEl.textContent = `😮 最高掀起 ${ev.maxTiltDeg}° 跌返落嚟！換【${nextWho}】出手（第 ${turnCount} 回合）`;
           }
         }
       }
@@ -641,6 +681,7 @@ export function initDdakji3D(app) {
   // Charge & Throw Controls
   function beginCharge() {
     if (world.isThrowActive()) return;
+    if (!roundFinished && currentTurn === 'p2' && platformMode === 'ai-battle') return;
     sound.unlockAudio();
     if (roundFinished) {
       startNewRound(true);
@@ -815,6 +856,7 @@ export function initDdakji3D(app) {
     onPause() {
       running = false;
       isCharging = false;
+      clearAiTurnTimer();
       stopAimDrag();
     },
     onResume() {
@@ -822,7 +864,12 @@ export function initDdakji3D(app) {
       lastTs = performance.now();
       resizeSub.syncSize();
     },
+    onModeChange(mode) {
+      platformMode = mode || 'ai-battle';
+      updateHud();
+    },
     destroy() {
+      clearAiTurnTimer();
       cancelAnimationFrame(rafId);
       resizeSub.disconnect();
     }

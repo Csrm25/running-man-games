@@ -69,6 +69,15 @@
       </div>
     </header>
 
+    <!-- Platform-Wide Game Mode Selector -->
+    <div id="platform-mode-bar" class="platform-mode-bar" role="group" aria-label="全平台遊戲模式">
+      <span class="platform-mode-label">🎮 模式：</span>
+      <button type="button" class="chip-toggle platform-mode-btn" data-mode="ai-battle" aria-pressed="true">🤖 AI 對戰</button>
+      <button type="button" class="chip-toggle platform-mode-btn" data-mode="self-play" aria-pressed="false">👤 單人自玩</button>
+      <button type="button" class="chip-toggle platform-mode-btn" data-mode="multiplayer-preview" aria-pressed="false">👥 多人連線預覽 [PREVIEW]</button>
+      <span id="platform-mode-roster" class="platform-mode-roster" hidden>P1 (你) → P2 → P3 → P4 [PREVIEW]</span>
+    </div>
+
     <!-- Multi-Tab Game Navigation -->
     <nav class="game-tabs" role="tablist" aria-label="Running Man 遊戲分頁">
       <button type="button" role="tab" class="game-tab-btn" aria-selected="true" data-tab="mouse" id="tabbtn-mouse">

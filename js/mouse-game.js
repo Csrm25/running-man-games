@@ -1225,6 +1225,15 @@ export function initMouseGame(app) {
       syncMouseCanvasSize();
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(loop);
+    },
+    onModeChange(mode) {
+      if (mode === 'self-play') {
+        setFeed('🙋 單人練習模式：專注節奏同反應速度！');
+      } else if (mode === 'multiplayer-preview') {
+        setFeed('🌐 多人預覽模式 [PREVIEW]：P1-P4 座位已就緒（本機模擬）！');
+      } else {
+        setFeed('🤖 AI 對戰模式：同 7 位 RM 成員比拼捉老鼠節奏！');
+      }
     }
   };
 }

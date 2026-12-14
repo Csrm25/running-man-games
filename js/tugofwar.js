@@ -511,6 +511,15 @@ export function initTugOfWar(app) {
       syncCanvasSize();
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(loop);
+    },
+    onModeChange(mode) {
+      if (mode === 'self-play') {
+        setStatus('🙋 單人練習模式：練習節奏狂拉同蓄力爆氣！');
+      } else if (mode === 'multiplayer-preview') {
+        setStatus('🌐 多人預覽模式 [PREVIEW]：P1 vs P2-P4 本機輪替模擬！');
+      } else {
+        setStatus('🤖 AI 對戰模式：揀好對手，撳「開始拔河」一決勝負！');
+      }
     }
   };
 }

@@ -407,6 +407,10 @@ export function initDart3D(app) {
   return {
     onPause() { paused = true; },
     onResume() { paused = false; lastTs = performance.now(); resizeSub.syncSize(); },
+    onModeChange(mode) {
+      const label = mode === 'self-play' ? '單人練習' : mode === 'multiplayer-preview' ? '多人預覽 [PREVIEW]' : 'AI 對戰';
+      if (statusEl) statusEl.textContent = `🎯 飛鏢挑戰已切換至【${label}】！`;
+    },
     destroy() { cancelAnimationFrame(rafId); resizeSub.disconnect(); }
   };
 }
