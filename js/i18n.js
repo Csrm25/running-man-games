@@ -19,6 +19,11 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "egg.traySizeLabel": "托盤大小",
+    "egg.traySmall": "小 (Small)",
+    "egg.trayMedium": "中 (Medium)",
+    "egg.trayLarge": "大 (Large)",
+    "egg.trayXlarge": "特大 (Extra Large)",
     "hh.closeHub": "關閉玩家中心",
     "bx.coins": "{n} R幣",
     "bx.confirm": "🎲 確認下注 {n} R幣",
@@ -280,6 +285,11 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "egg.traySizeLabel": "托盤大小",
+    "egg.traySmall": "小 (Small)",
+    "egg.trayMedium": "中 (Medium)",
+    "egg.trayLarge": "大 (Large)",
+    "egg.trayXlarge": "特大 (Extra Large)",
     "hh.closeHub": "關閉玩家中心",
     "bx.coins": "{n} R幣",
     "bx.confirm": "🎲 確認下注 {n} R幣",
@@ -541,6 +551,11 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "egg.traySizeLabel": "Tray Size",
+    "egg.traySmall": "Small",
+    "egg.trayMedium": "Medium",
+    "egg.trayLarge": "Large",
+    "egg.trayXlarge": "Extra Large",
     "hh.closeHub": "Close Player Hub",
     "bx.coins": "{n} R Coins",
     "bx.confirm": "🎲 Confirm bet {n} R Coins",
@@ -802,6 +817,11 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "egg.traySizeLabel": "쟁반 크기",
+    "egg.traySmall": "소 (Small)",
+    "egg.trayMedium": "중 (Medium)",
+    "egg.trayLarge": "대 (Large)",
+    "egg.trayXlarge": "특대 (Extra Large)",
     "hh.closeHub": "플레이어 센터 닫기",
     "bx.coins": "{n} R 코인",
     "bx.confirm": "🎲 {n} R 코인 베팅 확정",
