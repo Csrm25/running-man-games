@@ -198,39 +198,39 @@
 
         <div class="toolbar-group">
           <select id="pirate-mode-select" class="studio-select" aria-label="桶大叔對戰模式">
-            <option value="ai-battle" selected>AI 對戰 (vs RM 成員)</option>
-            <option value="self-play">單人自玩 (Self Play)</option>
-            <option value="multiplayer-preview">多人連線預覽 [PREVIEW]</option>
+            <option value="ai-battle" selected data-i18n="pirate.modeAi">AI 對戰 (vs RM 成員)</option>
+            <option value="self-play" data-i18n="pirate.modeSelf">單人自玩 (Self Play)</option>
+            <option value="multiplayer-preview" data-i18n="pirate.modeMulti">多人連線預覽 [PREVIEW]</option>
           </select>
 
           <select id="pirate-difficulty-select" class="studio-select" aria-label="難度設定">
-            <option value="easy">簡單 (Easy)</option>
-            <option value="normal" selected>普通 (Normal)</option>
-            <option value="hard">困難 (Hard)</option>
+            <option value="easy" data-i18n="pirate.diffEasy">簡單 (Easy)</option>
+            <option value="normal" selected data-i18n="pirate.diffNormal">普通 (Normal)</option>
+            <option value="hard" data-i18n="pirate.diffHard">困難 (Hard)</option>
           </select>
 
           <select id="pirate-holes-select" class="studio-select" aria-label="木桶孔數">
-            <option value="8">8 孔</option>
-            <option value="12">12 孔</option>
-            <option value="18" selected>18 孔</option>
-            <option value="24">24 孔</option>
+            <option value="8" data-i18n="pirate.holes8">8 孔</option>
+            <option value="12" data-i18n="pirate.holes12">12 孔</option>
+            <option value="18" selected data-i18n="pirate.holes18">18 孔</option>
+            <option value="24" data-i18n="pirate.holes24">24 孔</option>
           </select>
 
           <div class="sword-picker" role="radiogroup" aria-label="選擇短劍顏色">
-            <span style="font-size:0.75rem; color:var(--text-secondary); font-weight:700;">劍色</span>
-            <button type="button" class="sword-color-btn" data-color="red" aria-checked="true" style="background:#ef3b42;" title="紅色短劍"></button>
-            <button type="button" class="sword-color-btn" data-color="blue" aria-checked="false" style="background:#1e78f0;" title="藍色短劍"></button>
-            <button type="button" class="sword-color-btn" data-color="yellow" aria-checked="false" style="background:#fcc419;" title="黃色短劍"></button>
-            <button type="button" class="sword-color-btn" data-color="green" aria-checked="false" style="background:#20c078;" title="綠色短劍"></button>
+            <span style="font-size:0.75rem; color:var(--text-secondary); font-weight:700;" data-i18n="pirate.swordColor">劍色</span>
+            <button type="button" class="sword-color-btn" data-color="red" aria-checked="true" style="background:#ef3b42;" data-i18n-title="pirate.colorRed" title="紅色短劍"></button>
+            <button type="button" class="sword-color-btn" data-color="blue" aria-checked="false" style="background:#1e78f0;" data-i18n-title="pirate.colorBlue" title="藍色短劍"></button>
+            <button type="button" class="sword-color-btn" data-color="yellow" aria-checked="false" style="background:#fcc419;" data-i18n-title="pirate.colorYellow" title="黃色短劍"></button>
+            <button type="button" class="sword-color-btn" data-color="green" aria-checked="false" style="background:#20c078;" data-i18n-title="pirate.colorGreen" title="綠色短劍"></button>
           </div>
         </div>
       </div>
 
       <div class="viewport-frame">
         <div class="stage-hud-bar">
-          <div id="pirate-turn-indicator" class="hud-badge">🗡️ 當前輪到：你 (玩家)</div>
+          <div id="pirate-turn-indicator" class="hud-badge" data-i18n="pirate.turnYou">🗡️ 當前輪到：你 (玩家)</div>
           <div id="pirate-reward-preview" class="hud-badge">💰 勝 +50 / 敗 -20</div>
-          <div class="hud-badge">已插短劍：<span id="pirate-swords-count" class="mono-num">0 / 18</span> ・ 驚險度 <span id="pirate-tension-meter" class="mono-num">5%</span></div>
+          <div class="hud-badge"><span data-i18n="pirate.swordsLabel">已插短劍：</span><span id="pirate-swords-count" class="mono-num">0 / 18</span> ・ <span data-i18n="pirate.tensionLabel">驚險度</span> <span id="pirate-tension-meter" class="mono-num">5%</span></div>
         </div>
         <div id="pirate-3d-container" class="viewport-3d"></div>
         <div class="stage-ctrl-bar">
@@ -239,13 +239,13 @@
             <button id="pirate-cam-right" type="button" class="chip-toggle" data-i18n="pirate.camRight">右轉木桶 ⟳</button>
             <button id="pirate-cam-reset" type="button" class="chip-toggle" data-i18n="pirate.camReset">🎯 重置視角</button>
           </div>
-          <button id="pirate-new-btn" type="button" class="btn-3d btn-gold" style="padding:8px 14px; font-size:0.82rem;">
+          <button id="pirate-new-btn" type="button" class="btn-3d btn-gold" style="padding:8px 14px; font-size:0.82rem;" data-i18n="pirate.newBtn">
             🔄 洗牌新機關
           </button>
         </div>
       </div>
 
-      <div id="pirate-status-text" class="feed-bar">
+      <div id="pirate-status-text" class="feed-bar" data-i18n="pirate.statusIdle">
         拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！
       </div>
     </section>

@@ -479,11 +479,11 @@ export function initHubUI(store, { showVarietyCaption }) {
     if (res.ok) {
       sound.playManse();
       showVarietyCaption(
-        `🎁 每日簽到成功！連續第 ${res.consecutiveDays} 日 +${res.appliedDelta} R幣`,
+        t('daily.claimed', { days: res.consecutiveDays, n: res.appliedDelta }),
         'win'
       );
     } else if (res.duplicate) {
-      showVarietyCaption('✅ 今日已經領取過每日簽到獎勵啦！', 'normal');
+      showVarietyCaption(t('daily.alreadyClaimed'), 'normal');
     }
   }
 
