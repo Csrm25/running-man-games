@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js?v=20261213f';
 import { store } from './store.js?v=20261213f';
-import { initHubUI } from './hub-ui.js?v=20261213f';
+import { initHubUI } from './hub-ui.js?v=20261214c';
 import { initMouseGame } from './mouse-game.js?v=20261213f';
 import { initPirate3D } from './pirate3d.js?v=20261213f';
 import { initNametagArena } from './nametag-arena.js?v=20261213f';
@@ -213,7 +213,7 @@ document.addEventListener('visibilitychange', () => {
 let betting;
 
 // Boot Hub UI + first tab + initial BGM theme
-window.addEventListener('DOMContentLoaded', () => {
+function bootApp() {
   initHubUI(store, { showVarietyCaption });
   initFirstTimeNameSetup(store);
   betting = createBettingManager(store);
@@ -221,4 +221,10 @@ window.addEventListener('DOMContentLoaded', () => {
   sound.setBgmTheme('pirate');
   const ctrl = ensureTabInitialized('pirate');
   ctrl?.onResume?.();
-});
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', bootApp, { once: true });
+} else {
+  bootApp();
+}
