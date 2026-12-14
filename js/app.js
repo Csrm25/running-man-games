@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js?v=20261213f';
 import { store } from './store.js?v=20261213f';
-import { initHubUI } from './hub-ui.js?v=20261214c';
+import { initHubUI } from './hub-ui.js?v=20261214d';
 import { initMouseGame } from './mouse-game.js?v=20261213f';
 import { initPirate3D } from './pirate3d.js?v=20261213f';
 import { initNametagArena } from './nametag-arena.js?v=20261213f';
