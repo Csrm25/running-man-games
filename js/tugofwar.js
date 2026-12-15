@@ -2,7 +2,7 @@
 // Features 3-2-1-GO countdown, rhythmic pull timing meter + team synergy burst (영차!),
 // animated 4v4 characters across a water penalty pool, cheering crowd, and unique sound cues.
 
-import { sound } from './audio.js?v=20261214m';
+import { sound } from './audio.js?v=20261215a';
 
 const OPPONENTS = {
   sukjin: { name: '池錫辰王鼻子隊 (Lv.1)', power: 0.22, surge: 0.10, tierWin: 'normalWin', tierLoss: 'normalLoss' },

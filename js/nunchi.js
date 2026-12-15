@@ -1,6 +1,6 @@
 // Running Man Games — Yoo Jae-suk's Nunchi Game (눈치게임)
-import { sound } from './audio.js?v=20261214m';
-import { t, onLangChange } from './i18n.js?v=20261214m';
+import { sound } from './audio.js?v=20261215a';
+import { t, onLangChange } from './i18n.js?v=20261215a';
 
 const AI_ROSTER = [
   { name: '劉在錫 🦗', avatar: '🦗', style: 'strategic' },
@@ -136,7 +136,7 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
     const nextVal = currentNum + 1;
     pendingCalls.push(player);
     player.bubble = `${nextVal}!`;
-    sound.playPop();
+    sound.playTick?.();
     renderArena();
 
     if (!collisionTimer) {
@@ -154,7 +154,7 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
 
     if (callers.length >= 2) {
       // Collision!
-      sound.playFail();
+      sound.playFail?.();
       const ids = callers.map((c) => c.id);
       callers.forEach((c) => {
         c.losses += 1;
@@ -172,7 +172,7 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
 
     const rule = ruleSel?.value || 'last-loses';
     if (rule === 'last-loses' && currentNum >= targetNum) {
-      sound.playFail();
+      sound.playFail?.();
       caller.losses += 1;
       caller.bubble = t('nunchi.lastBubble');
       if (caller.isHuman) humanLosses += 1;
@@ -182,7 +182,7 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
     }
 
     if (currentNum >= targetNum) {
-      sound.playVictory();
+      sound.playVictory?.();
       finishRound(t('nunchi.roundClear'));
       return;
     }
@@ -207,7 +207,7 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
       const won = humanLosses === 0;
       const tier = won ? (diffSel?.value === 'hard' || diffSel?.value === 'expert' ? 'difficultWin' : 'normalWin') : 'normalLoss';
       const outcome = won ? 'win' : 'loss';
-      if (won) sound.playVictory();
+      if (won) sound.playVictory?.();
       if (statusEl) statusEl.textContent = won ? t('nunchi.matchWin') : t('nunchi.matchLose', { n: humanLosses });
       showVarietyCaption?.(won ? t('nunchi.matchWin') : t('nunchi.matchLose', { n: humanLosses }), won ? 'win' : 'lose');
 
@@ -234,7 +234,7 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
     updateHud();
     renderArena();
     if (statusEl) statusEl.textContent = t('nunchi.go');
-    sound.playWhistle();
+    sound.playTick?.();
     scheduleSuspense();
     scheduleNextAi();
   }

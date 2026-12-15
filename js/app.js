@@ -1,19 +1,19 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261214m';
-import { store } from './store.js?v=20261214m';
-import { initHubUI } from './hub-ui.js?v=20261214m';
-import { initMouseGame } from './mouse-game.js?v=20261214m';
-import { initPirate3D } from './pirate3d.js?v=20261214m';
-import { initNametagArena } from './nametag-arena.js?v=20261214m';
-import { initDdakji3D } from './ddakji3d.js?v=20261214m';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261214m';
-import { initTugOfWar } from './tugofwar.js?v=20261214m';
-import { initWaterGun } from './watergun.js?v=20261214m';
-import { initDart3D } from './dart3d.js?v=20261214m';
-import { initNunchiGame } from './nunchi.js?v=20261214m';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261214m';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261214m';
+import { sound } from './audio.js?v=20261215a';
+import { store } from './store.js?v=20261215a';
+import { initHubUI } from './hub-ui.js?v=20261215a';
+import { initMouseGame } from './mouse-game.js?v=20261215a';
+import { initPirate3D } from './pirate3d.js?v=20261215a';
+import { initNametagArena } from './nametag-arena.js?v=20261215a';
+import { initDdakji3D } from './ddakji3d.js?v=20261215a';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261215a';
+import { initTugOfWar } from './tugofwar.js?v=20261215a';
+import { initWaterGun } from './watergun.js?v=20261215a';
+import { initDart3D } from './dart3d.js?v=20261215a';
+import { initNunchiGame } from './nunchi.js?v=20261215a';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261215a';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261215a';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
@@ -168,6 +168,7 @@ function ensureTabInitialized(tabName) {
   else if (tabName === 'tugofwar') controllers.tugofwar = initTugOfWar(api);
   else if (tabName === 'watergun') controllers.watergun = initWaterGun(api);
   else if (tabName === 'dart') controllers.dart = initDart3D(api);
+  else if (tabName === 'nunchi') controllers.nunchi = initNunchiGame({ store, showVarietyCaption: api.showVarietyCaption });
   return controllers[tabName];
 }
 
@@ -185,7 +186,7 @@ function switchTab(nextTab) {
     }
   });
 
-  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart'].forEach((name) => {
+  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart', 'nunchi'].forEach((name) => {
     const panel = document.getElementById(`tab-${name}`);
     if (panel) panel.hidden = name !== nextTab;
   });

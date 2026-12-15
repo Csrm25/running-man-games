@@ -19,6 +19,7 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "tab.nunchiTag": "心理戰",
     "tab.nunchi": "👀 眼色遊戲",
     "gopt.nunchi": "👀 劉在錫眼色遊戲 (눈치게임)",
     "game.nunchi.title": "👀 劉在錫眼色遊戲 (눈치게임)",
@@ -306,6 +307,7 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "tab.nunchiTag": "心理戰",
     "tab.nunchi": "👀 眼色遊戲",
     "gopt.nunchi": "👀 劉在錫眼色遊戲 (눈치게임)",
     "game.nunchi.title": "👀 劉在錫眼色遊戲 (눈치게임)",
@@ -593,6 +595,7 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "tab.nunchiTag": "Mind Game",
     "tab.nunchi": "👀 Nunchi Game",
     "gopt.nunchi": "👀 Yoo Jae-suk Nunchi Game",
     "game.nunchi.title": "👀 Yoo Jae-suk’s Nunchi Game (눈치게임)",
@@ -880,6 +883,7 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "tab.nunchiTag": "심리전",
     "tab.nunchi": "👀 눈치게임",
     "gopt.nunchi": "👀 유재석 눈치게임",
     "game.nunchi.title": "👀 유재석의 눈치게임",
