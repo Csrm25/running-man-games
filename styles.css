@@ -1760,3 +1760,14 @@ body.rm-onboarding-locked #welcome-name-modal {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
+
+/* Nunchi Game */
+.nunchi-big-number { font-size: 3.4rem; font-weight: 900; color: #facc15; text-shadow: 0 4px 18px rgba(250,204,21,0.35); letter-spacing: 2px; }
+.nunchi-arena { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; }
+.nunchi-seat { position: relative; min-width: 110px; padding: 10px 12px; border-radius: 14px; background: rgba(15,23,42,0.75); border: 2px solid rgba(148,163,184,0.25); text-align: center; transition: transform .15s, border-color .15s; }
+.nunchi-seat.is-human { border-color: #38bdf8; }
+.nunchi-seat.is-loser { border-color: #ef4444; background: rgba(127,29,29,0.55); transform: scale(1.05); }
+.nunchi-avatar { font-size: 1.8rem; }
+.nunchi-name { font-size: 0.8rem; font-weight: 700; margin-top: 2px; }
+.nunchi-losses { font-size: 0.72rem; color: #94a3b8; }
+.nunchi-bubble { position: absolute; top: -12px; right: -6px; background: #facc15; color: #0f172a; font-weight: 800; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
