@@ -1,6 +1,6 @@
 // Running Man Games — Universal Game Result Sharing System (Live Canvas Capture + Game-Specific Artwork)
-import { GAME_META } from './store.js?v=20261216n';
-import { t, onLangChange } from './i18n.js?v=20261216n';
+import { GAME_META } from './store.js?v=20261216o';
+import { t, onLangChange } from './i18n.js?v=20261216o';
 
 let lastSharedPayload = null;
 
@@ -147,7 +147,77 @@ function drawFallbackGameScene(ctx, gameId, x, y, w, h) {
   ctx.restore();
 }
 
-function renderResultCanvas(data, snapImg) {
+
+const CHAR_STORAGE_KEY = 'rm_char_assets_v1';
+
+function loadCharAsset(playerName) {
+  try {
+    const raw = localStorage.getItem(CHAR_STORAGE_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    return map[playerName] || map._default || '';
+  } catch {
+    return '';
+  }
+}
+
+function saveCharAsset(playerName, dataUrl) {
+  try {
+    const raw = localStorage.getItem(CHAR_STORAGE_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    if (dataUrl) map[playerName || '_default'] = dataUrl;
+    else delete map[playerName || '_default'];
+    localStorage.setItem(CHAR_STORAGE_KEY, JSON.stringify(map));
+  } catch {}
+}
+
+function drawCharacterInScene(ctx, charImg, data, artX, artY, artW, artH) {
+  if (!charImg) return;
+  const charW = 190;
+  const charH = 240;
+  // Position character naturally inside the game scene based on gameId
+  let cx = artX + artW - charW - 24;
+  let cy = artY + artH - charH - 18;
+  if (data.gameId === 'bokbulbok' || data.gameId === 'nunchi') {
+    cx = artX + 24;
+    cy = artY + artH - charH - 18;
+  } else if (data.gameId === 'tugofwar') {
+    cx = artX + 30;
+    cy = artY + artH - charH - 22;
+  }
+
+  ctx.save();
+  // Ground contact shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+  ctx.beginPath();
+  ctx.ellipse(cx + charW / 2, cy + charH + 4, charW * 0.42, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Character frame with matching lighting rim
+  ctx.beginPath();
+  ctx.roundRect(cx, cy, charW, charH, 20);
+  ctx.clip();
+  ctx.drawImage(charImg, cx, cy, charW, charH);
+  ctx.restore();
+
+  ctx.strokeStyle = data.won ? '#4ade80' : '#f87171';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(cx, cy, charW, charH, 20);
+  ctx.stroke();
+
+  // Player name tag badge on character
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+  ctx.beginPath();
+  ctx.roundRect(cx + 12, cy + charH - 36, charW - 24, 28, 8);
+  ctx.fill();
+  ctx.fillStyle = '#facc15';
+  ctx.font = 'bold 16px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(String(data.playerName || '').slice(0, 14), cx + charW / 2, cy + charH - 17);
+  ctx.textAlign = 'left';
+}
+
+function renderResultCanvas(data, snapImg, charImg) {
   const canvas = document.createElement('canvas');
   canvas.width = 1200;
   canvas.height = 675;
@@ -177,6 +247,8 @@ function renderResultCanvas(data, snapImg) {
   } else {
     drawFallbackGameScene(ctx, data.gameId, artX, artY, artW, artH);
   }
+
+  if (charImg) drawCharacterInScene(ctx, charImg, data, artX, artY, artW, artH);
 
   // Outer border
   ctx.strokeStyle = data.won ? '#4ade80' : '#f87171';
@@ -258,6 +330,8 @@ function ensureShareModal() {
           <button type="button" class="btn-3d btn-gold" id="rm-share-dl-btn" style="padding:10px;"></button>
           <button type="button" class="chip-toggle" id="rm-share-copy-text-btn" style="padding:10px;"></button>
           <button type="button" class="chip-toggle" id="rm-share-copy-link-btn" style="padding:10px;"></button>
+          <label class="chip-toggle" style="padding:10px; text-align:center; cursor:pointer;"><span id="rm-share-upload-lbl"></span><input type="file" id="rm-share-char-input" accept="image/*" hidden /></label>
+          <button type="button" class="chip-toggle" id="rm-share-clear-char-btn" style="padding:10px;"></button>
         </div>
         <div id="rm-share-feedback" style="font-size:0.82rem; color:#4ade80; text-align:center; min-height:18px;"></div>
       </div>
@@ -315,6 +389,34 @@ function ensureShareModal() {
     }
   });
 
+
+  document.getElementById('rm-share-char-input').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !lastSharedPayload) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 320;
+        const ctx = c.getContext('2d');
+        const scale = Math.max(c.width / img.width, c.height / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+        saveCharAsset(lastSharedPayload.playerName, c.toDataURL('image/webp', 0.85));
+        openShareModal(lastSharedPayload);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('rm-share-clear-char-btn').addEventListener('click', () => {
+    if (!lastSharedPayload) return;
+    saveCharAsset(lastSharedPayload.playerName, '');
+    openShareModal(lastSharedPayload);
+  });
+
   return modal;
 }
 
@@ -331,24 +433,26 @@ export function openShareModal(payload) {
   document.getElementById('rm-share-dl-btn').textContent = t('share.downloadBtn');
   document.getElementById('rm-share-copy-text-btn').textContent = t('share.copyTextBtn');
   document.getElementById('rm-share-copy-link-btn').textContent = t('share.copyLinkBtn');
+  document.getElementById('rm-share-upload-lbl').textContent = t('share.uploadCharBtn');
+  document.getElementById('rm-share-clear-char-btn').textContent = t('share.clearCharBtn');
   document.getElementById('rm-share-feedback').textContent = '';
 
   const snapUrl = payload.snapshot || captureGameSnapshot(payload.gameId);
-  const finalize = (img) => {
-    const canvas = renderResultCanvas(payload, img);
+  const charUrl = loadCharAsset(payload.playerName);
+  const loadImg = (url) => new Promise((res) => {
+    if (!url) return res(null);
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => res(null);
+    im.src = url;
+  });
+
+  Promise.all([loadImg(snapUrl), loadImg(charUrl)]).then(([snapImg, charImg]) => {
+    const canvas = renderResultCanvas(payload, snapImg, charImg);
     currentDataUrl = canvas.toDataURL('image/png');
     document.getElementById('rm-share-preview').src = currentDataUrl;
     canvas.toBlob((blob) => { currentBlob = blob; }, 'image/png');
-  };
-
-  if (snapUrl) {
-    const img = new Image();
-    img.onload = () => finalize(img);
-    img.onerror = () => finalize(null);
-    img.src = snapUrl;
-  } else {
-    finalize(null);
-  }
+  });
 
   modal.hidden = false;
   modal.style.display = 'flex';

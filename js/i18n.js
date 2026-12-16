@@ -19,6 +19,8 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "share.uploadCharBtn": "📸 上傳角色圖片",
+    "share.clearCharBtn": "🗑️ 移除角色圖",
     "share.urlBadge": "🔗 網址分享戰績（免登入跨裝置檢視）",
     "share.btn": "📤 分享戰績",
     "share.modalTitle": "📤 分享遊戲戰績卡",
@@ -371,6 +373,8 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "share.uploadCharBtn": "📸 上傳角色圖片",
+    "share.clearCharBtn": "🗑️ 移除角色圖",
     "share.urlBadge": "🔗 網址分享戰績（免登入跨裝置檢視）",
     "share.btn": "📤 分享戰績",
     "share.modalTitle": "📤 分享遊戲戰績卡",
@@ -723,6 +727,8 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "share.uploadCharBtn": "📸 Upload Character",
+    "share.clearCharBtn": "🗑️ Clear Character",
     "share.urlBadge": "🔗 URL-Encoded Shared Result (Cross-Device)",
     "share.btn": "📤 Share Result",
     "share.modalTitle": "📤 Share Game Result",
@@ -1075,6 +1081,8 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "share.uploadCharBtn": "📸 캐릭터 사진 업로드",
+    "share.clearCharBtn": "🗑️ 캐릭터 삭제",
     "share.urlBadge": "🔗 URL 공유 결과 (기기 간 열람 가능)",
     "share.btn": "📤 결과 공유",
     "share.modalTitle": "📤 게임 결과 공유",
