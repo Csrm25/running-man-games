@@ -6,14 +6,14 @@
   <title>Running Man 3D 互動遊戲樂園 | 捉老鼠・立體桶大叔・撕名牌・拍畫片</title>
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
   <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲網頁：正宗韓國《쥐를 잡자》捉老鼠節拍記憶遊戲、Three.js 360° 立體桶大叔、潛行物理撕名牌、3D 拍畫片對決及福不福生熟蛋懲罰台。" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261216e" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261216e" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261216e" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261216e" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261216f" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261216f" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261216f" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261216f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="RM 3D 遊戲樂園" />
   <meta name="theme-color" content="#0f1523" />
-  <link rel="stylesheet" href="./styles.css?v=20261216e" />
+  <link rel="stylesheet" href="./styles.css?v=20261216f" />
   <script type="importmap">
     {
       "imports": {
@@ -29,7 +29,7 @@
     <!-- Broadcast Studio Header -->
     <header class="studio-header">
       <div class="brand-group">
-        <img src="./assets/rm-left-logo.jpg?v=20261216e" alt="Running Man R" class="rm-nametag-logo" width="44" height="44" />
+        <img src="./assets/rm-left-logo.jpg?v=20261216f" alt="Running Man R" class="rm-nametag-logo" width="44" height="44" />
         <div class="brand-titles">
           <h1 data-i18n="app.title">Running Man 3D 互動綜藝遊戲樂園</h1>
           <p data-i18n="app.subtitle">正宗《쥐를 잡자》捉老鼠・360° 立體桶大叔・潛行撕名牌・3D 拍畫片・福不福・熱血拔河</p>
@@ -130,8 +130,8 @@
 
         <div class="toolbar-group">
           <select id="mouse-rule-mode" class="studio-select" aria-label="捉老鼠規則模式">
-            <option value="classic">經典規則 (1~5隻：捉到了 / 走甩了 / 萬歲)</option>
-            <option value="ep811">EP.811 混亂規則 (+0隻 빵마리 / 放生了 / 貓呀!)</option>
+            <option value="classic" data-i18n="ui.mClassic">經典規則 (1~5隻：捉到了 / 走甩了 / 萬歲)</option>
+            <option value="ep811" data-i18n="ui.mEp811">EP.811 混亂規則 (+0隻 빵마리 / 放生了 / 貓呀!)</option>
           </select>
           <button id="mouse-memory-toggle" type="button" class="chip-toggle" aria-pressed="false">
             🧠 實戰盲數：關 (顯示提示)
@@ -308,9 +308,9 @@
 
         <div class="toolbar-group">
           <select id="ddakji-opponent-select" class="studio-select" aria-label="選擇拍畫片對手">
-            <option value="sukjin">對手：池錫辰 (紙片防禦 Lv.1)</option>
-            <option value="jaesuk" selected>對手：劉在錫 (RM 畫片王 Lv.2)</option>
-            <option value="jongkook">對手：金鍾國 (鋼鐵重畫片 Lv.3)</option>
+            <option value="sukjin" data-i18n="ui.dSukjin">對手：池錫辰 (紙片防禦 Lv.1)</option>
+            <option value="jaesuk" selected data-i18n="ui.dJaesuk">對手：劉在錫 (RM 畫片王 Lv.2)</option>
+            <option value="jongkook" data-i18n="ui.dJongkook">對手：金鍾國 (鋼鐵重畫片 Lv.3)</option>
           </select>
           <button id="ddakji-reset-btn" type="button" class="chip-toggle" data-i18n="ddakji.reset">🔄 重新擺位</button>
         </div>
@@ -379,13 +379,13 @@
           <div id="bbb-egg-qty-bar" style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
             <span style="font-size:0.76rem; font-weight:700; color:var(--text-secondary);">蛋數：</span>
             <select id="bbb-egg-count" class="studio-input mono-num" style="padding:4px 8px; font-size:0.78rem;" aria-label="選擇雞蛋數量">
-              <option value="4">4 隻</option>
-              <option value="6" selected>6 隻</option>
-              <option value="8">8 隻</option>
-              <option value="10">10 隻</option>
-              <option value="12">12 隻</option>
-              <option value="16">16 隻</option>
-              <option value="custom">自訂</option>
+              <option value="4" data-i18n="ui.e4">4 隻</option>
+              <option value="6" selected data-i18n="ui.e6">6 隻</option>
+              <option value="8" data-i18n="ui.e8">8 隻</option>
+              <option value="10" data-i18n="ui.e10">10 隻</option>
+              <option value="12" data-i18n="ui.e12">12 隻</option>
+              <option value="16" data-i18n="ui.e16">16 隻</option>
+              <option value="custom" data-i18n="ui.eCustom">自訂</option>
             </select>
             <input id="bbb-egg-custom" type="number" min="2" max="24" value="6" class="studio-input mono-num" style="width:58px; padding:4px 6px; font-size:0.78rem;" hidden aria-label="自訂雞蛋數量" />
           </div>
@@ -436,9 +436,9 @@
 
         <div class="toolbar-group">
           <select id="tug-opponent-select" class="studio-select" aria-label="選擇拔河對手">
-            <option value="sukjin">對手：池錫辰王鼻子隊 (Lv.1)</option>
-            <option value="sechan" selected>對手：梁世燦小聰明隊 (Lv.2)</option>
-            <option value="jongkook">對手：金鍾國能力者隊 (Lv.3)</option>
+            <option value="sukjin" data-i18n="ui.tSukjin">對手：池錫辰王鼻子隊 (Lv.1)</option>
+            <option value="sechan" selected data-i18n="ui.tSechan">對手：梁世燦小聰明隊 (Lv.2)</option>
+            <option value="jongkook" data-i18n="ui.tJongkook">對手：金鍾國能力者隊 (Lv.3)</option>
           </select>
           <button id="tug-start-btn" type="button" class="btn-3d btn-gold" style="padding:8px 14px; font-size:0.84rem;">
             🏁 開始拔河
@@ -486,9 +486,9 @@
 
         <div class="toolbar-group">
           <select id="wg-diff-select" class="studio-select" aria-label="選擇水槍大戰難度">
-            <option value="easy">簡單：池錫辰</option>
-            <option value="normal" selected>普通：劉在錫</option>
-            <option value="hard">困難：金鍾國</option>
+            <option value="easy" data-i18n="ui.wEasy">簡單：池錫辰</option>
+            <option value="normal" selected data-i18n="ui.wNorm">普通：劉在錫</option>
+            <option value="hard" data-i18n="ui.wHard">困難：金鍾國</option>
           </select>
           <button id="wg-start-btn" type="button" class="btn-3d btn-gold" style="padding:8px 14px; font-size:0.84rem;">
             🔫 開始水槍戰
@@ -534,10 +534,10 @@
 
         <div class="toolbar-group">
           <select id="dart-diff-select" class="studio-select" aria-label="選擇飛鏢難度">
-            <option value="easy">簡單 (目標 120 分)</option>
-            <option value="normal" selected>普通 (目標 150 分)</option>
-            <option value="hard">困難 (目標 180 分)</option>
-            <option value="expert">專家 (目標 210 分)</option>
+            <option value="easy" data-i18n="ui.daEasy">簡單 (目標 120 分)</option>
+            <option value="normal" selected data-i18n="ui.daNorm">普通 (目標 150 分)</option>
+            <option value="hard" data-i18n="ui.daHard">困難 (目標 180 分)</option>
+            <option value="expert" data-i18n="ui.daExp">專家 (目標 210 分)</option>
           </select>
           <button id="dart-start-btn" type="button" class="btn-3d btn-gold" style="padding:8px 14px; font-size:0.84rem;">
             🎯 開始飛鏢戰
@@ -795,6 +795,6 @@
   <!-- Post-Game R Coin & Betting Result Toast -->
   <div id="rm-economy-toast" class="rm-economy-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/app.js?v=20261216e"></script>
+  <script type="module" src="./js/app.js?v=20261216f"></script>
 </body>
 </html>
