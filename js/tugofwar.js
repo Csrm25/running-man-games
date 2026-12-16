@@ -1,10 +1,10 @@
 const customCharImg = new Image();
-customCharImg.src = './assets/custom-character.png?v=20261216v';
+customCharImg.src = './assets/custom-character.png?v=20261216w';
 // Running Man 6th Game: RM 熱血拔河對決 (Tug of War)
 // Features 3-2-1-GO countdown, rhythmic pull timing meter + team synergy burst (영차!),
 // animated 4v4 characters across a water penalty pool, cheering crowd, and unique sound cues.
 
-import { sound } from './audio.js?v=20261216v';
+import { sound } from './audio.js?v=20261216w';
 
 const OPPONENTS = {
   sukjin: { name: '池錫辰王鼻子隊 (Lv.1)', power: 0.22, surge: 0.10, tierWin: 'normalWin', tierLoss: 'normalLoss' },
@@ -48,6 +48,8 @@ export function initTugOfWar(app) {
   let rhythmDir = 1;
   let burstCharge = 0; // 0..100
   let burstActiveUntil = 0;
+  let resumeGraceUntil = 0;
+  let resumeCountdownFn = null;
   let lastAiSurge = 0;
   let pullLean = 0;
   let dustParticles = [];
@@ -234,7 +236,8 @@ export function initTugOfWar(app) {
     }
 
     const burstLift = now < burstActiveUntil ? 0.0028 : 0;
-    ropeVel += burstLift - aiForce;
+    const effectiveAi = now < resumeGraceUntil ? 0 : (aiForce * 0.45);
+    ropeVel += burstLift - effectiveAi;
     ropeVel *= 0.87;
     ropePos = Math.max(-1, Math.min(1, ropePos + ropeVel));
     pullLean *= 0.91;
@@ -402,7 +405,7 @@ export function initTugOfWar(app) {
       ctx.fillStyle = '#ffd026';
       ctx.font = `900 ${Math.round(52 * u)}px "Noto Sans HK", sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText(countdownStep > 0 ? String(countdownStep + 1) : '1', w / 2, h * 0.45);
+      ctx.fillText(countdownStep > 0 ? String(countdownStep) : '1', w / 2, h * 0.45);
     } else if (phase === 'IDLE') {
       ctx.fillStyle = 'rgba(9, 13, 24, 0.52)';
       ctx.fillRect(0, 0, w, h);
@@ -508,13 +511,14 @@ export function initTugOfWar(app) {
 
   return {
     onPause() {
+      if (countdownTimer) { clearTimeout(countdownTimer); countdownTimer = null; }
       if (phase === 'PLAYING' || phase === 'COUNTDOWN') { this._pausedFrom = phase; phase = 'PAUSED'; }
       paused = true;
       if (rafId) cancelAnimationFrame(rafId);
     },
     onResume() {
       paused = false;
-      if (phase === 'PAUSED' && this._pausedFrom) { phase = this._pausedFrom; this._pausedFrom = null; }
+      if (phase === 'PAUSED' && this._pausedFrom) { phase = this._pausedFrom; this._pausedFrom = null; if (phase === 'COUNTDOWN') { if (resumeCountdownFn) countdownTimer = setTimeout(resumeCountdownFn, 550); } else if (phase === 'PLAYING') { resumeGraceUntil = performance.now() + 3000; } }
       syncCanvasSize();
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(loop);

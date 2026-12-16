@@ -1,6 +1,6 @@
 // Running Man Games — Yoo Jae-suk's Nunchi Game (눈치게임)
-import { sound } from './audio.js?v=20261216v';
-import { t, onLangChange } from './i18n.js?v=20261216v';
+import { sound } from './audio.js?v=20261216w';
+import { t, onLangChange } from './i18n.js?v=20261216w';
 
 const AI_ROSTER = [
   { name: '劉在錫 🦗', avatar: '🦗', style: 'strategic' },
@@ -273,7 +273,7 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
     const human = state.players.find((p) => p.isHuman);
     const canCall = (state.phase === 'round' || state.phase === 'showdown') && human && human.alive && !human.called;
     callBtn.disabled = !canCall;
-    callBtn.textContent = t('nunchi.callBtn', { next: state.currentNum + 1 });
+    callBtn.textContent = state.phase === 'ended' ? t('nunchi.callBtn', { next: 1 }) : t('nunchi.callBtn', { next: state.currentNum + 1 });
     startBtn.disabled = state.phase === 'round' || state.phase === 'showdown';
     if (skipBtn) skipBtn.hidden = !(human && !human.alive && (state.phase === 'round' || state.phase === 'showdown'));
 
