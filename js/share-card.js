@@ -1,6 +1,6 @@
 // Running Man Games — Universal Game Result Sharing System (PNG Card + Web Share API)
-import { GAME_META } from './store.js?v=20261216k';
-import { t, onLangChange } from './i18n.js?v=20261216k';
+import { GAME_META } from './store.js?v=20261216l';
+import { t, onLangChange } from './i18n.js?v=20261216l';
 
 let lastSharedPayload = null;
 let currentBlob = null;

@@ -1,7 +1,7 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
 import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js';
-import { t, onLangChange } from './i18n.js?v=20261216k';
-import { openShareModal } from './share-card.js?v=20261216k';
+import { t, onLangChange } from './i18n.js?v=20261216l';
+import { openShareModal } from './share-card.js?v=20261216l';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -380,7 +380,7 @@ export function createBettingManager(store) {
           </div>
           <div class="rm-bet-mode-toggle" style="display:flex; gap:6px;">
             <button type="button" class="rm-bet-hist-btn" data-action="open-mode">${t('bet.modeBet')} / ${t('bet.modeStandard')}</button>
-            <button type="button" class="rm-bet-hist-btn" data-action="share">${t('share.btn')}</button>
+            <button type="button" class="rm-bet-hist-btn" data-action="share" style="padding:7px 14px; font-size:0.9rem; font-weight:800; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border:none;">${t('share.btn')}</button>
             <button type="button" class="rm-bet-hist-btn" data-action="history">${t('bet.historyBtn')}</button>
           </div>
         </div>
@@ -514,6 +514,20 @@ export function createBettingManager(store) {
     );
   }
 
+  function showSharePopout(payload) {
+    if (!payload) return;
+    document.getElementById('rm-share-popout')?.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'rm-share-popout';
+    wrap.style.cssText = 'position:fixed; bottom:20px; right:20px; z-index:9500; display:flex; align-items:center; gap:8px; background:rgba(15,23,42,0.95); border:2px solid #f59e0b; border-radius:14px; padding:10px 14px; box-shadow:0 10px 30px rgba(0,0,0,0.45);';
+    wrap.innerHTML = `<button type="button" class="btn-3d btn-gold" style="padding:8px 16px; font-size:0.95rem; font-weight:800;">${t('share.btn')}</button><button type="button" aria-label="Close" style="background:transparent; border:none; color:#94a3b8; font-size:1rem; cursor:pointer; padding:2px 6px;">✕</button>`;
+    const [shareBtn, closeBtn] = wrap.querySelectorAll('button');
+    shareBtn.onclick = () => { wrap.remove(); openShareModal(payload); };
+    closeBtn.onclick = () => wrap.remove();
+    document.body.appendChild(wrap);
+    setTimeout(() => wrap.remove(), 8000);
+  }
+
   function settleGameOutcome(gameId, outcome, normalRes) {
     const st = gameStates[gameId];
     const prof = store.getState().profile;
@@ -550,13 +564,14 @@ export function createBettingManager(store) {
 
       const delta = outcome === 'win' ? (Math.round(bet.stake * bet.multiplier) - bet.stake) : -bet.stake;
       st.lastResult = { gameId, won: outcome === 'win', delta, balance: store.getState().wallet.balance, playerName, avatar: playerAvatar, detail: getBetTypeLabel(bet.betType), dateStr: new Date().toLocaleDateString() };
+      showSharePopout(st.lastResult);
       st.pendingBet = null;
       renderGamePanel(gameId);
       return;
     }
 
     if (normalRes && normalRes.ok && !normalRes.duplicate) {
-      if (st) st.lastResult = { gameId, won: outcome === 'win', delta: normalRes.appliedDelta, balance: normalRes.balanceAfter, playerName, avatar: playerAvatar, detail: normalRes.detail || '', dateStr: new Date().toLocaleDateString() };
+      if (st) { st.lastResult = { gameId, won: outcome === 'win', delta: normalRes.appliedDelta, balance: normalRes.balanceAfter, playerName, avatar: playerAvatar, detail: normalRes.detail || '', dateStr: new Date().toLocaleDateString() }; showSharePopout(st.lastResult); }
       const d = normalRes.appliedDelta;
       const sign = d >= 0 ? '+' : '';
       showEconomyToast(
