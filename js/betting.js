@@ -1,6 +1,7 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
 import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js';
-import { t, onLangChange } from './i18n.js?v=20261216i';
+import { t, onLangChange } from './i18n.js?v=20261216j';
+import { openShareModal } from './share-card.js?v=20261216j';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -379,6 +380,7 @@ export function createBettingManager(store) {
           </div>
           <div class="rm-bet-mode-toggle" style="display:flex; gap:6px;">
             <button type="button" class="rm-bet-hist-btn" data-action="open-mode">${t('bet.modeBet')} / ${t('bet.modeStandard')}</button>
+            ${st.lastResult ? `<button type="button" class="rm-bet-hist-btn" data-action="share">${t('share.btn')}</button>` : ''}
             <button type="button" class="rm-bet-hist-btn" data-action="history">${t('bet.historyBtn')}</button>
           </div>
         </div>
@@ -419,6 +421,8 @@ export function createBettingManager(store) {
           confirmBet(gameId);
         } else if (action === 'open-mode') {
           openModeModal(gameId, false);
+        } else if (action === 'share') {
+          if (st.lastResult) openShareModal(st.lastResult);
         } else if (action === 'history') {
           openBetHistory();
         }
@@ -503,7 +507,9 @@ export function createBettingManager(store) {
 
   function settleGameOutcome(gameId, outcome, normalRes) {
     const st = gameStates[gameId];
-    const playerName = store.getState().profile.name || 'RM 挑戰者';
+    const prof = store.getState().profile;
+    const playerName = prof.name || 'RM 挑戰者';
+    const playerAvatar = prof.avatar || '🏃';
     const gameName = GAME_META[gameId]?.name || gameId;
 
     if (st && st.pendingBet && !st.pendingBet.settled) {
@@ -533,12 +539,15 @@ export function createBettingManager(store) {
         );
       }
 
+      const delta = outcome === 'win' ? (Math.round(bet.stake * bet.multiplier) - bet.stake) : -bet.stake;
+      st.lastResult = { gameId, won: outcome === 'win', delta, balance: store.getState().wallet.balance, playerName, avatar: playerAvatar, detail: getBetTypeLabel(bet.betType), dateStr: new Date().toLocaleDateString() };
       st.pendingBet = null;
       renderGamePanel(gameId);
       return;
     }
 
     if (normalRes && normalRes.ok && !normalRes.duplicate) {
+      if (st) st.lastResult = { gameId, won: outcome === 'win', delta: normalRes.appliedDelta, balance: normalRes.balanceAfter, playerName, avatar: playerAvatar, detail: normalRes.detail || '', dateStr: new Date().toLocaleDateString() };
       const d = normalRes.appliedDelta;
       const sign = d >= 0 ? '+' : '';
       showEconomyToast(
