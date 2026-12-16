@@ -1,6 +1,6 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
 import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js';
-import { t, onLangChange } from './i18n.js?v=20261216f';
+import { t, onLangChange } from './i18n.js?v=20261216g';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -229,11 +229,7 @@ export function createBettingManager(store) {
                 ).join('')}
                 <button type="button" class="rm-bet-chip rm-bet-allin mono-num ${stakeNum === balance && balance > 0 ? 'is-active' : ''}" data-modal-action="preset" data-val="${balance}" ${balance < 1 ? 'disabled' : ''}>${t('bet.allIn')}</button>
                 <input type="number" class="rm-bet-custom mono-num" data-modal-action="custom" min="1" max="${Math.max(1, balance)}" step="1" value="${stakeNum}" placeholder="${t('bet.customPlaceholder')}" aria-label="${t('bet.customPlaceholder')}" />
-                <select class="rm-bet-diff" data-modal-action="betType" aria-label="${t('bet.modeLabel')}">
-                  <option value="standard" ${st.betType === 'standard' ? 'selected' : ''}>${t('bet.optStandard', { m: getMultiplier(gameId, 'standard') })}</option>
-                  <option value="double" ${st.betType === 'double' ? 'selected' : ''}>${t('bet.optDouble')}</option>
-                  <option value="wta" ${st.betType === 'wta' ? 'selected' : ''}>${t('bet.optWta', { m: getMultiplier(gameId, 'wta') })}</option>
-                </select>
+                
               </div>
               <div class="rm-bet-preview" style="margin-top:10px;">
                 <span>${t('bet.summary', { stake: stakeNum, payout: potentialPayout, net: Math.max(0, potentialPayout - stakeNum) })}</span>
