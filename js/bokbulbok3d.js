@@ -3,10 +3,10 @@
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261216h';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261216h';
-import { sound } from './audio.js?v=20261216h';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261216h';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261216i';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261216i';
+import { sound } from './audio.js?v=20261216i';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261216i';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -471,29 +471,21 @@ export function initBokbulbok3D(app) {
       if (trayToken !== currentTrayId || traySettled) return;
       e.cracked = true;
       e.anim = null;
-      e.eggMesh.visible = false;
+      const trayPos = e.basePos ? e.basePos.clone() : e.group.position.clone();
+      if (e.eggMesh) {
+        e.group.remove(e.eggMesh);
+        e.eggMesh.geometry?.dispose?.();
+        e.eggMesh.material?.dispose?.();
+        e.eggMesh = null;
+      }
+      eggsStage.remove(e.group);
       crackedInTray += 1;
-    spawnBrokenEggDebris(e.isRaw, e.group.position, e.shellColor);
+      spawnBrokenEggDebris(e.isRaw, trayPos, e.shellColor);
       sound.playEggCrack(e.isRaw);
 
       if (e.isRaw) {
         traySettled = true;
-        // Build 3D glossy yellow yolk + translucent egg white puddle + cracked half shell!
-        const whitePuddle = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.52, 0.56, 0.05, 24),
-          new THREE.MeshStandardMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.82, roughness: 0.15 })
-        );
-        whitePuddle.position.y = -0.32;
-
-        const yolk = new THREE.Mesh(
-          new THREE.SphereGeometry(0.22, 20, 16),
-          new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.12, metalness: 0.1 })
-        );
-        yolk.scale.set(1.15, 0.65, 1.15);
-        yolk.position.y = -0.26;
-
         setChallengerMood('raw');
-        e.group.add(whitePuddle, yolk);
         const tier = crackedInTray === 1 ? 'difficultLoss' : 'normalLoss';
         const res = app.recordGameOutcome({
           matchKey: `bokbulbok:egg:${trayToken}`,
@@ -506,14 +498,7 @@ export function initBokbulbok3D(app) {
         app.showVarietyCaption(`💀 날달걀！生雞蛋爆漿洗頭！${coinTxt}`, 'danger');
         if (statusEl) statusEl.textContent = `💀 啪嚓！係生雞蛋呀（${coinTxt}）！本盤已結束，請撳「換一盤新雞蛋」再戰！`;
       } else {
-        // Clean hard-boiled white egg!
-        const boiled = new THREE.Mesh(
-          new THREE.SphereGeometry(0.35, 22, 18),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
-        );
-        boiled.scale.set(1, 1.28, 1);
         setChallengerMood('safe');
-        e.group.add(boiled);
 
         const safeLeft = eggs.filter((x) => !x.cracked && !x.isRaw).length;
         if (safeLeft === 0) {
