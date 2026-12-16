@@ -1,6 +1,6 @@
 // Running Man Games — Yoo Jae-suk's Nunchi Game (눈치게임)
-import { sound } from './audio.js?v=20261215a';
-import { t, onLangChange } from './i18n.js?v=20261215a';
+import { sound } from './audio.js?v=20261216a';
+import { t, onLangChange } from './i18n.js?v=20261216a';
 
 const AI_ROSTER = [
   { name: '劉在錫 🦗', avatar: '🦗', style: 'strategic' },
@@ -12,23 +12,13 @@ const AI_ROSTER = [
   { name: '全昭旻 🐸', avatar: '🐸', style: 'aggressive' }
 ];
 
-const DIFF_CONFIG = {
-  easy:   { minDelay: 950, maxDelay: 2400, collideChance: 0.14 },
-  normal: { minDelay: 700, maxDelay: 1950, collideChance: 0.10 },
-  hard:   { minDelay: 480, maxDelay: 1550, collideChance: 0.06 },
-  expert: { minDelay: 320, maxDelay: 1200, collideChance: 0.03 }
-};
+const COLLISION_WINDOW_MS = 240;
 
 export function initNunchiGame({ store, showVarietyCaption } = {}) {
   const startBtn = document.getElementById('nunchi-start-btn');
   const callBtn = document.getElementById('nunchi-call-btn');
   const modeSel = document.getElementById('nunchi-mode-select');
   const playersSel = document.getElementById('nunchi-players-select');
-  const targetSel = document.getElementById('nunchi-target-select');
-  const diffSel = document.getElementById('nunchi-diff-select');
-  const roundsSel = document.getElementById('nunchi-rounds-select');
-  const ruleSel = document.getElementById('nunchi-rule-select');
-
   const roundBadge = document.getElementById('nunchi-round-badge');
   const numDisplay = document.getElementById('nunchi-big-number');
   const statusEl = document.getElementById('nunchi-status');
@@ -36,36 +26,39 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
 
   if (!startBtn || !callBtn || !arenaEl) return { onPause() {}, onResume() {} };
 
-  let matchSeq = 0;
-  let currentMatchId = '';
-  let active = false;
-  let round = 1;
-  let totalRounds = 3;
-  let currentNum = 0;
-  let targetNum = 10;
-  let players = [];
-  let humanLosses = 0;
-  let pendingCalls = [];
-  let collisionTimer = null;
-  let aiTimer = null;
-  let suspenseTimer = null;
+  // ==================== 1. Game State & Player Data ====================
+  const state = {
+    matchSeq: 0,
+    matchId: '',
+    phase: 'idle', // 'idle' | 'round' | 'showdown' | 'ended'
+    round: 0,
+    currentNum: 0,
+    players: [],
+    pendingCalls: [],
+    humanCalledThisRound: false,
+    timers: { collision: null, ai: [], nextRound: null }
+  };
 
-  function clearTimers() {
-    if (collisionTimer) { clearTimeout(collisionTimer); collisionTimer = null; }
-    if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
-    if (suspenseTimer) { clearTimeout(suspenseTimer); suspenseTimer = null; }
+  function clearAllTimers() {
+    if (state.timers.collision) { clearTimeout(state.timers.collision); state.timers.collision = null; }
+    if (state.timers.nextRound) { clearTimeout(state.timers.nextRound); state.timers.nextRound = null; }
+    state.timers.ai.forEach((id) => clearTimeout(id));
+    state.timers.ai.length = 0;
   }
 
   function buildPlayers() {
-    const count = Number(playersSel?.value) || 5;
+    const count = Math.max(3, Math.min(8, Number(playersSel?.value) || 5));
     const mode = modeSel?.value || 'ai-battle';
     const profile = store?.getState?.().profile || { name: 'RM 挑戰者', avatar: '🏃' };
-    const list = [];
-    if (mode === 'multiplayer-preview') {
-      list.push({ id: 'p0', name: `P1 (${profile.name})`, avatar: profile.avatar || '🏃', isHuman: true, losses: 0, bubble: '' });
-    } else {
-      list.push({ id: 'p0', name: profile.name || '你', avatar: profile.avatar || '🏃', isHuman: true, losses: 0, bubble: '' });
-    }
+    const list = [{
+      id: 'p0',
+      name: mode === 'multiplayer-preview' ? `P1 (${profile.name})` : (profile.name || '你'),
+      avatar: profile.avatar || '🏃',
+      isHuman: true,
+      alive: true,
+      called: false,
+      bubble: ''
+    }];
     for (let i = 1; i < count; i++) {
       const ai = AI_ROSTER[(i - 1) % AI_ROSTER.length];
       list.push({
@@ -74,201 +67,232 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
         avatar: ai.avatar,
         style: ai.style,
         isHuman: false,
-        losses: 0,
+        alive: true,
+        called: false,
         bubble: ''
       });
     }
     return list;
   }
 
-  function renderArena(highlightIds = []) {
-    arenaEl.innerHTML = players.map((p) => {
-      const isLoser = highlightIds.includes(p.id);
-      return `<div class="nunchi-seat ${p.isHuman ? 'is-human' : ''} ${isLoser ? 'is-loser' : ''}">
+  const alivePlayers = () => state.players.filter((p) => p.alive);
+
+  // ==================== 2. AI Decision-Making ====================
+  function scheduleAiDecisions() {
+    const ais = alivePlayers().filter((p) => !p.isHuman && !p.called);
+    ais.forEach((ai) => {
+      let base = 900 + Math.random() * 1400;
+      if (ai.style === 'aggressive' || ai.style === 'impulsive') base *= 0.65;
+      else if (ai.style === 'patient') base *= 1.35;
+      if (state.phase === 'showdown') base *= 0.7;
+      const tid = setTimeout(() => {
+        if ((state.phase === 'round' || state.phase === 'showdown') && ai.alive && !ai.called) {
+          submitCall(ai);
+        }
+      }, base);
+      state.timers.ai.push(tid);
+    });
+  }
+
+  // ==================== 3. Round & Elimination Logic ====================
+  function submitCall(player) {
+    if (state.phase !== 'round' && state.phase !== 'showdown') return;
+    if (!player.alive || player.called) return;
+
+    player.called = true;
+    if (player.isHuman) state.humanCalledThisRound = true;
+    state.pendingCalls.push(player);
+    player.bubble = `${state.currentNum + 1}!`;
+    sound.playTick?.();
+    renderUI();
+
+    if (!state.timers.collision) {
+      state.timers.collision = setTimeout(() => {
+        state.timers.collision = null;
+        resolveCallBatch();
+      }, COLLISION_WINDOW_MS);
+    }
+  }
+
+  function resolveCallBatch() {
+    if (state.phase !== 'round' && state.phase !== 'showdown') return;
+    const callers = state.pendingCalls.splice(0);
+    if (!callers.length) return;
+
+    state.currentNum += 1;
+
+    if (callers.length >= 2) {
+      // Duplicate number call -> all involved eliminated!
+      sound.playFail?.();
+      callers.forEach((c) => {
+        c.alive = false;
+        c.bubble = t('nunchi.collideBubble');
+      });
+      setStatus(t('nunchi.collideLose', { names: callers.map((c) => c.name).join(' & '), num: state.currentNum }));
+      renderUI();
+      checkRoundOrMatchEnd();
+      return;
+    }
+
+    // Unique number call -> survive!
+    const caller = callers[0];
+    if (state.phase === 'showdown') {
+      // In 2-player final showdown, first clean unique call wins the crown!
+      clearAllTimers();
+      const other = alivePlayers().find((p) => p.id !== caller.id);
+      if (other) other.alive = false;
+      declareChampion(caller);
+      return;
+    }
+
+    setStatus(t('nunchi.called', { name: caller.name, num: state.currentNum }));
+    renderUI();
+    checkRoundOrMatchEnd();
+  }
+
+  function checkRoundOrMatchEnd() {
+    const alive = alivePlayers();
+    if (alive.length === 1) {
+      clearAllTimers();
+      declareChampion(alive[0]);
+      return;
+    }
+    if (alive.length === 0) {
+      // Everyone eliminated simultaneously -> no champion, human loses
+      clearAllTimers();
+      endMatch(null);
+      return;
+    }
+
+    // Check if every alive player has called once this round
+    const allCalled = alive.every((p) => p.called);
+    if (allCalled) {
+      clearAllTimers();
+      const nextPhase = alive.length === 2 ? 'showdown' : 'round';
+      setStatus(nextPhase === 'showdown' ? t('nunchi.showdownReady') : t('nunchi.roundClear'));
+      state.timers.nextRound = setTimeout(() => startNextRound(), 1300);
+    } else if (alive.length === 2 && state.phase === 'round') {
+      // Transition into final showdown if 2 remain mid-round
+      clearAllTimers();
+      state.timers.nextRound = setTimeout(() => startNextRound(), 1100);
+    }
+  }
+
+  function startNextRound() {
+    clearAllTimers();
+    const alive = alivePlayers();
+    if (alive.length <= 1) {
+      declareChampion(alive[0] || null);
+      return;
+    }
+    state.round += 1;
+    state.currentNum = 0;
+    state.pendingCalls = [];
+    state.humanCalledThisRound = false;
+    state.phase = alive.length === 2 ? 'showdown' : 'round';
+    state.players.forEach((p) => {
+      p.called = false;
+      p.bubble = p.alive ? '' : '💀';
+    });
+    setStatus(state.phase === 'showdown' ? t('nunchi.showdownGo') : t('nunchi.go'));
+    sound.playTick?.();
+    renderUI();
+    scheduleAiDecisions();
+  }
+
+  // ==================== 4. Results, Scoring & R Coin Integration ====================
+  function declareChampion(champ) {
+    endMatch(champ);
+  }
+
+  function endMatch(champ) {
+    state.phase = 'ended';
+    clearAllTimers();
+    const humanWon = Boolean(champ && champ.isHuman);
+    if (humanWon) sound.playVictory?.();
+    else sound.playFail?.();
+
+    const msg = champ
+      ? (humanWon ? t('nunchi.matchWin') : t('nunchi.champOther', { name: champ.name }))
+      : t('nunchi.allEliminated');
+    setStatus(msg);
+    showVarietyCaption?.(msg, humanWon ? 'win' : 'lose');
+
+    if (store && state.matchId) {
+      const res = store.recordGameOutcome({
+        gameId: 'nunchi',
+        outcome: humanWon ? 'win' : 'loss',
+        tier: humanWon ? 'normalWin' : 'normalLoss',
+        detail: `${state.round}R · ${state.players.length}P`,
+        matchId: state.matchId
+      });
+      window.__rmBetting?.settleGameOutcome?.('nunchi', humanWon ? 'win' : 'loss', res);
+    }
+    renderUI();
+  }
+
+  // ==================== 5. Player Controls & UI ====================
+  function setStatus(text) {
+    if (statusEl) statusEl.textContent = text;
+  }
+
+  function renderUI() {
+    const aliveCount = alivePlayers().length;
+    if (roundBadge) {
+      roundBadge.textContent = state.phase === 'showdown'
+        ? t('nunchi.showdownBadge', { r: state.round })
+        : t('nunchi.roundStatus', { r: state.round || 1, alive: aliveCount, total: state.players.length });
+    }
+    if (numDisplay) {
+      numDisplay.textContent = state.currentNum === 0 ? (state.phase === 'idle' ? 'READY' : 'GO!') : String(state.currentNum);
+    }
+
+    const human = state.players.find((p) => p.isHuman);
+    const canCall = (state.phase === 'round' || state.phase === 'showdown') && human && human.alive && !human.called;
+    callBtn.disabled = !canCall;
+    callBtn.textContent = t('nunchi.callBtn', { next: state.currentNum + 1 });
+    startBtn.disabled = state.phase === 'round' || state.phase === 'showdown';
+
+    arenaEl.innerHTML = state.players.map((p) => {
+      const cls = [
+        'nunchi-seat',
+        p.isHuman ? 'is-human' : '',
+        !p.alive ? 'is-loser' : '',
+        p.called && p.alive ? 'is-safe' : ''
+      ].filter(Boolean).join(' ');
+      const stateText = !p.alive
+        ? t('nunchi.eliminated')
+        : (p.called ? t('nunchi.survived') : t('nunchi.waiting'));
+      return `<div class="${cls}">
         <div class="nunchi-avatar">${p.avatar}</div>
         <div class="nunchi-name">${p.name}</div>
-        <div class="nunchi-losses">${t('nunchi.losses', { n: p.losses })}</div>
+        <div class="nunchi-losses">${stateText}</div>
         ${p.bubble ? `<div class="nunchi-bubble">${p.bubble}</div>` : ''}
       </div>`;
     }).join('');
   }
 
-  function updateHud() {
-    if (roundBadge) roundBadge.textContent = t('nunchi.roundBadge', { r: round, total: totalRounds, target: targetNum });
-    if (numDisplay) numDisplay.textContent = currentNum === 0 ? 'READY' : String(currentNum);
-    callBtn.textContent = t('nunchi.callBtn', { next: currentNum + 1 });
-    callBtn.disabled = !active;
-  }
-
-  function scheduleSuspense() {
-    if (suspenseTimer) clearTimeout(suspenseTimer);
-    suspenseTimer = setTimeout(() => {
-      if (!active) return;
-      if (statusEl) statusEl.textContent = t('nunchi.suspense');
-    }, 1700);
-  }
-
-  function scheduleNextAi() {
-    if (!active) return;
-    if (aiTimer) clearTimeout(aiTimer);
-    const diff = DIFF_CONFIG[diffSel?.value || 'normal'] || DIFF_CONFIG.normal;
-    const ais = players.filter((p) => !p.isHuman);
-    if (!ais.length) return;
-    const picked = ais[Math.floor(Math.random() * ais.length)];
-    let mult = 1.0;
-    if (picked.style === 'aggressive' || picked.style === 'impulsive') mult = 0.72;
-    else if (picked.style === 'patient') mult = 1.28;
-    const delay = (diff.minDelay + Math.random() * (diff.maxDelay - diff.minDelay)) * mult;
-
-    aiTimer = setTimeout(() => {
-      if (!active) return;
-      submitCall(picked);
-      if (Math.random() < diff.collideChance && ais.length > 1) {
-        const other = ais.find((a) => a.id !== picked.id);
-        if (other) setTimeout(() => { if (active) submitCall(other); }, 60 + Math.random() * 90);
-      }
-    }, delay);
-  }
-
-  function submitCall(player) {
-    if (!active) return;
-    if (pendingCalls.some((c) => c.id === player.id)) return;
-    const nextVal = currentNum + 1;
-    pendingCalls.push(player);
-    player.bubble = `${nextVal}!`;
-    sound.playTick?.();
-    renderArena();
-
-    if (!collisionTimer) {
-      collisionTimer = setTimeout(() => {
-        collisionTimer = null;
-        resolveCalls(nextVal);
-      }, 220);
-    }
-  }
-
-  function resolveCalls(calledNum) {
-    if (!active) return;
-    const callers = pendingCalls.slice();
-    pendingCalls = [];
-
-    if (callers.length >= 2) {
-      // Collision!
-      sound.playFail?.();
-      const ids = callers.map((c) => c.id);
-      callers.forEach((c) => {
-        c.losses += 1;
-        c.bubble = t('nunchi.collideBubble');
-        if (c.isHuman) humanLosses += 1;
-      });
-      renderArena(ids);
-      finishRound(t('nunchi.collideLose', { names: callers.map((c) => c.name).join(' & '), num: calledNum }));
-      return;
-    }
-
-    const caller = callers[0];
-    currentNum = calledNum;
-    updateHud();
-
-    const rule = ruleSel?.value || 'last-loses';
-    if (rule === 'last-loses' && currentNum >= targetNum) {
-      sound.playFail?.();
-      caller.losses += 1;
-      caller.bubble = t('nunchi.lastBubble');
-      if (caller.isHuman) humanLosses += 1;
-      renderArena([caller.id]);
-      finishRound(t('nunchi.lastLose', { name: caller.name, num: currentNum }));
-      return;
-    }
-
-    if (currentNum >= targetNum) {
-      sound.playVictory?.();
-      finishRound(t('nunchi.roundClear'));
-      return;
-    }
-
-    if (statusEl) statusEl.textContent = t('nunchi.called', { name: caller.name, num: currentNum });
-    scheduleSuspense();
-    scheduleNextAi();
-  }
-
-  function finishRound(msg) {
-    active = false;
-    clearTimers();
-    updateHud();
-    if (statusEl) statusEl.textContent = msg;
-
-    if (round < totalRounds) {
-      setTimeout(() => {
-        round += 1;
-        startRound();
-      }, 1700);
-    } else {
-      const won = humanLosses === 0;
-      const tier = won ? (diffSel?.value === 'hard' || diffSel?.value === 'expert' ? 'difficultWin' : 'normalWin') : 'normalLoss';
-      const outcome = won ? 'win' : 'loss';
-      if (won) sound.playVictory?.();
-      if (statusEl) statusEl.textContent = won ? t('nunchi.matchWin') : t('nunchi.matchLose', { n: humanLosses });
-      showVarietyCaption?.(won ? t('nunchi.matchWin') : t('nunchi.matchLose', { n: humanLosses }), won ? 'win' : 'lose');
-
-      if (store && currentMatchId) {
-        const res = store.recordGameResult({
-          gameId: 'nunchi',
-          outcome,
-          tier,
-          detail: `${totalRounds}R / ${targetNum}`,
-          matchId: currentMatchId
-        });
-        window.__rmBetting?.settleGameOutcome?.('nunchi', outcome, res);
-      }
-      startBtn.disabled = false;
-    }
-  }
-
-  function startRound() {
-    clearTimers();
-    players.forEach((p) => { p.bubble = ''; });
-    currentNum = 0;
-    pendingCalls = [];
-    active = true;
-    updateHud();
-    renderArena();
-    if (statusEl) statusEl.textContent = t('nunchi.go');
-    sound.playTick?.();
-    scheduleSuspense();
-    scheduleNextAi();
-  }
-
   startBtn.addEventListener('click', () => {
-    sound.unlockAudio();
-    matchSeq += 1;
-    currentMatchId = `nunchi_${Date.now().toString(36)}_${matchSeq}`;
-    totalRounds = Number(roundsSel?.value) || 3;
-    targetNum = Number(targetSel?.value) || 10;
-    round = 1;
-    humanLosses = 0;
-    players = buildPlayers();
-    startBtn.disabled = true;
-    startRound();
+    sound.unlockAudio?.();
+    state.matchSeq += 1;
+    state.matchId = `nunchi_${Date.now().toString(36)}_${state.matchSeq}`;
+    state.round = 0;
+    state.players = buildPlayers();
+    startNextRound();
   });
 
   callBtn.addEventListener('click', () => {
-    if (!active) return;
-    const human = players.find((p) => p.isHuman);
+    const human = state.players.find((p) => p.isHuman);
     if (human) submitCall(human);
   });
 
-  onLangChange(() => {
-    updateHud();
-    if (players.length) renderArena();
-  });
+  onLangChange(() => renderUI());
 
-  players = buildPlayers();
-  renderArena();
-  updateHud();
+  state.players = buildPlayers();
+  renderUI();
 
   return {
-    onPause() { active = false; clearTimers(); },
+    onPause() { clearAllTimers(); state.phase = 'idle'; },
     onResume() { sound.setBgmTheme('mouse'); }
   };
 }

@@ -1771,3 +1771,5 @@ body.rm-onboarding-locked #welcome-name-modal {
 .nunchi-name { font-size: 0.8rem; font-weight: 700; margin-top: 2px; }
 .nunchi-losses { font-size: 0.72rem; color: #94a3b8; }
 .nunchi-bubble { position: absolute; top: -12px; right: -6px; background: #facc15; color: #0f172a; font-weight: 800; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+
+.nunchi-seat.is-safe { border-color: #22c55e; background: rgba(20,83,45,0.45); }
