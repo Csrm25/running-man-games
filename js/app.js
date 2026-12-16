@@ -1,19 +1,19 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261216d';
-import { store } from './store.js?v=20261216d';
-import { initHubUI } from './hub-ui.js?v=20261216d';
-import { initMouseGame } from './mouse-game.js?v=20261216d';
-import { initPirate3D } from './pirate3d.js?v=20261216d';
-import { initNametagArena } from './nametag-arena.js?v=20261216d';
-import { initDdakji3D } from './ddakji3d.js?v=20261216d';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261216d';
-import { initTugOfWar } from './tugofwar.js?v=20261216d';
-import { initWaterGun } from './watergun.js?v=20261216d';
-import { initDart3D } from './dart3d.js?v=20261216d';
-import { initNunchiGame } from './nunchi.js?v=20261216d';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261216d';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261216d';
+import { sound } from './audio.js?v=20261216e';
+import { store } from './store.js?v=20261216e';
+import { initHubUI } from './hub-ui.js?v=20261216e';
+import { initMouseGame } from './mouse-game.js?v=20261216e';
+import { initPirate3D } from './pirate3d.js?v=20261216e';
+import { initNametagArena } from './nametag-arena.js?v=20261216e';
+import { initDdakji3D } from './ddakji3d.js?v=20261216e';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261216e';
+import { initTugOfWar } from './tugofwar.js?v=20261216e';
+import { initWaterGun } from './watergun.js?v=20261216e';
+import { initDart3D } from './dart3d.js?v=20261216e';
+import { initNunchiGame } from './nunchi.js?v=20261216e';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261216e';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261216e';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
@@ -195,6 +195,7 @@ function switchTab(nextTab) {
   window.__rmBetting?.openModeModal?.(nextTab, true);
   requestAnimationFrame(() => {
     ctrl?.onResume?.();
+    window.dispatchEvent(new Event('resize'));
   });
 }
 
@@ -224,7 +225,10 @@ function bootApp() {
   window.__rmBetting = betting;
   sound.setBgmTheme('pirate');
   const ctrl = ensureTabInitialized('pirate');
-  ctrl?.onResume?.();
+  requestAnimationFrame(() => {
+    ctrl?.onResume?.();
+    window.dispatchEvent(new Event('resize'));
+  });
   window.__rmBetting?.openModeModal?.('pirate', true);
 }
 
