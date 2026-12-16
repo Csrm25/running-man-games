@@ -1,7 +1,7 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
 import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js';
-import { t, onLangChange } from './i18n.js?v=20261216l';
-import { openShareModal } from './share-card.js?v=20261216l';
+import { t, onLangChange } from './i18n.js?v=20261216m';
+import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261216m';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -563,7 +563,7 @@ export function createBettingManager(store) {
       }
 
       const delta = outcome === 'win' ? (Math.round(bet.stake * bet.multiplier) - bet.stake) : -bet.stake;
-      st.lastResult = { gameId, won: outcome === 'win', delta, balance: store.getState().wallet.balance, playerName, avatar: playerAvatar, detail: getBetTypeLabel(bet.betType), dateStr: new Date().toLocaleDateString() };
+      st.lastResult = { gameId, won: outcome === 'win', delta, balance: store.getState().wallet.balance, playerName, avatar: playerAvatar, detail: getBetTypeLabel(bet.betType), dateStr: new Date().toLocaleDateString(), snapshot: captureGameSnapshot(gameId) };
       showSharePopout(st.lastResult);
       st.pendingBet = null;
       renderGamePanel(gameId);
@@ -571,7 +571,7 @@ export function createBettingManager(store) {
     }
 
     if (normalRes && normalRes.ok && !normalRes.duplicate) {
-      if (st) { st.lastResult = { gameId, won: outcome === 'win', delta: normalRes.appliedDelta, balance: normalRes.balanceAfter, playerName, avatar: playerAvatar, detail: normalRes.detail || '', dateStr: new Date().toLocaleDateString() }; showSharePopout(st.lastResult); }
+      if (st) { st.lastResult = { gameId, won: outcome === 'win', delta: normalRes.appliedDelta, balance: normalRes.balanceAfter, playerName, avatar: playerAvatar, detail: normalRes.detail || '', dateStr: new Date().toLocaleDateString(), snapshot: captureGameSnapshot(gameId) }; showSharePopout(st.lastResult); }
       const d = normalRes.appliedDelta;
       const sign = d >= 0 ? '+' : '';
       showEconomyToast(

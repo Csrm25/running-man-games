@@ -1,83 +1,185 @@
-// Running Man Games — Universal Game Result Sharing System (PNG Card + Web Share API)
-import { GAME_META } from './store.js?v=20261216l';
-import { t, onLangChange } from './i18n.js?v=20261216l';
+// Running Man Games — Universal Game Result Sharing System (Live Canvas Capture + Game-Specific Artwork)
+import { GAME_META } from './store.js?v=20261216m';
+import { t, onLangChange } from './i18n.js?v=20261216m';
 
 let lastSharedPayload = null;
 let currentBlob = null;
 let currentDataUrl = '';
 
-function renderResultCanvas(data) {
+export function captureGameSnapshot(gameId) {
+  try {
+    const section = document.getElementById(`tab-${gameId}`);
+    if (!section) return '';
+    const canvas = section.querySelector('canvas');
+    if (!canvas || canvas.width === 0 || canvas.height === 0) return '';
+    const tmp = document.createElement('canvas');
+    tmp.width = 720;
+    tmp.height = 405;
+    const tctx = tmp.getContext('2d');
+    tctx.drawImage(canvas, 0, 0, tmp.width, tmp.height);
+    // Check if non-blank (sample center pixel)
+    const px = tctx.getImageData(360, 202, 1, 1).data;
+    if (px[0] === 0 && px[1] === 0 && px[2] === 0 && px[3] === 0) return '';
+    return tmp.toDataURL('image/png');
+  } catch {
+    return '';
+  }
+}
+
+function drawFallbackGameScene(ctx, gameId, x, y, w, h) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 18);
+  ctx.clip();
+
+  const bg = ctx.createLinearGradient(x, y, x + w, y + h);
+  bg.addColorStop(0, '#1e293b');
+  bg.addColorStop(1, '#0f172a');
+  ctx.fillStyle = bg;
+  ctx.fillRect(x, y, w, h);
+
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+
+  if (gameId === 'pirate') {
+    ctx.fillStyle = '#92400e';
+    ctx.beginPath(); ctx.roundRect(cx - 80, cy - 90, 160, 190, 24); ctx.fill();
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(cx - 84, cy - 45, 168, 16);
+    ctx.fillRect(cx - 84, cy + 35, 168, 16);
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(cx - 140, cy - 20); ctx.lineTo(cx - 60, cy - 10); ctx.stroke();
+    ctx.strokeStyle = '#3b82f6';
+    ctx.beginPath(); ctx.moveTo(cx + 140, cy + 20); ctx.lineTo(cx + 60, cy + 10); ctx.stroke();
+  } else if (gameId === 'bokbulbok') {
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath(); ctx.roundRect(cx - 150, cy + 20, 300, 70, 14); ctx.fill();
+    [-80, 0, 80].forEach((ox, idx) => {
+      ctx.fillStyle = idx === 1 ? '#f59e0b' : '#fef3c7';
+      ctx.beginPath(); ctx.ellipse(cx + ox, cy + 10, 32, 42, 0, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (gameId === 'ddakji') {
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(cx - 110, cy - 50, 95, 95);
+    ctx.fillStyle = '#3b82f6';
+    ctx.fillRect(cx + 15, cy - 30, 95, 95);
+  } else if (gameId === 'dart') {
+    [110, 80, 50, 22].forEach((r, idx) => {
+      ctx.fillStyle = idx % 2 === 0 ? '#ef4444' : '#f8fafc';
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (gameId === 'tugofwar') {
+    ctx.strokeStyle = '#d97706'; ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.moveTo(x + 40, cy); ctx.lineTo(x + w - 40, cy); ctx.stroke();
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(cx - 6, cy - 24, 12, 48);
+  } else if (gameId === 'watergun') {
+    ctx.fillStyle = '#38bdf8';
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath(); ctx.arc(cx - 80 + i * 35, cy + (i % 2 ? -25 : 25), 18, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (gameId === 'nunchi') {
+    ctx.fillStyle = '#facc15';
+    ctx.font = 'bold 96px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('1 · 2 · 3!', cx, cy + 25);
+    ctx.textAlign = 'left';
+  }
+
+  // Big game emoji watermark
+  const meta = GAME_META[gameId] || { emoji: '🎮' };
+  ctx.font = '88px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.globalAlpha = 0.28;
+  ctx.fillText(meta.emoji, cx, cy + 30);
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'left';
+  ctx.restore();
+}
+
+function renderResultCanvas(data, snapImg) {
   const canvas = document.createElement('canvas');
   canvas.width = 1200;
   canvas.height = 675;
   const ctx = canvas.getContext('2d');
 
-  // Background gradient
+  // Background
   const grad = ctx.createLinearGradient(0, 0, 1200, 675);
   grad.addColorStop(0, '#0f172a');
-  grad.addColorStop(0.55, '#1e293b');
   grad.addColorStop(1, data.won ? '#064e3b' : '#450a0a');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1200, 675);
 
-  // Subtle decorative border
+  // Right-side large game visual (56% width)
+  const artX = 500, artY = 96, artW = 656, artH = 480;
+  if (snapImg) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(artX, artY, artW, artH, 18);
+    ctx.clip();
+    ctx.drawImage(snapImg, artX, artY, artW, artH);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(artX, artY, artW, artH, 18);
+    ctx.stroke();
+  } else {
+    drawFallbackGameScene(ctx, data.gameId, artX, artY, artW, artH);
+  }
+
+  // Outer border
   ctx.strokeStyle = data.won ? '#4ade80' : '#f87171';
   ctx.lineWidth = 6;
-  ctx.strokeRect(24, 24, 1152, 627);
+  ctx.strokeRect(20, 20, 1160, 635);
 
-  // Header branding
+  // Header
   ctx.fillStyle = '#facc15';
-  ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
-  ctx.fillText('🏃 RUNNING MAN GAMES 2.0', 64, 86);
+  ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
+  ctx.fillText('🏃 RUNNING MAN GAMES 2.0', 54, 68);
 
   ctx.fillStyle = '#94a3b8';
-  ctx.font = '22px system-ui, -apple-system, sans-serif';
+  ctx.font = '20px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText(data.dateStr, 1136, 86);
+  ctx.fillText(data.dateStr || '', 1152, 68);
   ctx.textAlign = 'left';
 
-  // Game title
+  // Left-side info column
   const meta = GAME_META[data.gameId] || { emoji: '🎮', name: data.gameId };
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 52px system-ui, -apple-system, sans-serif';
-  ctx.fillText(`${meta.emoji} ${meta.name}`, 64, 175);
+  ctx.font = 'bold 36px system-ui, -apple-system, sans-serif';
+  ctx.fillText(`${meta.emoji} ${meta.name}`.slice(0, 22), 54, 150);
 
-  // Outcome badge
+  // Outcome pill
   const statusText = data.won ? t('share.victory') : t('share.defeat');
   ctx.fillStyle = data.won ? '#22c55e' : '#ef4444';
   ctx.beginPath();
-  ctx.roundRect(64, 215, 320, 68, 16);
+  ctx.roundRect(54, 182, 340, 60, 14);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
-  ctx.fillText(statusText, 92, 260);
+  ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
+  ctx.fillText(statusText, 76, 222);
 
-  // Player & Stats card
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-  ctx.beginPath();
-  ctx.roundRect(64, 315, 1072, 260, 20);
-  ctx.fill();
-
+  // Player & R Coins
   ctx.fillStyle = '#e2e8f0';
-  ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
-  ctx.fillText(`${data.avatar} ${data.playerName}`, 96, 378);
+  ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
+  ctx.fillText(`${data.avatar} ${data.playerName}`.slice(0, 20), 54, 305);
 
   const sign = data.delta >= 0 ? '+' : '';
   ctx.fillStyle = data.delta >= 0 ? '#4ade80' : '#f87171';
-  ctx.font = 'bold 46px system-ui, -apple-system, sans-serif';
-  ctx.fillText(`${t('share.coinsLabel')}: ${sign}${data.delta} R`, 96, 448);
+  ctx.font = 'bold 48px system-ui, -apple-system, sans-serif';
+  ctx.fillText(`${sign}${data.delta} R`, 54, 380);
 
   ctx.fillStyle = '#cbd5e1';
-  ctx.font = '26px system-ui, -apple-system, sans-serif';
-  ctx.fillText(`${t('share.balanceLabel')}: ${data.balance} R`, 96, 502);
+  ctx.font = '24px system-ui, -apple-system, sans-serif';
+  ctx.fillText(`${t('share.balanceLabel')}: ${data.balance} R`, 54, 435);
   if (data.detail) {
-    ctx.fillText(`${t('share.detailLabel')}: ${data.detail}`, 96, 544);
+    ctx.fillText(`${data.detail}`.slice(0, 28), 54, 480);
   }
 
   // Footer
   ctx.fillStyle = '#64748b';
-  ctx.font = '20px system-ui, -apple-system, sans-serif';
-  ctx.fillText('https://csrm25.github.io/running-man-games/', 64, 622);
+  ctx.font = '19px system-ui, -apple-system, sans-serif';
+  ctx.fillText('https://csrm25.github.io/running-man-games/', 54, 622);
 
   return canvas;
 }
@@ -90,7 +192,7 @@ function ensureShareModal() {
   modal.className = 'hub-modal-backdrop';
   modal.hidden = true;
   modal.innerHTML = `
-    <div class="hub-modal" style="max-width:560px;">
+    <div class="hub-modal" style="max-width:580px;">
       <div class="hub-modal-head">
         <div>
           <h2 id="rm-share-title"></h2>
@@ -158,7 +260,7 @@ function ensureShareModal() {
       }
       await navigator.share({ title: 'Running Man Games 2.0', text, url: 'https://csrm25.github.io/running-man-games/' });
     } catch {
-      // User cancelled share sheet
+      // Cancelled
     }
   });
 
@@ -180,10 +282,22 @@ export function openShareModal(payload) {
   document.getElementById('rm-share-copy-link-btn').textContent = t('share.copyLinkBtn');
   document.getElementById('rm-share-feedback').textContent = '';
 
-  const canvas = renderResultCanvas(payload);
-  currentDataUrl = canvas.toDataURL('image/png');
-  document.getElementById('rm-share-preview').src = currentDataUrl;
-  canvas.toBlob((blob) => { currentBlob = blob; }, 'image/png');
+  const snapUrl = payload.snapshot || captureGameSnapshot(payload.gameId);
+  const finalize = (img) => {
+    const canvas = renderResultCanvas(payload, img);
+    currentDataUrl = canvas.toDataURL('image/png');
+    document.getElementById('rm-share-preview').src = currentDataUrl;
+    canvas.toBlob((blob) => { currentBlob = blob; }, 'image/png');
+  };
+
+  if (snapUrl) {
+    const img = new Image();
+    img.onload = () => finalize(img);
+    img.onerror = () => finalize(null);
+    img.src = snapUrl;
+  } else {
+    finalize(null);
+  }
 
   modal.hidden = false;
   modal.style.display = 'flex';

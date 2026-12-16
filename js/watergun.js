@@ -2,7 +2,7 @@
 // Single-player poolside variety-show duel against an AI opponent with aiming,
 // water projectiles, splash particles, dodging/movement, 3-2-1-GO countdown, and R Coin rewards.
 
-import { sound } from './audio.js?v=20261216l';
+import { sound } from './audio.js?v=20261216m';
 
 const DIFF_CONFIG = {
   easy: { name: '池錫辰 (簡單)', aiSpeed: 120, fireMs: 1650, projSpeed: 280, damage: 8, tierWin: 'normalWin', tierLoss: 'normalLoss' },
