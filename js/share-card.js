@@ -1,8 +1,59 @@
 // Running Man Games — Universal Game Result Sharing System (Live Canvas Capture + Game-Specific Artwork)
-import { GAME_META } from './store.js?v=20261216m';
-import { t, onLangChange } from './i18n.js?v=20261216m';
+import { GAME_META } from './store.js?v=20261216n';
+import { t, onLangChange } from './i18n.js?v=20261216n';
 
 let lastSharedPayload = null;
+
+const BASE_URL = 'https://csrm25.github.io/running-man-games/';
+
+function encodeResultPayload(p) {
+  const mini = {
+    id: p.id || ('RM' + Date.now().toString(36).toUpperCase()),
+    g: String(p.gameId || 'pirate'),
+    w: p.won ? 1 : 0,
+    d: Number(p.delta) || 0,
+    b: Number(p.balance) || 0,
+    n: String(p.playerName || 'RM').slice(0, 24),
+    a: String(p.avatar || '🏃').slice(0, 4),
+    dt: String(p.detail || '').slice(0, 40),
+    ts: String(p.dateStr || '')
+  };
+  const bytes = new TextEncoder().encode(JSON.stringify(mini));
+  let bin = '';
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeResultPayload(token) {
+  try {
+    if (!token || token.length > 600) return null;
+    const b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const obj = JSON.parse(new TextDecoder().decode(bytes));
+    if (!obj || typeof obj !== 'object' || !GAME_META[obj.g]) return null;
+    return {
+      id: String(obj.id || ''),
+      gameId: obj.g,
+      won: Boolean(obj.w),
+      delta: Number.isFinite(Number(obj.d)) ? Number(obj.d) : 0,
+      balance: Number.isFinite(Number(obj.b)) ? Number(obj.b) : 0,
+      playerName: String(obj.n || 'RM').slice(0, 24),
+      avatar: String(obj.a || '🏃').slice(0, 4),
+      detail: String(obj.dt || '').slice(0, 40),
+      dateStr: String(obj.ts || ''),
+      fromUrl: true
+    };
+  } catch {
+    return null;
+  }
+}
+
+function getShareUrl(payload) {
+  return `${BASE_URL}?r=${encodeResultPayload(payload)}`;
+}
+
 let currentBlob = null;
 let currentDataUrl = '';
 
@@ -233,14 +284,14 @@ function ensureShareModal() {
     if (!lastSharedPayload) return;
     const meta = GAME_META[lastSharedPayload.gameId] || { emoji: '🎮', name: lastSharedPayload.gameId };
     const sign = lastSharedPayload.delta >= 0 ? '+' : '';
-    const txt = `${meta.emoji} ${meta.name} — ${lastSharedPayload.won ? t('share.victory') : t('share.defeat')} (${sign}${lastSharedPayload.delta} R) | ${lastSharedPayload.playerName} | https://csrm25.github.io/running-man-games/`;
+    const txt = `${meta.emoji} ${meta.name} — ${lastSharedPayload.won ? t('share.victory') : t('share.defeat')} (${sign}${lastSharedPayload.delta} R) | ${lastSharedPayload.playerName} | ${getShareUrl(lastSharedPayload)}`;
     await navigator.clipboard?.writeText(txt).catch(() => {});
     const fb = document.getElementById('rm-share-feedback');
     if (fb) fb.textContent = t('share.copiedText');
   });
 
   document.getElementById('rm-share-copy-link-btn').addEventListener('click', async () => {
-    await navigator.clipboard?.writeText('https://csrm25.github.io/running-man-games/').catch(() => {});
+    await navigator.clipboard?.writeText(lastSharedPayload ? getShareUrl(lastSharedPayload) : BASE_URL).catch(() => {});
     const fb = document.getElementById('rm-share-feedback');
     if (fb) fb.textContent = t('share.copiedLink');
   });
@@ -258,7 +309,7 @@ function ensureShareModal() {
           return;
         }
       }
-      await navigator.share({ title: 'Running Man Games 2.0', text, url: 'https://csrm25.github.io/running-man-games/' });
+      await navigator.share({ title: 'Running Man Games 2.0', text, url: getShareUrl(lastSharedPayload) });
     } catch {
       // Cancelled
     }
@@ -273,7 +324,7 @@ export function openShareModal(payload) {
   const modal = ensureShareModal();
 
   document.getElementById('rm-share-title').textContent = t('share.modalTitle');
-  document.getElementById('rm-share-sub').textContent = t('share.modalSub');
+  document.getElementById('rm-share-sub').textContent = payload.fromUrl ? t('share.urlBadge') : t('share.modalSub');
   const nativeBtn = document.getElementById('rm-share-native-btn');
   nativeBtn.textContent = t('share.nativeBtn');
   nativeBtn.style.display = navigator.share ? '' : 'none';
@@ -309,3 +360,14 @@ onLangChange(() => {
     openShareModal(lastSharedPayload);
   }
 });
+
+// Auto-open public shared result if ?r= is present in URL
+if (typeof window !== 'undefined') {
+  const rParam = new URLSearchParams(window.location.search).get('r');
+  if (rParam) {
+    const decoded = decodeResultPayload(rParam);
+    if (decoded) {
+      setTimeout(() => openShareModal(decoded), 350);
+    }
+  }
+}

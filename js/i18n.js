@@ -19,6 +19,7 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "share.urlBadge": "🔗 網址分享戰績（免登入跨裝置檢視）",
     "share.btn": "📤 分享戰績",
     "share.modalTitle": "📤 分享遊戲戰績卡",
     "share.modalSub": "自動生成專屬 PNG 戰績圖，支援原生分享、下載或複製",
@@ -370,6 +371,7 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "share.urlBadge": "🔗 網址分享戰績（免登入跨裝置檢視）",
     "share.btn": "📤 分享戰績",
     "share.modalTitle": "📤 分享遊戲戰績卡",
     "share.modalSub": "自動產生專屬 PNG 戰績圖，支援原生分享、下載或複製",
@@ -721,6 +723,7 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "share.urlBadge": "🔗 URL-Encoded Shared Result (Cross-Device)",
     "share.btn": "📤 Share Result",
     "share.modalTitle": "📤 Share Game Result",
     "share.modalSub": "Auto-generated PNG result card with native share, download & copy",
@@ -1072,6 +1075,7 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "share.urlBadge": "🔗 URL 공유 결과 (기기 간 열람 가능)",
     "share.btn": "📤 결과 공유",
     "share.modalTitle": "📤 게임 결과 공유",
     "share.modalSub": "자동 생성된 PNG 결과 카드로 공유·다운로드·복사할 수 있습니다",
