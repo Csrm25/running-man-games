@@ -1,6 +1,6 @@
 // Running Man Games — Yoo Jae-suk's Nunchi Game (눈치게임)
-import { sound } from './audio.js?v=20261216c';
-import { t, onLangChange } from './i18n.js?v=20261216c';
+import { sound } from './audio.js?v=20261216d';
+import { t, onLangChange } from './i18n.js?v=20261216d';
 
 const AI_ROSTER = [
   { name: '劉在錫 🦗', avatar: '🦗', style: 'strategic' },
@@ -80,16 +80,25 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
   // ==================== 2. AI Decision-Making ====================
   function scheduleAiDecisions() {
     const ais = alivePlayers().filter((p) => !p.isHuman && !p.called);
-    ais.forEach((ai) => {
-      let base = 900 + Math.random() * 1400;
-      if (ai.style === 'aggressive' || ai.style === 'impulsive') base *= 0.65;
-      else if (ai.style === 'patient') base *= 1.35;
-      if (state.phase === 'showdown') base *= 0.7;
+    // Shuffle AIs, biased slightly by personality, and stagger their call times so they don't all collide at once
+    const ordered = ais
+      .map((ai) => {
+        const bias = (ai.style === 'aggressive' || ai.style === 'impulsive') ? -0.3 : (ai.style === 'patient' ? 0.35 : 0);
+        return { ai, score: Math.random() + bias };
+      })
+      .sort((a, b) => a.score - b.score)
+      .map((x) => x.ai);
+
+    let cursor = state.phase === 'showdown' ? 650 : 850;
+    ordered.forEach((ai) => {
+      const gap = (state.phase === 'showdown' ? 500 : 750) + Math.random() * 650;
+      const delay = cursor + (Math.random() - 0.5) * 260;
+      cursor += gap;
       const tid = setTimeout(() => {
         if ((state.phase === 'round' || state.phase === 'showdown') && ai.alive && !ai.called) {
           submitCall(ai);
         }
-      }, base);
+      }, Math.max(450, delay));
       state.timers.ai.push(tid);
     });
   }
