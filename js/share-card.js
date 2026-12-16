@@ -1,6 +1,6 @@
 // Running Man Games — Universal Game Result Sharing System (Live Canvas Capture + Game-Specific Artwork)
-import { GAME_META } from './store.js?v=20261216p';
-import { t, onLangChange } from './i18n.js?v=20261216p';
+import { GAME_META } from './store.js?v=20261216q';
+import { t, onLangChange } from './i18n.js?v=20261216q';
 
 let lastSharedPayload = null;
 
