@@ -3,10 +3,10 @@
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261216g';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261216g';
-import { sound } from './audio.js?v=20261216g';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261216g';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261216h';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261216h';
+import { sound } from './audio.js?v=20261216h';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261216h';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -208,7 +208,7 @@ export function initBokbulbok3D(app) {
   };
   let currentTrayDims = { w: 4.0, d: 2.6 };
 
-  function computeEggLayout(count, sizeKey = traySizeSelect?.value || 'medium') {
+  function computeEggLayout(count, sizeKey = 'medium') {
     const cfg = TRAY_SIZES[sizeKey] || TRAY_SIZES.medium;
     const cols = count <= 4 ? 2 : count <= 6 ? 3 : count <= 12 ? 4 : count <= 18 ? 5 : 6;
     const rows = Math.ceil(count / cols);
