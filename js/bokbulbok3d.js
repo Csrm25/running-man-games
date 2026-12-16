@@ -3,10 +3,10 @@
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261216q';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261216q';
-import { sound } from './audio.js?v=20261216q';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261216q';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261216r';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261216r';
+import { sound } from './audio.js?v=20261216r';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261216r';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -247,7 +247,7 @@ export function initBokbulbok3D(app) {
   cHead.position.set(0, 1.16, 0);
   challenger.add(cHead);
 
-  const customCharTex = new THREE.TextureLoader().load('./assets/custom-character.png?v=20261216q');
+  const customCharTex = new THREE.TextureLoader().load('./assets/custom-character.png?v=20261216r');
   customCharTex.colorSpace = THREE.SRGBColorSpace;
   const standeeMat = new THREE.MeshStandardMaterial({
     map: customCharTex,
@@ -444,17 +444,17 @@ export function initBokbulbok3D(app) {
   eggCountSelect?.addEventListener('change', () => {
     if (eggCountSelect.value === 'custom') {
       if (eggCustomInput) eggCustomInput.hidden = false;
-      const v = Math.max(2, Math.min(24, Math.floor(Number(eggCustomInput?.value) || 6)));
+      const v = Math.max(4, Math.min(16, Math.floor(Number(eggCustomInput?.value) || 6)));
       eggCount = v;
     } else {
       if (eggCustomInput) eggCustomInput.hidden = true;
-      eggCount = Math.max(2, Math.min(24, Math.floor(Number(eggCountSelect.value) || 6)));
+      eggCount = Math.max(4, Math.min(16, Math.floor(Number(eggCountSelect.value) || 6)));
     }
     setupEggs();
   });
 
   eggCustomInput?.addEventListener('change', () => {
-    const v = Math.max(2, Math.min(24, Math.floor(Number(eggCustomInput.value) || 6)));
+    const v = Math.max(4, Math.min(16, Math.floor(Number(eggCustomInput.value) || 6)));
     eggCustomInput.value = String(v);
     eggCount = v;
     setupEggs();

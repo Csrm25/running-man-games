@@ -1,19 +1,19 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261216q';
-import { store } from './store.js?v=20261216q';
-import { initHubUI } from './hub-ui.js?v=20261216q';
-import { initMouseGame } from './mouse-game.js?v=20261216q';
-import { initPirate3D } from './pirate3d.js?v=20261216q';
-import { initNametagArena } from './nametag-arena.js?v=20261216q';
-import { initDdakji3D } from './ddakji3d.js?v=20261216q';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261216q';
-import { initTugOfWar } from './tugofwar.js?v=20261216q';
-import { initWaterGun } from './watergun.js?v=20261216q';
-import { initDart3D } from './dart3d.js?v=20261216q';
-import { initNunchiGame } from './nunchi.js?v=20261216q';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261216q';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261216q';
+import { sound } from './audio.js?v=20261216r';
+import { store } from './store.js?v=20261216r';
+import { initHubUI } from './hub-ui.js?v=20261216r';
+import { initMouseGame } from './mouse-game.js?v=20261216r';
+import { initPirate3D } from './pirate3d.js?v=20261216r';
+import { initNametagArena } from './nametag-arena.js?v=20261216r';
+import { initDdakji3D } from './ddakji3d.js?v=20261216r';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261216r';
+import { initTugOfWar } from './tugofwar.js?v=20261216r';
+import { initWaterGun } from './watergun.js?v=20261216r';
+import { initDart3D } from './dart3d.js?v=20261216r';
+import { initNunchiGame } from './nunchi.js?v=20261216r';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261216r';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261216r';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
@@ -111,12 +111,15 @@ sfxSlider?.addEventListener('input', () => {
 // Lazy-init & lifecycle management for all 8 interactive game tabs + Platform-Wide Mode
 const controllers = {};
 let activeTab = 'pirate';
-let platformMode = 'ai-battle'; // 'ai-battle' | 'self-play' | 'multiplayer-preview'
+let platformMode = localStorage.getItem('rm_platform_mode_v1') || 'ai-battle';
 const modeRosterEl = document.getElementById('platform-mode-roster');
 
 function setPlatformMode(nextMode) {
   if (!nextMode || platformMode === nextMode) return;
   platformMode = nextMode;
+  try { localStorage.setItem('rm_platform_mode_v1', nextMode); } catch {}
+  const nSel = document.getElementById('nunchi-mode-select');
+  if (nSel) nSel.value = nextMode;
   document.querySelectorAll('.platform-mode-btn').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(btn.dataset.mode === nextMode));
   });
@@ -207,11 +210,10 @@ document.querySelectorAll('.game-tab-btn').forEach((btn) => {
   });
 });
 
+window.__rmPauseActiveGame = () => controllers[activeTab]?.onPause?.();
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     controllers[activeTab]?.onPause?.();
-  } else {
-    controllers[activeTab]?.onResume?.();
   }
 });
 

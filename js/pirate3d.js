@@ -4,10 +4,10 @@
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
 import * as THREE from 'three';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261216q';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261216q';
-import { sound } from './audio.js?v=20261216q';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261216q';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261216r';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261216r';
+import { sound } from './audio.js?v=20261216r';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261216r';
 
 const PIRATE_BOUNDS = {
   centerY: 0.46,
@@ -396,7 +396,7 @@ export function initPirate3D(app) {
         const hole = new THREE.Mesh(new THREE.BoxGeometry(0.048 * bezelScale, 0.15 * bezelScale, 0.06), slotHoleMat);
         hole.position.z = 0.005;
 
-        const hitBox = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 10), hitInvisibleMat);
+        const hitBox = new THREE.Mesh(new THREE.SphereGeometry(holeCount === 8 ? 0.30 : 0.21, 10, 10), hitInvisibleMat);
         hitBox.userData.slotIdx = idx;
 
         anchor.add(bezel, hole, hitBox);
@@ -820,7 +820,9 @@ export function initPirate3D(app) {
 
   modeSelect.addEventListener('change', () => resetPirateGame());
   diffSelect?.addEventListener('change', () => resetPirateGame());
+  if (holesSelect) { try { const savedH = localStorage.getItem('rm_pirate_holes_v1'); if (savedH) holesSelect.value = savedH; } catch {} }
   holesSelect?.addEventListener('change', () => {
+    try { localStorage.setItem('rm_pirate_holes_v1', holesSelect.value); } catch {}
     rebuildSlots();
     resetPirateGame();
   });
