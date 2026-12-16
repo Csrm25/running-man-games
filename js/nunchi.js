@@ -1,6 +1,6 @@
 // Running Man Games — Yoo Jae-suk's Nunchi Game (눈치게임)
-import { sound } from './audio.js?v=20261216t';
-import { t, onLangChange } from './i18n.js?v=20261216t';
+import { sound } from './audio.js?v=20261216u';
+import { t, onLangChange } from './i18n.js?v=20261216u';
 
 const AI_ROSTER = [
   { name: '劉在錫 🦗', avatar: '🦗', style: 'strategic' },
@@ -228,6 +228,7 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
   }
 
   function endMatch(champ) {
+    if (state.phase === 'ended') return;
     state.phase = 'ended';
     clearAllTimers();
     const humanWon = Boolean(champ && champ.isHuman);
@@ -307,8 +308,30 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
 
   skipBtn?.addEventListener('click', () => {
     if (state.phase !== 'round' && state.phase !== 'showdown') return;
-    const alive = alivePlayers().filter((p) => !p.isHuman);
-    const champ = alive.length ? alive[Math.floor(Math.random() * alive.length)] : null;
+    clearAllTimers();
+    // Fast-forward remaining rounds using actual Nunchi elimination rules
+    while (alivePlayers().length > 1) {
+      state.round += 1;
+      const alive = alivePlayers();
+      if (alive.length === 2) {
+        // Showdown: faster/more aggressive AI wins, or random tie-break
+        const loserIdx = Math.random() < 0.5 ? 0 : 1;
+        alive[loserIdx].alive = false;
+        break;
+      }
+      // Normal round: either 2 AIs collide or last caller is eliminated
+      if (Math.random() < 0.25 && alive.length >= 3) {
+        const i1 = Math.floor(Math.random() * alive.length);
+        let i2 = Math.floor(Math.random() * alive.length);
+        if (i2 === i1) i2 = (i1 + 1) % alive.length;
+        alive[i1].alive = false;
+        alive[i2].alive = false;
+      } else {
+        const lastIdx = Math.floor(Math.random() * alive.length);
+        alive[lastIdx].alive = false;
+      }
+    }
+    const champ = alivePlayers()[0] || null;
     endMatch(champ);
   });
 

@@ -1,6 +1,6 @@
 // Running Man Games — Universal Game Result Sharing System (Live Canvas Capture + Game-Specific Artwork)
-import { GAME_META } from './store.js?v=20261216t';
-import { t, onLangChange } from './i18n.js?v=20261216t';
+import { GAME_META } from './store.js?v=20261216u';
+import { t, onLangChange } from './i18n.js?v=20261216u';
 
 let lastSharedPayload = null;
 
@@ -285,7 +285,8 @@ function renderResultCanvas(data, snapImg, charImg) {
   // Player & R Coins
   ctx.fillStyle = '#e2e8f0';
   ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
-  ctx.fillText(`${data.avatar} ${data.playerName}`.slice(0, 20), 54, 305);
+  const dispName = document.getElementById('rm-share-hide-name')?.checked ? 'RM Player' : `${data.avatar} ${data.playerName}`;
+  ctx.fillText(dispName.slice(0, 20), 54, 305);
 
   const sign = data.delta >= 0 ? '+' : '';
   ctx.fillStyle = data.delta >= 0 ? '#4ade80' : '#f87171';
@@ -294,10 +295,9 @@ function renderResultCanvas(data, snapImg, charImg) {
 
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '24px system-ui, -apple-system, sans-serif';
-  ctx.fillText(`${t('share.balanceLabel')}: ${data.balance} R`, 54, 435);
-  if (data.detail) {
-    ctx.fillText(`${data.detail}`.slice(0, 28), 54, 480);
-  }
+  if (!document.getElementById('rm-share-hide-bal')?.checked) ctx.fillText(`${t('share.balanceLabel')}: ${data.balance} R`, 54, 435);
+  const cap = (document.getElementById('rm-share-caption')?.value || data.detail || '').trim();
+  if (cap) ctx.fillText(cap.slice(0, 32), 54, 480);
 
   // Footer
   ctx.fillStyle = '#64748b';
@@ -324,7 +324,18 @@ function ensureShareModal() {
         <button type="button" class="hub-close-btn" id="rm-share-close" aria-label="Close">✕</button>
       </div>
       <div class="hub-modal-body" style="padding:16px 20px; display:flex; flex-direction:column; gap:12px;">
-        <img id="rm-share-preview" alt="Result Card" style="width:100%; border-radius:12px; border:1px solid rgba(148,163,184,0.3);" />
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:0.8rem;">
+          <select id="rm-share-ratio" class="studio-select" style="padding:4px 8px;">
+            <option value="16:9" selected>16:9</option>
+            <option value="1:1">1:1</option>
+            <option value="4:5">4:5</option>
+            <option value="9:16">9:16</option>
+          </select>
+          <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="rm-share-hide-name" /> Hide Name</label>
+          <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="rm-share-hide-bal" /> Hide Balance</label>
+        </div>
+        <input type="text" id="rm-share-caption" class="studio-input" maxlength="60" placeholder="Custom caption..." style="padding:6px 10px; font-size:0.84rem;" />
+        <img id="rm-share-preview" alt="Result Card" style="width:100%; max-height:320px; object-fit:contain; border-radius:12px; border:1px solid rgba(148,163,184,0.3);" />
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button type="button" class="btn-3d btn-green" id="rm-share-native-btn" style="padding:10px;"></button>
           <button type="button" class="btn-3d btn-gold" id="rm-share-dl-btn" style="padding:10px;"></button>
@@ -417,6 +428,11 @@ function ensureShareModal() {
     openShareModal(lastSharedPayload);
   });
 
+  ['rm-share-ratio', 'rm-share-hide-name', 'rm-share-hide-bal', 'rm-share-caption'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('change', () => {
+      if (lastSharedPayload) openShareModal(lastSharedPayload);
+    });
+  });
   return modal;
 }
 
