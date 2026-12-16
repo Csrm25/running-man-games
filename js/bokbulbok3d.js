@@ -3,10 +3,10 @@
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261216o';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261216o';
-import { sound } from './audio.js?v=20261216o';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261216o';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261216p';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261216p';
+import { sound } from './audio.js?v=20261216p';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261216p';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -247,7 +247,11 @@ export function initBokbulbok3D(app) {
   cHead.position.set(0, 1.16, 0);
   challenger.add(cHead);
 
-  const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.52, 28, 24), rManBlueMat);
+  const customCharTex = new THREE.TextureLoader().load('./assets/custom-character.png?v=20261216p');
+  customCharTex.colorSpace = THREE.SRGBColorSpace;
+  const customHeadMat = new THREE.MeshStandardMaterial({ map: customCharTex, roughness: 0.45, metalness: 0.05 });
+  const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.52, 28, 24), customHeadMat);
+  headSphere.rotation.y = -Math.PI / 2;
   headSphere.castShadow = true;
   cHead.add(headSphere);
 
