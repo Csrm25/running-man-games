@@ -3,10 +3,10 @@
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261216r';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261216r';
-import { sound } from './audio.js?v=20261216r';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261216r';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261216s';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261216s';
+import { sound } from './audio.js?v=20261216s';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261216s';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -247,7 +247,7 @@ export function initBokbulbok3D(app) {
   cHead.position.set(0, 1.16, 0);
   challenger.add(cHead);
 
-  const customCharTex = new THREE.TextureLoader().load('./assets/custom-character.png?v=20261216r');
+  const customCharTex = new THREE.TextureLoader().load('./assets/custom-character.png?v=20261216s');
   customCharTex.colorSpace = THREE.SRGBColorSpace;
   const standeeMat = new THREE.MeshStandardMaterial({
     map: customCharTex,

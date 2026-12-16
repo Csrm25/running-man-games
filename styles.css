@@ -1773,3 +1773,12 @@ body.rm-onboarding-locked #welcome-name-modal {
 .nunchi-bubble { position: absolute; top: -12px; right: -6px; background: #facc15; color: #0f172a; font-weight: 800; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
 
 .nunchi-seat.is-safe { border-color: #22c55e; background: rgba(20,83,45,0.45); }
+
+/* P2 Mobile & Modal Polish */
+.game-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap; scrollbar-width: thin; }
+.game-tab-btn { flex: 0 0 auto; white-space: nowrap; }
+.hub-modal, .hub-dialog { background: rgba(15, 23, 42, 0.98) !important; }
+.hub-modal-head h2 { font-size: 1.05rem; word-break: break-word; }
+@media (max-width: 640px) {
+  #rm-share-popout { bottom: 12px !important; right: 12px !important; left: 12px !important; justify-content: space-between; }
+}

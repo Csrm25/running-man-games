@@ -1,19 +1,19 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261216r';
-import { store } from './store.js?v=20261216r';
-import { initHubUI } from './hub-ui.js?v=20261216r';
-import { initMouseGame } from './mouse-game.js?v=20261216r';
-import { initPirate3D } from './pirate3d.js?v=20261216r';
-import { initNametagArena } from './nametag-arena.js?v=20261216r';
-import { initDdakji3D } from './ddakji3d.js?v=20261216r';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261216r';
-import { initTugOfWar } from './tugofwar.js?v=20261216r';
-import { initWaterGun } from './watergun.js?v=20261216r';
-import { initDart3D } from './dart3d.js?v=20261216r';
-import { initNunchiGame } from './nunchi.js?v=20261216r';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261216r';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261216r';
+import { sound } from './audio.js?v=20261216s';
+import { store } from './store.js?v=20261216s';
+import { initHubUI } from './hub-ui.js?v=20261216s';
+import { initMouseGame } from './mouse-game.js?v=20261216s';
+import { initPirate3D } from './pirate3d.js?v=20261216s';
+import { initNametagArena } from './nametag-arena.js?v=20261216s';
+import { initDdakji3D } from './ddakji3d.js?v=20261216s';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261216s';
+import { initTugOfWar } from './tugofwar.js?v=20261216s';
+import { initWaterGun } from './watergun.js?v=20261216s';
+import { initDart3D } from './dart3d.js?v=20261216s';
+import { initNunchiGame } from './nunchi.js?v=20261216s';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261216s';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261216s';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {

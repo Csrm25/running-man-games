@@ -4,10 +4,10 @@
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
 import * as THREE from 'three';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261216r';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261216r';
-import { sound } from './audio.js?v=20261216r';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261216r';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261216s';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261216s';
+import { sound } from './audio.js?v=20261216s';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261216s';
 
 const PIRATE_BOUNDS = {
   centerY: 0.46,
@@ -822,6 +822,13 @@ export function initPirate3D(app) {
   diffSelect?.addEventListener('change', () => resetPirateGame());
   if (holesSelect) { try { const savedH = localStorage.getItem('rm_pirate_holes_v1'); if (savedH) holesSelect.value = savedH; } catch {} }
   holesSelect?.addEventListener('change', () => {
+    const usedNow = slots.filter((s) => s.used).length;
+    if (usedNow > 0 && !roundEnded) {
+      if (!window.confirm('Changing hole count will restart the current round. Continue?')) {
+        holesSelect.value = String(slots.length);
+        return;
+      }
+    }
     try { localStorage.setItem('rm_pirate_holes_v1', holesSelect.value); } catch {}
     rebuildSlots();
     resetPirateGame();
