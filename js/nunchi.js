@@ -1,6 +1,6 @@
 // Running Man Games — Yoo Jae-suk's Nunchi Game (눈치게임)
-import { sound } from './audio.js?v=20261216u';
-import { t, onLangChange } from './i18n.js?v=20261216u';
+import { sound } from './audio.js?v=20261216v';
+import { t, onLangChange } from './i18n.js?v=20261216v';
 
 const AI_ROSTER = [
   { name: '劉在錫 🦗', avatar: '🦗', style: 'strategic' },
