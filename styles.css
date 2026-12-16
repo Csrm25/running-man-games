@@ -1782,3 +1782,8 @@ body.rm-onboarding-locked #welcome-name-modal {
 @media (max-width: 640px) {
   #rm-share-popout { bottom: 12px !important; right: 12px !important; left: 12px !important; justify-content: space-between; }
 }
+
+/* Slim Header & 44px Touch Targets */
+.studio-header { padding: 8px 14px !important; gap: 8px !important; }
+.audio-mixer-bar { padding: 4px 8px !important; gap: 6px !important; }
+.chip-toggle, .game-tab-btn, .pirate-color-btn { min-height: 44px; }

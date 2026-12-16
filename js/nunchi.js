@@ -1,6 +1,6 @@
 // Running Man Games — Yoo Jae-suk's Nunchi Game (눈치게임)
-import { sound } from './audio.js?v=20261216s';
-import { t, onLangChange } from './i18n.js?v=20261216s';
+import { sound } from './audio.js?v=20261216t';
+import { t, onLangChange } from './i18n.js?v=20261216t';
 
 const AI_ROSTER = [
   { name: '劉在錫 🦗', avatar: '🦗', style: 'strategic' },
@@ -17,6 +17,7 @@ const COLLISION_WINDOW_MS = 240;
 export function initNunchiGame({ store, showVarietyCaption } = {}) {
   const startBtn = document.getElementById('nunchi-start-btn');
   const callBtn = document.getElementById('nunchi-call-btn');
+  const skipBtn = document.getElementById('nunchi-skip-btn');
   const modeSel = document.getElementById('nunchi-mode-select');
   const playersSel = document.getElementById('nunchi-players-select');
   const roundBadge = document.getElementById('nunchi-round-badge');
@@ -273,6 +274,7 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
     callBtn.disabled = !canCall;
     callBtn.textContent = t('nunchi.callBtn', { next: state.currentNum + 1 });
     startBtn.disabled = state.phase === 'round' || state.phase === 'showdown';
+    if (skipBtn) skipBtn.hidden = !(human && !human.alive && (state.phase === 'round' || state.phase === 'showdown'));
 
     arenaEl.innerHTML = state.players.map((p) => {
       const cls = [
@@ -301,6 +303,13 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
     if (modeSel) { try { const pm = localStorage.getItem('rm_platform_mode_v1'); if (pm) modeSel.value = pm; } catch {} }
   state.players = buildPlayers();
     startNextRound();
+  });
+
+  skipBtn?.addEventListener('click', () => {
+    if (state.phase !== 'round' && state.phase !== 'showdown') return;
+    const alive = alivePlayers().filter((p) => !p.isHuman);
+    const champ = alive.length ? alive[Math.floor(Math.random() * alive.length)] : null;
+    endMatch(champ);
   });
 
   callBtn.addEventListener('click', () => {
