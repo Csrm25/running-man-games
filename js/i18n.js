@@ -19,6 +19,12 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "wg.diffLabel": "水槍難度",
+    "wg.winMsg": "🎉 勝利！成功將【{name}】射到濕晒！{coins}",
+    "wg.loseMsg": "💦 輸咗！你俾【{name}】水槍射濕晒！{coins}",
+    "wg.cdStart": "⏳ 倒數 {n}... 準備左右閃避同瞄準射水！",
+    "wg.cdTick": "⏳ 倒數 {n}...",
+    "wg.goMsg": "🔫 GO！點擊畫面或撳「射水 [Space]」攻擊，左右移動閃避！",
     "tug.oppLabel": "選擇拔河對手",
     "tug.rhythmTitle": "對準中央綠色區域發力可打出完美一拉！",
     "tug.posEven": "勢均力敵 0%",
@@ -498,6 +504,12 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "wg.diffLabel": "水槍難度",
+    "wg.winMsg": "🎉 勝利！成功將【{name}】射到濕透！{coins}",
+    "wg.loseMsg": "💦 輸了！你被【{name}】水槍射濕透！{coins}",
+    "wg.cdStart": "⏳ 倒數 {n}... 準備左右閃避與瞄準射水！",
+    "wg.cdTick": "⏳ 倒數 {n}...",
+    "wg.goMsg": "🔫 GO！點擊畫面或按「射水 [Space]」攻擊，左右移動閃避！",
     "tug.oppLabel": "選擇拔河對手",
     "tug.rhythmTitle": "對準中央綠色區域發力可打出完美一拉！",
     "tug.posEven": "勢均力敵 0%",
@@ -977,6 +989,12 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "wg.diffLabel": "Water Gun Difficulty",
+    "wg.winMsg": "🎉 Victory! Soaked [{name}]!{coins}",
+    "wg.loseMsg": "💦 Defeat! [{name}] soaked you!{coins}",
+    "wg.cdStart": "⏳ {n}... Get ready to dodge and shoot!",
+    "wg.cdTick": "⏳ {n}...",
+    "wg.goMsg": "🔫 GO! Tap or press [Space] to shoot, move left/right to dodge!",
     "tug.oppLabel": "Select Tug of War Opponent",
     "tug.rhythmTitle": "Pull in the center green zone for a perfect pull!",
     "tug.posEven": "Even 0%",
@@ -1456,6 +1474,12 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "wg.diffLabel": "물총 난이도",
+    "wg.winMsg": "🎉 승리! [{name}] 흠뻑 젖음!{coins}",
+    "wg.loseMsg": "💦 패배! [{name}]에게 흠뻑 젖음!{coins}",
+    "wg.cdStart": "⏳ {n}... 좌우 회피와 조준 발사 준비!",
+    "wg.cdTick": "⏳ {n}...",
+    "wg.goMsg": "🔫 GO! 화면 터치 또는 [Space]로 발사하고 좌우로 피하세요!",
     "tug.oppLabel": "줄다리기 상대 선택",
     "tug.rhythmTitle": "중앙 초록 구간에 맞춰 당기면 퍼펙트!",
     "tug.posEven": "팽팽함 0%",

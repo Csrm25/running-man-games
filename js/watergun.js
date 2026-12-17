@@ -139,8 +139,8 @@ export function initWaterGun(app) {
     const coinTxt = res?.applied ? ` (${res.delta >= 0 ? `+${res.delta}` : res.delta} R幣)` : '';
     if (statusEl) {
       statusEl.textContent = won
-        ? `🎉 勝利！成功將【${cfg.name}】射到濕晒！${coinTxt}`
-        : `💦 輸咗！你俾【${cfg.name}】水槍射濕晒！${coinTxt}`;
+        ? t('wg.winMsg', { name: cfg.name, coins: coinTxt })
+        : t('wg.loseMsg', { name: cfg.name, coins: coinTxt });
     }
     app?.showVarietyCaption?.(won ? `🔫 水槍大戰勝利！+${res?.delta ?? 50} R幣` : '💦 全身濕晒！', won ? 'win' : 'danger');
     if (startBtn) startBtn.disabled = false;
@@ -169,19 +169,19 @@ export function initWaterGun(app) {
     countdownVal = 3;
     if (startBtn) startBtn.disabled = true;
     sound.playWaterCountdown(3);
-    if (statusEl) statusEl.textContent = `⏳ 倒數 ${countdownVal}... 準備左右閃避同瞄準射水！`;
+    if (statusEl) statusEl.textContent = t('wg.cdStart', { n: countdownVal });
 
     countdownTimer = setInterval(() => {
       countdownVal -= 1;
       if (countdownVal > 0) {
         sound.playWaterCountdown(countdownVal);
-        if (statusEl) statusEl.textContent = `⏳ 倒數 ${countdownVal}...`;
+        if (statusEl) statusEl.textContent = t('wg.cdTick', { n: countdownVal });
       } else {
         clearInterval(countdownTimer);
         countdownTimer = null;
         sound.playWaterCountdown(0);
         phase = 'PLAYING';
-        if (statusEl) statusEl.textContent = '🔫 GO！點擊畫面或撳「射水 [Space]」攻擊，左右移動閃避！';
+        if (statusEl) statusEl.textContent = t('wg.goMsg');
       }
     }, 650);
   }
@@ -418,6 +418,7 @@ export function initWaterGun(app) {
     ctx.globalAlpha = 1;
   }
 
+  onLangChange(() => { if (typeof draw === 'function') draw(performance.now()); });
   syncCanvasSize();
   updateHud();
   rafId = requestAnimationFrame(stepAndDraw);
