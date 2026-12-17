@@ -465,7 +465,7 @@ export function initBokbulbok3D(app) {
     const safeLeft = eggs.filter((e) => !e.cracked && !e.isRaw).length;
     const rawLeft = eggs.filter((e) => !e.cracked && e.isRaw).length;
     if (hudLeft && subMode === 'eggs') {
-      hudLeft.textContent = `🥚 剩餘熟蛋：${safeLeft} ・ 危險生蛋：${rawLeft}`;
+      hudLeft.textContent = t('bbb.hudLeft', { safe: safeLeft, raw: rawLeft });
     }
   }
 
@@ -507,8 +507,8 @@ export function initBokbulbok3D(app) {
           detail: `第 ${crackedInTray} 隻抽中生雞蛋`
         });
         const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
-        app.showVarietyCaption(`💀 날달걀！生雞蛋爆漿洗頭！${coinTxt}`, 'danger');
-        if (statusEl) statusEl.textContent = `💀 啪嚓！係生雞蛋呀（${coinTxt}）！本盤已結束，請撳「換一盤新雞蛋」再戰！`;
+        app.showVarietyCaption(t('bbb.rawCaption', { coins: coinTxt }), 'danger');
+        if (statusEl) statusEl.textContent = t('bbb.rawStatus', { coins: coinTxt });
       } else {
         setChallengerMood('safe');
 
@@ -522,11 +522,11 @@ export function initBokbulbok3D(app) {
             tier: 'difficultWin',
             detail: '完美避開生蛋開齊 4 隻熟蛋'
           });
-          app.showVarietyCaption(`🥚 完美避開生蛋！+${res.appliedDelta} R幣`, 'win');
-          if (statusEl) statusEl.textContent = `🎉 恭喜！開齊全部 4 隻熟蛋贏取 +${res.appliedDelta} R幣！本盤已鎖定，請撳「換一盤新雞蛋」！`;
+          app.showVarietyCaption(t('bbb.winCaption', { n: res.appliedDelta }), 'win');
+          if (statusEl) statusEl.textContent = t('bbb.winStatus', { total: eggs.filter((x) => !x.isRaw).length, n: res.appliedDelta });
         } else {
-          app.showVarietyCaption(`🥚 熟雞蛋 SAFE！仲差 ${safeLeft} 隻`, 'win');
-          if (statusEl) statusEl.textContent = `✅ 咚！係實心熟雞蛋！仲差 ${safeLeft} 隻熟蛋就過關！`;
+          app.showVarietyCaption(t('bbb.safeCaption', { left: safeLeft }), 'win');
+          if (statusEl) statusEl.textContent = t('bbb.safeStatus', { left: safeLeft });
         }
       }
       updateEggHud();

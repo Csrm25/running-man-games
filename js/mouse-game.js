@@ -114,7 +114,7 @@ export function initMouseGame(app) {
       btnRelease.disabled = true;
       btnCat.disabled = true;
       btnManse.disabled = true;
-      btnManse.innerHTML = '🙌 萬歲！(만세!) <span class="kbd-hint">Space</span>';
+      btnManse.innerHTML = `${t('mouse.manseBtn')} <span class="kbd-hint">Space</span>`;
       return;
     }
 
@@ -141,7 +141,7 @@ export function initMouseGame(app) {
       return;
     }
 
-    btnManse.innerHTML = '🙌 萬歲！(만세!) <span class="kbd-hint">Space</span>';
+    btnManse.innerHTML = `${t('mouse.manseBtn')} <span class="kbd-hint">Space</span>`;
 
     if (phase === 'ALL_MANSE') {
       // Everyone must shout萬歲! Keep catch/miss enabled so pressing them by mistake triggers authentic miscount bonk!
