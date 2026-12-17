@@ -419,9 +419,7 @@ export function initNametagArena(app) {
     const h = LOGICAL_H;
     ctx.clearRect(0, 0, w, h);
 
-    // 1. SBS Broadcast Building Tiled Floor
-    ctx.fillStyle = '#11192b';
-    ctx.fillRect(0, 0, w, h);
+    // 1. SBS Broadcast Building Tiled Floor (transparent over Liquid Glass studio)
 
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
     ctx.lineWidth = 1;

@@ -239,12 +239,13 @@ export function initDdakji3D(app) {
 
   // Three.js Scene
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x131b2e);
-  scene.fog = new THREE.FogExp2(0x131b2e, 0.045);
+  scene.background = null;
+  scene.fog = null;
 
   const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 40);
 
-  const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setClearColor(0x000000, 0);
   const isMobileScreen = (window.innerWidth || 1024) < 768 || (window.devicePixelRatio || 1) > 2;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.shadowMap.enabled = true;

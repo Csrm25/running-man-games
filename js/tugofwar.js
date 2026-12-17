@@ -265,12 +265,7 @@ export function initTugOfWar(app) {
     ctx.clearRect(0, 0, w, h);
 
     // 1. Stadium Backdrop & Spotlights
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#0f172a');
-    bg.addColorStop(0.65, '#1b2845');
-    bg.addColorStop(1, '#111827');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
+    ctx.clearRect(0, 0, w, h);
 
     // Background spectators silhouettes bobbing
     ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';

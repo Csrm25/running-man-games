@@ -789,12 +789,7 @@ export function initMouseGame(app) {
     ctx.clearRect(0, 0, w, h);
 
     // 1. Studio Floor Perspective & Stage Spotlights
-    const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 24, w * 0.5, h * 0.52, Math.max(w, h) * 0.65);
-    bgGrad.addColorStop(0, '#1e2c4a');
-    bgGrad.addColorStop(0.6, '#101728');
-    bgGrad.addColorStop(1, '#090d18');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, w, h);
+    ctx.clearRect(0, 0, w, h);
 
     // Active turn spotlight beam from ceiling
     let spotSeat = -1;
