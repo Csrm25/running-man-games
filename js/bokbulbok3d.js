@@ -76,7 +76,7 @@ export function initBokbulbok3D(app) {
     if (preset === 'front') camera.position.set(0, 2.2, 6.2);
     else if (preset === 'side') camera.position.set(6.0, 2.5, 0.2);
     else if (preset === 'top') camera.position.set(0, 6.8, 0.8);
-    else camera.position.set(2.4, 3.3, 5.4); // diagonal
+    else camera.position.set(2.6, 3.6, 5.9); // diagonal
     controls.target.set(0, 0.35, 0);
     controls.update();
     camPresetBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.cam === preset));

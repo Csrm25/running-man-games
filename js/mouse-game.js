@@ -3,7 +3,7 @@
 // "쥐를 잡자~ 쥐를 잡자~ 찍찍찍! 몇 마리?" -> N 마리 -> Clockwise "잡았다 (捉到了)" / "놓쳤다 (走甩了)" (+ EP.811 "풀어줬다" / "빵마리" / "고양이-야옹") -> Simultaneous ALL-PLAYER "만세! (萬歲!)" when the N-th mouse is caught!
 
 import { sound } from './audio.js?v=20261217z';
-import { t, onLangChange } from './i18n.js?v=20261217z';
+import { t, onLangChange, getLang } from './i18n.js?v=20261217z';
 
 const KOR_NUMS = ['빵 마리!', '한 마리!', '두 마리!', '세 마리!', '네 마리!', '다섯 마리!'];
 
@@ -1028,7 +1028,7 @@ export function initMouseGame(app) {
     ctx.fillStyle = '#111827';
     ctx.font = '900 14px "Noto Sans HK", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(p.isPlayer ? 'PLAYER' : p.kor, 0, 14 + bounceY);
+    ctx.fillText(p.isPlayer ? t('mouse.playerBadge') : (getLang() === 'ko' ? p.kor : p.name), 0, 14 + bounceY);
 
     // Head (3D shaded sphere look)
     const headY = -24 + bounceY;
