@@ -290,12 +290,27 @@ export function createBettingManager(store) {
     };
   }
 
+  function closeTransientOverlays() {
+    const modeModal = document.getElementById('rm-bet-mode-modal');
+    if (modeModal) { modeModal.hidden = true; modeModal.style.display = 'none'; }
+    document.getElementById('rm-share-popout')?.remove();
+    const pop = document.querySelector('.rm-header-popover');
+    if (pop) pop.hidden = true;
+    const gear = document.getElementById('btn-settings-sheet');
+    if (gear) gear.setAttribute('aria-expanded', 'false');
+  }
+  window.__rmCloseTransientOverlays = closeTransientOverlays;
+
   function openModeModal(gameId, onlyIfUnprompted = false) {
     if (!gameStates[gameId]) return;
     if (onlyIfUnprompted && (gameStates[gameId].prompted || gameStates[gameId].pendingBet)) return;
-    // Don't overlap with mandatory onboarding modal
+    // Don't overlap with mandatory onboarding modal or any open full-page modal
     const welcome = document.getElementById('welcome-name-modal');
     if (welcome && !welcome.hidden && welcome.style.display !== 'none') return;
+    const hasOpenModal = Array.from(document.querySelectorAll('.hub-modal-backdrop')).some(
+      (m) => !m.hidden && m.style.display !== 'none' && m.id !== 'rm-bet-mode-modal'
+    );
+    if (hasOpenModal) return;
     activeModalGameId = gameId;
     const modal = ensureModeModal();
     renderModeModalBody(gameId);
@@ -304,6 +319,7 @@ export function createBettingManager(store) {
   }
 
   function openBetHistory() {
+    closeTransientOverlays();
     const modal = ensureHistoryModal();
     const body = document.getElementById('rm-bet-history-body');
     const txs = (store.getState().transactions || []).filter(
@@ -507,7 +523,7 @@ export function createBettingManager(store) {
     document.getElementById('rm-share-popout')?.remove();
     const wrap = document.createElement('div');
     wrap.id = 'rm-share-popout';
-    wrap.style.cssText = 'position:fixed; bottom:20px; right:20px; z-index:9500; display:flex; align-items:center; gap:8px; background:rgba(15,23,42,0.95); border:2px solid #f59e0b; border-radius:14px; padding:10px 14px; box-shadow:0 10px 30px rgba(0,0,0,0.45);';
+    wrap.style.cssText = 'position:fixed; bottom:20px; right:20px; z-index:1150; display:flex; align-items:center; gap:8px; background:rgba(18, 66, 148, 0.72); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.28); border-radius:16px; padding:10px 14px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(4,18,52,0.45);';
     wrap.innerHTML = `<button type="button" class="btn-3d btn-gold" style="padding:8px 16px; font-size:0.95rem; font-weight:800;">${t('share.btn')}</button><button type="button" aria-label="Close" style="background:transparent; border:none; color:#94a3b8; font-size:1rem; cursor:pointer; padding:2px 6px;">✕</button>`;
     const [shareBtn, closeBtn] = wrap.querySelectorAll('button');
     shareBtn.onclick = () => { wrap.remove(); openShareModal(payload); };

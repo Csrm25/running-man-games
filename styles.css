@@ -2353,4 +2353,18 @@ body {
   border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
 }
 
+/* 5. Exact Z-Index Hierarchy (floating card < popover < full modal < share popout < toast < welcome) */
+.hub-modal { z-index: auto !important; }
+#rm-bet-mode-modal { z-index: 900 !important; }
+.rm-header-popover { z-index: 1000 !important; }
+.hub-modal-backdrop { z-index: 1100 !important; }
+#rm-share-popout { z-index: 1150 !important; }
+#rm-economy-toast, .rm-economy-toast { z-index: 1200 !important; }
+#welcome-name-modal {
+  z-index: 1300 !important;
+  background: rgba(5, 20, 52, 0.58) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+
 

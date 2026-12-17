@@ -460,6 +460,7 @@ export function initHubUI(store, { showVarietyCaption }) {
   }
 
   function openHub(tabName = 'overview') {
+    window.__rmCloseTransientOverlays?.();
     window.__rmPauseActiveGame?.();
     if (!modal) return;
     modal.hidden = false;

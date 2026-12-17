@@ -601,6 +601,7 @@ function ensureShareModal() {
 }
 
 export function openShareModal(payload) {
+  window.__rmCloseTransientOverlays?.();
   if (!payload) return;
   if (lastSharedPayload && lastSharedPayload.gameId !== payload.gameId) {
     currentBlob = null; currentDataUrl = '';
