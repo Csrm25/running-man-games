@@ -3,11 +3,11 @@
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261217z';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261217z';
-import { sound } from './audio.js?v=20261217z';
-import { t, onLangChange } from './i18n.js?v=20261217z';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261217z';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261218a';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218a';
+import { sound } from './audio.js?v=20261218a';
+import { t, onLangChange } from './i18n.js?v=20261218a';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261218a';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -272,10 +272,10 @@ export function initBokbulbok3D(app) {
   const leftArm = new THREE.Mesh(armGeo, rManBlueMat);
   leftArm.position.set(-0.62, 0.45, 0.18);
   leftArm.rotation.set(-0.55, 0, 0.25);
-  const rightArm = new THREE.Mesh(armGeo, rManBlueMat);
-  rightArm.position.set(0.62, 0.45, 0.18);
-  rightArm.rotation.set(-0.55, 0, -0.25);
-  challenger.add(leftArm, rightArm);
+  const charRightArm = new THREE.Mesh(armGeo, rManBlueMat);
+  charRightArm.position.set(0.62, 0.45, 0.18);
+  charRightArm.rotation.set(-0.55, 0, -0.25);
+  challenger.add(leftArm, charRightArm);
 
   const tableTop = new THREE.Mesh(
     new THREE.CylinderGeometry(7.5, 7.5, 0.2, 40),

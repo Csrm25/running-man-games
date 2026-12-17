@@ -2,10 +2,10 @@
 // Driven 100% by ddakji-physics.js rigid-body + aerodynamic edge-wedge simulation.
 
 import * as THREE from 'three';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261217z';
-import { sound } from './audio.js?v=20261217z';
-import { t, onLangChange } from './i18n.js?v=20261217z';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261217z';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218a';
+import { sound } from './audio.js?v=20261218a';
+import { t, onLangChange } from './i18n.js?v=20261218a';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218a';
 import {
   classifyAimZone,
   createDdakjiWorld,
@@ -15,7 +15,7 @@ import {
   TILE_D,
   TILE_H,
   TILE_W
-} from './ddakji-physics.js?v=20261217z';
+} from './ddakji-physics.js?v=20261218a';
 
 const MAX_ATTEMPTS = 3;
 
