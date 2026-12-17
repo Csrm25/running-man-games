@@ -20,7 +20,7 @@ function getLogoImg() {
     const im = new Image();
     im.onload = () => { cachedLogoImg = im; res(im); };
     im.onerror = () => res(null);
-    im.src = './assets/rm-logo-r.jpeg';
+    im.src = './assets/apple-touch-icon.png?v=20261217z2';
   });
 }
 
@@ -288,7 +288,7 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '600 26px system-ui, -apple-system, sans-serif';
-    ctx.fillText('9 Games  ·  Live 3D Shot  ·  IG 9:16', cx, cardY + 520);
+    ctx.fillText(t('share.emptyHintRow'), cx, cardY + 520);
   } else {
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 48px system-ui, -apple-system, sans-serif';
