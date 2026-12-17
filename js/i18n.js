@@ -19,6 +19,12 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "audio.barLabel": "音訊與音量設定",
+    "audio.muteTitle": "一鍵靜音 / 恢復",
+    "audio.bgmVol": "背景音樂音量",
+    "audio.sfxVol": "音效音量",
+    "mode.barLabel": "全平台遊戲模式",
+    "tab.navLabel": "Running Man 遊戲分頁",
     "dart.diffLabel": "飛鏢難度",
     "dart.cdStart": "⏳ 倒數 {n}... 準備瞄準大轉盤！",
     "dart.cdTick": "⏳ 倒數 {n}...",
@@ -508,6 +514,12 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "audio.barLabel": "音訊與音量設定",
+    "audio.muteTitle": "一鍵靜音 / 恢復",
+    "audio.bgmVol": "背景音樂音量",
+    "audio.sfxVol": "音效音量",
+    "mode.barLabel": "全平台遊戲模式",
+    "tab.navLabel": "Running Man 遊戲分頁",
     "dart.diffLabel": "飛鏢難度",
     "dart.cdStart": "⏳ 倒數 {n}... 準備瞄準大轉盤！",
     "dart.cdTick": "⏳ 倒數 {n}...",
@@ -997,6 +1009,12 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "audio.barLabel": "Audio & Volume Settings",
+    "audio.muteTitle": "Mute / Unmute All",
+    "audio.bgmVol": "BGM Volume",
+    "audio.sfxVol": "SFX Volume",
+    "mode.barLabel": "Platform Game Mode",
+    "tab.navLabel": "Running Man Game Tabs",
     "dart.diffLabel": "Dart Difficulty",
     "dart.cdStart": "⏳ {n}... Aim at the spinning wheel!",
     "dart.cdTick": "⏳ {n}...",
@@ -1486,6 +1504,12 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "audio.barLabel": "오디오 및 볼륨 설정",
+    "audio.muteTitle": "전체 음소거 / 해제",
+    "audio.bgmVol": "배경음악 볼륨",
+    "audio.sfxVol": "효과음 볼륨",
+    "mode.barLabel": "플랫폼 게임 모드",
+    "tab.navLabel": "런닝맨 게임 탭",
     "dart.diffLabel": "다트 난이도",
     "dart.cdStart": "⏳ {n}... 회전하는 룰렛을 조준하세요!",
     "dart.cdTick": "⏳ {n}...",

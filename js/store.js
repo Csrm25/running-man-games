@@ -1,7 +1,7 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
-import { t } from './i18n.js?v=20261217y';
+import { t } from './i18n.js?v=20261217z';
 
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
@@ -147,7 +147,7 @@ export function createDefaultState(now = new Date()) {
       totalSpent: 0
     },
     profile: {
-      name: 'RM 挑戰者',
+      name: t('member.challenger'),
       avatar: '🏃',
       createdAt: iso,
       updatedAt: iso

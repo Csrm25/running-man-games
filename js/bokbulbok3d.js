@@ -3,11 +3,11 @@
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261217y';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261217y';
-import { sound } from './audio.js?v=20261217y';
-import { t, onLangChange } from './i18n.js?v=20261217y';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261217y';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261217z';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261217z';
+import { sound } from './audio.js?v=20261217z';
+import { t, onLangChange } from './i18n.js?v=20261217z';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261217z';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -248,7 +248,7 @@ export function initBokbulbok3D(app) {
   cHead.position.set(0, 1.16, 0);
   challenger.add(cHead);
 
-  const customCharTex = new THREE.TextureLoader().load('./assets/custom-character.png?v=20261217y');
+  const customCharTex = new THREE.TextureLoader().load('./assets/custom-character.png?v=20261217z');
   customCharTex.colorSpace = THREE.SRGBColorSpace;
   const standeeMat = new THREE.MeshStandardMaterial({
     map: customCharTex,
