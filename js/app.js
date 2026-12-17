@@ -1,19 +1,19 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261217u';
-import { store } from './store.js?v=20261217u';
-import { initHubUI } from './hub-ui.js?v=20261217u';
-import { initMouseGame } from './mouse-game.js?v=20261217u';
-import { initPirate3D } from './pirate3d.js?v=20261217u';
-import { initNametagArena } from './nametag-arena.js?v=20261217u';
-import { initDdakji3D } from './ddakji3d.js?v=20261217u';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261217u';
-import { initTugOfWar } from './tugofwar.js?v=20261217u';
-import { initWaterGun } from './watergun.js?v=20261217u';
-import { initDart3D } from './dart3d.js?v=20261217u';
-import { initNunchiGame } from './nunchi.js?v=20261217u';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261217u';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261217u';
+import { sound } from './audio.js?v=20261217v';
+import { store } from './store.js?v=20261217v';
+import { initHubUI } from './hub-ui.js?v=20261217v';
+import { initMouseGame } from './mouse-game.js?v=20261217v';
+import { initPirate3D } from './pirate3d.js?v=20261217v';
+import { initNametagArena } from './nametag-arena.js?v=20261217v';
+import { initDdakji3D } from './ddakji3d.js?v=20261217v';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261217v';
+import { initTugOfWar } from './tugofwar.js?v=20261217v';
+import { initWaterGun } from './watergun.js?v=20261217v';
+import { initDart3D } from './dart3d.js?v=20261217v';
+import { initNunchiGame } from './nunchi.js?v=20261217v';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261217v';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261217v';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
@@ -168,6 +168,7 @@ function ensureTabInitialized(tabName) {
     },
     getGameRewards: (id) => store.getGameRewardConfig(id),
     getPlatformMode: () => platformMode,
+    getProfile: () => store.getState().profile,
     showVarietyCaption: (text, variant) => {
       if (activeTab !== tabName) return;
       showVarietyCaption(text, variant);

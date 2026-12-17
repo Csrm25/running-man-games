@@ -4,10 +4,11 @@
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
 import * as THREE from 'three';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261217u';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261217u';
-import { sound } from './audio.js?v=20261217u';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261217u';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261217v';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261217v';
+import { sound } from './audio.js?v=20261217v';
+import { t, onLangChange } from './i18n.js?v=20261217v';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261217v';
 
 const PIRATE_BOUNDS = {
   centerY: 0.46,
@@ -450,10 +451,10 @@ export function initPirate3D(app) {
     const aiBias = diff === 'hard' ? 0.0 : diff === 'easy' ? 0.4 : 0.2;
     if (mode === 'ai-battle') {
       roster = [
-        { name: '你 (玩家)', isHuman: true, colorKey: selectedColorKey },
-        { name: '李光洙 🦒', isHuman: false, colorKey: 'yellow', unluckyBias: aiBias },
-        { name: '劉在錫 🦗', isHuman: false, colorKey: 'green', unluckyBias: 0.0 },
-        { name: '宋智孝 🃏', isHuman: false, colorKey: 'blue', luckyGold: diff !== 'hard' }
+        { name: t('pirate.youPlayer'), isHuman: true, colorKey: selectedColorKey },
+        { name: `${t('member.kwangsoo')} 🦒`, isHuman: false, colorKey: 'yellow', unluckyBias: aiBias },
+        { name: `${t('member.jaesuk')} 🦗`, isHuman: false, colorKey: 'green', unluckyBias: 0.0 },
+        { name: `${t('member.jihyo')} 🃏`, isHuman: false, colorKey: 'blue', luckyGold: diff !== 'hard' }
       ];
     } else if (mode === 'multiplayer-preview') {
       roster = [
@@ -463,7 +464,7 @@ export function initPirate3D(app) {
         { name: 'P4 (預覽)', isHuman: true, colorKey: 'green' }
       ];
     } else {
-      roster = [{ name: '你 (單人自玩)', isHuman: true, colorKey: selectedColorKey }];
+      roster = [{ name: t('pirate.youSelf'), isHuman: true, colorKey: selectedColorKey }];
     }
     turnPtr = 0;
   }

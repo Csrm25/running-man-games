@@ -1,15 +1,15 @@
 // Running Man Games — Yoo Jae-suk's Nunchi Game (눈치게임)
-import { sound } from './audio.js?v=20261217u';
-import { t, onLangChange } from './i18n.js?v=20261217u';
+import { sound } from './audio.js?v=20261217v';
+import { t, onLangChange } from './i18n.js?v=20261217v';
 
 const AI_ROSTER = [
-  { name: '劉在錫 🦗', avatar: '🦗', style: 'strategic' },
-  { name: '李光洙 🦒', avatar: '🦒', style: 'impulsive' },
-  { name: '宋智孝 🃏', avatar: '🃏', style: 'patient' },
-  { name: '金鍾國 💪', avatar: '💪', style: 'aggressive' },
-  { name: '哈哈 🐧', avatar: '🐧', style: 'impulsive' },
-  { name: '池石鎮 👃', avatar: '👃', style: 'patient' },
-  { name: '全昭旻 🐸', avatar: '🐸', style: 'aggressive' }
+  { key: 'member.jaesuk', avatar: '🦗', style: 'strategic' },
+  { key: 'member.kwangsoo', avatar: '🦒', style: 'impulsive' },
+  { key: 'member.jihyo', avatar: '🃏', style: 'patient' },
+  { key: 'member.jongkook', avatar: '💪', style: 'aggressive' },
+  { key: 'member.haha', avatar: '🐧', style: 'impulsive' },
+  { key: 'member.sukjin', avatar: '👃', style: 'patient' },
+  { key: 'member.somin', avatar: '🐸', style: 'aggressive' }
 ];
 
 const COLLISION_WINDOW_MS = 240;
@@ -51,7 +51,7 @@ export function initNunchiGame(app = {}) {
   function buildPlayers() {
     const count = Math.max(3, Math.min(8, Number(playersSel?.value) || 5));
     const mode = modeSel?.value || 'ai-battle';
-    const profile = { name: document.querySelector('.rm-player-name-slot')?.textContent || 'RM 挑戰者', avatar: '🏃' };
+    const profile = app.getProfile?.() || { name: t('member.challenger'), avatar: '🏃' };
     const list = [{
       id: 'p0',
       name: mode === 'multiplayer-preview' ? `P1 (${profile.name})` : (profile.name || '你'),
@@ -65,7 +65,7 @@ export function initNunchiGame(app = {}) {
       const ai = AI_ROSTER[(i - 1) % AI_ROSTER.length];
       list.push({
         id: `p${i}`,
-        name: mode === 'multiplayer-preview' ? `P${i + 1} (${ai.name})` : ai.name,
+        name: mode === 'multiplayer-preview' ? `P${i + 1} (${t(ai.key)} ${ai.avatar})` : `${t(ai.key)} ${ai.avatar}`,
         avatar: ai.avatar,
         style: ai.style,
         isHuman: false,
@@ -267,7 +267,7 @@ export function initNunchiGame(app = {}) {
         : t('nunchi.roundStatus', { r: state.round || 1, alive: aliveCount, total: state.players.length });
     }
     if (numDisplay) {
-      numDisplay.textContent = state.currentNum === 0 ? (state.phase === 'idle' ? 'READY' : 'GO!') : String(state.currentNum);
+      numDisplay.textContent = state.currentNum === 0 ? (state.phase === 'idle' ? t('nunchi.ready') : t('nunchi.goShort')) : String(state.currentNum);
     }
 
     const human = state.players.find((p) => p.isHuman);
