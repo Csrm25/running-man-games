@@ -373,7 +373,7 @@ body {
   position: absolute;
   inset: 0;
   width: 100% !important;
-  height: 100% !important;
+  height: auto !important;
 }
 
 /* Adaptive 2D HiDPI Studio Stage (Catch the Mouse) */
@@ -388,7 +388,7 @@ body {
 .viewport-studio-2d > canvas {
   display: block;
   width: 100% !important;
-  height: 100% !important;
+  height: auto !important;
 }
 
 /* Aspect-Preserving HiDPI Arena Stage (Name-Tag Stealth Chase) */
@@ -1850,8 +1850,7 @@ body {
   flex: 1 1 auto !important;
   min-height: 0 !important;
   width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
+  height: auto !important;
   touch-action: none !important;
 }
 
@@ -1941,6 +1940,6 @@ body {
   height: auto !important;
 }
 .viewport-frame canvas {
-  min-height: 260px !important;
+  min-height: 340px !important;
   touch-action: none !important;
 }
