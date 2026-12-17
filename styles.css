@@ -1788,72 +1788,132 @@ body.rm-onboarding-locked #welcome-name-modal {
 .audio-mixer-bar { padding: 4px 8px !important; gap: 6px !important; }
 .chip-toggle, .game-tab-btn, .pirate-color-btn { min-height: 44px; }
 
-/* ==================== iPhone Liquid Glass UI (iOS 26/27 Design Language) ==================== */
+
+/* ==================== iPhone Liquid Glass UI (Light + Dark + Centered + Floating Tab Bar) ==================== */
 :root {
-  --blue: #0a84ff;
-  --green: #30d158;
-  --red: #ff453a;
-  --orange: #ff9f0a;
-  --label: #ffffff;
-  --label-secondary: rgba(235, 235, 245, 0.68);
-  --label-tertiary: rgba(235, 235, 245, 0.35);
-  --separator: rgba(84, 84, 88, 0.65);
-  --fill: rgba(120, 120, 128, 0.36);
-  --fill-secondary: rgba(120, 120, 128, 0.32);
-  --bg-grouped: #000000;
-  --bg-secondary-grouped: #1c1c1e;
+  --blue: #007aff;
+  --green: #34c759;
+  --red: #ff3b30;
+  --orange: #ff9500;
+  --label: #000000;
+  --label-secondary: rgba(60, 60, 67, 0.60);
+  --label-tertiary: rgba(60, 60, 67, 0.30);
+  --separator: rgba(60, 60, 67, 0.29);
+  --fill: rgba(120, 120, 128, 0.20);
+  --bg: #ffffff;
+  --bg-grouped: #f2f2f7;
+  --bg-secondary-grouped: #ffffff;
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.45);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1px 0 rgba(255, 255, 255, 0.18), 0 8px 32px rgba(0, 0, 0, 0.12);
   --spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --blue: #0a84ff;
+    --green: #30d158;
+    --red: #ff453a;
+    --orange: #ff9f0a;
+    --label: #ffffff;
+    --label-secondary: rgba(235, 235, 245, 0.60);
+    --label-tertiary: rgba(235, 235, 245, 0.30);
+    --separator: rgba(84, 84, 88, 0.65);
+    --fill: rgba(120, 120, 128, 0.36);
+    --bg: #000000;
+    --bg-grouped: #000000;
+    --bg-secondary-grouped: #1c1c1e;
+    --glass-bg: rgba(28, 28, 30, 0.55);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 8px 32px rgba(0, 0, 0, 0.45);
+  }
 }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
-  background: radial-gradient(circle at 20% 0%, #1c1c2e 0%, #000000 60%);
-  color: var(--label);
+  background: var(--bg-grouped) !important;
+  color: var(--label) !important;
+  padding-bottom: 96px !important;
+  text-align: center !important;
+}
+
+/* Center every word on every screen */
+h1, h2, h3, h4, p, span, label, button, select, input, textarea, th, td, div {
+  text-align: center !important;
+}
+.panel-topbar, .panel-controls, .studio-header, .hub-modal-head, .hub-dialog-header, .rm-bet-top {
+  justify-content: center !important;
+  align-items: center !important;
 }
 
 /* Functional Layer: Liquid Glass */
 .studio-header,
-.game-tabs,
 .platform-mode-bar,
 .audio-mixer-bar {
-  background: rgba(28, 28, 30, 0.62) !important;
+  background: var(--glass-bg) !important;
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-    0 8px 32px rgba(0, 0, 0, 0.45) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow) !important;
   border-radius: 20px !important;
 }
 
+/* Floating Capsule Tab Bar (content scrolls underneath) */
 .game-tabs {
+  position: fixed !important;
+  left: 16px !important;
+  right: 16px !important;
+  bottom: max(16px, env(safe-area-inset-bottom)) !important;
+  height: 64px !important;
+  z-index: 900 !important;
   border-radius: 999px !important;
-  padding: 6px 10px !important;
+  padding: 6px 12px !important;
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow) !important;
+  display: flex !important;
+  align-items: center !important;
+  overflow-x: auto !important;
 }
 
-/* Capsule Controls & 44px Touch Targets */
-.chip-toggle,
-.game-tab-btn,
-.btn-3d,
-.studio-select {
+.game-tab-btn {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 44px !important;
   border-radius: 999px !important;
-  min-height: 44px;
-  transition: transform 0.2s var(--spring), opacity 0.2s var(--spring), background 0.2s var(--spring);
-}
-
-.chip-toggle:active,
-.game-tab-btn:active,
-.btn-3d:active {
-  transform: scale(0.96);
-  opacity: 0.86;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  color: var(--label-secondary) !important;
+  background: transparent !important;
+  border: none !important;
+  transition: transform 0.35s var(--spring), background 0.35s var(--spring) !important;
 }
 
 .game-tab-btn[aria-selected="true"] {
   background: var(--blue) !important;
   color: #ffffff !important;
-  border-color: transparent !important;
+}
+
+/* Capsule Controls & 44px Touch Targets */
+.chip-toggle,
+.btn-3d,
+.studio-select,
+.rm-bet-hist-btn {
+  border-radius: 999px !important;
+  min-height: 44px !important;
+  transition: transform 0.35s var(--spring), opacity 0.35s var(--spring) !important;
+}
+
+.chip-toggle:active,
+.game-tab-btn:active,
+.btn-3d:active {
+  transform: scale(0.97) !important;
+  opacity: 0.85 !important;
 }
 
 /* Content Layer: Solid Material Cards (no glass) */
@@ -1861,15 +1921,19 @@ body {
 .viewport-frame,
 .hub-card {
   background: var(--bg-secondary-grouped) !important;
+  color: var(--label) !important;
   border-radius: 20px !important;
   border: 1px solid var(--separator) !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
 }
 
 /* Sheets / Modals */
 .hub-modal,
 .hub-dialog {
-  border-radius: 28px !important;
+  border-top-left-radius: 28px !important;
+  border-top-right-radius: 28px !important;
+  border-bottom-left-radius: 20px !important;
+  border-bottom-right-radius: 20px !important;
   background: var(--bg-secondary-grouped) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: var(--label) !important;
 }
