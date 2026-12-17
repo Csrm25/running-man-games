@@ -235,53 +235,25 @@ let betting;
 
 function initSettingsSheet() {
   const btn = document.getElementById('btn-settings-sheet');
-  if (!btn) return;
-  let sheet = document.getElementById('rm-settings-sheet');
-  if (!sheet) {
-    sheet = document.createElement('div');
-    sheet.id = 'rm-settings-sheet';
-    sheet.className = 'hub-modal-backdrop';
-    sheet.setAttribute('role', 'dialog');
-    sheet.setAttribute('aria-modal', 'true');
-    sheet.hidden = true;
-    sheet.innerHTML = `<div class="hub-modal" style="max-width:440px;"><div class="hub-modal-head"><h2 id="rm-settings-title" data-i18n="hub.tabSettings">${t('hub.tabSettings') || 'Settings'}</h2><button type="button" class="hub-close-btn" id="rm-settings-close" aria-label="${t('bx.close')}">✕</button></div><div class="hub-modal-body" id="rm-settings-body" style="padding:16px; display:flex; flex-direction:column; gap:12px; align-items:center;"></div></div>`;
-    document.body.appendChild(sheet);
-    const closeSheet = () => { sheet.hidden = true; sheet.style.display = 'none'; };
-    sheet.addEventListener('click', (e) => {
-      if (e.target === sheet || e.target.id === 'rm-settings-close') closeSheet();
-    });
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !sheet.hidden) closeSheet();
-    });
-  }
-  const body = document.getElementById('rm-settings-body');
-  const ids = ['lang-selector', 'btn-daily-login', 'header-streak-badge', 'platform-mode-bar'];
-  const origins = new Map();
-  ids.forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) origins.set(el, { parent: el.parentElement, next: el.nextSibling });
+  const popover = document.getElementById('rm-header-popover');
+  if (!btn || !popover) return;
+  const closePopover = () => {
+    popover.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+  };
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const nextOpen = popover.hidden;
+    popover.hidden = !nextOpen;
+    btn.setAttribute('aria-expanded', String(nextOpen));
   });
-  const audioBar = document.querySelector('.audio-mixer-bar');
-  if (audioBar) origins.set(audioBar, { parent: audioBar.parentElement, next: audioBar.nextSibling });
-
-  function syncPlacement() {
-    const isMobile = window.innerWidth <= 768;
-    origins.forEach((orig, el) => {
-      if (isMobile) {
-        if (el.parentElement !== body) body.appendChild(el);
-      } else if (orig.parent && el.parentElement !== orig.parent) {
-        orig.parent.insertBefore(el, orig.next);
-      }
-    });
-  }
-  syncPlacement();
-  window.addEventListener('resize', syncPlacement);
-  btn.addEventListener('click', () => {
-    if (window.innerWidth > 768) return;
-    const titleEl = document.getElementById('rm-settings-title');
-    if (titleEl) titleEl.textContent = t('hub.tabSettings') || 'Settings';
-    sheet.hidden = false;
-    sheet.style.display = 'flex';
+  document.addEventListener('click', (e) => {
+    if (!popover.hidden && !popover.contains(e.target) && !btn.contains(e.target)) {
+      closePopover();
+    }
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !popover.hidden) closePopover();
   });
 }
 
