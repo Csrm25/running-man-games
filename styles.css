@@ -2748,3 +2748,28 @@ body {
   }
 }
 
+/* ==================== #tab-mouse Header Alignment & Liquid Glass ==================== */
+@media (min-width: 769px) {
+  #tab-mouse .panel-topbar {
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+  }
+  #tab-mouse .panel-title-box p {
+    font-size: 0.82rem !important;
+    line-height: 1.35 !important;
+  }
+}
+
+#mouse-rule-mode {
+  max-width: 190px !important;
+}
+
+.mouse-call-Overlay {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+
