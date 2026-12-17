@@ -8,14 +8,14 @@ import { t, onLangChange } from './i18n.js?v=20261217y';
 const KOR_NUMS = ['빵 마리!', '한 마리!', '두 마리!', '세 마리!', '네 마리!', '다섯 마리!'];
 
 const CAST_TEMPLATE = [
-  { id: 'player', name: '你 (嘉賓)', kor: 'YOU', color: '#1e78f0', hair: '#1f2937', badge: 'R', blunder: 0, isPlayer: true },
-  { id: 'jaesuk', name: '劉在錫', kor: '유재석', color: '#22c55e', hair: '#1e293b', badge: '🦗', blunder: 0.14 },
-  { id: 'sukjin', name: '池錫辰', kor: '지석진', color: '#f59e0b', hair: '#475569', badge: '👃', blunder: 0.18 },
-  { id: 'jongkook', name: '金鍾國', kor: '김종국', color: '#ef4444', hair: '#111827', badge: '🐯', blunder: 0.03 },
-  { id: 'jihyo', name: '宋智孝', kor: '송지효', color: '#ec4899', hair: '#3f2318', badge: '🃏', blunder: 0.08 },
-  { id: 'haha', name: '哈哈', kor: '하하', color: '#eab308', hair: '#18181b', badge: '🕶️', blunder: 0.07 },
-  { id: 'sechan', name: '梁世燦', kor: '양세찬', color: '#06b6d4', hair: '#1f2937', badge: '🦷', blunder: 0.09 },
-  { id: 'yeeun', name: '池睿恩', kor: '지예은', color: '#fb7185', hair: '#451a03', badge: '🎀', blunder: 0.16 }
+  { id: 'player', get name() { return t('member.you'); }, kor: 'YOU', color: '#1e78f0', hair: '#1f2937', badge: 'R', blunder: 0, isPlayer: true },
+  { id: 'jaesuk', get name() { return t('member.jaesuk'); }, kor: '유재석', color: '#22c55e', hair: '#1e293b', badge: '🦗', blunder: 0.14 },
+  { id: 'sukjin', get name() { return t('member.sukjin'); }, kor: '지석진', color: '#f59e0b', hair: '#475569', badge: '👃', blunder: 0.18 },
+  { id: 'jongkook', get name() { return t('member.jongkook'); }, kor: '김종국', color: '#ef4444', hair: '#111827', badge: '🐯', blunder: 0.03 },
+  { id: 'jihyo', get name() { return t('member.jihyo'); }, kor: '송지효', color: '#ec4899', hair: '#3f2318', badge: '🃏', blunder: 0.08 },
+  { id: 'haha', get name() { return t('member.haha'); }, kor: '하하', color: '#eab308', hair: '#18181b', badge: '🕶️', blunder: 0.07 },
+  { id: 'sechan', get name() { return t('member.sechan'); }, kor: '양세찬', color: '#06b6d4', hair: '#1f2937', badge: '🦷', blunder: 0.09 },
+  { id: 'yeeun', get name() { return t('member.yeeun'); }, kor: '지예은', color: '#fb7185', hair: '#451a03', badge: '🎀', blunder: 0.16 }
 ];
 
 export function initMouseGame(app) {
@@ -653,7 +653,7 @@ export function initMouseGame(app) {
     memoryBtn.setAttribute('aria-pressed', String(blindMemory));
     syncMemoryBtnText();
   });
-  onLangChange(syncMemoryBtnText);
+  onLangChange(() => { syncMemoryBtnText(); updateHud(); draw(); });
 
   ruleSelect.addEventListener('change', () => updateHud());
 
@@ -922,7 +922,7 @@ export function initMouseGame(app) {
       ctx.fillStyle = '#ffd026';
       ctx.font = '900 17px "Noto Sans HK", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`目標 ${targetMice} 隻 (盲數中🧠)`, tcx, tcy - 8);
+      ctx.fillText(t('mouse.blindGoal', { n: targetMice }), tcx, tcy - 8);
       return;
     }
 
@@ -971,7 +971,7 @@ export function initMouseGame(app) {
     ctx.fillStyle = caughtMice >= targetMice ? '#ffd026' : '#e2e8f0';
     ctx.font = '800 14px "Noto Sans HK", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`已捉 ${caughtMice} / ${targetMice} 隻`, tcx, tcy + 52);
+    ctx.fillText(t('mouse.caughtProgress', { c: caughtMice, n: targetMice }), tcx, tcy + 52);
   }
 
   function drawCharacter(seat, now) {

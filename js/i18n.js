@@ -19,6 +19,9 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "mouse.ruleLabel": "捉老鼠規則模式",
+    "mouse.blindGoal": "目標 {n} 隻 (盲數中🧠)",
+    "mouse.caughtProgress": "已捉 {c} / {n} 隻",
     "bbb.eggCountLabel": "選擇雞蛋數量",
     "bbb.eggCustomLabel": "自訂雞蛋數量",
     "bbb.eggIntro": "🥚 {total} 隻立體雞蛋入面藏住 {raw} 隻生雞蛋！點擊揀一隻敲頭試運氣！",
@@ -486,6 +489,9 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "mouse.ruleLabel": "捉老鼠規則模式",
+    "mouse.blindGoal": "目標 {n} 隻 (盲數中🧠)",
+    "mouse.caughtProgress": "已抓 {c} / {n} 隻",
     "bbb.eggCountLabel": "選擇雞蛋數量",
     "bbb.eggCustomLabel": "自訂雞蛋數量",
     "bbb.eggIntro": "🥚 {total} 顆立體雞蛋裡面藏著 {raw} 顆生雞蛋！點擊選一顆敲頭試運氣！",
@@ -953,6 +959,9 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "mouse.ruleLabel": "Mouse Catching Rules",
+    "mouse.blindGoal": "Goal: {n} (Blind 🧠)",
+    "mouse.caughtProgress": "Caught {c} / {n}",
     "bbb.eggCountLabel": "Select Egg Count",
     "bbb.eggCustomLabel": "Custom Egg Count",
     "bbb.eggIntro": "🥚 {raw} raw egg(s) hidden among {total} 3D eggs! Tap one to crack!",
@@ -1420,6 +1429,9 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "mouse.ruleLabel": "쥐를 잡자 규칙",
+    "mouse.blindGoal": "목표 {n}마리 (블라인드 🧠)",
+    "mouse.caughtProgress": "{c} / {n} 마리",
     "bbb.eggCountLabel": "달걀 수 선택",
     "bbb.eggCustomLabel": "직접 입력",
     "bbb.eggIntro": "🥚 {total}개의 3D 달걀 중 {raw}개의 날달걀이 숨어 있어요! 하나를 골라 깨보세요!",
