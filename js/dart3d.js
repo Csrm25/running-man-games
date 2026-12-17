@@ -135,7 +135,7 @@ export function initDart3D(app) {
   scene.background = new THREE.Color(0x0f172a);
 
   const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 40);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.shadowMap.enabled = true;
   container.replaceChildren();

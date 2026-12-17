@@ -240,7 +240,7 @@ export function initDdakji3D(app) {
 
   const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 40);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, powerPreference: 'high-performance' });
   const isMobileScreen = (window.innerWidth || 1024) < 768 || (window.devicePixelRatio || 1) > 2;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.shadowMap.enabled = true;

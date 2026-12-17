@@ -1,10 +1,11 @@
-// Running Man Games — Universal Game Result Sharing System (True 4-Ratio PNG + Live Caption + Privacy)
+// Running Man Games — Universal Game Result Sharing System (True 4-Ratio PNG + Live WebGL Capture)
 import { GAME_META } from './store.js?v=20261217z';
 import { t, onLangChange } from './i18n.js?v=20261217z';
 
 let lastSharedPayload = null;
 let currentBlob = null;
 let currentDataUrl = '';
+let cachedLogoImg = null;
 
 const RATIO_DIMS = {
   '16:9': { w: 1200, h: 675 },
@@ -12,6 +13,16 @@ const RATIO_DIMS = {
   '4:5':  { w: 960,  h: 1200 },
   '9:16': { w: 720,  h: 1280 }
 };
+
+function getLogoImg() {
+  if (cachedLogoImg) return Promise.resolve(cachedLogoImg);
+  return new Promise((res) => {
+    const im = new Image();
+    im.onload = () => { cachedLogoImg = im; res(im); };
+    im.onerror = () => res(null);
+    im.src = './assets/rm-logo-r.jpeg';
+  });
+}
 
 export function captureGameSnapshot(gameId) {
   try {
@@ -24,36 +35,91 @@ export function captureGameSnapshot(gameId) {
     tmp.height = 540;
     const tctx = tmp.getContext('2d');
     tctx.drawImage(canvas, 0, 0, tmp.width, tmp.height);
-    const px = tctx.getImageData(480, 270, 1, 1).data;
-    if (px[0] === 0 && px[1] === 0 && px[2] === 0 && px[3] === 0) return '';
+
+    // Sample 5x5 grid to reject transparent or uniform solid-color blank canvases
+    let nonTrans = 0;
+    const lums = [];
+    for (let gy = 1; gy <= 5; gy++) {
+      for (let gx = 1; gx <= 5; gx++) {
+        const px = tctx.getImageData(Math.floor((tmp.width * gx) / 6), Math.floor((tmp.height * gy) / 6), 1, 1).data;
+        if (px[3] > 10) nonTrans += 1;
+        lums.push(0.299 * px[0] + 0.587 * px[1] + 0.114 * px[2]);
+      }
+    }
+    if (nonTrans < 4) return '';
+    const minL = Math.min(...lums);
+    const maxL = Math.max(...lums);
+    if (maxL - minL < 6) return '';
     return tmp.toDataURL('image/png');
   } catch {
     return '';
   }
 }
 
-function drawFallbackGameScene(ctx, gameId, x, y, w, h) {
+function drawFallbackGameScene(ctx, gameId, x, y, w, h, logoImg) {
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 18);
   ctx.clip();
-  const bg = ctx.createLinearGradient(x, y, x + w, y + h);
-  bg.addColorStop(0, '#1e293b');
-  bg.addColorStop(1, '#0f172a');
+
+  const bg = ctx.createRadialGradient(x + w * 0.5, y + h * 0.45, 20, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.7);
+  bg.addColorStop(0, '#1d4ed8');
+  bg.addColorStop(0.55, '#0f172a');
+  bg.addColorStop(1, '#020617');
   ctx.fillStyle = bg;
   ctx.fillRect(x, y, w, h);
 
   const cx = x + w / 2;
   const cy = y + h / 2;
-  const meta = GAME_META[gameId] || { emoji: '🎮' };
-  ctx.font = `${Math.round(Math.min(w, h) * 0.32)}px system-ui, sans-serif`;
+
+  if (logoImg) {
+    const lr = 44;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x + w - lr - 20, y + lr + 20, lr, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(logoImg, x + w - lr * 2 - 20, y + 20, lr * 2, lr * 2);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x + w - lr - 20, y + lr + 20, lr, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  const meta = GAME_META[gameId] || { emoji: '🎮', name: gameId };
+  ctx.font = `${Math.round(Math.min(w, h) * 0.28)}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(meta.emoji, cx, cy);
+  ctx.fillText(meta.emoji, cx, cy - 16);
+
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
+  ctx.fillText(meta.name, cx, cy + Math.round(Math.min(w, h) * 0.22));
   ctx.restore();
 }
 
-function renderResultCanvas(data, snapImg, charImg) {
+function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+  const words = text.split(/\s+/);
+  let line = '';
+  let lines = 0;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, y + lines * lineHeight);
+      lines += 1;
+      line = words[i];
+      if (lines >= maxLines - 1) break;
+    } else {
+      line = test;
+    }
+  }
+  if (line && lines < maxLines) {
+    ctx.fillText(line, x, y + lines * lineHeight);
+  }
+}
+
+function renderResultCanvas(data, snapImg, logoImg) {
   const ratio = document.getElementById('rm-share-ratio')?.value || '16:9';
   const { w: W, h: H } = RATIO_DIMS[ratio] || RATIO_DIMS['16:9'];
   const isLandscape = ratio === '16:9';
@@ -102,78 +168,67 @@ function renderResultCanvas(data, snapImg, charImg) {
     const dh = snapImg.height * scale;
     ctx.drawImage(snapImg, artX + (artW - dw) / 2, artY + (artH - dh) / 2, dw, dh);
     ctx.restore();
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.strokeStyle = data.won ? 'rgba(74, 222, 128, 0.5)' : 'rgba(248, 113, 113, 0.5)';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.roundRect(artX, artY, artW, artH, 18);
     ctx.stroke();
   } else {
-    drawFallbackGameScene(ctx, data.gameId, artX, artY, artW, artH);
-  }
-
-  // Optional uploaded character overlay
-  if (charImg) {
-    const cw = Math.round(artH * 0.34);
-    const ch = Math.round(cw * 1.25);
-    const cx = artX + artW - cw - 16;
-    const cy = artY + artH - ch - 16;
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(cx, cy, cw, ch, 14);
-    ctx.clip();
-    ctx.drawImage(charImg, cx, cy, cw, ch);
-    ctx.restore();
+    drawFallbackGameScene(ctx, data.gameId, artX, artY, artW, artH, logoImg);
   }
 
   // Info block
   const infoX = 44;
+  const infoMaxW = isLandscape ? 430 : W - 88;
   let curY = isLandscape ? 140 : artY + artH + 56;
   const meta = GAME_META[data.gameId] || { emoji: '🎮', name: data.gameId };
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = `bold ${isLandscape ? 34 : 36}px system-ui, -apple-system, sans-serif`;
-  ctx.fillText(`${meta.emoji} ${meta.name}`.slice(0, 22), infoX, curY);
-  curY += 28;
+  ctx.font = `bold ${isLandscape ? 32 : 34}px system-ui, -apple-system, sans-serif`;
+  ctx.fillText(`${meta.emoji} ${meta.name}`, infoX, curY, infoMaxW);
+  curY += 26;
 
-  // Outcome pill
+  // Dynamic-width Outcome pill
   const statusText = data.won ? t('share.victory') : t('share.defeat');
+  ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
+  const pillW = Math.min(infoMaxW, Math.ceil(ctx.measureText(statusText).width) + 44);
   ctx.fillStyle = data.won ? '#22c55e' : '#ef4444';
   ctx.beginPath();
-  ctx.roundRect(infoX, curY, 320, 54, 14);
+  ctx.roundRect(infoX, curY, pillW, 52, 14);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
-  ctx.fillText(statusText, infoX + 20, curY + 37);
-  curY += 102;
+  ctx.fillText(statusText, infoX + 22, curY + 35);
+  curY += 98;
 
   const hideName = document.getElementById('rm-share-hide-name')?.checked;
   const hideBal = document.getElementById('rm-share-hide-bal')?.checked;
 
   if (!hideName) {
+    const rawName = (!data.playerName || data.playerName === 'RM 挑戰者') ? t('member.challenger') : data.playerName;
     ctx.fillStyle = '#e2e8f0';
     ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
-    ctx.fillText(`${data.avatar} ${data.playerName}`.slice(0, 22), infoX, curY);
-    curY += 54;
+    ctx.fillText(`${data.avatar || '🏃'} ${rawName}`, infoX, curY, infoMaxW);
+    curY += 52;
   }
 
   const sign = data.delta >= 0 ? '+' : '';
   ctx.fillStyle = data.delta >= 0 ? '#4ade80' : '#f87171';
   ctx.font = 'bold 46px system-ui, -apple-system, sans-serif';
   ctx.fillText(`${sign}${data.delta} R`, infoX, curY);
-  curY += 46;
+  curY += 44;
 
   if (!hideBal) {
     ctx.fillStyle = '#cbd5e1';
     ctx.font = '22px system-ui, -apple-system, sans-serif';
     ctx.fillText(`${t('share.balanceLabel')}: ${data.balance} R`, infoX, curY);
-    curY += 36;
+    curY += 34;
   }
 
   const cap = (document.getElementById('rm-share-caption')?.value || data.detail || '').trim();
   if (cap) {
     ctx.fillStyle = '#facc15';
-    ctx.font = '22px system-ui, -apple-system, sans-serif';
-    ctx.fillText(cap.slice(0, 34), infoX, curY);
+    ctx.font = '21px system-ui, -apple-system, sans-serif';
+    drawWrappedText(ctx, cap, infoX, curY, infoMaxW, 28, 3);
   }
 
   // Footer
@@ -198,7 +253,7 @@ function ensureShareModal() {
           <h2 id="rm-share-title"></h2>
           <p class="hub-sub" id="rm-share-sub"></p>
         </div>
-        <button type="button" class="hub-close-btn" id="rm-share-close" aria-label="Close">✕</button>
+        <button type="button" class="hub-close-btn" id="rm-share-close" aria-label="${t('bx.close')}">✕</button>
       </div>
       <div class="hub-modal-body" style="padding:16px 20px; display:flex; flex-direction:column; gap:10px;">
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:0.8rem;">
@@ -208,8 +263,8 @@ function ensureShareModal() {
             <option value="4:5">4:5 (960×1200)</option>
             <option value="9:16">9:16 (720×1280)</option>
           </select>
-          <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="rm-share-hide-name" /> ${t('share.hideName')}</label>
-          <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="rm-share-hide-bal" /> ${t('share.hideBal')}</label>
+          <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="rm-share-hide-name" /> <span id="rm-share-hide-name-lbl"></span></label>
+          <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="rm-share-hide-bal" /> <span id="rm-share-hide-bal-lbl"></span></label>
         </div>
         <input type="text" id="rm-share-caption" class="studio-input" maxlength="60" placeholder="${t('share.captionPh')}" style="padding:6px 10px; font-size:0.84rem;" />
         <img id="rm-share-preview" alt="Result Card" style="width:100%; max-height:320px; object-fit:contain; border-radius:12px; border:1px solid rgba(148,163,184,0.3);" />
@@ -289,6 +344,11 @@ export function openShareModal(payload) {
 
   document.getElementById('rm-share-title').textContent = t('share.modalTitle');
   document.getElementById('rm-share-sub').textContent = t('share.modalSub');
+  document.getElementById('rm-share-close').setAttribute('aria-label', t('bx.close'));
+  document.getElementById('rm-share-hide-name-lbl').textContent = t('share.hideName');
+  document.getElementById('rm-share-hide-bal-lbl').textContent = t('share.hideBal');
+  document.getElementById('rm-share-caption').placeholder = t('share.captionPh');
+
   const nativeBtn = document.getElementById('rm-share-native-btn');
   nativeBtn.textContent = t('share.nativeBtn');
   nativeBtn.style.display = navigator.share ? '' : 'none';
@@ -298,20 +358,20 @@ export function openShareModal(payload) {
   document.getElementById('rm-share-feedback').textContent = '';
 
   const snapUrl = payload.snapshot || captureGameSnapshot(payload.gameId);
-  const img = new Image();
-  const finalize = (loadedImg) => {
-    const canvas = renderResultCanvas(payload, loadedImg, null);
+  const loadSnap = new Promise((res) => {
+    if (!snapUrl) return res(null);
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = () => res(null);
+    img.src = snapUrl;
+  });
+
+  Promise.all([loadSnap, getLogoImg()]).then(([snapImg, logoImg]) => {
+    const canvas = renderResultCanvas(payload, snapImg, logoImg);
     currentDataUrl = canvas.toDataURL('image/png');
     document.getElementById('rm-share-preview').src = currentDataUrl;
     canvas.toBlob((blob) => { currentBlob = blob; }, 'image/png');
-  };
-  if (snapUrl) {
-    img.onload = () => finalize(img);
-    img.onerror = () => finalize(null);
-    img.src = snapUrl;
-  } else {
-    finalize(null);
-  }
+  });
 
   modal.hidden = false;
   modal.style.display = 'flex';

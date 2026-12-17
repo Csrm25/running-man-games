@@ -51,7 +51,7 @@ export function initPirate3D(app) {
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 100);
   camera.position.set(0, 2.35, 6.1);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;

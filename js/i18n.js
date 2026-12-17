@@ -19,6 +19,8 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "dd.detailWin": "擊敗 {name} ({score} 局)",
+    "dd.detailLoss": "負於 {name} ({turn} 回合)",
     "mouse.startBtn": "🎬 開始錄影開局",
     "nametag.startBtn": "🏃 開始追擊戰",
     "nametag.redeployBtn": "🔄 重新部署",
@@ -563,6 +565,8 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "dd.detailWin": "擊敗 {name} ({score} 局)",
+    "dd.detailLoss": "負於 {name} ({turn} 回合)",
     "mouse.startBtn": "🎬 開始錄影開局",
     "nametag.startBtn": "🏃 開始追擊戰",
     "nametag.redeployBtn": "🔄 重新部署",
@@ -1107,6 +1111,8 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "dd.detailWin": "Beat {name} ({score} wins)",
+    "dd.detailLoss": "Lost to {name} (Turn {turn})",
     "mouse.startBtn": "🎬 Start Game",
     "nametag.startBtn": "🏃 Start Chase",
     "nametag.redeployBtn": "🔄 Redeploy",
@@ -1651,6 +1657,8 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "dd.detailWin": "{name} 격파 ({score}승)",
+    "dd.detailLoss": "{name}에게 패배 ({turn}턴)",
     "mouse.startBtn": "🎬 게임 시작",
     "nametag.startBtn": "🏃 추격전 시작",
     "nametag.redeployBtn": "🔄 재출격",
