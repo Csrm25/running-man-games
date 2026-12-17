@@ -158,7 +158,9 @@ function renderResultCanvas(data, snapImg, logoImg) {
   const artW = isLandscape ? W - 544 : W - 88;
   const artH = isLandscape ? H - 140 : Math.round(H * 0.42);
 
-  if (snapImg) {
+  if (data.empty) {
+    drawFallbackGameScene(ctx, data.gameId, artX, artY, artW, artH, logoImg);
+  } else if (snapImg) {
     ctx.save();
     ctx.beginPath();
     ctx.roundRect(artX, artY, artW, artH, 18);
@@ -187,6 +189,20 @@ function renderResultCanvas(data, snapImg, logoImg) {
   ctx.font = `bold ${isLandscape ? 32 : 34}px system-ui, -apple-system, sans-serif`;
   ctx.fillText(`${meta.emoji} ${meta.name}`, infoX, curY, infoMaxW);
   curY += 26;
+
+  if (data.empty) {
+    ctx.fillStyle = '#facc15';
+    ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
+    ctx.fillText(t('share.notPlayedTitle'), infoX, curY + 32);
+    curY += 72;
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '21px system-ui, -apple-system, sans-serif';
+    drawWrappedText(ctx, t('share.notPlayedSub', { game: meta.name }), infoX, curY, infoMaxW, 30, 4);
+    ctx.fillStyle = '#64748b';
+    ctx.font = '18px system-ui, -apple-system, sans-serif';
+    ctx.fillText('https://csrm25.github.io/running-man-games/', 44, H - 36);
+    return canvas;
+  }
 
   // Dynamic-width Outcome pill
   const statusText = data.won ? t('share.victory') : t('share.defeat');
@@ -284,6 +300,7 @@ function ensureShareModal() {
     if (e.target === modal || e.target.id === 'rm-share-close') {
       modal.hidden = true;
       modal.style.display = 'none';
+      lastSharedPayload = null; currentBlob = null; currentDataUrl = '';
     }
   });
 
@@ -339,6 +356,9 @@ function ensureShareModal() {
 
 export function openShareModal(payload) {
   if (!payload) return;
+  if (lastSharedPayload && lastSharedPayload.gameId !== payload.gameId) {
+    currentBlob = null; currentDataUrl = '';
+  }
   lastSharedPayload = payload;
   const modal = ensureShareModal();
 
@@ -352,12 +372,17 @@ export function openShareModal(payload) {
   const nativeBtn = document.getElementById('rm-share-native-btn');
   nativeBtn.textContent = t('share.nativeBtn');
   nativeBtn.style.display = navigator.share ? '' : 'none';
-  document.getElementById('rm-share-dl-btn').textContent = t('share.downloadBtn');
-  document.getElementById('rm-share-copy-text-btn').textContent = t('share.copyTextBtn');
+  const dlBtn = document.getElementById('rm-share-dl-btn');
+  const ctBtn = document.getElementById('rm-share-copy-text-btn');
+  dlBtn.textContent = t('share.downloadBtn');
+  ctBtn.textContent = t('share.copyTextBtn');
+  dlBtn.disabled = Boolean(payload.empty);
+  ctBtn.disabled = Boolean(payload.empty);
+  if (payload.empty) nativeBtn.style.display = 'none';
   document.getElementById('rm-share-copy-link-btn').textContent = t('share.copyLinkBtn');
   document.getElementById('rm-share-feedback').textContent = '';
 
-  const snapUrl = payload.snapshot || captureGameSnapshot(payload.gameId);
+  const snapUrl = payload.empty ? '' : (payload.snapshot || captureGameSnapshot(payload.gameId));
   const loadSnap = new Promise((res) => {
     if (!snapUrl) return res(null);
     const img = new Image();

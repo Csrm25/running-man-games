@@ -19,6 +19,8 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "share.notPlayedTitle": "未有本局戰績",
+    "share.notPlayedSub": "先玩一局 {game}，完成後即可生成專屬戰績圖！",
     "dd.detailWin": "擊敗 {name} ({score} 局)",
     "dd.detailLoss": "負於 {name} ({turn} 回合)",
     "mouse.startBtn": "🎬 開始錄影開局",
@@ -565,6 +567,8 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "share.notPlayedTitle": "尚無本局戰績",
+    "share.notPlayedSub": "先玩一局 {game}，完成後即可生成專屬戰績圖！",
     "dd.detailWin": "擊敗 {name} ({score} 局)",
     "dd.detailLoss": "負於 {name} ({turn} 回合)",
     "mouse.startBtn": "🎬 開始錄影開局",
@@ -1111,6 +1115,8 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "share.notPlayedTitle": "No Result Yet",
+    "share.notPlayedSub": "Play a round of {game} first to generate your result card!",
     "dd.detailWin": "Beat {name} ({score} wins)",
     "dd.detailLoss": "Lost to {name} (Turn {turn})",
     "mouse.startBtn": "🎬 Start Game",
@@ -1657,6 +1663,8 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "share.notPlayedTitle": "아직 기록 없음",
+    "share.notPlayedSub": "먼저 {game} 한 판을 플레이하면 결과 카드를 만들 수 있어요!",
     "dd.detailWin": "{name} 격파 ({score}승)",
     "dd.detailLoss": "{name}에게 패배 ({turn}턴)",
     "mouse.startBtn": "🎬 게임 시작",

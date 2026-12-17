@@ -415,16 +415,10 @@ export function createBettingManager(store) {
         } else if (action === 'open-mode') {
           openModeModal(gameId, false);
         } else if (action === 'share') {
-          let payload = st.lastResult;
-          if (!payload) {
-            const rec = (store.getState().records || []).find((r) => r.gameId === gameId);
-            const prof = store.getState().profile;
-            if (rec) {
-              payload = { gameId, won: rec.outcome === 'win', delta: rec.delta, balance: rec.balanceAfter, playerName: prof.name || 'RM', avatar: prof.avatar || '🏃', detail: rec.detail || '', dateStr: (rec.timestamp || '').slice(0, 10) };
-            }
-          }
-          if (payload) openShareModal(payload);
-          else showEconomyToast(t('hx.noRecords'), 'info');
+          const payload = (st.lastResult && st.lastResult.gameId === gameId)
+            ? st.lastResult
+            : { gameId, empty: true };
+          openShareModal(payload);
         } else if (action === 'history') {
           openBetHistory();
         }
