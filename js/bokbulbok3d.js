@@ -3,10 +3,10 @@
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261217w';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261217w';
-import { sound } from './audio.js?v=20261217w';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261217w';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261217x';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261217x';
+import { sound } from './audio.js?v=20261217x';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261217x';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -231,7 +231,7 @@ export function initBokbulbok3D(app) {
 
   // Seated Blue R-Man Mascot Challenger behind the table
   const challenger = new THREE.Group();
-  challenger.position.set(0, 0.22, -1.72);
+  challenger.position.set(0, 0.08, -1.72);
   eggsStage.add(challenger);
 
   const rManBlueMat = new THREE.MeshStandardMaterial({ color: 0x1e78f0, roughness: 0.38, metalness: 0.08 });
@@ -247,7 +247,7 @@ export function initBokbulbok3D(app) {
   cHead.position.set(0, 1.16, 0);
   challenger.add(cHead);
 
-  const customCharTex = new THREE.TextureLoader().load('./assets/custom-character.png?v=20261217w');
+  const customCharTex = new THREE.TextureLoader().load('./assets/custom-character.png?v=20261217x');
   customCharTex.colorSpace = THREE.SRGBColorSpace;
   const standeeMat = new THREE.MeshStandardMaterial({
     map: customCharTex,
@@ -390,7 +390,7 @@ export function initBokbulbok3D(app) {
     const { positions, trayW, trayD } = computeEggLayout(eggCount);
     trayMesh.geometry.dispose();
     trayMesh.geometry = new RoundedBoxGeometry(trayW, 0.34, trayD, 4, 0.08);
-    challenger.position.set(0, 0.22, -(trayD / 2 + 0.55));
+    challenger.position.set(0, 0.08, -(trayD / 2 + 0.55));
 
     positions.forEach((pos) => {
       const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.32, 0.22, 22), cupMat);

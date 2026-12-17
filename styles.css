@@ -1833,3 +1833,12 @@ body.rm-onboarding-locked #welcome-name-modal {
   .rm-r-emblem { width: 32px; height: 32px; border-radius: 8px; }
   .hub-close-btn, .hub-avatar-btn { min-width: 44px; min-height: 44px; }
 }
+
+/* 2-line clamp for game descriptions */
+.panel-title-box p {
+  line-height: 1.35 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
