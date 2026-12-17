@@ -2630,3 +2630,9 @@ body {
   }
 }
 
+.rm-bet-player,
+#tab-pirate .sword-picker,
+.sword-picker {
+  display: none !important;
+}
+
