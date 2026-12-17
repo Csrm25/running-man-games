@@ -1789,7 +1789,8 @@ body.rm-onboarding-locked #welcome-name-modal {
 .chip-toggle, .game-tab-btn, .pirate-color-btn { min-height: 44px; }
 
 /* ==================== FIXED FULL-SCREEN FLEXBOX LAYOUT (ZERO OVERLAP, ZERO SCROLL) ==================== */
-html, body {
+html { height: 100%; }
+body {
   height: 100dvh !important;
   overflow: hidden !important;
   margin: 0 !important;

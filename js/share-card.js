@@ -1,6 +1,6 @@
 // Running Man Games — Universal Game Result Sharing System (True 4-Ratio PNG + Live Caption + Privacy)
-import { GAME_META } from './store.js?v=20261217l';
-import { t, onLangChange } from './i18n.js?v=20261217l';
+import { GAME_META } from './store.js?v=20261217m';
+import { t, onLangChange } from './i18n.js?v=20261217m';
 
 let lastSharedPayload = null;
 let currentBlob = null;
