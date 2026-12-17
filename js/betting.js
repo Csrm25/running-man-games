@@ -396,7 +396,7 @@ export function createBettingManager(store) {
         host = document.createElement('div');
         host.id = `rm-bet-host-${gameId}`;
         host.className = 'rm-bet-host';
-        const header = section.querySelector('.panel-header');
+        const header = section.querySelector('.panel-topbar, .panel-header');
         if (header) {
           let rightCol = header.querySelector('.panel-right-col');
           if (!rightCol) {
