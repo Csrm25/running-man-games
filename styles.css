@@ -2000,3 +2000,42 @@ canvas {
   justify-content: center !important;
   padding: 2px 0 !important;
 }
+
+/* CRITICAL MOBILE REPAIR V2: Constrain .app-shell & .studio-header to 100% viewport width, reserve dock space */
+.app-shell {
+  width: 100% !important;
+  max-width: 100vw !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.studio-header {
+  width: calc(100% - 16px) !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  margin: 6px 8px 2px !important;
+}
+
+.header-controls {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  flex-shrink: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+@media (max-width: 640px) {
+  .studio-title { font-size: 13px !important; max-width: 120px !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  .chip-toggle, .rm-bet-hist-btn { font-size: 12px !important; padding: 4px 8px !important; }
+}
+
+body {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+}
