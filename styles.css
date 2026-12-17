@@ -2205,3 +2205,38 @@ body {
   background: transparent !important;
 }
 
+/* Center gear icon dead-center inside circular button */
+#btn-settings-sheet,
+.rm-gear-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  border-radius: 50% !important;
+  flex-shrink: 0 !important;
+}
+#btn-settings-sheet svg,
+.rm-gear-btn svg {
+  display: block !important;
+  margin: 0 !important;
+}
+
+/* Eliminate thin white edge inside top-left circular R logo */
+.rm-nametag-logo {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  clip-path: circle(50%) !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  transform: scale(1.08) !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+

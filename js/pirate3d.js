@@ -833,6 +833,7 @@ export function initPirate3D(app) {
       }
     } catch {}
   }
+  updatePirateHud();
   holesSelect?.addEventListener('change', () => {
     const usedNow = slots.filter((s) => s.used).length;
     if (usedNow > 0 && !roundEnded) {
