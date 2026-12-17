@@ -180,23 +180,23 @@ export function createDefaultState(now = new Date()) {
 export function validateRewardsConfigInput(input, allowMissingNewGames = false) {
   const errors = [];
   if (!isPlainObject(input)) {
-    return { ok: false, errors: ['獎勵設定格式不正確'] };
+    return { ok: false, errors: [t('store.errFormat')] };
   }
 
   const dailyLogin = Number(input.dailyLogin);
   if (!isSafeInt(dailyLogin) || dailyLogin < 0 || dailyLogin > 100000) {
-    errors.push('每日簽到獎勵必須為 0 至 100,000 之間的整數');
+    errors.push(t('store.errDailyRange'));
   }
 
   if (!isPlainObject(input.games)) {
-    errors.push('缺少各遊戲獎懲設定');
+    errors.push(t('store.errMissingGames'));
     return { ok: false, errors };
   }
 
   const normalizedGames = {};
   for (const key of Object.keys(input.games)) {
     if (!GAME_IDS.includes(key)) {
-      errors.push(`未知的遊戲項目：${key}`);
+      errors.push(t('store.errUnknownGame', { key }));
     }
   }
 
@@ -243,7 +243,7 @@ export function validateRewardsConfigInput(input, allowMissingNewGames = false) 
 
 export function validateImportPayload(raw) {
   if (!isPlainObject(raw)) {
-    return { ok: false, error: '匯入資料必須為 JSON 物件' };
+    return { ok: false, error: t('store.errJsonObj') };
   }
   if (hasForbiddenKeys(raw)) {
     return { ok: false, error: '偵測到不安全的物件鍵值（__proto__/constructor/prototype）' };
