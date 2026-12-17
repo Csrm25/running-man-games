@@ -52,7 +52,7 @@ export function initBokbulbok3D(app) {
   // ==================== Three.js Scene ====================
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 100);
-  camera.position.set(2.6, 3.6, 5.9);
+  camera.position.set(0, 2.35, 4.45);
   camera.lookAt(0, 0.35, 0);
 
   const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, alpha: true });
@@ -75,10 +75,10 @@ export function initBokbulbok3D(app) {
   controls.update();
 
   function setCameraPreset(preset) {
-    if (preset === 'front') camera.position.set(0, 2.2, 6.2);
+    if (preset === 'front') camera.position.set(0, 2.35, 4.45);
     else if (preset === 'side') camera.position.set(6.0, 2.5, 0.2);
     else if (preset === 'top') camera.position.set(0, 6.8, 0.8);
-    else camera.position.set(2.6, 3.6, 5.9); // diagonal
+    else camera.position.set(2.3, 2.8, 4.6); // diagonal
     controls.target.set(0, 0.35, 0);
     controls.update();
     camPresetBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.cam === preset));
@@ -250,20 +250,40 @@ export function initBokbulbok3D(app) {
   cHead.position.set(0, 1.16, 0);
   challenger.add(cHead);
 
-  const customCharTex = new THREE.TextureLoader().load('./assets/custom-character.png?v=20261217z');
-  customCharTex.colorSpace = THREE.SRGBColorSpace;
-  const standeeMat = new THREE.MeshStandardMaterial({
-    map: customCharTex,
-    transparent: true,
-    alphaTest: 0.05,
-    side: THREE.DoubleSide,
-    roughness: 0.55
+  cTorso.visible = true;
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xfcd5b5, roughness: 0.52 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
+  const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.50, 28, 24), skinMat);
+  headSphere.castShadow = true;
+  cHead.add(headSphere);
+
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.52, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.54), hairMat);
+  hairCap.rotation.x = -0.22;
+  hairCap.position.y = 0.04;
+  cHead.add(hairCap);
+
+  [-0.5, 0.5].forEach((ex) => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), skinMat);
+    ear.position.set(ex, 0, 0);
+    cHead.add(ear);
   });
-  const standeeMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 2.05), standeeMat);
-  standeeMesh.position.set(0, -0.1, 0);
-  standeeMesh.castShadow = true;
-  cHead.add(standeeMesh);
-  cTorso.visible = false;
+
+  const armGeo = new THREE.CapsuleGeometry(0.12, 0.52, 6, 10);
+  const leftArm = new THREE.Mesh(armGeo, rManBlueMat);
+  leftArm.position.set(-0.62, 0.45, 0.18);
+  leftArm.rotation.set(-0.55, 0, 0.25);
+  const rightArm = new THREE.Mesh(armGeo, rManBlueMat);
+  rightArm.position.set(0.62, 0.45, 0.18);
+  rightArm.rotation.set(-0.55, 0, -0.25);
+  challenger.add(leftArm, rightArm);
+
+  const tableTop = new THREE.Mesh(
+    new THREE.CylinderGeometry(7.5, 7.5, 0.2, 40),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.78, metalness: 0.08 })
+  );
+  tableTop.position.set(0, -0.62, -0.5);
+  tableTop.receiveShadow = true;
+  eggsStage.add(tableTop);
 
   // White 'R' forehead emblem on the R-Man head
   const rCanvas = document.createElement('canvas');
