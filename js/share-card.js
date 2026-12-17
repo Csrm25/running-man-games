@@ -117,33 +117,25 @@ function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
 
 
 
-function drawContainedSnapshot(ctx, snapImg, x, y, w, h, radius = 24) {
+function drawContainedSnapshot(ctx, snapImg, x, y, w, h, radius = 24, won = null) {
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, radius);
   ctx.clip();
 
-  // Background layer: blurred cover-fill + dark scrim
-  const cov = Math.max(w / snapImg.width, h / snapImg.height);
-  const cw = snapImg.width * cov;
-  const ch = snapImg.height * cov;
-  try { ctx.filter = 'blur(28px)'; } catch {}
-  ctx.drawImage(snapImg, x + (w - cw) / 2, y + (h - ch) / 2, cw, ch);
-  try { ctx.filter = 'none'; } catch {}
-  ctx.fillStyle = 'rgba(8, 14, 28, 0.58)';
+  // Smooth radial studio spotlight gradient (no ghostly duplicated pedestal)
+  const rg = ctx.createRadialGradient(x + w * 0.5, y + h * 0.48, 30, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.72);
+  rg.addColorStop(0, won === true ? '#064e3b' : (won === false ? '#7f1d1d' : '#1e3a8a'));
+  rg.addColorStop(0.6, '#0f172a');
+  rg.addColorStop(1, '#020617');
+  ctx.fillStyle = rg;
   ctx.fillRect(x, y, w, h);
 
-  // Foreground layer: exact aspect-fit (contain, zero cropping/stretching)
+  // Exact aspect-fit (contain, zero cropping/stretching, no inner box border)
   const scale = Math.min(w / snapImg.width, h / snapImg.height);
   const dw = snapImg.width * scale;
   const dh = snapImg.height * scale;
-  const dx = x + (w - dw) / 2;
-  const dy = y + (h - dh) / 2;
-  ctx.drawImage(snapImg, dx, dy, dw, dh);
-
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(dx, dy, dw, dh);
+  ctx.drawImage(snapImg, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
   ctx.restore();
 }
 
@@ -207,7 +199,7 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
   }
 
   // 3. Hero Image Frame (y: 230, height: 820)
-  const artX = padX, artY = 230, artW = contentW, artH = 640;
+  const artX = padX, artY = 220, artW = contentW, artH = 720;
   const meta = GAME_META[data.gameId] || { emoji: '🎮', name: data.gameId };
 
   ctx.save();
@@ -216,7 +208,7 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
   ctx.clip();
 
   if (!data.empty && snapImg) {
-    drawContainedSnapshot(ctx, snapImg, artX, artY, artW, artH, 40);
+    drawContainedSnapshot(ctx, snapImg, artX, artY, artW, artH, 40, data.won);
   } else {
     const hbg = ctx.createRadialGradient(W / 2, artY + artH * 0.44, 40, W / 2, artY + artH * 0.5, 520);
     hbg.addColorStop(0, '#1e3a8a');
@@ -256,7 +248,7 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
   ctx.stroke();
 
   // 4. Bottom Glass Result Card (y: 1096-1680, height: 584)
-  const cardY = 1096, cardH = 584;
+  const cardY = 988, cardH = 620;
   ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
   ctx.beginPath();
   ctx.roundRect(padX, cardY, contentW, cardH, 40);
@@ -347,10 +339,10 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
   const uw = ctx.measureText(urlTxt).width + 64;
   ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
   ctx.beginPath();
-  ctx.roundRect(cx - uw / 2, 1740, uw, 64, 999);
+  ctx.roundRect(cx - uw / 2, 1710, uw, 68, 999);
   ctx.fill();
   ctx.fillStyle = '#CBD5E1';
-  ctx.fillText(urlTxt, cx, 1781);
+  ctx.fillText(urlTxt, cx, 1753);
   ctx.textAlign = 'left';
 }
 
@@ -403,7 +395,7 @@ function renderResultCanvas(data, snapImg, logoImg) {
 
   if (data.dateStr) {
     ctx.fillStyle = '#94a3b8';
-    ctx.font = `${isStory ? 22 : 18}px system-ui, -apple-system, sans-serif`;
+    ctx.font = `${isStory ? 28 : 18}px system-ui, -apple-system, sans-serif`;
     ctx.textAlign = 'right';
     ctx.fillText(data.dateStr, W - padX, topY);
     ctx.textAlign = 'left';
@@ -420,7 +412,7 @@ function renderResultCanvas(data, snapImg, logoImg) {
     ctx.beginPath();
     ctx.roundRect(artX, artY, artW, artH, 24);
     ctx.clip();
-    drawContainedSnapshot(ctx, snapImg, artX, artY, artW, artH, 24);
+    drawContainedSnapshot(ctx, snapImg, artX, artY, artW, artH, 24, data.won);
     ctx.restore();
     ctx.strokeStyle = data.won ? 'rgba(74, 222, 128, 0.55)' : 'rgba(248, 113, 113, 0.55)';
     ctx.lineWidth = 4;
