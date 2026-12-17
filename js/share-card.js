@@ -116,6 +116,37 @@ function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
 }
 
 
+
+function drawContainedSnapshot(ctx, snapImg, x, y, w, h, radius = 24) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, radius);
+  ctx.clip();
+
+  // Background layer: blurred cover-fill + dark scrim
+  const cov = Math.max(w / snapImg.width, h / snapImg.height);
+  const cw = snapImg.width * cov;
+  const ch = snapImg.height * cov;
+  try { ctx.filter = 'blur(28px)'; } catch {}
+  ctx.drawImage(snapImg, x + (w - cw) / 2, y + (h - ch) / 2, cw, ch);
+  try { ctx.filter = 'none'; } catch {}
+  ctx.fillStyle = 'rgba(8, 14, 28, 0.58)';
+  ctx.fillRect(x, y, w, h);
+
+  // Foreground layer: exact aspect-fit (contain, zero cropping/stretching)
+  const scale = Math.min(w / snapImg.width, h / snapImg.height);
+  const dw = snapImg.width * scale;
+  const dh = snapImg.height * scale;
+  const dx = x + (w - dw) / 2;
+  const dy = y + (h - dh) / 2;
+  ctx.drawImage(snapImg, dx, dy, dw, dh);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(dx, dy, dw, dh);
+  ctx.restore();
+}
+
 function renderStory916(ctx, W, H, data, snapImg, logoImg) {
   const padX = 64;
   const contentW = W - padX * 2; // 952
@@ -176,7 +207,7 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
   }
 
   // 3. Hero Image Frame (y: 230, height: 820)
-  const artX = padX, artY = 230, artW = contentW, artH = 820;
+  const artX = padX, artY = 230, artW = contentW, artH = 640;
   const meta = GAME_META[data.gameId] || { emoji: '🎮', name: data.gameId };
 
   ctx.save();
@@ -185,10 +216,7 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
   ctx.clip();
 
   if (!data.empty && snapImg) {
-    const scale = Math.max(artW / snapImg.width, artH / snapImg.height);
-    const sw = snapImg.width * scale;
-    const sh = snapImg.height * scale;
-    ctx.drawImage(snapImg, artX + (artW - sw) / 2, artY + (artH - sh) / 2, sw, sh);
+    drawContainedSnapshot(ctx, snapImg, artX, artY, artW, artH, 40);
   } else {
     const hbg = ctx.createRadialGradient(W / 2, artY + artH * 0.44, 40, W / 2, artY + artH * 0.5, 520);
     hbg.addColorStop(0, '#1e3a8a');
@@ -392,10 +420,7 @@ function renderResultCanvas(data, snapImg, logoImg) {
     ctx.beginPath();
     ctx.roundRect(artX, artY, artW, artH, 24);
     ctx.clip();
-    const scale = Math.max(artW / snapImg.width, artH / snapImg.height);
-    const dw = snapImg.width * scale;
-    const dh = snapImg.height * scale;
-    ctx.drawImage(snapImg, artX + (artW - dw) / 2, artY + (artH - dh) / 2, dw, dh);
+    drawContainedSnapshot(ctx, snapImg, artX, artY, artW, artH, 24);
     ctx.restore();
     ctx.strokeStyle = data.won ? 'rgba(74, 222, 128, 0.55)' : 'rgba(248, 113, 113, 0.55)';
     ctx.lineWidth = 4;
