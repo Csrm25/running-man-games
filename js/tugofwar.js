@@ -123,7 +123,7 @@ export function initTugOfWar(app) {
     countdownStep = 3;
     sound.setTugIntensity(0.3);
     updateHud();
-    startBtn.textContent = '🔄 重新開戰';
+    startBtn.textContent = t('tug.restartBtn');
 
     const tickCountdown = () => {
       if (phase !== 'COUNTDOWN') return;
@@ -507,7 +507,7 @@ export function initTugOfWar(app) {
     rafId = requestAnimationFrame(loop);
   }
 
-  onLangChange(() => { updateHud(); draw(performance.now()); });
+  onLangChange(() => { if (startBtn && phase === 'IDLE') startBtn.textContent = t('tug.startBtn'); updateHud(); draw(performance.now()); });
   syncCanvasSize();
   updateHud();
 

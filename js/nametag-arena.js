@@ -175,7 +175,7 @@ export function initNametagArena(app) {
     };
 
     state = 'ARENA';
-    startBtn.textContent = '🔄 重新部署';
+    startBtn.textContent = t('nametag.redeployBtn');
     updateHud();
     setStatus('🏃 潛行開始！避開紅色鈴鐺金鍾國同成員正面視線，繞去目標背後貼近即可撕名牌！');
   }
@@ -382,7 +382,7 @@ export function initNametagArena(app) {
           sound.playNametagVictory();
           app.showVarietyCaption(`🏆 第 ${level} 關全數淘汰！+${res.appliedDelta} R幣`, 'win');
           setStatus(`🏆 恭喜清空第 ${level} 關所有目標（+${res.appliedDelta} R幣・連勝 ${res.streakAfter}）！撳「下一關挑戰」迎戰更快嘅金鍾國！`);
-          startBtn.textContent = `🔥 進入第 ${level + 1} 關`;
+          startBtn.textContent = t('nametag.nextLevelBtn', { level: level + 1 });
         } else {
           state = 'ARENA';
           setStatus(`💥 ${victim.name} OUT！仲有 ${remaining} 位成員未淘汰，繼續潛行！`);

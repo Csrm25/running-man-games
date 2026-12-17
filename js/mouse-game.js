@@ -653,7 +653,7 @@ export function initMouseGame(app) {
     memoryBtn.setAttribute('aria-pressed', String(blindMemory));
     syncMemoryBtnText();
   });
-  onLangChange(() => { if (phase === 'IDLE') { centerBanner = t('mouse.idleTitle'); subBanner = t('mouse.idleSub'); } syncMemoryBtnText(); updateHud(); draw(); });
+  onLangChange(() => { if (phase === 'IDLE') { centerBanner = t('mouse.idleTitle'); subBanner = t('mouse.idleSub'); if (btnStart) btnStart.textContent = t('mouse.startBtn'); } syncMemoryBtnText(); updateHud(); draw(); });
 
   ruleSelect.addEventListener('change', () => updateHud());
 

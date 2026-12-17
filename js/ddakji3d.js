@@ -447,14 +447,14 @@ export function initDdakji3D(app) {
       if (world.isThrowActive() || (!roundFinished && currentTurn === 'p2' && platformMode === 'ai-battle')) {
         strikeBtn.disabled = true;
         if (!roundFinished && currentTurn === 'p2' && platformMode === 'ai-battle' && !world.isThrowActive()) {
-          strikeBtn.innerHTML = '🤖 對手蓄力反擊中...';
+          strikeBtn.innerHTML = t('ddakji.aiCharging');
         }
       } else {
         strikeBtn.disabled = false;
         const who = currentTurn === 'p1' ? 'P1' : (platformMode === 'multiplayer-preview' ? 'P2 [PREVIEW]' : 'P2');
         strikeBtn.innerHTML = roundFinished
-          ? '🔄 再開一局・蓄力拍落去！ <span class="kbd-hint">Space</span>'
-          : `💥 ${who} 按住蓄力（第 ${turnCount} 回合） <span class="kbd-hint">Space</span>`;
+          ? `${t('ddakji.rematchBtn')} <span class="kbd-hint">Space</span>`
+          : `${t('ddakji.turnHoldBtn', { who, turn: turnCount })} <span class="kbd-hint">Space</span>`;
       }
     }
     if (statusEl && !world.isThrowActive() && turnCount === 1 && currentTurn === 'p1' && !roundFinished) {
