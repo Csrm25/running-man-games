@@ -2643,5 +2643,10 @@ body {
 .rm-bet-panel {
   display: flex !important;
   justify-content: flex-end !important;
+  width: auto !important;
+}
+
+.panel-right-col {
+  flex-shrink: 0 !important;
 }
 
