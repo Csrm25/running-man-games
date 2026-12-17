@@ -1,6 +1,6 @@
 // Running Man Games — Yoo Jae-suk's Nunchi Game (눈치게임)
-import { sound } from './audio.js?v=20261217q';
-import { t, onLangChange } from './i18n.js?v=20261217q';
+import { sound } from './audio.js?v=20261217r';
+import { t, onLangChange } from './i18n.js?v=20261217r';
 
 const AI_ROSTER = [
   { name: '劉在錫 🦗', avatar: '🦗', style: 'strategic' },
@@ -14,7 +14,8 @@ const AI_ROSTER = [
 
 const COLLISION_WINDOW_MS = 240;
 
-export function initNunchiGame({ store, showVarietyCaption } = {}) {
+export function initNunchiGame(app = {}) {
+  const showVarietyCaption = app.showVarietyCaption;
   const startBtn = document.getElementById('nunchi-start-btn');
   const callBtn = document.getElementById('nunchi-call-btn');
   const skipBtn = document.getElementById('nunchi-skip-btn');
@@ -50,7 +51,7 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
   function buildPlayers() {
     const count = Math.max(3, Math.min(8, Number(playersSel?.value) || 5));
     const mode = modeSel?.value || 'ai-battle';
-    const profile = store?.getState?.().profile || { name: 'RM 挑戰者', avatar: '🏃' };
+    const profile = { name: document.querySelector('.rm-player-name-slot')?.textContent || 'RM 挑戰者', avatar: '🏃' };
     const list = [{
       id: 'p0',
       name: mode === 'multiplayer-preview' ? `P1 (${profile.name})` : (profile.name || '你'),
@@ -241,15 +242,14 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
     setStatus(msg);
     showVarietyCaption?.(msg, humanWon ? 'win' : 'lose');
 
-    if (store && state.matchId) {
-      const res = store.recordGameOutcome({
+    if (app.recordGameOutcome && state.matchId) {
+      app.recordGameOutcome({
         gameId: 'nunchi',
         outcome: humanWon ? 'win' : 'loss',
         tier: humanWon ? 'normalWin' : 'normalLoss',
         detail: `${state.round}R · ${state.players.length}P`,
-        matchId: state.matchId
+        matchKey: state.matchId
       });
-      window.__rmBetting?.settleGameOutcome?.('nunchi', humanWon ? 'win' : 'loss', res);
     }
     renderUI();
   }
@@ -277,23 +277,21 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
     startBtn.disabled = state.phase === 'round' || state.phase === 'showdown';
     if (skipBtn) skipBtn.hidden = !(human && !human.alive && (state.phase === 'round' || state.phase === 'showdown'));
 
-    arenaEl.innerHTML = state.players.map((p) => {
-      const cls = [
-        'nunchi-seat',
-        p.isHuman ? 'is-human' : '',
-        !p.alive ? 'is-loser' : '',
-        p.called && p.alive ? 'is-safe' : ''
-      ].filter(Boolean).join(' ');
-      const stateText = !p.alive
-        ? t('nunchi.eliminated')
-        : (p.called ? t('nunchi.survived') : t('nunchi.waiting'));
-      return `<div class="${cls}">
-        <div class="nunchi-avatar">${p.avatar}</div>
-        <div class="nunchi-name">${p.name}</div>
-        <div class="nunchi-losses">${stateText}</div>
-        ${p.bubble ? `<div class="nunchi-bubble">${p.bubble}</div>` : ''}
-      </div>`;
-    }).join('');
+    arenaEl.textContent = '';
+    state.players.forEach((p) => {
+      const seat = document.createElement('div');
+      seat.className = ['nunchi-seat', p.isHuman ? 'is-human' : '', !p.alive ? 'is-loser' : '', p.called && p.alive ? 'is-safe' : ''].filter(Boolean).join(' ');
+      const av = document.createElement('div'); av.className = 'nunchi-avatar'; av.textContent = p.avatar;
+      const nm = document.createElement('div'); nm.className = 'nunchi-name'; nm.textContent = p.name;
+      const st = document.createElement('div'); st.className = 'nunchi-losses';
+      st.textContent = !p.alive ? t('nunchi.eliminated') : (p.called ? t('nunchi.survived') : t('nunchi.waiting'));
+      seat.append(av, nm, st);
+      if (p.bubble) {
+        const bb = document.createElement('div'); bb.className = 'nunchi-bubble'; bb.textContent = p.bubble;
+        seat.appendChild(bb);
+      }
+      arenaEl.appendChild(seat);
+    });
   }
 
   startBtn.addEventListener('click', () => {
@@ -301,8 +299,7 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
     state.matchSeq += 1;
     state.matchId = `nunchi_${Date.now().toString(36)}_${state.matchSeq}`;
     state.round = 0;
-    if (modeSel) { try { const pm = localStorage.getItem('rm_platform_mode_v1'); if (pm) modeSel.value = pm; } catch {} }
-  state.players = buildPlayers();
+    state.players = buildPlayers();
     startNextRound();
   });
 
@@ -346,7 +343,23 @@ export function initNunchiGame({ store, showVarietyCaption } = {}) {
   renderUI();
 
   return {
-    onPause() { clearAllTimers(); state.phase = 'idle'; },
-    onResume() { sound.setBgmTheme('mouse'); }
+    onPause() {
+      clearAllTimers();
+      if (state.phase === 'round' || state.phase === 'showdown') {
+        state.pausedFrom = state.phase;
+        state.phase = 'paused';
+      }
+    },
+    onResume() {
+      sound.setBgmTheme('mouse');
+      if (state.phase === 'paused' && state.pausedFrom) {
+        state.phase = state.pausedFrom;
+        state.pausedFrom = null;
+        scheduleAiDecisions();
+      }
+    },
+    onModeChange(mode) {
+      if (modeSel && mode) modeSel.value = mode;
+    }
   };
 }

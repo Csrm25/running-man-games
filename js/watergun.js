@@ -2,7 +2,7 @@
 // Single-player poolside variety-show duel against an AI opponent with aiming,
 // water projectiles, splash particles, dodging/movement, 3-2-1-GO countdown, and R Coin rewards.
 
-import { sound } from './audio.js?v=20261217q';
+import { sound } from './audio.js?v=20261217r';
 
 const DIFF_CONFIG = {
   easy: { name: '池錫辰 (簡單)', aiSpeed: 120, fireMs: 1650, projSpeed: 280, damage: 8, tierWin: 'normalWin', tierLoss: 'normalLoss' },
@@ -217,6 +217,9 @@ export function initWaterGun(app) {
   rightBtn?.addEventListener('pointercancel', () => { keys.right = false; });
 
   window.addEventListener('keydown', (e) => {
+    const tag = (e.target?.tagName || document.activeElement?.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable || document.activeElement?.isContentEditable) return;
+    
     if (!app?.isActive?.()) return;
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;

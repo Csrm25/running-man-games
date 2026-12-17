@@ -1,19 +1,19 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261217q';
-import { store } from './store.js?v=20261217q';
-import { initHubUI } from './hub-ui.js?v=20261217q';
-import { initMouseGame } from './mouse-game.js?v=20261217q';
-import { initPirate3D } from './pirate3d.js?v=20261217q';
-import { initNametagArena } from './nametag-arena.js?v=20261217q';
-import { initDdakji3D } from './ddakji3d.js?v=20261217q';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261217q';
-import { initTugOfWar } from './tugofwar.js?v=20261217q';
-import { initWaterGun } from './watergun.js?v=20261217q';
-import { initDart3D } from './dart3d.js?v=20261217q';
-import { initNunchiGame } from './nunchi.js?v=20261217q';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261217q';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261217q';
+import { sound } from './audio.js?v=20261217r';
+import { store } from './store.js?v=20261217r';
+import { initHubUI } from './hub-ui.js?v=20261217r';
+import { initMouseGame } from './mouse-game.js?v=20261217r';
+import { initPirate3D } from './pirate3d.js?v=20261217r';
+import { initNametagArena } from './nametag-arena.js?v=20261217r';
+import { initDdakji3D } from './ddakji3d.js?v=20261217r';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261217r';
+import { initTugOfWar } from './tugofwar.js?v=20261217r';
+import { initWaterGun } from './watergun.js?v=20261217r';
+import { initDart3D } from './dart3d.js?v=20261217r';
+import { initNunchiGame } from './nunchi.js?v=20261217r';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261217r';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261217r';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
@@ -114,12 +114,23 @@ let activeTab = 'pirate';
 let platformMode = localStorage.getItem('rm_platform_mode_v1') || 'ai-battle';
 const modeRosterEl = document.getElementById('platform-mode-roster');
 
+function syncPlatformModeUI(mode) {
+  document.querySelectorAll('.platform-mode-btn').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+  });
+  const roster = document.getElementById('platform-mode-roster');
+  if (roster) roster.hidden = mode !== 'multiplayer-preview';
+  const pSel = document.getElementById('pirate-mode-select');
+  if (pSel) pSel.value = mode;
+  const nSel = document.getElementById('nunchi-mode-select');
+  if (nSel) nSel.value = mode;
+}
+
 function setPlatformMode(nextMode) {
   if (!nextMode || platformMode === nextMode) return;
   platformMode = nextMode;
   try { localStorage.setItem('rm_platform_mode_v1', nextMode); } catch {}
-  const nSel = document.getElementById('nunchi-mode-select');
-  if (nSel) nSel.value = nextMode;
+  syncPlatformModeUI(nextMode);
   document.querySelectorAll('.platform-mode-btn').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(btn.dataset.mode === nextMode));
   });
@@ -171,7 +182,7 @@ function ensureTabInitialized(tabName) {
   else if (tabName === 'tugofwar') controllers.tugofwar = initTugOfWar(api);
   else if (tabName === 'watergun') controllers.watergun = initWaterGun(api);
   else if (tabName === 'dart') controllers.dart = initDart3D(api);
-  else if (tabName === 'nunchi') controllers.nunchi = initNunchiGame({ store, showVarietyCaption: api.showVarietyCaption });
+  else if (tabName === 'nunchi') controllers.nunchi = initNunchiGame(api);
   return controllers[tabName];
 }
 
@@ -229,24 +240,44 @@ function initSettingsSheet() {
     sheet = document.createElement('div');
     sheet.id = 'rm-settings-sheet';
     sheet.className = 'hub-modal-backdrop';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
     sheet.hidden = true;
-    sheet.innerHTML = '<div class="hub-modal" style="max-width:440px;"><div class="hub-modal-head"><h2>⚙️</h2><button type="button" class="hub-close-btn" id="rm-settings-close" aria-label="Close">✕</button></div><div class="hub-modal-body" id="rm-settings-body" style="padding:16px; display:flex; flex-direction:column; gap:12px; align-items:center;"></div></div>';
+    sheet.innerHTML = `<div class="hub-modal" style="max-width:440px;"><div class="hub-modal-head"><h2 id="rm-settings-title">${t('hub.tabSettings') || 'Settings'}</h2><button type="button" class="hub-close-btn" id="rm-settings-close" aria-label="Close">✕</button></div><div class="hub-modal-body" id="rm-settings-body" style="padding:16px; display:flex; flex-direction:column; gap:12px; align-items:center;"></div></div>`;
     document.body.appendChild(sheet);
-    const body = document.getElementById('rm-settings-body');
-    ['lang-selector', 'btn-daily-login', 'header-streak-badge', 'platform-mode-bar'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) body.appendChild(el);
-    });
-    const audioBar = document.querySelector('.audio-mixer-bar');
-    if (audioBar) body.appendChild(audioBar);
+    const closeSheet = () => { sheet.hidden = true; sheet.style.display = 'none'; };
     sheet.addEventListener('click', (e) => {
-      if (e.target === sheet || e.target.id === 'rm-settings-close') {
-        sheet.hidden = true;
-        sheet.style.display = 'none';
+      if (e.target === sheet || e.target.id === 'rm-settings-close') closeSheet();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !sheet.hidden) closeSheet();
+    });
+  }
+  const body = document.getElementById('rm-settings-body');
+  const ids = ['lang-selector', 'btn-daily-login', 'header-streak-badge', 'platform-mode-bar'];
+  const origins = new Map();
+  ids.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) origins.set(el, { parent: el.parentElement, next: el.nextSibling });
+  });
+  const audioBar = document.querySelector('.audio-mixer-bar');
+  if (audioBar) origins.set(audioBar, { parent: audioBar.parentElement, next: audioBar.nextSibling });
+
+  function syncPlacement() {
+    const isMobile = window.innerWidth <= 768;
+    origins.forEach((orig, el) => {
+      if (isMobile) {
+        if (el.parentElement !== body) body.appendChild(el);
+      } else if (orig.parent && el.parentElement !== orig.parent) {
+        orig.parent.insertBefore(el, orig.next);
       }
     });
   }
+  syncPlacement();
+  window.addEventListener('resize', syncPlacement);
   btn.addEventListener('click', () => {
+    const titleEl = document.getElementById('rm-settings-title');
+    if (titleEl) titleEl.textContent = t('hub.tabSettings') || 'Settings';
     sheet.hidden = false;
     sheet.style.display = 'flex';
   });
@@ -254,6 +285,7 @@ function initSettingsSheet() {
 
 function bootApp() {
   initSettingsSheet();
+  syncPlatformModeUI(platformMode);
   initHubUI(store, { showVarietyCaption });
   initFirstTimeNameSetup(store);
   betting = createBettingManager(store);
