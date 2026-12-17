@@ -142,7 +142,7 @@ export function initWaterGun(app) {
         ? t('wg.winMsg', { name: cfg.name, coins: coinTxt })
         : t('wg.loseMsg', { name: cfg.name, coins: coinTxt });
     }
-    app?.showVarietyCaption?.(won ? `🔫 水槍大戰勝利！+${res?.delta ?? 50} R幣` : '💦 全身濕晒！', won ? 'win' : 'danger');
+    app?.showVarietyCaption?.(won ? t('wg.winCap', { n: res?.delta ?? 30 }) : t('wg.loseCap'), won ? 'win' : 'danger');
     if (startBtn) startBtn.disabled = false;
     updateHud();
   }

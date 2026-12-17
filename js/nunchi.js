@@ -55,7 +55,7 @@ export function initNunchiGame(app = {}) {
     const profile = { name: (!rawProf.name || rawProf.name === 'RM 挑戰者') ? t('member.challenger') : rawProf.name, avatar: rawProf.avatar || '🏃' };
     const list = [{
       id: 'p0',
-      name: mode === 'multiplayer-preview' ? `P1 (${profile.name})` : (profile.name || '你'),
+      name: mode === 'multiplayer-preview' ? `P1 (${profile.name})` : (profile.name || t('member.you')),
       avatar: profile.avatar || '🏃',
       isHuman: true,
       alive: true,

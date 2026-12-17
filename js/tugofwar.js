@@ -129,7 +129,7 @@ export function initTugOfWar(app) {
       if (phase !== 'COUNTDOWN') return;
       if (countdownStep > 0) {
         sound.playTugCountdown(false);
-        setStatus(`⏱️ 準備拉繩... ${countdownStep}！抓緊繩索！`);
+        setStatus(t('tug.cdText', { n: countdownStep }));
         countdownStep -= 1;
         countdownTimer = setTimeout(tickCountdown, 550);
       } else {
