@@ -2863,3 +2863,36 @@ body {
   padding-bottom: 12px !important;
 }
 
+/* ==================== Standardized Mosaic Liquid Glass (matching #rm-bet-mode-modal) ==================== */
+.rm-header-popover,
+.hub-modal,
+.hub-dialog,
+#rm-share-popout,
+#welcome-name-modal .welcome-card {
+  border-radius: 20px !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(18, 66, 148, 0.48) 48%, rgba(8, 36, 92, 0.62) 100%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 12px 32px rgba(4, 20, 56, 0.42) !important;
+}
+
+#rm-economy-toast,
+.rm-economy-toast,
+.rm-economy-toast-win {
+  background: linear-gradient(145deg, rgba(34, 197, 94, 0.72) 0%, rgba(16, 150, 104, 0.80) 100%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  border: 1px solid rgba(167, 243, 208, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 12px 32px rgba(4, 20, 56, 0.42) !important;
+  color: #ffffff !important;
+}
+
+#header-streak-badge,
+.streak-pill {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+}
+
