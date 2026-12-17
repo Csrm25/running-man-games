@@ -1789,56 +1789,31 @@ body.rm-onboarding-locked #welcome-name-modal {
 .chip-toggle, .game-tab-btn, .pirate-color-btn { min-height: 44px; }
 
 
-/* ==================== iPhone Liquid Glass UI (Light + Dark + Centered + Floating Tab Bar) ==================== */
-:root {
-  --blue: #007aff;
-  --green: #34c759;
-  --red: #ff3b30;
-  --orange: #ff9500;
-  --label: #000000;
-  --label-secondary: rgba(60, 60, 67, 0.60);
-  --label-tertiary: rgba(60, 60, 67, 0.30);
-  --separator: rgba(60, 60, 67, 0.29);
-  --fill: rgba(120, 120, 128, 0.20);
-  --bg: #ffffff;
-  --bg-grouped: #f2f2f7;
-  --bg-secondary-grouped: #ffffff;
-  --glass-bg: rgba(255, 255, 255, 0.55);
-  --glass-border: rgba(255, 255, 255, 0.45);
-  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1px 0 rgba(255, 255, 255, 0.18), 0 8px 32px rgba(0, 0, 0, 0.12);
-  --spring: cubic-bezier(0.32, 0.72, 0, 1);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --blue: #0a84ff;
-    --green: #30d158;
-    --red: #ff453a;
-    --orange: #ff9f0a;
-    --label: #ffffff;
-    --label-secondary: rgba(235, 235, 245, 0.60);
-    --label-tertiary: rgba(235, 235, 245, 0.30);
-    --separator: rgba(84, 84, 88, 0.65);
-    --fill: rgba(120, 120, 128, 0.36);
-    --bg: #000000;
-    --bg-grouped: #000000;
-    --bg-secondary-grouped: #1c1c1e;
-    --glass-bg: rgba(28, 28, 30, 0.55);
-    --glass-border: rgba(255, 255, 255, 0.14);
-    --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 8px 32px rgba(0, 0, 0, 0.45);
-  }
+/* ==================== iPhone Liquid Glass UI — Running Man Blue Edition ==================== */
+:root {
+  --rm-blue: #0057ff;
+  --rm-blue-bright: #00a3ff;
+  --rm-blue-deep: #0033cc;
+  --rm-navy: #000f2e;
+  --rm-red: #ff3b30;
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
-  background: var(--bg-grouped) !important;
-  color: var(--label) !important;
+  background-color: var(--rm-navy) !important;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(0, 87, 255, 0.42) 0%, transparent 48%),
+    radial-gradient(circle at 82% 22%, rgba(0, 163, 255, 0.34) 0%, transparent 45%),
+    radial-gradient(circle at 50% 88%, rgba(0, 87, 255, 0.36) 0%, transparent 52%) !important;
+  background-attachment: fixed !important;
+  color: #ffffff !important;
   padding-bottom: 96px !important;
   text-align: center !important;
 }
 
-/* Center every word on every screen */
 h1, h2, h3, h4, p, span, label, button, select, input, textarea, th, td, div {
   text-align: center !important;
 }
@@ -1847,19 +1822,28 @@ h1, h2, h3, h4, p, span, label, button, select, input, textarea, th, td, div {
   align-items: center !important;
 }
 
-/* Functional Layer: Liquid Glass */
-.studio-header,
-.platform-mode-bar,
-.audio-mixer-bar {
-  background: var(--glass-bg) !important;
+/* Functional Layer: Liquid Glass (Top Bar + Bottom Dock + Floating Buttons) */
+.studio-header {
+  background: rgba(0, 15, 46, 0.52) !important;
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid var(--glass-border) !important;
-  box-shadow: var(--glass-shadow) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 32px rgba(0, 0, 0, 0.28) !important;
   border-radius: 20px !important;
+  padding: 10px 14px !important;
 }
 
-/* Floating Capsule Tab Bar (content scrolls underneath) */
+.rm-gear-btn {
+  width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Bottom Dock: Floating Glass Capsule (5 games visible, scrollable) */
 .game-tabs {
   position: fixed !important;
   left: 16px !important;
@@ -1868,72 +1852,109 @@ h1, h2, h3, h4, p, span, label, button, select, input, textarea, th, td, div {
   height: 64px !important;
   z-index: 900 !important;
   border-radius: 999px !important;
-  padding: 6px 12px !important;
-  background: var(--glass-bg) !important;
+  padding: 6px 10px !important;
+  background: rgba(0, 15, 46, 0.58) !important;
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid var(--glass-border) !important;
-  box-shadow: var(--glass-shadow) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 32px rgba(0, 0, 0, 0.35) !important;
   display: flex !important;
   align-items: center !important;
+  gap: 4px !important;
   overflow-x: auto !important;
 }
 
 .game-tab-btn {
+  flex: 0 0 auto !important;
+  min-width: 68px !important;
+  min-height: 48px !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  background: transparent !important;
+  border: none !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  min-height: 44px !important;
-  border-radius: 999px !important;
-  font-size: 10px !important;
-  font-weight: 500 !important;
-  color: var(--label-secondary) !important;
-  background: transparent !important;
-  border: none !important;
   transition: transform 0.35s var(--spring), background 0.35s var(--spring) !important;
 }
 
-.game-tab-btn[aria-selected="true"] {
-  background: var(--blue) !important;
-  color: #ffffff !important;
+.game-tab-btn .tab-tag {
+  display: none !important;
 }
 
-/* Capsule Controls & 44px Touch Targets */
-.chip-toggle,
-.btn-3d,
-.studio-select,
-.rm-bet-hist-btn {
+.game-tab-btn[aria-selected="true"] {
+  background: var(--rm-blue) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(0, 87, 255, 0.45) !important;
+}
+
+/* Primary Buttons: Running Man Blue Gradient */
+.btn-3d {
+  background: linear-gradient(135deg, #0070ff, #0040e0) !important;
+  color: #ffffff !important;
+  border: none !important;
   border-radius: 999px !important;
   min-height: 44px !important;
+  box-shadow: 0 6px 24px rgba(0, 87, 255, 0.45) !important;
   transition: transform 0.35s var(--spring), opacity 0.35s var(--spring) !important;
 }
 
-.chip-toggle:active,
-.game-tab-btn:active,
-.btn-3d:active {
+.btn-3d:active, .chip-toggle:active, .game-tab-btn:active {
   transform: scale(0.97) !important;
-  opacity: 0.85 !important;
+  opacity: 0.88 !important;
 }
 
-/* Content Layer: Solid Material Cards (no glass) */
-.game-panel,
-.viewport-frame,
-.hub-card {
-  background: var(--bg-secondary-grouped) !important;
-  color: var(--label) !important;
+.chip-toggle, .studio-select, .rm-bet-hist-btn {
+  border-radius: 999px !important;
+  min-height: 44px !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+
+/* Content Layer: Single Solid Card (#1c1c1e, radius 20px), No Nested Boxes */
+.game-panel {
+  background: #1c1c1e !important;
   border-radius: 20px !important;
-  border: 1px solid var(--separator) !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  padding: 14px !important;
+}
+
+.panel-topbar, .viewport-frame, .rm-bet-panel {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.panel-title-box h2 {
+  font-size: 28px !important;
+  font-weight: 700 !important;
+}
+
+.panel-title-box p {
+  font-size: 14px !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+/* Danger / Destructive */
+.hub-danger-btn {
+  background: var(--rm-red) !important;
+  color: #ffffff !important;
 }
 
 /* Sheets / Modals */
-.hub-modal,
-.hub-dialog {
+.hub-modal, .hub-dialog {
   border-top-left-radius: 28px !important;
   border-top-right-radius: 28px !important;
   border-bottom-left-radius: 20px !important;
   border-bottom-right-radius: 20px !important;
-  background: var(--bg-secondary-grouped) !important;
-  color: var(--label) !important;
+  background: #1c1c1e !important;
+  color: #ffffff !important;
 }

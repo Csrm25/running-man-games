@@ -1,19 +1,19 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261217b';
-import { store } from './store.js?v=20261217b';
-import { initHubUI } from './hub-ui.js?v=20261217b';
-import { initMouseGame } from './mouse-game.js?v=20261217b';
-import { initPirate3D } from './pirate3d.js?v=20261217b';
-import { initNametagArena } from './nametag-arena.js?v=20261217b';
-import { initDdakji3D } from './ddakji3d.js?v=20261217b';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261217b';
-import { initTugOfWar } from './tugofwar.js?v=20261217b';
-import { initWaterGun } from './watergun.js?v=20261217b';
-import { initDart3D } from './dart3d.js?v=20261217b';
-import { initNunchiGame } from './nunchi.js?v=20261217b';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261217b';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261217b';
+import { sound } from './audio.js?v=20261217c';
+import { store } from './store.js?v=20261217c';
+import { initHubUI } from './hub-ui.js?v=20261217c';
+import { initMouseGame } from './mouse-game.js?v=20261217c';
+import { initPirate3D } from './pirate3d.js?v=20261217c';
+import { initNametagArena } from './nametag-arena.js?v=20261217c';
+import { initDdakji3D } from './ddakji3d.js?v=20261217c';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261217c';
+import { initTugOfWar } from './tugofwar.js?v=20261217c';
+import { initWaterGun } from './watergun.js?v=20261217c';
+import { initDart3D } from './dart3d.js?v=20261217c';
+import { initNunchiGame } from './nunchi.js?v=20261217c';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261217c';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261217c';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
@@ -220,7 +220,40 @@ document.addEventListener('visibilitychange', () => {
 let betting;
 
 // Boot Hub UI + first tab + initial BGM theme
+
+function initSettingsSheet() {
+  const btn = document.getElementById('btn-settings-sheet');
+  if (!btn) return;
+  let sheet = document.getElementById('rm-settings-sheet');
+  if (!sheet) {
+    sheet = document.createElement('div');
+    sheet.id = 'rm-settings-sheet';
+    sheet.className = 'hub-modal-backdrop';
+    sheet.hidden = true;
+    sheet.innerHTML = '<div class="hub-modal" style="max-width:440px;"><div class="hub-modal-head"><h2>⚙️</h2><button type="button" class="hub-close-btn" id="rm-settings-close" aria-label="Close">✕</button></div><div class="hub-modal-body" id="rm-settings-body" style="padding:16px; display:flex; flex-direction:column; gap:12px; align-items:center;"></div></div>';
+    document.body.appendChild(sheet);
+    const body = document.getElementById('rm-settings-body');
+    ['lang-selector', 'btn-daily-login', 'header-streak-badge', 'platform-mode-bar'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) body.appendChild(el);
+    });
+    const audioBar = document.querySelector('.audio-mixer-bar');
+    if (audioBar) body.appendChild(audioBar);
+    sheet.addEventListener('click', (e) => {
+      if (e.target === sheet || e.target.id === 'rm-settings-close') {
+        sheet.hidden = true;
+        sheet.style.display = 'none';
+      }
+    });
+  }
+  btn.addEventListener('click', () => {
+    sheet.hidden = false;
+    sheet.style.display = 'flex';
+  });
+}
+
 function bootApp() {
+  initSettingsSheet();
   initHubUI(store, { showVarietyCaption });
   initFirstTimeNameSetup(store);
   betting = createBettingManager(store);
