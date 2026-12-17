@@ -1894,3 +1894,6 @@ button, select, input, a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Circular Logo Centering */
+.rm-r-emblem, .brand-logo { border-radius: 50% !important; object-fit: cover !important; object-position: center !important; }
