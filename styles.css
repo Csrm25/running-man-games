@@ -1885,3 +1885,12 @@ button, select, input, a {
   background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
   border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer;
 }
+
+/* iPhone/iPad 120Hz & Battery Optimization */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
