@@ -219,6 +219,7 @@ document.querySelectorAll('.game-tab-btn').forEach((btn) => {
     sound.unlockAudio();
     sound.playTick();
     switchTab(btn.dataset.tab);
+    if (window.innerWidth <= 768) window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 });
 

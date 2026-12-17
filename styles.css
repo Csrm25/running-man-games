@@ -2685,3 +2685,24 @@ body {
   }
 }
 
+/* Mobile (max-width: 768px): move 9-game tab strip below active game stage */
+@media (max-width: 768px) {
+  .app-shell {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .app-shell > .studio-header {
+    order: 1 !important;
+  }
+  .app-shell > main {
+    order: 2 !important;
+  }
+  .app-shell > .game-tabs {
+    order: 3 !important;
+    margin-top: 10px !important;
+    margin-bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+}
+
