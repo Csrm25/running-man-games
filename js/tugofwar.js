@@ -78,9 +78,9 @@ export function initTugOfWar(app) {
   function updateHud() {
     const pct = Math.round(ropePos * 100);
     if (posBadge) {
-      if (Math.abs(pct) < 4) posBadge.textContent = '勢均力敵 0%';
-      else if (pct > 0) posBadge.textContent = `我方領先 +${pct}%`;
-      else posBadge.textContent = `被拉走 ${pct}%`;
+      if (Math.abs(pct) < 4) posBadge.textContent = t('tug.posEven');
+      else if (pct > 0) posBadge.textContent = t('tug.posLead', { n: pct });
+      else posBadge.textContent = t('tug.posBehind', { n: pct });
     }
     if (comboBadge) {
       comboBadge.textContent = `${Math.round(burstCharge)}%`;
@@ -377,11 +377,11 @@ export function initTugOfWar(app) {
     ctx.fillStyle = '#fca5a5';
     ctx.font = `900 ${Math.round(13 * u)}px "Noto Sans HK", sans-serif`;
     ctx.textAlign = 'left';
-    ctx.fillText('🟥 對手聯隊', 16, 26);
+    ctx.fillText(t('tug.redTeam'), 16, 26);
 
     ctx.fillStyle = '#93c5fd';
     ctx.textAlign = 'right';
-    ctx.fillText('🟦 你方 RM 隊', w - 16, 26);
+    ctx.fillText(t('tug.blueTeam'), w - 16, 26);
 
     // Center Rope Progress Bar
     const barW = Math.min(w - 180, 320);
@@ -413,10 +413,10 @@ export function initTugOfWar(app) {
       ctx.fillStyle = '#ffd026';
       ctx.font = `900 ${Math.round(24 * u)}px "Noto Sans HK", sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText('🪢 RM 熱血拔河對決', w / 2, h * 0.42);
+      ctx.fillText(t('tug.idleTitle'), w / 2, h * 0.42);
       ctx.fillStyle = '#e2e8f0';
       ctx.font = `700 ${Math.round(13 * u)}px "Noto Sans HK", sans-serif`;
-      ctx.fillText('撳「開始拔河」，跟住節奏區狂拉將對手拉入水池！', w / 2, h * 0.53);
+      ctx.fillText(t('tug.idleSub'), w / 2, h * 0.53);
     }
   }
 
@@ -507,6 +507,7 @@ export function initTugOfWar(app) {
     rafId = requestAnimationFrame(loop);
   }
 
+  onLangChange(() => { updateHud(); draw(performance.now()); });
   syncCanvasSize();
   updateHud();
 
