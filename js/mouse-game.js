@@ -233,7 +233,7 @@ export function initMouseGame(app) {
     callerIdx = 1; // Yoo Jae-suk opens Round 1, or player soon after!
     hammerAnim = null;
     updateHud();
-    btnStart.textContent = '🔄 重新開局';
+    btnStart.textContent = t('mouse.restartBtn');
     beginChantSequence();
   }
 
@@ -594,7 +594,7 @@ export function initMouseGame(app) {
         phase = 'IDLE';
         centerBanner = '💥 你被大型氣錘淘汰咗！';
         subBanner = `${reason}（${coinTxt}）`;
-        btnStart.textContent = '🎬 再挑戰一局';
+        btnStart.textContent = t('mouse.retryBtn');
         syncActionButtons();
       }, 1750);
     } else {
@@ -623,7 +623,7 @@ export function initMouseGame(app) {
           centerBanner = '🏆 恭喜！你淘汰晒全部 RM 成員奪冠！';
           subBanner = `連金鍾國同宋智孝都敗喺你嘅節奏之下！（+${res.appliedDelta} R幣・連勝 ${res.streakAfter}）`;
           setFeed(`🏆 恭喜奪冠！結算贏取 +${res.appliedDelta} R幣！`);
-          btnStart.textContent = '🎬 再玩一局';
+          btnStart.textContent = t('mouse.playAgainBtn');
           syncActionButtons();
         }, 1600);
       } else {

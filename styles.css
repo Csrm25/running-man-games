@@ -1842,3 +1842,5 @@ body.rm-onboarding-locked #welcome-name-modal {
   -webkit-box-orient: vertical !important;
   overflow: hidden !important;
 }
+
+@media (min-width: 769px) { #btn-settings-sheet, .rm-gear-btn { display: none !important; } }

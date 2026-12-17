@@ -52,7 +52,7 @@ export function initBokbulbok3D(app) {
   // ==================== Three.js Scene ====================
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 100);
-  camera.position.set(2.4, 3.3, 5.4);
+  camera.position.set(2.6, 3.6, 5.9);
   camera.lookAt(0, 0.35, 0);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });

@@ -19,6 +19,10 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "mouse.restartBtn": "🔄 重新開局",
+    "mouse.retryBtn": "🎬 再挑戰一局",
+    "mouse.playAgainBtn": "🎬 再玩一局",
+    "mouse.playerBadge": "玩家",
     "audio.barLabel": "音訊與音量設定",
     "audio.muteTitle": "一鍵靜音 / 恢復",
     "audio.bgmVol": "背景音樂音量",
@@ -514,6 +518,10 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "mouse.restartBtn": "🔄 重新開局",
+    "mouse.retryBtn": "🎬 再挑戰一局",
+    "mouse.playAgainBtn": "🎬 再玩一局",
+    "mouse.playerBadge": "玩家",
     "audio.barLabel": "音訊與音量設定",
     "audio.muteTitle": "一鍵靜音 / 恢復",
     "audio.bgmVol": "背景音樂音量",
@@ -1009,6 +1017,10 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "mouse.restartBtn": "🔄 Restart",
+    "mouse.retryBtn": "🎬 Try Again",
+    "mouse.playAgainBtn": "🎬 Play Again",
+    "mouse.playerBadge": "PLAYER",
     "audio.barLabel": "Audio & Volume Settings",
     "audio.muteTitle": "Mute / Unmute All",
     "audio.bgmVol": "BGM Volume",
@@ -1504,6 +1516,10 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "mouse.restartBtn": "🔄 다시 시작",
+    "mouse.retryBtn": "🎬 다시 도전",
+    "mouse.playAgainBtn": "🎬 한 판 더",
+    "mouse.playerBadge": "플레이어",
     "audio.barLabel": "오디오 및 볼륨 설정",
     "audio.muteTitle": "전체 음소거 / 해제",
     "audio.bgmVol": "배경음악 볼륨",

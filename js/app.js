@@ -277,6 +277,7 @@ function initSettingsSheet() {
   syncPlacement();
   window.addEventListener('resize', syncPlacement);
   btn.addEventListener('click', () => {
+    if (window.innerWidth > 768) return;
     const titleEl = document.getElementById('rm-settings-title');
     if (titleEl) titleEl.textContent = t('hub.tabSettings') || 'Settings';
     sheet.hidden = false;
