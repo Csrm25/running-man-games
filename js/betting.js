@@ -377,21 +377,11 @@ export function createBettingManager(store) {
     const hasPending = Boolean(st.pendingBet && !st.pendingBet.settled);
 
     host.innerHTML = `
-      <div class="rm-bet-panel" data-game-id="${gameId}" style="padding:6px 12px; margin-bottom:8px;">
-        <div class="rm-bet-top" style="margin-bottom:0;">
-          <div class="rm-bet-player">
-            <span class="rm-bet-balance mono-num">${t('bet.balance', { n: `<strong>${balance}</strong>` })}</span>
-            ${
-              hasPending
-                ? `<span class="rm-bet-player-badge">🔥 ${getBetTypeLabel(st.pendingBet.betType)} (${st.pendingBet.stake})</span>`
-                : `<span class="rm-bet-player-badge">${t('bet.modeStandard')}</span>`
-            }
-          </div>
-          <div class="rm-bet-mode-toggle" style="display:flex; gap:6px;">
-            <button type="button" class="rm-bet-hist-btn" data-action="open-mode">${t('bet.modeBet')} / ${t('bet.modeStandard')}</button>
-            <button type="button" class="rm-bet-hist-btn" data-action="share" style="padding:7px 14px; font-size:0.9rem; font-weight:800; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border:none;">${t('share.btn')}</button>
-            <button type="button" class="rm-bet-hist-btn" data-action="history">${t('bet.historyBtn')}</button>
-          </div>
+      <div class="rm-bet-panel" data-game-id="${gameId}">
+        <div class="rm-bet-mode-toggle" style="display:flex; gap:6px; flex-wrap:nowrap;">
+          <button type="button" class="rm-bet-hist-btn" data-action="open-mode">${t('bet.modeBet')} / ${t('bet.modeStandard')}</button>
+          <button type="button" class="rm-bet-hist-btn" data-action="share" style="padding:7px 14px; font-size:0.9rem; font-weight:800; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border:none;">${t('share.btn')}</button>
+          <button type="button" class="rm-bet-hist-btn" data-action="history">${t('bet.historyBtn')}</button>
         </div>
       </div>
     `;
@@ -406,9 +396,21 @@ export function createBettingManager(store) {
         host = document.createElement('div');
         host.id = `rm-bet-host-${gameId}`;
         host.className = 'rm-bet-host';
-        const firstChild = section.firstElementChild;
-        if (firstChild && firstChild.nextSibling) {
-          section.insertBefore(host, firstChild.nextSibling);
+        const header = section.querySelector('.panel-header');
+        if (header) {
+          let rightCol = header.querySelector('.panel-right-col');
+          if (!rightCol) {
+            const toolbar = header.querySelector('.toolbar-group, .panel-controls');
+            if (toolbar) {
+              rightCol = document.createElement('div');
+              rightCol.className = 'panel-right-col';
+              toolbar.parentNode.insertBefore(rightCol, toolbar);
+              rightCol.appendChild(toolbar);
+            } else {
+              rightCol = header;
+            }
+          }
+          rightCol.appendChild(host);
         } else {
           section.prepend(host);
         }
