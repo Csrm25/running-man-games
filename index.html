@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Running Man 3D 互動遊戲樂園 | 捉老鼠・立體桶大叔・撕名牌・拍畫片</title>
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
-  <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲網頁：正宗韓國《쥐를 잡자》捉老鼠節拍記憶遊戲、Three.js 360° 立體桶大叔、潛行物理撕名牌、3D 拍畫片對決及福不福生熟蛋懲罰台。" />
-  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261217t" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261217t" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261217t" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217t" />
+  <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲樂園：桶大叔、拍雞蛋、拍畫片、撕名牌、捉老鼠、拔河、水槍、飛鏢大轉盤、劉在錫眼色遊戲，九大遊戲支援 R 幣錢包與四語切換！" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261217u" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261217u" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261217u" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217u" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="RM 3D 遊戲樂園" />
   <meta name="theme-color" content="#0f1523" />
-  <link rel="stylesheet" href="./styles.css?v=20261217t" />
+  <link rel="stylesheet" href="./styles.css?v=20261217u" />
   <script type="importmap">
     {
       "imports": {
@@ -30,7 +30,7 @@
     <!-- Broadcast Studio Header -->
     <header class="studio-header">
       <div class="brand-group">
-        <img src="./assets/rm-left-logo.jpg?v=20261217t" alt="Running Man R" class="rm-nametag-logo" width="44" height="44" />
+        <img src="./assets/rm-left-logo.jpg?v=20261217u" alt="Running Man R" class="rm-nametag-logo" width="44" height="44" />
         <div class="brand-titles">
           <h1 data-i18n="app.title">Running Man 3D 互動綜藝遊戲樂園</h1>
           <p data-i18n="app.subtitle">正宗《쥐를 잡자》捉老鼠・360° 立體桶大叔・潛行撕名牌・3D 拍畫片・福不福・熱血拔河</p>
@@ -234,7 +234,7 @@
       <div class="viewport-frame">
         <div class="stage-hud-bar">
           <div id="pirate-turn-indicator" class="hud-badge" data-i18n="pirate.turnYou">🗡️ 當前輪到：你 (玩家)</div>
-          <div id="pirate-reward-preview" class="hud-badge">💰 勝 +50 / 敗 -20</div>
+          <div id="pirate-reward-preview" class="hud-badge">💰 勝 +30 / 敗 -15</div>
           <div class="hud-badge"><span data-i18n="pirate.swordsLabel">已插短劍：</span><span id="pirate-swords-count" class="mono-num">0 / 18</span> ・ <span data-i18n="pirate.tensionLabel">驚險度</span> <span id="pirate-tension-meter" class="mono-num">5%</span></div>
         </div>
         <div id="pirate-3d-container" class="viewport-3d"></div>
@@ -578,12 +578,12 @@
           <p data-i18n="game.nunchi.desc">還原 RM 經典心理戰！冇固定順序，大家鬥快由 1 數到目標數字。兩個人同時叫同一個數就撞車淘汰，叫中最後一個數字亦會輸！</p>
         </div>
         <div class="toolbar-group">
-          <select id="nunchi-mode-select" class="studio-select" aria-label="Game Mode">
+          <select id="nunchi-mode-select" class="studio-select" aria-label="Game Mode" data-i18n-aria-label="nunchi.modeLabel">
             <option value="ai-battle" selected data-i18n="pirate.modeAi">AI 對戰 (vs RM 成員)</option>
             <option value="self-play" data-i18n="pirate.modeSelf">單人自玩 (Self Play)</option>
             <option value="multiplayer-preview" data-i18n="pirate.modeMulti">多人連線預覽 [PREVIEW]</option>
           </select>
-          <select id="nunchi-players-select" class="studio-select" aria-label="Players">
+          <select id="nunchi-players-select" class="studio-select" aria-label="Players" data-i18n-aria-label="nunchi.playersLabel">
             <option value="3">3P</option>
             <option value="4">4P</option>
             <option value="5" selected>5P</option>
@@ -599,7 +599,7 @@
         <div class="stage-hud-bar" style="width:100%; position:static;">
           <div id="nunchi-round-badge" class="hud-badge">第 1 / 3 局 · 目標 10</div>
         </div>
-        <div id="nunchi-big-number" class="nunchi-big-number">READY</div>
+        <div id="nunchi-big-number" class="nunchi-big-number" data-i18n="nunchi.ready">準備</div>
         <div id="nunchi-status" class="hud-badge" style="font-size:0.95rem;">👀</div>
         <div id="nunchi-arena" class="nunchi-arena"></div>
         <button id="nunchi-call-btn" type="button" class="btn-3d btn-gold" style="padding:14px 34px; font-size:1.15rem;" disabled>✋ 叫 1！</button>
@@ -798,6 +798,6 @@
   <!-- Post-Game R Coin & Betting Result Toast -->
   <div id="rm-economy-toast" class="rm-economy-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/app.js?v=20261217t"></script>
+  <script type="module" src="./js/app.js?v=20261217u"></script>
 </body>
 </html>

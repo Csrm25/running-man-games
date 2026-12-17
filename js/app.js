@@ -1,19 +1,19 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261217t';
-import { store } from './store.js?v=20261217t';
-import { initHubUI } from './hub-ui.js?v=20261217t';
-import { initMouseGame } from './mouse-game.js?v=20261217t';
-import { initPirate3D } from './pirate3d.js?v=20261217t';
-import { initNametagArena } from './nametag-arena.js?v=20261217t';
-import { initDdakji3D } from './ddakji3d.js?v=20261217t';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261217t';
-import { initTugOfWar } from './tugofwar.js?v=20261217t';
-import { initWaterGun } from './watergun.js?v=20261217t';
-import { initDart3D } from './dart3d.js?v=20261217t';
-import { initNunchiGame } from './nunchi.js?v=20261217t';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261217t';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261217t';
+import { sound } from './audio.js?v=20261217u';
+import { store } from './store.js?v=20261217u';
+import { initHubUI } from './hub-ui.js?v=20261217u';
+import { initMouseGame } from './mouse-game.js?v=20261217u';
+import { initPirate3D } from './pirate3d.js?v=20261217u';
+import { initNametagArena } from './nametag-arena.js?v=20261217u';
+import { initDdakji3D } from './ddakji3d.js?v=20261217u';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261217u';
+import { initTugOfWar } from './tugofwar.js?v=20261217u';
+import { initWaterGun } from './watergun.js?v=20261217u';
+import { initDart3D } from './dart3d.js?v=20261217u';
+import { initNunchiGame } from './nunchi.js?v=20261217u';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261217u';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261217u';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
@@ -243,7 +243,7 @@ function initSettingsSheet() {
     sheet.setAttribute('role', 'dialog');
     sheet.setAttribute('aria-modal', 'true');
     sheet.hidden = true;
-    sheet.innerHTML = `<div class="hub-modal" style="max-width:440px;"><div class="hub-modal-head"><h2 id="rm-settings-title">${t('hub.tabSettings') || 'Settings'}</h2><button type="button" class="hub-close-btn" id="rm-settings-close" aria-label="Close">✕</button></div><div class="hub-modal-body" id="rm-settings-body" style="padding:16px; display:flex; flex-direction:column; gap:12px; align-items:center;"></div></div>`;
+    sheet.innerHTML = `<div class="hub-modal" style="max-width:440px;"><div class="hub-modal-head"><h2 id="rm-settings-title" data-i18n="hub.tabSettings">${t('hub.tabSettings') || 'Settings'}</h2><button type="button" class="hub-close-btn" id="rm-settings-close" aria-label="${t('bx.close')}">✕</button></div><div class="hub-modal-body" id="rm-settings-body" style="padding:16px; display:flex; flex-direction:column; gap:12px; align-items:center;"></div></div>`;
     document.body.appendChild(sheet);
     const closeSheet = () => { sheet.hidden = true; sheet.style.display = 'none'; };
     sheet.addEventListener('click', (e) => {
