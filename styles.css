@@ -1898,13 +1898,15 @@ button, select, input, a {
 /* Circular Logo Centering */
 .rm-r-emblem, .brand-logo { border-radius: 50% !important; object-fit: cover !important; object-position: center !important; }
 
-/* ==================== Two-Tone Running Man Blue + Apple Frosted Glass Polish ==================== */
+
+/* ==================== Apple Liquid Glass — Running Man Blue Edition ==================== */
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
   background-color: #0b3d91;
   background-image:
-    radial-gradient(circle at 50% 15%, rgba(59, 142, 234, 0.35) 0%, transparent 55%),
-    linear-gradient(180deg, #1661c7 0%, #0b3d91 65%, #072966 100%);
+    radial-gradient(circle at 22% 14%, rgba(102, 184, 255, 0.34) 0%, transparent 48%),
+    radial-gradient(circle at 80% 30%, rgba(0, 200, 255, 0.16) 0%, transparent 46%),
+    linear-gradient(180deg, #1a6ee0 0%, #0b3d91 62%, #072966 100%);
   background-attachment: scroll;
   color: #ffffff;
 }
@@ -1915,38 +1917,46 @@ body {
 .hub-card,
 .hub-modal,
 .hub-dialog {
-  background: rgba(9, 36, 86, 0.56);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(18, 66, 148, 0.34) 48%, rgba(8, 36, 92, 0.44) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%) brightness(1.05);
+  backdrop-filter: blur(22px) saturate(185%) brightness(1.05);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 18px rgba(130, 200, 255, 0.12),
+    0 12px 32px rgba(4, 20, 56, 0.32);
 }
 
-h1, h2, h3, .studio-title {
-  letter-spacing: -0.02em;
-  color: #ffffff;
+@supports not (backdrop-filter: blur(1px)) {
+  .studio-header, .game-tabs, .game-panel, .hub-card, .hub-modal, .hub-dialog {
+    background: rgba(10, 42, 102, 0.88);
+  }
 }
 
-.studio-sub, .panel-title-box p, .hub-sub {
-  color: rgba(235, 244, 255, 0.78);
+h1, h2, h3, .studio-title { letter-spacing: -0.02em; color: #ffffff; }
+.studio-sub, .panel-title-box p, .hub-sub { color: rgba(235, 245, 255, 0.84); }
+.mono-num, .hud-badge { font-variant-numeric: tabular-nums; }
+
+.hud-badge, .chip-toggle, .rm-bet-hist-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
 }
 
-.mono-num, .hud-badge {
-  font-variant-numeric: tabular-nums;
-}
-
-.game-tab-btn[aria-selected="true"],
-.btn-blue {
-  background: #0071e3;
+.game-tab-btn[aria-selected="true"], .btn-blue {
+  background: linear-gradient(135deg, #1d7cf2, #0057ff);
   color: #ffffff;
   border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 .btn-3d, .chip-toggle, .game-tab-btn {
   border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition: transform 0.16s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .btn-3d:active, .chip-toggle:active, .game-tab-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
