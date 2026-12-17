@@ -248,6 +248,8 @@ export function initDdakji3D(app) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   container.replaceChildren();
   container.appendChild(renderer.domElement);
+  renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
+  renderer.domElement.addEventListener('webglcontextrestored', () => { try { renderer.render(scene, camera); } catch {} });
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;

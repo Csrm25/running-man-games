@@ -19,6 +19,9 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "pirate.detailFirst": "第一劍即爆",
+    "pirate.detailNth": "第 {n} 劍中機關",
+    "bet.refundReason": "{game}・未完成對局自動退回下注",
     "share.emptyHintRow": "9 款遊戲  ·  即時 3D 截圖  ·  IG 9:16",
     "share.notPlayedTitle": "未有本局戰績",
     "share.notPlayedSub": "先玩一局 {game}，完成後即可生成專屬戰績圖！",
@@ -568,6 +571,9 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "pirate.detailFirst": "第一劍就爆",
+    "pirate.detailNth": "第 {n} 劍中機關",
+    "bet.refundReason": "{game}・未完成對局自動退回下注",
     "share.emptyHintRow": "9 款遊戲  ·  即時 3D 截圖  ·  IG 9:16",
     "share.notPlayedTitle": "尚無本局戰績",
     "share.notPlayedSub": "先玩一局 {game}，完成後即可生成專屬戰績圖！",
@@ -1117,6 +1123,9 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "pirate.detailFirst": "First-sword pop",
+    "pirate.detailNth": "Trap on sword #{n}",
+    "bet.refundReason": "{game} · Unfinished match bet refund",
     "share.emptyHintRow": "9 Games  ·  Live 3D Shot  ·  IG 9:16",
     "share.notPlayedTitle": "No Result Yet",
     "share.notPlayedSub": "Play a round of {game} first to generate your result card!",
@@ -1666,6 +1675,9 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "pirate.detailFirst": "첫 칼에 폭발",
+    "pirate.detailNth": "{n}번째 칼에 당첨",
+    "bet.refundReason": "{game} · 미완료 게임 베팅 환불",
     "share.emptyHintRow": "9개 게임  ·  실시간 3D 샷  ·  IG 9:16",
     "share.notPlayedTitle": "아직 기록 없음",
     "share.notPlayedSub": "먼저 {game} 한 판을 플레이하면 결과 카드를 만들 수 있어요!",

@@ -58,6 +58,8 @@ export function initPirate3D(app) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   container.appendChild(renderer.domElement);
+  renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
+  renderer.domElement.addEventListener('webglcontextrestored', () => { try { renderer.render(scene, camera); } catch {} });
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(0, 0.55, 0);
@@ -609,7 +611,7 @@ export function initPirate3D(app) {
             gameId: 'pirate',
             outcome: 'loss',
             tier,
-            detail: firstShot ? '第一劍即爆' : `第 ${usedCount + 1} 劍中機關`
+            detail: firstShot ? t('pirate.detailFirst') : t('pirate.detailNth', { n: usedCount + 1 })
           });
           const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
           const msg = firstShot

@@ -494,6 +494,7 @@ export function createBettingManager(store) {
       multiplier: mult,
       settled: false
     };
+    savePendingBets();
     renderGamePanel(gameId);
     showEconomyToast(
       t('bx.locked',{name:escapeHtml(store.getState().profile.name),stake,type:getBetTypeLabel(st.betType)}),
@@ -553,6 +554,7 @@ export function createBettingManager(store) {
       st.lastResult = { gameId, won: outcome === 'win', delta, balance: store.getState().wallet.balance, playerName, avatar: playerAvatar, detail: getBetTypeLabel(bet.betType), dateStr: new Date().toLocaleDateString(), snapshot: captureGameSnapshot(gameId) };
       showSharePopout(st.lastResult);
       st.pendingBet = null;
+      savePendingBets();
       renderGamePanel(gameId);
       return;
     }
@@ -581,6 +583,43 @@ export function createBettingManager(store) {
   onLangChange(() => {
     renderAllPanels();
   });
+
+
+  const PENDING_BETS_KEY = 'rm_pending_bets_v1';
+  function savePendingBets() {
+    try {
+      const map = {};
+      for (const id of GAME_IDS) {
+        if (gameStates[id]?.pendingBet && !gameStates[id].pendingBet.settled) {
+          map[id] = gameStates[id].pendingBet;
+        }
+      }
+      localStorage.setItem(PENDING_BETS_KEY, JSON.stringify(map));
+    } catch {}
+  }
+  function refundInterruptedBets() {
+    try {
+      const raw = localStorage.getItem(PENDING_BETS_KEY);
+      if (!raw) return;
+      const map = JSON.parse(raw);
+      if (map && typeof map === 'object') {
+        for (const [id, bet] of Object.entries(map)) {
+          if (bet && !bet.settled && Number(bet.stake) > 0 && bet.betId) {
+            const gameName = GAME_META[id]?.name || id;
+            store.applyTransaction({
+              txKey: `${bet.betId}_refund`,
+              type: 'adjustment',
+              gameId: id,
+              delta: Math.floor(Number(bet.stake)),
+              reason: t('bet.refundReason', { game: gameName })
+            });
+          }
+        }
+      }
+      localStorage.removeItem(PENDING_BETS_KEY);
+    } catch {}
+  }
+  refundInterruptedBets();
 
   mountAllPanels();
 

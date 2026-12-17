@@ -140,6 +140,8 @@ export function initDart3D(app) {
   renderer.shadowMap.enabled = true;
   container.replaceChildren();
   container.appendChild(renderer.domElement);
+  renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
+  renderer.domElement.addEventListener('webglcontextrestored', () => { try { renderer.render(scene, camera); } catch {} });
 
   scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e1b18, 1.0));
   const dirLight = new THREE.DirectionalLight(0xfffbeb, 2.0);

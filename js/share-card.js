@@ -20,7 +20,7 @@ function getLogoImg() {
     const im = new Image();
     im.onload = () => { cachedLogoImg = im; res(im); };
     im.onerror = () => res(null);
-    im.src = './assets/apple-touch-icon.png?v=20261217z2';
+    im.src = './assets/apple-touch-icon.png?v=20261217z3';
   });
 }
 
