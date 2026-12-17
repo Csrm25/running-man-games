@@ -823,7 +823,16 @@ export function initPirate3D(app) {
 
   modeSelect.addEventListener('change', () => resetPirateGame());
   diffSelect?.addEventListener('change', () => resetPirateGame());
-  if (holesSelect) { try { const savedH = localStorage.getItem('rm_pirate_holes_v1'); if (savedH) holesSelect.value = savedH; } catch {} }
+  if (holesSelect) {
+    try {
+      const savedH = localStorage.getItem('rm_pirate_holes_v1');
+      if (savedH && ['8', '12', '18', '24'].includes(savedH)) {
+        holesSelect.value = savedH;
+        rebuildSlots();
+        resetPirateGame();
+      }
+    } catch {}
+  }
   holesSelect?.addEventListener('change', () => {
     const usedNow = slots.filter((s) => s.used).length;
     if (usedNow > 0 && !roundEnded) {
