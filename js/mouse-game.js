@@ -61,8 +61,8 @@ export function initMouseGame(app) {
   let targetMice = 0;
   let caughtMice = 0;
   let chantStep = 0;
-  let centerBanner = '準備開局：쥐를 잡자!';
-  let subBanner = '撳右下角「開始錄影開局」一齊拍手捉老鼠';
+  let centerBanner = t('mouse.idleTitle');
+  let subBanner = t('mouse.idleSub');
 
   let deadlineTs = 0;
   let windowMs = 1500;
@@ -653,7 +653,7 @@ export function initMouseGame(app) {
     memoryBtn.setAttribute('aria-pressed', String(blindMemory));
     syncMemoryBtnText();
   });
-  onLangChange(() => { syncMemoryBtnText(); updateHud(); draw(); });
+  onLangChange(() => { if (phase === 'IDLE') { centerBanner = t('mouse.idleTitle'); subBanner = t('mouse.idleSub'); } syncMemoryBtnText(); updateHud(); draw(); });
 
   ruleSelect.addEventListener('change', () => updateHud());
 
@@ -1022,13 +1022,15 @@ export function initMouseGame(app) {
     ctx.strokeStyle = 'rgba(255,255,255,0.4)';
     ctx.stroke();
 
-    // Mini White RM Name Tag on chest
+    // Dynamic-width White RM Name Tag on chest (never clips English names)
+    const chestLabel = p.isPlayer ? t('mouse.playerBadge') : (getLang() === 'ko' ? p.kor : p.name);
+    ctx.font = '900 11px "Noto Sans HK", sans-serif';
+    const tagW = Math.max(32, Math.ceil(ctx.measureText(chestLabel).width) + 10);
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(-16, 4 + bounceY, 32, 13);
+    ctx.fillRect(-tagW / 2, 4 + bounceY, tagW, 14);
     ctx.fillStyle = '#111827';
-    ctx.font = '900 14px "Noto Sans HK", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(p.isPlayer ? t('mouse.playerBadge') : (getLang() === 'ko' ? p.kor : p.name), 0, 14 + bounceY);
+    ctx.fillText(chestLabel, 0, 14 + bounceY);
 
     // Head (3D shaded sphere look)
     const headY = -24 + bounceY;

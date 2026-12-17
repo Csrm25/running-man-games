@@ -19,6 +19,8 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "mouse.idleTitle": "準備開局：쥐를 잡자!",
+    "mouse.idleSub": "撳右下角「開始錄影開局」一齊拍手捉老鼠",
     "tug.cdText": "⏱️ 準備拉繩... {n}！抓緊繩索！",
     "tug.goText": "🔥 GO！對準綠色節奏區猛拉！",
     "dart.hitMsg": "🎯 命中 {zone} +{pts} 分！",
@@ -548,6 +550,8 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "mouse.idleTitle": "準備開局：쥐를 잡자!",
+    "mouse.idleSub": "按右下角「開始錄影開局」一起拍手抓老鼠",
     "tug.cdText": "⏱️ 準備拉繩... {n}！抓緊繩索！",
     "tug.goText": "🔥 GO！對準綠色節奏區猛拉！",
     "dart.hitMsg": "🎯 命中 {zone} +{pts} 分！",
@@ -1077,6 +1081,8 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "mouse.idleTitle": "Ready: Catch the Mouse!",
+    "mouse.idleSub": "Tap \"Start Round\" below to play!",
     "tug.cdText": "⏱️ Get ready... {n}! Grip the rope!",
     "tug.goText": "🔥 GO! Pull in the green rhythm zone!",
     "dart.hitMsg": "🎯 Hit {zone} +{pts} pts!",
@@ -1606,6 +1612,8 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "mouse.idleTitle": "준비: 쥐를 잡자!",
+    "mouse.idleSub": "오른쪽 아래 \"라운드 시작\"을 눌러 시작하세요!",
     "tug.cdText": "⏱️ 준비... {n}! 밧줄을 꽉 잡으세요!",
     "tug.goText": "🔥 GO! 초록 리듬 구간에 맞춰 당기세요!",
     "dart.hitMsg": "🎯 {zone} 명중 +{pts}점!",
