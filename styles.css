@@ -2555,6 +2555,9 @@ body {
 }
 
 .rm-nametag-logo {
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
   transform: none !important;
   border-radius: 50% !important;
   object-fit: cover !important;
@@ -2576,5 +2579,18 @@ body {
   background: rgba(255, 255, 255, 0.12) !important;
   border: 1px solid rgba(255, 255, 255, 0.22) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+.rm-bet-panel button:not([data-action="share"]),
+.rm-bet-panel .rm-bet-hist-btn:not([data-action="share"]),
+.rm-bet-panel .rm-bet-mode-btn,
+.rm-bet-panel .rm-bet-open-btn {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.11) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 4px 12px rgba(4, 24, 52, 0.16) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  backdrop-filter: blur(16px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
 }
 
