@@ -1,7 +1,7 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
-import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js';
-import { t, onLangChange } from './i18n.js?v=20261217r';
-import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261217r';
+import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261217s';
+import { t, onLangChange } from './i18n.js?v=20261217s';
+import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261217s';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -277,22 +277,15 @@ export function createBettingManager(store) {
         const p = Math.round(sn * m);
         const pv = body.querySelector('.rm-bet-preview');
         if (pv) {
-          const strongs = pv.querySelectorAll('strong');
-          if (strongs[0]) strongs[0].textContent = `+${t('bx.coins', { n: p })}`;
-          if (strongs[1]) strongs[1].textContent = `-${t('bx.coins', { n: sn })}`;
+          const sp = pv.querySelector('span');
+          if (sp) sp.innerHTML = t('bet.summary', { stake: sn, payout: p, net: Math.max(0, p - sn) });
           const cBtn = pv.querySelector('[data-modal-action="confirm"]');
           if (cBtn) {
             const valid = sn >= 1 && sn <= b;
             cBtn.disabled = !valid;
-            cBtn.textContent = valid ? t('bx.confirm', { n: sn }) : t('bx.invalidAmt');
+            cBtn.textContent = valid ? `${t('bet.confirmBtn')} (${sn})` : t('bx.invalidAmt');
           }
         }
-      }
-    };
-    body.onchange = (e) => {
-      if (e.target?.dataset?.modalAction === 'betType') {
-        st.betType = e.target.value;
-        renderModeModalBody(gameId);
       }
     };
   }
@@ -571,7 +564,7 @@ export function createBettingManager(store) {
     }
 
     if (normalRes && normalRes.ok && !normalRes.duplicate) {
-      if (st) { st.lastResult = { gameId, won: outcome === 'win', delta: normalRes.appliedDelta, balance: normalRes.balanceAfter, playerName, avatar: playerAvatar, detail: normalRes.detail || '', dateStr: new Date().toLocaleDateString(), snapshot: captureGameSnapshot(gameId) }; showSharePopout(st.lastResult); }
+      if (st) { st.lastResult = { gameId, won: outcome === 'win', delta: normalRes.appliedDelta, balance: normalRes.balanceAfter, playerName, avatar: playerAvatar, detail: normalRes.record?.detail || '', dateStr: new Date().toLocaleDateString(), snapshot: captureGameSnapshot(gameId) }; showSharePopout(st.lastResult); }
       const d = normalRes.appliedDelta;
       const sign = d >= 0 ? '+' : '';
       showEconomyToast(
