@@ -2496,4 +2496,64 @@ body {
   }
 }
 
+/* Strictly single-row header on iPad landscape & desktop (960px+) */
+@media (min-width: 960px) {
+  .studio-header {
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+  .studio-header .brand-group {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  .studio-header .brand-titles {
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  .studio-header .brand-titles h1 {
+    font-size: 15px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .studio-header .platform-mode-bar {
+    flex-shrink: 0 !important;
+    gap: 2px !important;
+    padding: 3px !important;
+  }
+  .studio-header .platform-mode-btn {
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+  }
+  .studio-header .header-controls {
+    flex-wrap: nowrap !important;
+    flex-shrink: 0 !important;
+    gap: 6px !important;
+  }
+  .studio-header .header-controls .rcoin-badge,
+  .studio-header .header-controls .chip-toggle:not(.rm-gear-btn) {
+    padding: 5px 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    min-height: 32px !important;
+  }
+}
 
+/* Slim down betting/share bar */
+.rm-bet-panel {
+  padding: 5px 12px !important;
+  min-height: 0 !important;
+  gap: 8px !important;
+  margin-top: 6px !important;
+  margin-bottom: 6px !important;
+}
+.rm-bet-panel .rm-bet-hist-btn {
+  padding: 5px 12px !important;
+  font-size: 12.5px !important;
+  min-height: 30px !important;
+}
+
+.rm-nametag-logo {
+  transform: scale(1.26) !important;
+}
