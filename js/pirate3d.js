@@ -472,7 +472,7 @@ export function initPirate3D(app) {
   function updatePirateHud() {
     const cur = roster[turnPtr];
     if (turnBadge && cur) {
-      turnBadge.textContent = `🗡️ 當前輪到：${cur.name}`;
+      turnBadge.textContent = t('pirate.turnPrefix', { name: cur.name });
     }
     if (countBadge) {
       countBadge.textContent = `${usedCount} / ${slots.length}`;
@@ -522,7 +522,7 @@ export function initPirate3D(app) {
     refreshGhostColor();
     updatePirateHud();
     if (statusEl) {
-      statusEl.textContent = '新機關已設好！拖曳 360° 轉動立體木桶，點擊任何鎖匙窿插劍！';
+      statusEl.textContent = t('pirate.statusIdle');
     }
   }
 
@@ -581,7 +581,7 @@ export function initPirate3D(app) {
       // TRAP TRIGGERED! Brief suspense rumble then 3D LAUNCH!
       barrelShake = 0.14;
       sound.playPirateSuspense();
-      if (statusEl) statusEl.textContent = `😨 咔嚓... 機關鬆咗！！`;
+      if (statusEl) statusEl.textContent = t('pirate.suspense');
       const matchToken = currentMatchId;
 
       trapTimer = setTimeout(() => {
@@ -613,8 +613,8 @@ export function initPirate3D(app) {
           });
           const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
           const msg = firstShot
-            ? `💀 第一劍即爆！${actor.name} 獲封「李光洙級終極臭手王」（${coinTxt}）！`
-            : `💥 桶大叔彈飛上天！${actor.name} 喺第 ${usedCount + 1} 劍中咗機關（${coinTxt}）！`;
+            ? t('pirate.firstShotLose', { name: actor.name, coins: coinTxt })
+            : t('pirate.normalLose', { name: actor.name, n: usedCount + 1, coins: coinTxt });
           if (statusEl) statusEl.textContent = msg;
           app.showVarietyCaption(
             firstShot ? `💀 第一劍即彈！${coinTxt}` : `💥 ${actor.name} 引爆 OUT！${coinTxt}`,
@@ -629,7 +629,7 @@ export function initPirate3D(app) {
             tier,
             detail: `${actor.name} 引爆・撐過 ${usedCount} 劍`
           });
-          const msg = `🤣 ${actor.name} 一劍篤中機關！桶大叔飛上天！你安全生還贏取 +${res.appliedDelta} R幣！`;
+          const msg = t('pirate.aiLoseWin', { name: actor.name, n: res.appliedDelta });
           if (statusEl) statusEl.textContent = msg;
           app.showVarietyCaption(`🤣 ${actor.name} 臭手引爆！+${res.appliedDelta} R幣`, 'win');
         }
@@ -659,14 +659,14 @@ export function initPirate3D(app) {
       });
       sound.playPirateSurprise(true);
       sound.setPirateTension(0.1);
-      if (statusEl) statusEl.textContent = `🏆 神級金手！插滿 17 把劍完美避開唯一機關！+${res.appliedDelta} R幣！`;
+      if (statusEl) statusEl.textContent = t('pirate.perfectWin', { n: res.appliedDelta });
       app.showVarietyCaption(`🏆 宋智孝級神之金手！+${res.appliedDelta} R幣`, 'win');
       updatePirateHud();
       return;
     }
 
     if (statusEl) {
-      statusEl.textContent = `✅ ${actor.name} 安全過關！木桶震咗一下... 剩餘 ${slots.length - usedCount} 個窿！`;
+      statusEl.textContent = t('pirate.safeStab', { name: actor.name, left: slots.length - usedCount });
     }
 
     // Advance turn
@@ -832,7 +832,11 @@ export function initPirate3D(app) {
     }
     try { localStorage.setItem('rm_pirate_holes_v1', holesSelect.value); } catch {}
     rebuildSlots();
-    resetPirateGame();
+    onLangChange(() => {
+    updatePirateHud();
+    if (statusEl && usedCount === 0 && !roundEnded) statusEl.textContent = t('pirate.statusIdle');
+  });
+  resetPirateGame();
   });
   btnNew.addEventListener('click', () => {
     sound.playClap(true);

@@ -3,6 +3,7 @@
 // "쥐를 잡자~ 쥐를 잡자~ 찍찍찍! 몇 마리?" -> N 마리 -> Clockwise "잡았다 (捉到了)" / "놓쳤다 (走甩了)" (+ EP.811 "풀어줬다" / "빵마리" / "고양이-야옹") -> Simultaneous ALL-PLAYER "만세! (萬歲!)" when the N-th mouse is caught!
 
 import { sound } from './audio.js?v=20261217y';
+import { t, onLangChange } from './i18n.js?v=20261217y';
 
 const KOR_NUMS = ['빵 마리!', '한 마리!', '두 마리!', '세 마리!', '네 마리!', '다섯 마리!'];
 
@@ -644,13 +645,15 @@ export function initMouseGame(app) {
     startNewMatch();
   });
 
+  function syncMemoryBtnText() {
+    memoryBtn.textContent = blindMemory ? t('ui.mouseBlindOn') : t('ui.mouseBlindOff');
+  }
   memoryBtn.addEventListener('click', () => {
     blindMemory = !blindMemory;
     memoryBtn.setAttribute('aria-pressed', String(blindMemory));
-    memoryBtn.textContent = blindMemory
-      ? '🧠 實戰盲數：開 (隱藏隻數)'
-      : '🧠 實戰盲數：關 (顯示提示)';
+    syncMemoryBtnText();
   });
+  onLangChange(syncMemoryBtnText);
 
   ruleSelect.addEventListener('change', () => updateHud());
 
