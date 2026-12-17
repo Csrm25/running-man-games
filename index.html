@@ -7,14 +7,14 @@
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
   <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲樂園：桶大叔、拍雞蛋、拍畫片、撕名牌、捉老鼠、拔河、水槍、飛鏢大轉盤、劉在錫眼色遊戲，九大遊戲支援 R 幣錢包與四語切換！" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261217v" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261217v" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261217v" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217v" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261217w" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261217w" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261217w" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217w" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="RM 3D 遊戲樂園" />
   <meta name="theme-color" content="#0f1523" />
-  <link rel="stylesheet" href="./styles.css?v=20261217v" />
+  <link rel="stylesheet" href="./styles.css?v=20261217w" />
   <script type="importmap">
     {
       "imports": {
@@ -30,7 +30,7 @@
     <!-- Broadcast Studio Header -->
     <header class="studio-header">
       <div class="brand-group">
-        <img src="./assets/rm-left-logo.jpg?v=20261217v" alt="Running Man R" class="rm-nametag-logo" width="44" height="44" />
+        <img src="./assets/rm-left-logo.jpg?v=20261217w" alt="Running Man R" class="rm-nametag-logo" width="44" height="44" />
         <div class="brand-titles">
           <h1 data-i18n="app.title">Running Man 3D 互動綜藝遊戲樂園</h1>
           <p data-i18n="app.subtitle">正宗《쥐를 잡자》捉老鼠・360° 立體桶大叔・潛行撕名牌・3D 拍畫片・福不福・熱血拔河</p>
@@ -143,8 +143,8 @@
 
       <div class="viewport-frame">
         <div class="stage-hud-bar">
-          <div class="hud-badge">生還成員：<span id="mouse-survivors-badge" class="mono-num">8 / 8</span></div>
-          <div class="hud-badge">速度：<span id="mouse-speed-badge" class="mono-num">1.0x</span> ・ 回合 <span id="mouse-round-badge" class="mono-num">1</span></div>
+          <div class="hud-badge"><span data-i18n="ui.mSurviveLbl">生還成員：</span><span id="mouse-survivors-badge" class="mono-num">8 / 8</span></div>
+          <div class="hud-badge"><span data-i18n="ui.mSpeedLbl">速度：</span><span id="mouse-speed-badge" class="mono-num">1.0x</span> ・ <span data-i18n="ui.mRoundLbl">回合 </span><span id="mouse-round-badge" class="mono-num">1</span></div>
         </div>
         <div id="mouse-stage-wrap" class="viewport-studio-2d">
           <canvas id="mouse-stage-canvas" width="960" height="470"></canvas>
@@ -153,13 +153,13 @@
 
       <!-- Pop-up Number Picker when it is YOUR turn to call "몇 마리? (幾多隻?)" -->
       <div id="mouse-call-panel" class="mouse-call-Overlay" hidden>
-        <span style="font-weight:900; color: var(--rm-gold);">🎤 輪到你發號施令：「幾多隻？(몇 마리?)」快揀：</span>
-        <button type="button" class="btn-3d btn-red mouse-num-btn" data-num="0" id="mouse-num-0" hidden>0 隻 (빵마리!)</button>
-        <button type="button" class="btn-3d mouse-num-btn" data-num="1">1 隻 (한 마리)</button>
-        <button type="button" class="btn-3d mouse-num-btn" data-num="2">2 隻 (두 마리)</button>
-        <button type="button" class="btn-3d mouse-num-btn" data-num="3">3 隻 (세 마리)</button>
-        <button type="button" class="btn-3d mouse-num-btn" data-num="4">4 隻 (네 마리)</button>
-        <button type="button" class="btn-3d mouse-num-btn" data-num="5">5 隻 (다섯 마리)</button>
+        <span style="font-weight:900; color: var(--rm-gold);"><span data-i18n="ui.mCallPrompt">🎤 輪到你發號施令：「幾多隻？(몇 마리?)」快揀：</span></span>
+        <button type="button" class="btn-3d btn-red mouse-num-btn" data-num="0" id="mouse-num-0" hidden data-i18n="ui.mNum0">0 隻 (빵마리!)</button>
+        <button type="button" class="btn-3d mouse-num-btn" data-num="1" data-i18n="ui.mNum1">1 隻 (한 마리)</button>
+        <button type="button" class="btn-3d mouse-num-btn" data-num="2" data-i18n="ui.mNum2">2 隻 (두 마리)</button>
+        <button type="button" class="btn-3d mouse-num-btn" data-num="3" data-i18n="ui.mNum3">3 隻 (세 마리)</button>
+        <button type="button" class="btn-3d mouse-num-btn" data-num="4" data-i18n="ui.mNum4">4 隻 (네 마리)</button>
+        <button type="button" class="btn-3d mouse-num-btn" data-num="5" data-i18n="ui.mNum5">5 隻 (다섯 마리)</button>
       </div>
 
       <!-- Tactile Gesture Buttons -->
@@ -183,7 +183,7 @@
 
       <div class="toolbar-group" style="justify-content: space-between;">
         <div id="mouse-feed-text" class="feed-bar" style="flex: 1;">
-          撳右邊「開始錄影開局」同劉在錫、池錫辰、金鍾國、宋智孝圍圈玩捉老鼠！
+          <span data-i18n="ui.mFeedInit">撳右邊「開始錄影開局」同劉在錫、池錫辰、金鍾國、宋智孝圍圈玩捉老鼠！</span>
         </div>
         <button id="mouse-start-btn" type="button" class="btn-3d btn-gold">
           🎬 開始錄影開局
@@ -266,8 +266,8 @@
         </div>
 
         <div class="toolbar-group">
-          <span class="stat-pill">關卡 <strong id="nt-level-badge" class="mono-num">1</strong></span>
-          <span class="stat-pill">剩餘目標 <strong id="nt-targets-left" class="mono-num">4</strong></span>
+          <span class="stat-pill"><span data-i18n="ui.ntLevel">關卡</span> <strong id="nt-level-badge" class="mono-num">1</strong></span>
+          <span class="stat-pill"><span data-i18n="ui.ntLeft">剩餘目標</span> <strong id="nt-targets-left" class="mono-num">4</strong></span>
           <button id="nt-start-btn" type="button" class="btn-3d btn-gold" style="padding:8px 14px; font-size:0.84rem;">
             🏃 開始追擊戰
           </button>
@@ -288,13 +288,13 @@
             <button type="button" class="dpad-btn" data-dir="right">▶</button>
           </div>
           <button id="nt-sprint-btn" type="button" class="btn-3d" style="padding:9px 15px; font-size:0.84rem;">
-            ⚡ 衝刺加速 <span class="kbd-hint">Shift</span>
+            <span data-i18n="ui.ntSprint">⚡ 衝刺加速</span> <span class="kbd-hint">Shift</span>
           </button>
         </div>
       </div>
 
       <div id="nt-status-text" class="feed-bar">
-        撳「開始追擊戰」進入 SBS 錄影廠！記住由背後埋身，再用手拖曳撕開名牌！
+        <span data-i18n="ui.ntFeedInit">撳「開始追擊戰」進入 SBS 錄影廠！記住由背後埋身，再用手拖曳撕開名牌！</span>
       </div>
     </section>
 
@@ -320,21 +320,21 @@
 
       <div class="viewport-frame">
         <div class="stage-hud-bar">
-          <div class="hud-badge">🟦 你贏：<span id="ddakji-player-score" class="mono-num">0</span> 局</div>
-          <div class="hud-badge">🟥 對手翻轉韌度：<span id="ddakji-enemy-hp" class="mono-num">100%</span></div>
-          <div class="hud-badge" id="ddakji-aim-badge">🎯 邊緣破風位</div>
+          <div class="hud-badge"><span data-i18n="ui.ddWins">🟦 你贏：</span><span id="ddakji-player-score" class="mono-num">0</span> 局</div>
+          <div class="hud-badge"><span data-i18n="ui.ddHp">🟥 對手翻轉韌度：</span><span id="ddakji-enemy-hp" class="mono-num">100%</span></div>
+          <div class="hud-badge" id="ddakji-aim-badge" data-i18n="ui.ddAim">🎯 邊緣破風位</div>
         </div>
         <div id="ddakji-3d-container" class="viewport-3d"></div>
       </div>
 
       <div class="ddakji-tune-bar">
         <label class="ddakji-tune-group" for="ddakji-force-slider">
-          <span>💪 投擲力度</span>
+          <span data-i18n="ui.ddPower">💪 投擲力度</span>
           <input id="ddakji-force-slider" class="ddakji-slider" type="range" min="40" max="100" step="1" value="85" />
           <span id="ddakji-force-val" class="mono-num ddakji-tune-val">85%</span>
         </label>
         <label class="ddakji-tune-group" for="ddakji-angle-slider">
-          <span>📐 拍擊切角</span>
+          <span data-i18n="ui.ddAngle">📐 拍擊切角</span>
           <input id="ddakji-angle-slider" class="ddakji-slider" type="range" min="-20" max="25" step="1" value="12" />
           <span id="ddakji-angle-val" class="mono-num ddakji-tune-val">+12°</span>
         </label>
@@ -346,12 +346,12 @@
           <div id="ddakji-power-bar" class="power-meter-fill"></div>
         </div>
         <button id="ddakji-strike-btn" type="button" class="btn-3d btn-gold">
-          💥 按住蓄力・放開拍落去！ <span class="kbd-hint">Space</span>
+          <span data-i18n="ui.ddStrike">💥 按住蓄力・放開拍落去！</span> <span class="kbd-hint">Space</span>
         </button>
       </div>
 
       <div id="ddakji-status-text" class="feed-bar">
-        先喺 3D 畫面拖動瞄準環去紅色畫片邊緣位，校好投擲力度同切角（+12° 前傾最佳），再按住蓄力掣喺綠色區放手！
+        <span data-i18n="ui.ddFeedInit">先喺 3D 畫面拖動瞄準環去紅色畫片邊緣位，校好投擲力度同切角（+12° 前傾最佳），再按住蓄力掣喺綠色區放手！</span>
       </div>
     </section>
 
@@ -379,7 +379,7 @@
         <div class="stage-hud-bar" style="flex-wrap:wrap; gap:8px;">
           <div id="bbb-hud-left" class="hud-badge">🥚 剩餘熟蛋：4 ・ 危險生蛋：2</div>
           <div id="bbb-egg-qty-bar" style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
-            <span style="font-size:0.76rem; font-weight:700; color:var(--text-secondary);">蛋數：</span>
+            <span style="font-size:0.76rem; font-weight:700; color:var(--text-secondary);" data-i18n="ui.bbbEggCount">蛋數：</span>
             <select id="bbb-egg-count" class="studio-input mono-num" style="padding:4px 8px; font-size:0.78rem;" aria-label="選擇雞蛋數量">
               <option value="4" data-i18n="ui.e4">4 隻</option>
               <option value="6" selected data-i18n="ui.e6">6 隻</option>
@@ -392,10 +392,10 @@
             <input id="bbb-egg-custom" type="number" min="2" max="24" value="6" class="studio-input mono-num" style="width:58px; padding:4px 6px; font-size:0.78rem;" hidden aria-label="自訂雞蛋數量" />
           </div>
           <div id="bbb-cam-presets" style="display:flex; flex-wrap:wrap; gap:4px;">
-            <button type="button" class="chip-toggle bbb-cam-btn" data-cam="front">正面</button>
-            <button type="button" class="chip-toggle bbb-cam-btn" data-cam="side">側面</button>
-            <button type="button" class="chip-toggle bbb-cam-btn is-active" data-cam="diagonal">斜角</button>
-            <button type="button" class="chip-toggle bbb-cam-btn" data-cam="top">俯視</button>
+            <button type="button" class="chip-toggle bbb-cam-btn" data-cam="front" data-i18n="ui.camFront">正面</button>
+            <button type="button" class="chip-toggle bbb-cam-btn" data-cam="side" data-i18n="ui.camSide">側面</button>
+            <button type="button" class="chip-toggle bbb-cam-btn is-active" data-cam="diagonal" data-i18n="ui.camDiag">斜角</button>
+            <button type="button" class="chip-toggle bbb-cam-btn" data-cam="top" data-i18n="ui.camTop">俯視</button>
           </div>
           <div style="display:flex; gap:6px;">
             <button id="bbb-reset-eggs-btn" type="button" class="btn-3d btn-gold" style="padding:7px 13px; font-size:0.8rem;">
@@ -412,17 +412,17 @@
       <!-- Wheel Customizer (shown in 3D Wheel mode) -->
       <div id="bbb-custom-panel" hidden style="display:flex; flex-direction:column; gap:10px; padding:12px; border-radius:var(--radius-md); background:var(--bg-inset); border:1px solid var(--border-subtle);">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-          <span style="font-size:0.8rem; font-weight:800; color:var(--text-secondary);">自訂 3D 轉盤懲罰項目（亦可以直接喺上面用滑鼠拖曳撥轉盤！）：</span>
+          <span style="font-size:0.8rem; font-weight:800; color:var(--text-secondary);"><span data-i18n="ui.bbbWheelTitle">自訂 3D 轉盤懲罰項目（亦可以直接喺上面用滑鼠拖曳撥轉盤！）：</span></span>
           <form id="bbb-item-form" style="display:flex; gap:6px;">
-            <input id="bbb-item-input" type="text" class="studio-input" maxlength="12" placeholder="新增懲罰，如：忌廉派..." />
-            <button type="submit" class="chip-toggle">＋ 加入</button>
+            <input id="bbb-item-input" type="text" class="studio-input" maxlength="12" placeholder="新增懲罰，如：忌廉派..." data-i18n-placeholder="ui.bbbItemPh" />
+            <button type="submit" class="chip-toggle" data-i18n="ui.bbbAdd">＋ 加入</button>
           </form>
         </div>
         <div id="bbb-item-chips" class="chips-wrap"></div>
       </div>
 
       <div id="bbb-status-text" class="feed-bar">
-        點擊 3D 木托盤上任何一隻立體雞蛋敲落額頭，測試你係金手定臭手！
+        <span data-i18n="ui.bbbFeedInit">點擊 3D 木托盤上任何一隻立體雞蛋敲落額頭，測試你係金手定臭手！</span>
       </div>
     </section>
 
@@ -450,8 +450,8 @@
 
       <div class="viewport-frame">
         <div class="stage-hud-bar">
-          <div class="hud-badge">🚩 繩索局勢：<span id="tug-rope-pos-badge" class="mono-num">勢均力敵 0%</span></div>
-          <div class="hud-badge">⚡ 齊心爆氣：<span id="tug-combo-badge" class="mono-num">0%</span></div>
+          <div class="hud-badge"><span data-i18n="ui.tugPosLbl">🚩 繩索局勢：</span><span id="tug-rope-pos-badge" class="mono-num">勢均力敵 0%</span></div>
+          <div class="hud-badge"><span data-i18n="ui.tugBurstLbl">⚡ 齊心爆氣：</span><span id="tug-combo-badge" class="mono-num">0%</span></div>
         </div>
         <div id="tug-stage-wrap" class="viewport-studio-2d">
           <canvas id="tug-stage-canvas" width="960" height="420"></canvas>
@@ -464,15 +464,15 @@
           <div id="tug-rhythm-cursor" class="tug-rhythm-cursor" style="left: 50%;"></div>
         </div>
         <button id="tug-pull-btn" type="button" class="btn-3d btn-green" disabled>
-          🔥 發力拉繩！ <span class="kbd-hint">Space</span>
+          <span data-i18n="ui.tugPullBtn">🔥 發力拉繩！</span> <span class="kbd-hint">Space</span>
         </button>
         <button id="tug-burst-btn" type="button" class="btn-3d btn-gold" disabled>
-          ⚡ 齊心爆發 (영차!) <span class="kbd-hint">E</span>
+          <span data-i18n="ui.tugBurstBtn">⚡ 齊心爆發 (영차!)</span> <span class="kbd-hint">E</span>
         </button>
       </div>
 
       <div id="tug-status-text" class="feed-bar">
-        揀好對手隊伍後撳「開始拔河」，聽住裁判哨聲對準節奏區猛拉！
+        <span data-i18n="ui.tugFeedInit">揀好對手隊伍後撳「開始拔河」，聽住裁判哨聲對準節奏區猛拉！</span>
       </div>
     </section>
 
@@ -798,6 +798,6 @@
   <!-- Post-Game R Coin & Betting Result Toast -->
   <div id="rm-economy-toast" class="rm-economy-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/app.js?v=20261217v"></script>
+  <script type="module" src="./js/app.js?v=20261217w"></script>
 </body>
 </html>
