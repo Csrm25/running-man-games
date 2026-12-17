@@ -1849,7 +1849,7 @@ body {
 .studio-title { font-size: 16px !important; white-space: nowrap !important; margin: 0 !important; }
 
 /* Every middle control bar: ONE line, no wrap */
-.panel-topbar, .panel-controls, .rm-bet-top, .stage-hud-bar {
+.panel-topbar, .rm-bet-top, .stage-hud-bar {
   flex: 0 0 auto !important;
   display: flex !important;
   flex-wrap: nowrap !important;
@@ -1989,4 +1989,14 @@ canvas {
   border-bottom-right-radius: 20px !important;
   background: #00143d !important;
   color: #ffffff !important;
+}
+
+.panel-controls {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 2px 0 !important;
 }
