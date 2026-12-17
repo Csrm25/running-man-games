@@ -2259,3 +2259,98 @@ body {
   border-radius: 999px !important;
 }
 
+/* ==================== Unified Liquid Glass Toasts, Modals & Z-Index ==================== */
+/* 1. Toast notifications (emerald green + info/warning/error variants) */
+#rm-economy-toast,
+.rm-economy-toast {
+  z-index: 200 !important;
+  background: linear-gradient(145deg, rgba(59, 130, 246, 0.42) 0%, rgba(29, 78, 216, 0.36) 100%) !important;
+  backdrop-filter: blur(22px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(190%) !important;
+  border: 1px solid rgba(191, 219, 254, 0.50) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52), 0 12px 30px rgba(4, 24, 52, 0.34) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+}
+
+.rm-economy-toast-win {
+  background: linear-gradient(145deg, rgba(52, 211, 153, 0.42) 0%, rgba(16, 185, 129, 0.34) 100%) !important;
+  border: 1px solid rgba(167, 243, 208, 0.55) !important;
+}
+
+.rm-economy-toast-loss,
+.rm-economy-toast-error {
+  background: linear-gradient(145deg, rgba(248, 113, 113, 0.42) 0%, rgba(220, 38, 38, 0.34) 100%) !important;
+  border: 1px solid rgba(254, 202, 202, 0.52) !important;
+}
+
+/* 2. Z-index hierarchy: floating pre-game card < full-page modals < toasts */
+#rm-bet-mode-modal {
+  z-index: 40 !important;
+}
+
+.hub-modal-backdrop {
+  z-index: 100 !important;
+  background: rgba(5, 20, 52, 0.52) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+
+/* 3. Modal shells */
+.hub-dialog,
+.hub-modal,
+.modal {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(18, 66, 148, 0.48) 52%, rgba(8, 34, 86, 0.62) 100%) !important;
+  backdrop-filter: blur(26px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 24px 60px rgba(3, 14, 38, 0.50) !important;
+  border-radius: 22px !important;
+  color: #ffffff !important;
+}
+
+/* 4. Inner modal headers, tabs, stat cards, inputs & tables (no dark-slate/black fills) */
+.hub-dialog-header,
+.hub-modal-head {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+.hub-tabs {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.hub-stat-card,
+.hub-card {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  border-radius: 16px !important;
+}
+
+.hub-dialog input,
+.hub-modal input,
+.hub-dialog select,
+.hub-modal select {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
+.hub-table-wrap {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 16px !important;
+}
+
+.hub-table th {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: rgba(255, 255, 255, 0.90) !important;
+}
+
+.hub-table td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+}
+
+
