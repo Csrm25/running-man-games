@@ -19,6 +19,10 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "dart.diffLabel": "飛鏢難度",
+    "dart.cdStart": "⏳ 倒數 {n}... 準備瞄準大轉盤！",
+    "dart.cdTick": "⏳ 倒數 {n}...",
+    "dart.goMsg": "🎯 GO！點擊轉盤或撳「射出飛鏢」擊中目標分數 {target} 分！",
     "wg.diffLabel": "水槍難度",
     "wg.winMsg": "🎉 勝利！成功將【{name}】射到濕晒！{coins}",
     "wg.loseMsg": "💦 輸咗！你俾【{name}】水槍射濕晒！{coins}",
@@ -504,6 +508,10 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "dart.diffLabel": "飛鏢難度",
+    "dart.cdStart": "⏳ 倒數 {n}... 準備瞄準大轉盤！",
+    "dart.cdTick": "⏳ 倒數 {n}...",
+    "dart.goMsg": "🎯 GO！點擊轉盤或按「射出飛鏢」擊中目標分數 {target} 分！",
     "wg.diffLabel": "水槍難度",
     "wg.winMsg": "🎉 勝利！成功將【{name}】射到濕透！{coins}",
     "wg.loseMsg": "💦 輸了！你被【{name}】水槍射濕透！{coins}",
@@ -989,6 +997,10 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "dart.diffLabel": "Dart Difficulty",
+    "dart.cdStart": "⏳ {n}... Aim at the spinning wheel!",
+    "dart.cdTick": "⏳ {n}...",
+    "dart.goMsg": "🎯 GO! Tap the wheel or \"Throw Dart\" to reach {target} pts!",
     "wg.diffLabel": "Water Gun Difficulty",
     "wg.winMsg": "🎉 Victory! Soaked [{name}]!{coins}",
     "wg.loseMsg": "💦 Defeat! [{name}] soaked you!{coins}",
@@ -1474,6 +1486,10 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "dart.diffLabel": "다트 난이도",
+    "dart.cdStart": "⏳ {n}... 회전하는 룰렛을 조준하세요!",
+    "dart.cdTick": "⏳ {n}...",
+    "dart.goMsg": "🎯 GO! 룰렛을 누르거나 \"다트 던지기\"로 목표 {target}점을 달성하세요!",
     "wg.diffLabel": "물총 난이도",
     "wg.winMsg": "🎉 승리! [{name}] 흠뻑 젖음!{coins}",
     "wg.loseMsg": "💦 패배! [{name}]에게 흠뻑 젖음!{coins}",

@@ -4,13 +4,14 @@
 
 import * as THREE from 'three';
 import { sound } from './audio.js?v=20261217y';
+import { t, onLangChange } from './i18n.js?v=20261217y';
 import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261217y';
 
 const DIFF_SETTINGS = {
-  easy: { label: '簡單', spinSpeed: 1.1, bullR: 0.42, targetScore: 120, tierWin: 'normalWin', tierLoss: 'normalLoss' },
-  normal: { label: '普通', spinSpeed: 1.9, bullR: 0.30, targetScore: 150, tierWin: 'difficultWin', tierLoss: 'normalLoss' },
-  hard: { label: '困難', spinSpeed: 2.8, bullR: 0.22, targetScore: 180, tierWin: 'difficultWin', tierLoss: 'difficultLoss' },
-  expert: { label: '專家', spinSpeed: 3.8, bullR: 0.15, targetScore: 210, tierWin: 'specialWin', tierLoss: 'difficultLoss' }
+  easy: { get label() { return t('dart.diffEasy'); }, spinSpeed: 1.1, bullR: 0.42, targetScore: 120, tierWin: 'normalWin', tierLoss: 'normalLoss' },
+  normal: { get label() { return t('dart.diffNormal'); }, spinSpeed: 1.9, bullR: 0.30, targetScore: 150, tierWin: 'difficultWin', tierLoss: 'normalLoss' },
+  hard: { get label() { return t('dart.diffHard'); }, spinSpeed: 2.8, bullR: 0.22, targetScore: 180, tierWin: 'difficultWin', tierLoss: 'difficultLoss' },
+  expert: { get label() { return t('dart.diffExpert'); }, spinSpeed: 3.8, bullR: 0.15, targetScore: 210, tierWin: 'specialWin', tierLoss: 'difficultLoss' }
 };
 
 const SECTORS = [
@@ -228,24 +229,25 @@ export function initDart3D(app) {
     dartsLeft = MAX_DARTS;
     flyingDart = null;
     phase = 'COUNTDOWN';
-    updateHud();
+    onLangChange(() => updateHud());
+  updateHud();
 
     let count = 3;
     sound.playWaterCountdown(3);
-    if (statusEl) statusEl.textContent = `⏳ 倒數 ${count}... 準備瞄準大轉盤！`;
+    if (statusEl) statusEl.textContent = t('dart.cdStart', { n: count });
 
     countdownTimer = setInterval(() => {
       count -= 1;
       if (count > 0) {
         sound.playWaterCountdown(count);
-        if (statusEl) statusEl.textContent = `⏳ 倒數 ${count}...`;
+        if (statusEl) statusEl.textContent = t('dart.cdTick', { n: count });
       } else {
         clearInterval(countdownTimer);
         countdownTimer = null;
         sound.playWaterCountdown(0);
         phase = 'PLAYING';
         updateHud();
-        if (statusEl) statusEl.textContent = `🎯 GO！點擊轉盤或撳「射出飛鏢」擊中目標分數 ${cfg.targetScore} 分！`;
+        if (statusEl) statusEl.textContent = t('dart.goMsg', { target: cfg.targetScore });
       }
     }, 600);
   }
