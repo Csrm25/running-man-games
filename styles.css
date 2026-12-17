@@ -2910,3 +2910,38 @@ body {
   border-color: rgba(255, 255, 255, 0.55) !important;
 }
 
+/* ==================== Mobile Portrait: No Title Clipping, Popover On Top, Bottom Dock ==================== */
+@media (max-width: 640px) {
+  .studio-header {
+    overflow: visible !important;
+    z-index: 1000 !important;
+  }
+  .studio-header .brand-titles {
+    display: none !important;
+  }
+  .studio-header .brand-group {
+    flex: 0 0 auto !important;
+  }
+  .rm-header-popover {
+    position: fixed !important;
+    top: 64px !important;
+    right: 12px !important;
+    z-index: 1250 !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom)) !important;
+  }
+  .game-tabs {
+    position: fixed !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    z-index: 950 !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+}
+
