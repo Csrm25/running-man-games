@@ -1,3 +1,4 @@
+import { t } from './i18n.js?v=20261217y';
 // Real-Time 3D Rigid-Body & Elastic Paper Physics Simulation for Ddakji (딱지치기)
 // Zero DOM/Three.js dependencies for deterministic unit testing and mobile performance.
 
@@ -14,31 +15,31 @@ export const ARENA_RADIUS = 3.55;
 
 export const OPPONENT_PROFILES = {
   sukjin: {
-    name: '池錫辰',
+    get name() { return t('member.sukjin'); },
     mass: 0.78,
     friction: 0.44,
     staticFriction: 0.60,
     restitution: 0.12,
     flexibility: 1.25,
-    weightLabel: '輕量摺紙 0.8x'
+    get weightLabel() { return t('dd.wSukjin'); }
   },
   jaesuk: {
-    name: '劉在錫 (畫片王)',
+    get name() { return t('member.jaesuk'); },
     mass: 1.0,
     friction: 0.50,
     staticFriction: 0.66,
     restitution: 0.10,
     flexibility: 1.0,
-    weightLabel: '標準厚紙 1.0x'
+    get weightLabel() { return t('dd.wJaesuk'); }
   },
   jongkook: {
-    name: '金鍾國 (鋼鐵重畫片)',
+    get name() { return t('member.jongkook'); },
     mass: 1.26,
     friction: 0.60,
     staticFriction: 0.76,
     restitution: 0.08,
     flexibility: 0.72,
-    weightLabel: '超厚重紙 1.26x'
+    get weightLabel() { return t('dd.wJongkook'); }
   }
 };
 
@@ -177,15 +178,15 @@ export function classifyAimZone(aimX, aimZ, enemyPos) {
   const dz = aimZ - (enemyPos?.z || 0);
   const dist = Math.hypot(dx, dz);
   if (dist < 0.30) {
-    return { dist, zone: 'center', label: '正中位 (氣壓難破風)', colorHex: 0xf59e0b };
+    return { dist, zone: 'center', label: t('dd.zoneCenter'), colorHex: 0xf59e0b };
   }
   if (dist <= 0.96) {
-    return { dist, zone: 'sweet', label: '黃金邊緣破風區', colorHex: 0x20c078 };
+    return { dist, zone: 'sweet', label: t('dd.zoneSweet'), colorHex: 0x20c078 };
   }
   if (dist <= 1.30) {
-    return { dist, zone: 'outer', label: '外緣擦邊區', colorHex: 0xfcc419 };
+    return { dist, zone: 'outer', label: t('dd.zoneOuter'), colorHex: 0xfcc419 };
   }
-  return { dist, zone: 'miss', label: '距離太遠易拍空', colorHex: 0xef3b42 };
+  return { dist, zone: 'miss', label: t('dd.zoneMiss'), colorHex: 0xef3b42 };
 }
 
 // Reusable scratch vectors for zero-GC mobile stepping

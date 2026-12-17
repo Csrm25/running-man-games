@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js?v=20261217y';
 import { sound } from './audio.js?v=20261217y';
+import { t, onLangChange } from './i18n.js?v=20261217y';
 import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261217y';
 import {
   classifyAimZone,
