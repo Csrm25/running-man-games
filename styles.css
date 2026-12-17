@@ -1844,3 +1844,18 @@ body.rm-onboarding-locked #welcome-name-modal {
 }
 
 @media (min-width: 769px) { #btn-settings-sheet, .rm-gear-btn { display: none !important; } }
+
+/* iOS / iPadOS Safari Polish */
+button, select, input, a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.hub-modal-backdrop {
+  height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
+}
+@media (max-width: 768px) {
+  input, select, textarea { font-size: 16px !important; }
+  .studio-header { padding-top: max(8px, env(safe-area-inset-top)); }
+}
