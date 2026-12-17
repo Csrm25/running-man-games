@@ -2773,3 +2773,11 @@ body {
   -webkit-backdrop-filter: blur(14px) !important;
 }
 
+.feed-bar {
+  display: none !important;
+}
+
+.game-panel {
+  padding-bottom: 12px !important;
+}
+
