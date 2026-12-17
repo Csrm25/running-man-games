@@ -2631,8 +2631,17 @@ body {
 }
 
 .rm-bet-player,
+.rm-bet-panel .rm-bet-info,
+.rm-bet-panel .rm-bet-balance,
+.rm-bet-panel .rm-bet-mode-badge,
+.rm-bet-panel .rm-bet-player-badge,
 #tab-pirate .sword-picker,
 .sword-picker {
   display: none !important;
+}
+
+.rm-bet-panel {
+  display: flex !important;
+  justify-content: flex-end !important;
 }
 
