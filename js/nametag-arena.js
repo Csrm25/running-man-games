@@ -1,7 +1,7 @@
 // Running Man 2.5D SBS Studio Stealth Name-Tag Chase + Physical Drag-to-Peel Velcro Minigame ("이름표 뜯기")
 
-import { sound } from './audio.js?v=20261218a';
-import { t, onLangChange } from './i18n.js?v=20261218a';
+import { sound } from './audio.js?v=20261218b';
+import { t, onLangChange } from './i18n.js?v=20261218b';
 
 const PILLARS = [
   { x: 210, y: 120, w: 74, h: 74 },

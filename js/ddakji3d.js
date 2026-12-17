@@ -2,10 +2,10 @@
 // Driven 100% by ddakji-physics.js rigid-body + aerodynamic edge-wedge simulation.
 
 import * as THREE from 'three';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218a';
-import { sound } from './audio.js?v=20261218a';
-import { t, onLangChange } from './i18n.js?v=20261218a';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218a';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218b';
+import { sound } from './audio.js?v=20261218b';
+import { t, onLangChange } from './i18n.js?v=20261218b';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218b';
 import {
   classifyAimZone,
   createDdakjiWorld,
@@ -15,7 +15,7 @@ import {
   TILE_D,
   TILE_H,
   TILE_W
-} from './ddakji-physics.js?v=20261218a';
+} from './ddakji-physics.js?v=20261218b';
 
 const MAX_ATTEMPTS = 3;
 
@@ -236,7 +236,7 @@ export function initDdakji3D(app) {
   // Three.js Scene
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x131b2e);
-  scene.fog = new THREE.Fog(0x131b2e, 10, 24);
+  scene.fog = new THREE.FogExp2(0x131b2e, 0.045);
 
   const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 40);
 
@@ -264,7 +264,9 @@ export function initDdakji3D(app) {
   dirLight.position.set(3.5, 7, 4);
   dirLight.castShadow = true;
   const shadowRes = isMobileScreen ? 512 : 1024;
-  dirLight.shadow.mapSize.set(shadowRes, shadowRes);
+  dirLight.shadow.mapSize.set(2048, 2048);
+  dirLight.shadow.bias = -0.0005;
+  dirLight.shadow.normalBias = 0.02;
   dirLight.shadow.camera.left = -4.5;
   dirLight.shadow.camera.right = 4.5;
   dirLight.shadow.camera.top = 4.5;
@@ -833,7 +835,8 @@ export function initDdakji3D(app) {
     }
 
     // Subtle aim pulse while idle
-    aimRingMat.opacity = world.isThrowActive() ? 0.22 : 0.72 + Math.sin(now * 0.006) * 0.16;
+    aimGroup.visible = !world.isThrowActive() && (typeof activeTurn === 'undefined' || activeTurn === 'player');
+    aimRingMat.opacity = 0.72 + Math.sin(now * 0.006) * 0.16;
 
     // Brief camera tremor on hard slap impact
     if (shakeIntensity > 0.003) {
