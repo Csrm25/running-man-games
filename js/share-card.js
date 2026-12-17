@@ -115,7 +115,224 @@ function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
   }
 }
 
+
+function renderStory916(ctx, W, H, data, snapImg, logoImg) {
+  const padX = 64;
+  const contentW = W - padX * 2; // 952
+
+  // 1. Rich layered vertical dark gradient
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0B1224');
+  bg.addColorStop(0.5, '#111E3D');
+  bg.addColorStop(1, '#070B16');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Radial accent glow behind hero frame
+  const glowColor = data.empty ? 'rgba(0, 87, 255, 0.34)' : (data.won ? 'rgba(34, 197, 94, 0.30)' : 'rgba(239, 68, 68, 0.30)');
+  const rg = ctx.createRadialGradient(W / 2, 640, 60, W / 2, 640, 560);
+  rg.addColorStop(0, glowColor);
+  rg.addColorStop(1, 'transparent');
+  ctx.fillStyle = rg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Delicate rounded outer frame border
+  ctx.strokeStyle = data.empty ? 'rgba(59, 130, 246, 0.45)' : (data.won ? 'rgba(74, 222, 128, 0.45)' : 'rgba(248, 113, 113, 0.45)');
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(24, 24, W - 48, H - 48, 44);
+  ctx.stroke();
+
+  // 2. Top Brand Bar (y: 96-184)
+  if (logoImg) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(padX + 34, 140, 34, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(logoImg, padX, 106, 68, 68);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(padX + 34, 140, 34, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#facc15';
+  ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('RUNNING MAN GAMES 2.0', padX + (logoImg ? 86 : 0), 152);
+
+  if (data.dateStr) {
+    ctx.font = '600 24px system-ui, -apple-system, sans-serif';
+    const dw = ctx.measureText(data.dateStr).width + 32;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.beginPath();
+    ctx.roundRect(W - padX - dw, 116, dw, 46, 999);
+    ctx.fill();
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'center';
+    ctx.fillText(data.dateStr, W - padX - dw / 2, 147);
+    ctx.textAlign = 'left';
+  }
+
+  // 3. Hero Image Frame (y: 230, height: 820)
+  const artX = padX, artY = 230, artW = contentW, artH = 820;
+  const meta = GAME_META[data.gameId] || { emoji: '🎮', name: data.gameId };
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(artX, artY, artW, artH, 40);
+  ctx.clip();
+
+  if (!data.empty && snapImg) {
+    const scale = Math.max(artW / snapImg.width, artH / snapImg.height);
+    const sw = snapImg.width * scale;
+    const sh = snapImg.height * scale;
+    ctx.drawImage(snapImg, artX + (artW - sw) / 2, artY + (artH - sh) / 2, sw, sh);
+  } else {
+    const hbg = ctx.createRadialGradient(W / 2, artY + artH * 0.44, 40, W / 2, artY + artH * 0.5, 520);
+    hbg.addColorStop(0, '#1e3a8a');
+    hbg.addColorStop(0.6, '#0f172a');
+    hbg.addColorStop(1, '#020617');
+    ctx.fillStyle = hbg;
+    ctx.fillRect(artX, artY, artW, artH);
+
+    if (logoImg) {
+      const lr = 110;
+      const lx = W / 2, ly = artY + 290;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(logoImg, lx - lr, ly - lr, lr * 2, lr * 2);
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.font = '110px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(meta.emoji, W / 2, artY + 545);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 54px system-ui, -apple-system, sans-serif';
+    ctx.fillText(meta.name, W / 2, artY + 640, artW - 80);
+  }
+  ctx.restore();
+
+  ctx.strokeStyle = data.empty ? 'rgba(59, 130, 246, 0.55)' : (data.won ? 'rgba(74, 222, 128, 0.6)' : 'rgba(248, 113, 113, 0.6)');
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(artX, artY, artW, artH, 40);
+  ctx.stroke();
+
+  // 4. Bottom Glass Result Card (y: 1096-1680, height: 584)
+  const cardY = 1096, cardH = 584;
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+  ctx.beginPath();
+  ctx.roundRect(padX, cardY, contentW, cardH, 40);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  const cx = W / 2;
+
+  if (data.empty) {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 56px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`${meta.emoji} ${meta.name}`, cx, cardY + 110, contentW - 80);
+
+    const badgeTxt = t('share.notPlayedTitle').toUpperCase();
+    ctx.font = 'bold 32px system-ui, -apple-system, sans-serif';
+    const bw = Math.min(contentW - 120, ctx.measureText(badgeTxt).width + 64);
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.roundRect(cx - bw / 2, cardY + 150, bw, 62, 999);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText(badgeTxt, cx, cardY + 192);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '34px system-ui, -apple-system, sans-serif';
+    drawWrappedText(ctx, t('share.notPlayedSub', { game: meta.name }), cx, cardY + 285, contentW - 120, 48, 3);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(padX + 80, cardY + 465);
+    ctx.lineTo(W - padX - 80, cardY + 465);
+    ctx.stroke();
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 26px system-ui, -apple-system, sans-serif';
+    ctx.fillText('9 Games  ·  Live 3D Shot  ·  IG 9:16', cx, cardY + 520);
+  } else {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 48px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`${meta.emoji} ${meta.name}`, cx, cardY + 86, contentW - 80);
+
+    const statusText = data.won ? t('share.victory') : t('share.defeat');
+    ctx.font = 'bold 36px system-ui, -apple-system, sans-serif';
+    const pw = Math.min(contentW - 120, ctx.measureText(statusText).width + 68);
+    ctx.fillStyle = data.won ? '#22c55e' : '#ef4444';
+    ctx.beginPath();
+    ctx.roundRect(cx - pw / 2, cardY + 118, pw, 68, 999);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(statusText, cx, cardY + 164);
+
+    const sign = data.delta >= 0 ? '+' : '';
+    ctx.fillStyle = data.delta >= 0 ? '#4ade80' : '#f87171';
+    ctx.font = '900 112px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`${sign}${data.delta} R`, cx, cardY + 308);
+
+    const hideName = document.getElementById('rm-share-hide-name')?.checked;
+    const hideBal = document.getElementById('rm-share-hide-bal')?.checked;
+    const parts = [];
+    if (!hideName) {
+      const rawName = (!data.playerName || data.playerName === 'RM 挑戰者') ? t('member.challenger') : data.playerName;
+      parts.push(`${data.avatar || '🏃'} ${rawName}`);
+    }
+    if (!hideBal) {
+      parts.push(`${t('share.balanceLabel')}: ${data.balance} R`);
+    }
+    if (parts.length) {
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 32px system-ui, -apple-system, sans-serif';
+      ctx.fillText(parts.join('   ·   '), cx, cardY + 382, contentW - 80);
+    }
+
+    const cap = (document.getElementById('rm-share-caption')?.value || data.detail || '').trim();
+    if (cap) {
+      ctx.fillStyle = '#facc15';
+      ctx.font = '30px system-ui, -apple-system, sans-serif';
+      drawWrappedText(ctx, cap, cx, cardY + 450, contentW - 100, 42, 3);
+    }
+  }
+
+  // 5. Footer Watermark Pill (y: 1740-1812)
+  const urlTxt = 'csrm25.github.io/running-man-games';
+  ctx.font = '500 26px system-ui, -apple-system, sans-serif';
+  const uw = ctx.measureText(urlTxt).width + 64;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.beginPath();
+  ctx.roundRect(cx - uw / 2, 1740, uw, 64, 999);
+  ctx.fill();
+  ctx.fillStyle = '#CBD5E1';
+  ctx.fillText(urlTxt, cx, 1781);
+  ctx.textAlign = 'left';
+}
+
 function renderResultCanvas(data, snapImg, logoImg) {
+  if (selectedRatio === '9:16') {
+    const c = document.createElement('canvas');
+    c.width = 1080; c.height = 1920;
+    renderStory916(c.getContext('2d'), 1080, 1920, data, snapImg, logoImg);
+    return c;
+  }
   const { w: W, h: H } = RATIO_DIMS[selectedRatio] || RATIO_DIMS['9:16'];
   const isLandscape = selectedRatio === '16:9';
   const isStory = selectedRatio === '9:16';
