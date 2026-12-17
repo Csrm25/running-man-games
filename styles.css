@@ -2775,6 +2775,61 @@ body {
   }
 }
 
+/* ==================== Modal Inner Liquid Glass (Hub, Bet History, Share, Welcome) ==================== */
+.hub-tab-btn,
+.hub-tabs button {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+}
+
+.hub-tab-btn[aria-selected="true"],
+.hub-tabs button[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.28) !important;
+  border: 1px solid rgba(255, 255, 255, 0.52) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+}
+
+.hub-tx-row,
+.hub-mission-card,
+.hub-ach-card,
+.rm-bet-hist-row,
+.rm-bet-hist-summary,
+.hub-list-item,
+.hub-row,
+.hub-panel-box {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+  border-radius: 14px !important;
+}
+
+.hub-badge,
+.hub-chip,
+.hub-tag,
+.rm-bet-hist-tag {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+}
+
+.hub-dialog input,
+.hub-dialog select,
+.hub-dialog textarea,
+.hub-modal input,
+.hub-modal select,
+.hub-modal textarea,
+.hub-table-wrap,
+.hub-table {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+
 /* ==================== #tab-mouse Header Alignment & Liquid Glass ==================== */
 @media (min-width: 769px) {
   #tab-mouse .panel-topbar {
