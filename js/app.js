@@ -238,6 +238,16 @@ function initSettingsSheet() {
   const btn = document.getElementById('btn-settings-sheet');
   const popover = document.getElementById('rm-header-popover');
   if (!btn || !popover) return;
+  if (popover.parentElement !== document.body) {
+    document.body.appendChild(popover);
+  }
+  const positionPopover = () => {
+    const rect = btn.getBoundingClientRect();
+    const top = Math.min(rect.bottom + 8, window.innerHeight - 16);
+    const right = Math.max(12, window.innerWidth - rect.right);
+    popover.style.top = `${Math.round(top)}px`;
+    popover.style.right = `${Math.round(right)}px`;
+  };
   const closePopover = () => {
     popover.hidden = true;
     btn.setAttribute('aria-expanded', 'false');
@@ -245,8 +255,16 @@ function initSettingsSheet() {
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
     const nextOpen = popover.hidden;
+    if (nextOpen) {
+      const modeModal = document.getElementById('rm-bet-mode-modal');
+      if (modeModal) { modeModal.hidden = true; modeModal.style.display = 'none'; }
+      positionPopover();
+    }
     popover.hidden = !nextOpen;
     btn.setAttribute('aria-expanded', String(nextOpen));
+  });
+  window.addEventListener('resize', () => {
+    if (!popover.hidden) positionPopover();
   });
   document.addEventListener('click', (e) => {
     if (!popover.hidden && !popover.contains(e.target) && !btn.contains(e.target)) {

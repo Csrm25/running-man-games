@@ -311,6 +311,10 @@ export function createBettingManager(store) {
       (m) => !m.hidden && m.style.display !== 'none' && m.id !== 'rm-bet-mode-modal'
     );
     if (hasOpenModal) return;
+    const pop = document.querySelector('.rm-header-popover');
+    if (pop) pop.hidden = true;
+    const gear = document.getElementById('btn-settings-sheet');
+    if (gear) gear.setAttribute('aria-expanded', 'false');
     activeModalGameId = gameId;
     const modal = ensureModeModal();
     renderModeModalBody(gameId);
