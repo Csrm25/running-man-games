@@ -2191,11 +2191,17 @@ body {
 
 #tab-pirate .viewport-frame,
 #tab-pirate .stage-ctrl-bar,
+#tab-pirate .feed-bar,
+#pirate-status-text,
 #tab-pirate .stage-hint-bar,
 #tab-pirate .feed-hint {
   background: rgba(255, 255, 255, 0.12) !important;
   border: 1px solid rgba(255, 255, 255, 0.22) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
   color: #ffffff !important;
+}
+
+.stage-hud-bar {
+  background: transparent !important;
 }
 
