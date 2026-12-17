@@ -1,7 +1,7 @@
-import { t, onLangChange } from './i18n.js?v=20261217s';
+import { t, onLangChange } from './i18n.js?v=20261217t';
 // Running Man Games — Header Wallet/Streak/Daily Controls & Player Hub Modal UI
 
-import { sound } from './audio.js?v=20261217s';
+import { sound } from './audio.js?v=20261217t';
 import {
   AVATAR_CHOICES,
   GAME_IDS,
@@ -9,7 +9,7 @@ import {
   REWARD_TIERS,
   TIER_LABELS,
   getLocalDateKey
-} from './store.js?v=20261217s';
+} from './store.js?v=20261217t';
 
 const TX_TYPE_LABELS = {
   get game() { return t('tx.game'); },

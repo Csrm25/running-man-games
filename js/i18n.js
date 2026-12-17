@@ -19,6 +19,10 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "nunchi.skipAi": "⏭️ 跳過 AI",
+    "share.hideName": "隱藏玩家名",
+    "share.hideBal": "隱藏 R 幣餘額",
+    "share.captionPh": "自訂分享標語...",
     "share.uploadCharBtn": "📸 上傳角色圖片",
     "share.clearCharBtn": "🗑️ 移除角色圖",
     "share.urlBadge": "🔗 網址分享戰績（免登入跨裝置檢視）",
@@ -373,6 +377,10 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "nunchi.skipAi": "⏭️ 跳過 AI",
+    "share.hideName": "隱藏玩家名稱",
+    "share.hideBal": "隱藏 R 幣餘額",
+    "share.captionPh": "自訂分享標語...",
     "share.uploadCharBtn": "📸 上傳角色圖片",
     "share.clearCharBtn": "🗑️ 移除角色圖",
     "share.urlBadge": "🔗 網址分享戰績（免登入跨裝置檢視）",
@@ -727,6 +735,10 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "nunchi.skipAi": "⏭️ Skip AI",
+    "share.hideName": "Hide Name",
+    "share.hideBal": "Hide Balance",
+    "share.captionPh": "Custom caption...",
     "share.uploadCharBtn": "📸 Upload Character",
     "share.clearCharBtn": "🗑️ Clear Character",
     "share.urlBadge": "🔗 URL-Encoded Shared Result (Cross-Device)",
@@ -1081,6 +1093,10 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "nunchi.skipAi": "⏭️ AI 건너뛰기",
+    "share.hideName": "이름 숨기기",
+    "share.hideBal": "잔액 숨기기",
+    "share.captionPh": "공유 문구 입력...",
     "share.uploadCharBtn": "📸 캐릭터 사진 업로드",
     "share.clearCharBtn": "🗑️ 캐릭터 삭제",
     "share.urlBadge": "🔗 URL 공유 결과 (기기 간 열람 가능)",

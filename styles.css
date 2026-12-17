@@ -1786,4 +1786,24 @@ body.rm-onboarding-locked #welcome-name-modal {
 /* Slim Header & 44px Touch Targets */
 .studio-header { padding: 8px 14px !important; gap: 8px !important; }
 .audio-mixer-bar { padding: 4px 8px !important; gap: 6px !important; }
-.chip-toggle, .game-tab-btn, .pirate-color-btn { min-height: 44px; }
+.chip-toggle, .game-tab-btn, .sword-color-btn { min-height: 44px; }
+
+/* CSS Polish: .hub-close-btn, .hub-modal, .sword-color-btn */
+.hub-close-btn {
+  width: 36px; height: 36px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.1);
+  color: #fff; font-size: 1rem; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.hub-close-btn:hover { background: rgba(255,255,255,0.2); }
+.hub-modal {
+  width: min(94vw, 560px); max-height: 90vh; overflow-y: auto;
+  border-radius: 20px; border: 1px solid rgba(255,255,255,0.16);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.55); background: #0f172a; color: #f8fafc;
+}
+.hub-modal-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+.hub-modal-body { padding: 16px 18px; }
+.sword-color-btn { min-width: 40px; min-height: 40px; }

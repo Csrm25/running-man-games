@@ -1,6 +1,6 @@
 // Running Man Games — Universal Game Result Sharing System (True 4-Ratio PNG + Live Caption + Privacy)
-import { GAME_META } from './store.js?v=20261217s';
-import { t, onLangChange } from './i18n.js?v=20261217s';
+import { GAME_META } from './store.js?v=20261217t';
+import { t, onLangChange } from './i18n.js?v=20261217t';
 
 let lastSharedPayload = null;
 let currentBlob = null;
@@ -208,10 +208,10 @@ function ensureShareModal() {
             <option value="4:5">4:5 (960×1200)</option>
             <option value="9:16">9:16 (720×1280)</option>
           </select>
-          <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="rm-share-hide-name" /> Hide Name</label>
-          <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="rm-share-hide-bal" /> Hide Balance</label>
+          <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="rm-share-hide-name" /> ${t('share.hideName')}</label>
+          <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="rm-share-hide-bal" /> ${t('share.hideBal')}</label>
         </div>
-        <input type="text" id="rm-share-caption" class="studio-input" maxlength="60" placeholder="Custom caption..." style="padding:6px 10px; font-size:0.84rem;" />
+        <input type="text" id="rm-share-caption" class="studio-input" maxlength="60" placeholder="${t('share.captionPh')}" style="padding:6px 10px; font-size:0.84rem;" />
         <img id="rm-share-preview" alt="Result Card" style="width:100%; max-height:320px; object-fit:contain; border-radius:12px; border:1px solid rgba(148,163,184,0.3);" />
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button type="button" class="btn-3d btn-green" id="rm-share-native-btn" style="padding:10px;"></button>
