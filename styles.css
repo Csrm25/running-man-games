@@ -2039,3 +2039,46 @@ canvas {
 body {
   padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important;
 }
+
+/* Mobile Compactness + iOS Safari Dock Tap Fix */
+.studio-header {
+  margin-top: max(12px, env(safe-area-inset-top)) !important;
+}
+
+@media (max-width: 640px) {
+  .rm-bet-panel { padding: 2px 6px !important; margin-bottom: 2px !important; }
+  .rm-bet-top { flex-wrap: nowrap !important; gap: 4px !important; font-size: 11px !important; }
+  .panel-controls {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    padding: 2px 0 !important;
+  }
+  .panel-controls::-webkit-scrollbar { display: none !important; }
+  .panel-controls .studio-select,
+  .panel-controls .btn-3d,
+  .panel-controls .chip-toggle,
+  .pirate-color-btn {
+    min-height: 32px !important;
+    height: 32px !important;
+    font-size: 12px !important;
+    padding: 2px 8px !important;
+  }
+  .pirate-color-btn { width: 28px !important; min-width: 28px !important; padding: 0 !important; }
+}
+
+/* Fix iOS Safari fixed dock tap bug: avoid translateX(-50%) */
+.game-tabs {
+  left: 12px !important;
+  right: 12px !important;
+  transform: none !important;
+  margin: 0 auto !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.game-tab-btn {
+  touch-action: manipulation !important;
+  cursor: pointer !important;
+}
