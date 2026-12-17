@@ -1,4 +1,4 @@
-// Running Man Games — Universal Game Result Sharing System (True 4-Ratio PNG + Live WebGL Capture)
+// Running Man Games — Universal Game Result Sharing System (9:16 Vertical Poster Default + 1:1 + 16:9)
 import { GAME_META } from './store.js?v=20261217z';
 import { t, onLangChange } from './i18n.js?v=20261217z';
 
@@ -6,12 +6,12 @@ let lastSharedPayload = null;
 let currentBlob = null;
 let currentDataUrl = '';
 let cachedLogoImg = null;
+let selectedRatio = '9:16';
 
 const RATIO_DIMS = {
-  '16:9': { w: 1200, h: 675 },
+  '9:16': { w: 1080, h: 1920 },
   '1:1':  { w: 1080, h: 1080 },
-  '4:5':  { w: 960,  h: 1200 },
-  '9:16': { w: 720,  h: 1280 }
+  '16:9': { w: 1200, h: 675 }
 };
 
 function getLogoImg() {
@@ -36,7 +36,6 @@ export function captureGameSnapshot(gameId) {
     const tctx = tmp.getContext('2d');
     tctx.drawImage(canvas, 0, 0, tmp.width, tmp.height);
 
-    // Sample 5x5 grid to reject transparent or uniform solid-color blank canvases
     let nonTrans = 0;
     const lums = [];
     for (let gy = 1; gy <= 5; gy++) {
@@ -46,10 +45,7 @@ export function captureGameSnapshot(gameId) {
         lums.push(0.299 * px[0] + 0.587 * px[1] + 0.114 * px[2]);
       }
     }
-    if (nonTrans < 4) return '';
-    const minL = Math.min(...lums);
-    const maxL = Math.max(...lums);
-    if (maxL - minL < 6) return '';
+    if (nonTrans < 4 || Math.max(...lums) - Math.min(...lums) < 6) return '';
     return tmp.toDataURL('image/png');
   } catch {
     return '';
@@ -59,10 +55,10 @@ export function captureGameSnapshot(gameId) {
 function drawFallbackGameScene(ctx, gameId, x, y, w, h, logoImg) {
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 18);
+  ctx.roundRect(x, y, w, h, 24);
   ctx.clip();
 
-  const bg = ctx.createRadialGradient(x + w * 0.5, y + h * 0.45, 20, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.7);
+  const bg = ctx.createRadialGradient(x + w * 0.5, y + h * 0.45, 24, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.72);
   bg.addColorStop(0, '#1d4ed8');
   bg.addColorStop(0.55, '#0f172a');
   bg.addColorStop(1, '#020617');
@@ -73,17 +69,17 @@ function drawFallbackGameScene(ctx, gameId, x, y, w, h, logoImg) {
   const cy = y + h / 2;
 
   if (logoImg) {
-    const lr = 44;
+    const lr = 46;
     ctx.save();
     ctx.beginPath();
-    ctx.arc(x + w - lr - 20, y + lr + 20, lr, 0, Math.PI * 2);
+    ctx.arc(x + w - lr - 24, y + lr + 24, lr, 0, Math.PI * 2);
     ctx.clip();
-    ctx.drawImage(logoImg, x + w - lr * 2 - 20, y + 20, lr * 2, lr * 2);
+    ctx.drawImage(logoImg, x + w - lr * 2 - 24, y + 24, lr * 2, lr * 2);
     ctx.restore();
     ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(x + w - lr - 20, y + lr + 20, lr, 0, Math.PI * 2);
+    ctx.arc(x + w - lr - 24, y + lr + 24, lr, 0, Math.PI * 2);
     ctx.stroke();
   }
 
@@ -91,10 +87,10 @@ function drawFallbackGameScene(ctx, gameId, x, y, w, h, logoImg) {
   ctx.font = `${Math.round(Math.min(w, h) * 0.28)}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(meta.emoji, cx, cy - 16);
+  ctx.fillText(meta.emoji, cx, cy - 18);
 
   ctx.fillStyle = '#e2e8f0';
-  ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
+  ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
   ctx.fillText(meta.name, cx, cy + Math.round(Math.min(w, h) * 0.22));
   ctx.restore();
 }
@@ -120,9 +116,9 @@ function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
 }
 
 function renderResultCanvas(data, snapImg, logoImg) {
-  const ratio = document.getElementById('rm-share-ratio')?.value || '16:9';
-  const { w: W, h: H } = RATIO_DIMS[ratio] || RATIO_DIMS['16:9'];
-  const isLandscape = ratio === '16:9';
+  const { w: W, h: H } = RATIO_DIMS[selectedRatio] || RATIO_DIMS['9:16'];
+  const isLandscape = selectedRatio === '16:9';
+  const isStory = selectedRatio === '9:16';
 
   const canvas = document.createElement('canvas');
   canvas.width = W;
@@ -132,125 +128,134 @@ function renderResultCanvas(data, snapImg, logoImg) {
   // Background
   const grad = ctx.createLinearGradient(0, 0, W, H);
   grad.addColorStop(0, '#0f172a');
-  grad.addColorStop(1, data.won ? '#064e3b' : '#450a0a');
+  grad.addColorStop(1, data.empty ? '#0f172a' : (data.won ? '#064e3b' : '#450a0a'));
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
   // Outer border
-  ctx.strokeStyle = data.won ? '#4ade80' : '#f87171';
+  ctx.strokeStyle = data.empty ? '#3b82f6' : (data.won ? '#4ade80' : '#f87171');
   ctx.lineWidth = 6;
-  ctx.strokeRect(18, 18, W - 36, H - 36);
+  ctx.strokeRect(20, 20, W - 40, H - 40);
 
-  // Header
-  ctx.fillStyle = '#facc15';
-  ctx.font = `bold ${isLandscape ? 26 : 24}px system-ui, -apple-system, sans-serif`;
-  ctx.fillText('🏃 RUNNING MAN GAMES 2.0', 44, 62);
+  // Safe margins (IG Story 9:16: top >= 140, bottom >= 180)
+  const padX = isStory ? 64 : 48;
+  const topY = isStory ? 140 : 62;
+  const botY = isStory ? H - 180 : H - 36;
 
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '18px system-ui, -apple-system, sans-serif';
-  ctx.textAlign = 'right';
-  ctx.fillText(data.dateStr || '', W - 44, 62);
-  ctx.textAlign = 'left';
-
-  // Artwork box
-  const artX = isLandscape ? 500 : 44;
-  const artY = isLandscape ? 92 : 88;
-  const artW = isLandscape ? W - 544 : W - 88;
-  const artH = isLandscape ? H - 140 : Math.round(H * 0.42);
-
-  if (data.empty) {
-    drawFallbackGameScene(ctx, data.gameId, artX, artY, artW, artH, logoImg);
-  } else if (snapImg) {
+  // Brand Header
+  if (logoImg) {
+    const lr = isStory ? 26 : 20;
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(artX, artY, artW, artH, 18);
+    ctx.arc(padX + lr, topY - 8, lr, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(logoImg, padX, topY - 8 - lr, lr * 2, lr * 2);
+    ctx.restore();
+  }
+  ctx.fillStyle = '#facc15';
+  ctx.font = `bold ${isStory ? 28 : 24}px system-ui, -apple-system, sans-serif`;
+  ctx.fillText('RUNNING MAN GAMES 2.0', padX + (logoImg ? 64 : 0), topY);
+
+  if (data.dateStr) {
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = `${isStory ? 22 : 18}px system-ui, -apple-system, sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.fillText(data.dateStr, W - padX, topY);
+    ctx.textAlign = 'left';
+  }
+
+  // Hero Artwork Box
+  const artX = isLandscape ? 500 : padX;
+  const artY = isLandscape ? 94 : (topY + 46);
+  const artW = isLandscape ? W - 548 : W - padX * 2;
+  const artH = isLandscape ? H - 144 : (isStory ? 680 : 440);
+
+  if (!data.empty && snapImg) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(artX, artY, artW, artH, 24);
     ctx.clip();
     const scale = Math.max(artW / snapImg.width, artH / snapImg.height);
     const dw = snapImg.width * scale;
     const dh = snapImg.height * scale;
     ctx.drawImage(snapImg, artX + (artW - dw) / 2, artY + (artH - dh) / 2, dw, dh);
     ctx.restore();
-    ctx.strokeStyle = data.won ? 'rgba(74, 222, 128, 0.5)' : 'rgba(248, 113, 113, 0.5)';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = data.won ? 'rgba(74, 222, 128, 0.55)' : 'rgba(248, 113, 113, 0.55)';
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.roundRect(artX, artY, artW, artH, 18);
+    ctx.roundRect(artX, artY, artW, artH, 24);
     ctx.stroke();
   } else {
     drawFallbackGameScene(ctx, data.gameId, artX, artY, artW, artH, logoImg);
   }
 
-  // Info block
-  const infoX = 44;
-  const infoMaxW = isLandscape ? 430 : W - 88;
-  let curY = isLandscape ? 140 : artY + artH + 56;
+  // Result Block
+  const infoX = padX;
+  const infoMaxW = isLandscape ? 420 : W - padX * 2;
+  let curY = isLandscape ? 140 : artY + artH + (isStory ? 72 : 52);
   const meta = GAME_META[data.gameId] || { emoji: '🎮', name: data.gameId };
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = `bold ${isLandscape ? 32 : 34}px system-ui, -apple-system, sans-serif`;
+  ctx.font = `bold ${isStory ? 44 : 34}px system-ui, -apple-system, sans-serif`;
   ctx.fillText(`${meta.emoji} ${meta.name}`, infoX, curY, infoMaxW);
-  curY += 26;
+  curY += isStory ? 38 : 26;
 
   if (data.empty) {
     ctx.fillStyle = '#facc15';
-    ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
-    ctx.fillText(t('share.notPlayedTitle'), infoX, curY + 32);
-    curY += 72;
+    ctx.font = `bold ${isStory ? 36 : 28}px system-ui, -apple-system, sans-serif`;
+    ctx.fillText(t('share.notPlayedTitle'), infoX, curY + 34);
+    curY += isStory ? 84 : 68;
     ctx.fillStyle = '#cbd5e1';
-    ctx.font = '21px system-ui, -apple-system, sans-serif';
-    drawWrappedText(ctx, t('share.notPlayedSub', { game: meta.name }), infoX, curY, infoMaxW, 30, 4);
-    ctx.fillStyle = '#64748b';
-    ctx.font = '18px system-ui, -apple-system, sans-serif';
-    ctx.fillText('https://csrm25.github.io/running-man-games/', 44, H - 36);
-    return canvas;
+    ctx.font = `${isStory ? 28 : 21}px system-ui, -apple-system, sans-serif`;
+    drawWrappedText(ctx, t('share.notPlayedSub', { game: meta.name }), infoX, curY, infoMaxW, isStory ? 38 : 28, 4);
+  } else {
+    const statusText = data.won ? t('share.victory') : t('share.defeat');
+    ctx.font = `bold ${isStory ? 34 : 26}px system-ui, -apple-system, sans-serif`;
+    const pillW = Math.min(infoMaxW, Math.ceil(ctx.measureText(statusText).width) + 48);
+    ctx.fillStyle = data.won ? '#22c55e' : '#ef4444';
+    ctx.beginPath();
+    ctx.roundRect(infoX, curY, pillW, isStory ? 64 : 52, 16);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(statusText, infoX + 24, curY + (isStory ? 43 : 35));
+    curY += isStory ? 116 : 96;
+
+    const hideName = document.getElementById('rm-share-hide-name')?.checked;
+    const hideBal = document.getElementById('rm-share-hide-bal')?.checked;
+
+    if (!hideName) {
+      const rawName = (!data.playerName || data.playerName === 'RM 挑戰者') ? t('member.challenger') : data.playerName;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = `bold ${isStory ? 36 : 28}px system-ui, -apple-system, sans-serif`;
+      ctx.fillText(`${data.avatar || '🏃'} ${rawName}`, infoX, curY, infoMaxW);
+      curY += isStory ? 64 : 50;
+    }
+
+    const sign = data.delta >= 0 ? '+' : '';
+    ctx.fillStyle = data.delta >= 0 ? '#4ade80' : '#f87171';
+    ctx.font = `bold ${isStory ? 64 : 46}px system-ui, -apple-system, sans-serif`;
+    ctx.fillText(`${sign}${data.delta} R`, infoX, curY);
+    curY += isStory ? 56 : 42;
+
+    if (!hideBal) {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = `${isStory ? 28 : 22}px system-ui, -apple-system, sans-serif`;
+      ctx.fillText(`${t('share.balanceLabel')}: ${data.balance} R`, infoX, curY);
+      curY += isStory ? 46 : 34;
+    }
+
+    const cap = (document.getElementById('rm-share-caption')?.value || data.detail || '').trim();
+    if (cap) {
+      ctx.fillStyle = '#facc15';
+      ctx.font = `${isStory ? 28 : 21}px system-ui, -apple-system, sans-serif`;
+      drawWrappedText(ctx, cap, infoX, curY, infoMaxW, isStory ? 38 : 28, 3);
+    }
   }
 
-  // Dynamic-width Outcome pill
-  const statusText = data.won ? t('share.victory') : t('share.defeat');
-  ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
-  const pillW = Math.min(infoMaxW, Math.ceil(ctx.measureText(statusText).width) + 44);
-  ctx.fillStyle = data.won ? '#22c55e' : '#ef4444';
-  ctx.beginPath();
-  ctx.roundRect(infoX, curY, pillW, 52, 14);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText(statusText, infoX + 22, curY + 35);
-  curY += 98;
-
-  const hideName = document.getElementById('rm-share-hide-name')?.checked;
-  const hideBal = document.getElementById('rm-share-hide-bal')?.checked;
-
-  if (!hideName) {
-    const rawName = (!data.playerName || data.playerName === 'RM 挑戰者') ? t('member.challenger') : data.playerName;
-    ctx.fillStyle = '#e2e8f0';
-    ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
-    ctx.fillText(`${data.avatar || '🏃'} ${rawName}`, infoX, curY, infoMaxW);
-    curY += 52;
-  }
-
-  const sign = data.delta >= 0 ? '+' : '';
-  ctx.fillStyle = data.delta >= 0 ? '#4ade80' : '#f87171';
-  ctx.font = 'bold 46px system-ui, -apple-system, sans-serif';
-  ctx.fillText(`${sign}${data.delta} R`, infoX, curY);
-  curY += 44;
-
-  if (!hideBal) {
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '22px system-ui, -apple-system, sans-serif';
-    ctx.fillText(`${t('share.balanceLabel')}: ${data.balance} R`, infoX, curY);
-    curY += 34;
-  }
-
-  const cap = (document.getElementById('rm-share-caption')?.value || data.detail || '').trim();
-  if (cap) {
-    ctx.fillStyle = '#facc15';
-    ctx.font = '21px system-ui, -apple-system, sans-serif';
-    drawWrappedText(ctx, cap, infoX, curY, infoMaxW, 28, 3);
-  }
-
-  // Footer
-  ctx.fillStyle = '#64748b';
-  ctx.font = '18px system-ui, -apple-system, sans-serif';
-  ctx.fillText('https://csrm25.github.io/running-man-games/', 44, H - 36);
+  // Footer Watermark Pill
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = `${isStory ? 22 : 18}px system-ui, -apple-system, sans-serif`;
+  ctx.fillText('csrm25.github.io/running-man-games', padX, botY);
 
   return canvas;
 }
@@ -263,7 +268,7 @@ function ensureShareModal() {
   modal.className = 'hub-modal-backdrop';
   modal.hidden = true;
   modal.innerHTML = `
-    <div class="hub-modal" style="max-width:580px;">
+    <div class="hub-modal rm-share-dialog">
       <div class="hub-modal-head">
         <div>
           <h2 id="rm-share-title"></h2>
@@ -271,24 +276,23 @@ function ensureShareModal() {
         </div>
         <button type="button" class="hub-close-btn" id="rm-share-close" aria-label="${t('bx.close')}">✕</button>
       </div>
-      <div class="hub-modal-body" style="padding:16px 20px; display:flex; flex-direction:column; gap:10px;">
-        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:0.8rem;">
-          <select id="rm-share-ratio" class="studio-select" style="padding:4px 8px;">
-            <option value="16:9" selected>16:9 (1200×675)</option>
-            <option value="1:1">1:1 (1080×1080)</option>
-            <option value="4:5">4:5 (960×1200)</option>
-            <option value="9:16">9:16 (720×1280)</option>
-          </select>
-          <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="rm-share-hide-name" /> <span id="rm-share-hide-name-lbl"></span></label>
-          <label style="display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="rm-share-hide-bal" /> <span id="rm-share-hide-bal-lbl"></span></label>
+      <div class="hub-modal-body" style="padding:14px 18px; display:flex; flex-direction:column; gap:10px;">
+        <div class="rm-share-toolbar">
+          <div class="rm-ratio-pills" role="group">
+            <button type="button" class="rm-ratio-pill is-active" data-ratio="9:16">9:16</button>
+            <button type="button" class="rm-ratio-pill" data-ratio="1:1">1:1</button>
+            <button type="button" class="rm-ratio-pill" data-ratio="16:9">16:9</button>
+          </div>
+          <label class="rm-toggle-chip"><input type="checkbox" id="rm-share-hide-name" /> <span id="rm-share-hide-name-lbl"></span></label>
+          <label class="rm-toggle-chip"><input type="checkbox" id="rm-share-hide-bal" /> <span id="rm-share-hide-bal-lbl"></span></label>
         </div>
-        <input type="text" id="rm-share-caption" class="studio-input" maxlength="60" placeholder="${t('share.captionPh')}" style="padding:6px 10px; font-size:0.84rem;" />
-        <img id="rm-share-preview" alt="Result Card" style="width:100%; max-height:320px; object-fit:contain; border-radius:12px; border:1px solid rgba(148,163,184,0.3);" />
+        <input type="text" id="rm-share-caption" class="studio-input" maxlength="60" placeholder="${t('share.captionPh')}" style="padding:8px 12px;" />
+        <img id="rm-share-preview" alt="Result Card" style="width:100%; max-height:300px; object-fit:contain; border-radius:14px; box-shadow:0 8px 24px rgba(0,0,0,0.45);" />
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button type="button" class="btn-3d btn-green" id="rm-share-native-btn" style="padding:10px;"></button>
-          <button type="button" class="btn-3d btn-gold" id="rm-share-dl-btn" style="padding:10px;"></button>
-          <button type="button" class="chip-toggle" id="rm-share-copy-text-btn" style="padding:10px;"></button>
-          <button type="button" class="chip-toggle" id="rm-share-copy-link-btn" style="padding:10px;"></button>
+          <button type="button" class="btn-3d btn-green" id="rm-share-native-btn" style="min-height:44px;"></button>
+          <button type="button" class="btn-3d btn-gold" id="rm-share-dl-btn" style="min-height:44px;"></button>
+          <button type="button" class="chip-toggle" id="rm-share-copy-text-btn" style="min-height:44px;"></button>
+          <button type="button" class="chip-toggle" id="rm-share-copy-link-btn" style="min-height:44px;"></button>
         </div>
         <div id="rm-share-feedback" style="font-size:0.82rem; color:#4ade80; text-align:center; min-height:18px;"></div>
       </div>
@@ -304,16 +308,24 @@ function ensureShareModal() {
     }
   });
 
+  modal.querySelectorAll('.rm-ratio-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedRatio = btn.dataset.ratio || '9:16';
+      modal.querySelectorAll('.rm-ratio-pill').forEach((b) => b.classList.toggle('is-active', b === btn));
+      if (lastSharedPayload) openShareModal(lastSharedPayload);
+    });
+  });
+
   document.getElementById('rm-share-dl-btn').addEventListener('click', () => {
     if (!currentDataUrl) return;
     const a = document.createElement('a');
     a.href = currentDataUrl;
-    a.download = `running-man-${lastSharedPayload?.gameId || 'result'}.png`;
+    a.download = `running-man-${lastSharedPayload?.gameId || 'result'}-${selectedRatio.replace(':', 'x')}.png`;
     a.click();
   });
 
   document.getElementById('rm-share-copy-text-btn').addEventListener('click', async () => {
-    if (!lastSharedPayload) return;
+    if (!lastSharedPayload || lastSharedPayload.empty) return;
     const meta = GAME_META[lastSharedPayload.gameId] || { emoji: '🎮', name: lastSharedPayload.gameId };
     const sign = lastSharedPayload.delta >= 0 ? '+' : '';
     const txt = `${meta.emoji} ${meta.name} — ${lastSharedPayload.won ? t('share.victory') : t('share.defeat')} (${sign}${lastSharedPayload.delta} R) | https://csrm25.github.io/running-man-games/`;
@@ -329,7 +341,7 @@ function ensureShareModal() {
   });
 
   document.getElementById('rm-share-native-btn').addEventListener('click', async () => {
-    if (!lastSharedPayload || !navigator.share) return;
+    if (!lastSharedPayload || lastSharedPayload.empty || !navigator.share) return;
     try {
       if (currentBlob && navigator.canShare) {
         const file = new File([currentBlob], `running-man-${lastSharedPayload.gameId}.png`, { type: 'image/png' });
@@ -342,7 +354,7 @@ function ensureShareModal() {
     } catch {}
   });
 
-  ['rm-share-ratio', 'rm-share-hide-name', 'rm-share-hide-bal'].forEach((id) => {
+  ['rm-share-hide-name', 'rm-share-hide-bal'].forEach((id) => {
     document.getElementById(id)?.addEventListener('change', () => {
       if (lastSharedPayload) openShareModal(lastSharedPayload);
     });
@@ -370,15 +382,14 @@ export function openShareModal(payload) {
   document.getElementById('rm-share-caption').placeholder = t('share.captionPh');
 
   const nativeBtn = document.getElementById('rm-share-native-btn');
-  nativeBtn.textContent = t('share.nativeBtn');
-  nativeBtn.style.display = navigator.share ? '' : 'none';
   const dlBtn = document.getElementById('rm-share-dl-btn');
   const ctBtn = document.getElementById('rm-share-copy-text-btn');
+  nativeBtn.textContent = t('share.nativeBtn');
+  nativeBtn.style.display = (!payload.empty && navigator.share) ? '' : 'none';
   dlBtn.textContent = t('share.downloadBtn');
   ctBtn.textContent = t('share.copyTextBtn');
   dlBtn.disabled = Boolean(payload.empty);
   ctBtn.disabled = Boolean(payload.empty);
-  if (payload.empty) nativeBtn.style.display = 'none';
   document.getElementById('rm-share-copy-link-btn').textContent = t('share.copyLinkBtn');
   document.getElementById('rm-share-feedback').textContent = '';
 

@@ -1859,3 +1859,29 @@ button, select, input, a {
   input, select, textarea { font-size: 16px !important; }
   .studio-header { padding-top: max(8px, env(safe-area-inset-top)); }
 }
+
+/* Share Modal iOS-Native Polish */
+.rm-share-dialog {
+  max-height: min(92dvh, 880px);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.rm-share-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.rm-ratio-pills {
+  display: inline-flex; background: rgba(255,255,255,0.08);
+  border-radius: 999px; padding: 3px; gap: 2px;
+}
+.rm-ratio-pill {
+  border: none; background: transparent; color: #cbd5e1;
+  font-size: 0.78rem; font-weight: 700; padding: 6px 12px;
+  border-radius: 999px; cursor: pointer; min-height: 32px;
+}
+.rm-ratio-pill.is-active {
+  background: #2563eb; color: #fff;
+}
+.rm-toggle-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer;
+}
