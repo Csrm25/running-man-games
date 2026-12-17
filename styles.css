@@ -1960,3 +1960,44 @@ h1, h2, h3, .studio-title { letter-spacing: -0.02em; color: #ffffff; }
 .btn-3d:active, .chip-toggle:active, .game-tab-btn:active {
   transform: scale(0.95);
 }
+
+/* ==================== Non-Blocking Floating Mode/Betting Side Card ==================== */
+@keyframes rmSlideInRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+#rm-bet-mode-modal {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  pointer-events: none !important;
+}
+
+#rm-bet-mode-modal .hub-modal {
+  pointer-events: auto !important;
+  position: fixed !important;
+  right: 20px !important;
+  bottom: 20px !important;
+  width: min(340px, 90vw) !important;
+  margin: 0 !important;
+  border-radius: 20px !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(18, 66, 148, 0.48) 48%, rgba(8, 36, 92, 0.62) 100%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 12px 32px rgba(4, 20, 56, 0.42) !important;
+  animation: rmSlideInRight 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#rm-bet-mode-modal .hub-modal-head { padding: 10px 14px !important; }
+#rm-bet-mode-modal .hub-modal-body { padding: 12px 14px !important; }
+
+@media (max-width: 768px) {
+  #rm-bet-mode-modal .hub-modal {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+  }
+}
