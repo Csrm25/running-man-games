@@ -1887,3 +1887,35 @@ html, body {
   .panel-controls::-webkit-scrollbar { display: none !important; }
   .viewport-frame { min-height: 240px !important; }
 }
+
+/* ==================== REDO BASED ON ANNOTATED SCREENSHOT ==================== */
+/* 1. Compact .rm-bet-panel & .panel-topbar (no wasted empty middle row) */
+.rm-bet-panel {
+  padding: 2px 8px !important;
+  margin: 0 !important;
+}
+.rm-bet-top {
+  gap: 6px !important;
+  justify-content: center !important;
+}
+
+/* 2. Smaller stage action buttons (左轉木桶 / 右轉木桶 / 重置視角 / 洗牌新機關) */
+.stage-action-bar, .stage-controls-row {
+  padding: 2px 6px !important;
+  gap: 6px !important;
+}
+.stage-action-bar .chip-toggle,
+.stage-action-bar .btn-3d,
+.stage-controls-row .chip-toggle,
+.stage-controls-row .btn-3d,
+#pirate-reset-btn {
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 2px 10px !important;
+  font-size: 12px !important;
+}
+
+/* 3. Remove redundant bottom status bar taking up space above dock */
+.stage-status-bar, #pirate-status {
+  display: none !important;
+}
