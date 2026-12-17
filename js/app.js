@@ -13,7 +13,7 @@ import { initWaterGun } from './watergun.js?v=20261218c';
 import { initDart3D } from './dart3d.js?v=20261218c';
 import { initNunchiGame } from './nunchi.js?v=20261218c';
 import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261218z';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261218c';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261218ac';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {

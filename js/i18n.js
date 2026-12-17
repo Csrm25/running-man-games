@@ -1670,7 +1670,7 @@ const DICT = {
     'pirate.colorBlue': 'Blue Sword',
     'pirate.colorYellow': 'Yellow Sword',
     'pirate.colorGreen': 'Green Sword',
-    'pirate.turnYou': '🗡️ Current Turn: You (Player)',
+    'pirate.turnYou': '🗡️ Turn: You',
     'pirate.swordsLabel': 'Swords: ',
     'pirate.rewardPreview': '💰 Win +30 / Lose -15',
     'pirate.tensionLabel': 'Tension',

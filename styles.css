@@ -2706,3 +2706,45 @@ body {
   }
 }
 
+@media (max-width: 640px) {
+  .studio-header {
+    overflow-x: hidden !important;
+  }
+  .studio-header .brand-group {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  .studio-header .brand-titles h1 {
+    font-size: 14px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .studio-header .header-controls {
+    flex-shrink: 0 !important;
+    flex-wrap: nowrap !important;
+  }
+  #btn-settings-sheet, .rm-gear-btn {
+    flex-shrink: 0 !important;
+  }
+  .studio-header .platform-mode-bar {
+    display: flex !important;
+    width: 100% !important;
+  }
+  .studio-header .platform-mode-btn {
+    flex: 1 1 0 !important;
+    text-align: center !important;
+    justify-content: center !important;
+  }
+  #tab-pirate .stage-hud-bar {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    justify-content: center !important;
+  }
+  #tab-pirate .stage-hud-bar .hud-badge {
+    padding: 4px 9px !important;
+    font-size: 11.5px !important;
+  }
+}
+
