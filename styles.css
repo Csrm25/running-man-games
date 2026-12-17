@@ -1897,3 +1897,56 @@ button, select, input, a {
 
 /* Circular Logo Centering */
 .rm-r-emblem, .brand-logo { border-radius: 50% !important; object-fit: cover !important; object-position: center !important; }
+
+/* ==================== Two-Tone Running Man Blue + Apple Frosted Glass Polish ==================== */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  background-color: #0b3d91;
+  background-image:
+    radial-gradient(circle at 50% 15%, rgba(59, 142, 234, 0.35) 0%, transparent 55%),
+    linear-gradient(180deg, #1661c7 0%, #0b3d91 65%, #072966 100%);
+  background-attachment: scroll;
+  color: #ffffff;
+}
+
+.studio-header,
+.game-tabs,
+.game-panel,
+.hub-card,
+.hub-modal,
+.hub-dialog {
+  background: rgba(9, 36, 86, 0.56);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+}
+
+h1, h2, h3, .studio-title {
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.studio-sub, .panel-title-box p, .hub-sub {
+  color: rgba(235, 244, 255, 0.78);
+}
+
+.mono-num, .hud-badge {
+  font-variant-numeric: tabular-nums;
+}
+
+.game-tab-btn[aria-selected="true"],
+.btn-blue {
+  background: #0071e3;
+  color: #ffffff;
+  border-radius: 999px;
+}
+
+.btn-3d, .chip-toggle, .game-tab-btn {
+  border-radius: 999px;
+  transition: transform 0.16s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.btn-3d:active, .chip-toggle:active, .game-tab-btn:active {
+  transform: scale(0.96);
+}
