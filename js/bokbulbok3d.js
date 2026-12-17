@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261217y';
 import { OrbitControls } from '../vendor/OrbitControls.js?v=20261217y';
 import { sound } from './audio.js?v=20261217y';
+import { t, onLangChange } from './i18n.js?v=20261217y';
 import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261217y';
 
 const EGGS_BOUNDS = {
@@ -437,7 +438,7 @@ export function initBokbulbok3D(app) {
     setChallengerMood('idle');
     updateEggHud();
     if (statusEl && subMode === 'eggs') {
-      statusEl.textContent = `🥚 ${eggCount} 隻立體雞蛋入面藏住 ${rawCount} 隻生雞蛋！點擊揀一隻敲頭試運氣（可 360° 拖曳旋轉視角）！`;
+      statusEl.textContent = t('bbb.eggIntro', { total: eggCount, raw: rawCount });
     }
   }
 
@@ -537,14 +538,8 @@ export function initBokbulbok3D(app) {
   wheelStage.visible = false;
   scene.add(wheelStage);
 
-  let wheelItems = [
-    '💦 大型水炮彈',
-    '🥧 忌廉派洗臉',
-    '✋ 打額頭一下',
-    '☕ 請全場飲嘢',
-    '🛡️ 免死金牌',
-    '🖊️ 墨汁畫花面'
-  ];
+  const DEFAULT_WHEEL_KEYS = ['bbb.w1', 'bbb.w2', 'bbb.w3', 'bbb.w4', 'bbb.w5', 'bbb.w6'];
+  let wheelItems = DEFAULT_WHEEL_KEYS.map((k) => t(k));
 
   // Stand Pedestal
   const standMesh = new THREE.Mesh(

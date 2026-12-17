@@ -380,7 +380,7 @@
           <div id="bbb-hud-left" class="hud-badge">🥚 剩餘熟蛋：4 ・ 危險生蛋：2</div>
           <div id="bbb-egg-qty-bar" style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
             <span style="font-size:0.76rem; font-weight:700; color:var(--text-secondary);" data-i18n="ui.bbbEggCount">蛋數：</span>
-            <select id="bbb-egg-count" class="studio-input mono-num" style="padding:4px 8px; font-size:0.78rem;" aria-label="選擇雞蛋數量">
+            <select id="bbb-egg-count" class="studio-input mono-num" style="padding:4px 8px; font-size:0.78rem;" aria-label="選擇雞蛋數量" data-i18n-aria-label="bbb.eggCountLabel">
               <option value="4" data-i18n="ui.e4">4 隻</option>
               <option value="6" selected data-i18n="ui.e6">6 隻</option>
               <option value="8" data-i18n="ui.e8">8 隻</option>
@@ -389,7 +389,7 @@
               <option value="16" data-i18n="ui.e16">16 隻</option>
               <option value="custom" data-i18n="ui.eCustom">自訂</option>
             </select>
-            <input id="bbb-egg-custom" type="number" min="2" max="24" value="6" class="studio-input mono-num" style="width:58px; padding:4px 6px; font-size:0.78rem;" hidden aria-label="自訂雞蛋數量" />
+            <input id="bbb-egg-custom" type="number" min="2" max="24" value="6" class="studio-input mono-num" style="width:58px; padding:4px 6px; font-size:0.78rem;" hidden aria-label="自訂雞蛋數量" data-i18n-aria-label="bbb.eggCustomLabel" />
           </div>
           <div id="bbb-cam-presets" style="display:flex; flex-wrap:wrap; gap:4px;">
             <button type="button" class="chip-toggle bbb-cam-btn" data-cam="front" data-i18n="ui.camFront">正面</button>
