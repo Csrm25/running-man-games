@@ -19,6 +19,12 @@ const HTML_LANG_MAP = {
 
 const DICT = {
   'yue-HK': {
+    "nt.dpadLabel": "移動方向鍵",
+    "nt.stamina": "⚡ 體力",
+    "nt.bannerTitle": "🏷️ SBS 大樓潛行撕名牌",
+    "nt.bannerSub": "撳右上角「開始追擊戰」，繞去成員背後用手撕落魔術貼名牌！",
+    "nt.youR": "你 (R)",
+    "nt.peelHint": "👇 按住名牌向右下角用力拉到底撕走魔術貼！",
     "ui.mouseBlindOn": "🧠 實戰盲數：開 (隱藏隻數)",
     "pirate.turnPrefix": "🗡️ 當前輪到：{name}",
     "pirate.statusIdle": "新機關已設好！拖曳 360° 轉動立體木桶，點擊任何鎖匙窿插劍！",
@@ -462,6 +468,12 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
+    "nt.dpadLabel": "移動方向鍵",
+    "nt.stamina": "⚡ 體力",
+    "nt.bannerTitle": "🏷️ SBS 大樓潛行撕名牌",
+    "nt.bannerSub": "按右上角「開始追擊戰」，繞到成員背後用手撕下魔術貼名牌！",
+    "nt.youR": "你 (R)",
+    "nt.peelHint": "👇 按住名牌向右下角用力拉到底撕下魔術貼！",
     "ui.mouseBlindOn": "🧠 實戰盲數：開啟 (隱藏隻數)",
     "pirate.turnPrefix": "🗡️ 目前輪到：{name}",
     "pirate.statusIdle": "新機關已設好！拖曳 360° 轉動立體木桶，點擊任何鎖匙孔插劍！",
@@ -905,6 +917,12 @@ const DICT = {
     'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
+    "nt.dpadLabel": "Movement D-Pad",
+    "nt.stamina": "⚡ Stamina",
+    "nt.bannerTitle": "🏷️ SBS Stealth Name Tag",
+    "nt.bannerSub": "Tap \"Start Chase\" at top-right, sneak behind members and rip their name tags!",
+    "nt.youR": "You (R)",
+    "nt.peelHint": "👇 Hold & drag the name tag down-right to rip it off!",
     "ui.mouseBlindOn": "🧠 Blind Mode: ON (Hints OFF)",
     "pirate.turnPrefix": "🗡️ Turn: {name}",
     "pirate.statusIdle": "Trap set! Drag 360° to rotate the barrel, then tap any keyhole to stab!",
@@ -1348,6 +1366,12 @@ const DICT = {
     'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
+    "nt.dpadLabel": "이동 방향키",
+    "nt.stamina": "⚡ 체력",
+    "nt.bannerTitle": "🏷️ SBS 잠입 이름표 뜯기",
+    "nt.bannerSub": "오른쪽 위 \"추격전 시작\"을 눌러 뒤에서 이름표를 뜯으세요!",
+    "nt.youR": "나 (R)",
+    "nt.peelHint": "👇 이름표를 잡고 오른쪽 아래로 끝까지 당겨 뜯으세요!",
     "ui.mouseBlindOn": "🧠 블라인드: 켜짐 (힌트 숨김)",
     "pirate.turnPrefix": "🗡️ 현재 차례: {name}",
     "pirate.statusIdle": "트랩 설정 완료! 360° 회전 후 열쇠구멍을 눌러 칼을 꽂으세요!",

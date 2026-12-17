@@ -1,6 +1,7 @@
 // Running Man 2.5D SBS Studio Stealth Name-Tag Chase + Physical Drag-to-Peel Velcro Minigame ("이름표 뜯기")
 
 import { sound } from './audio.js?v=20261217y';
+import { t, onLangChange } from './i18n.js?v=20261217y';
 
 const PILLARS = [
   { x: 210, y: 120, w: 74, h: 74 },
@@ -11,10 +12,10 @@ const PILLARS = [
 ];
 
 const TARGET_TEMPLATES = [
-  { name: '池錫辰', kor: '지석진', badge: '👃', color: '#f59e0b', speed: 1.35, resist: 0.85 },
-  { name: '哈哈', kor: '하하', badge: '🕶️', color: '#eab308', speed: 1.65, resist: 1.0 },
-  { name: '梁世燦', kor: '양세찬', badge: '🦷', color: '#06b6d4', speed: 1.75, resist: 1.08 },
-  { name: '宋智孝', kor: '송지효', badge: '🃏', color: '#ec4899', speed: 1.85, resist: 1.18 }
+  { get name() { return t('member.sukjin'); }, kor: '지석진', badge: '👃', color: '#f59e0b', speed: 1.35, resist: 0.85 },
+  { get name() { return t('member.haha'); }, kor: '하하', badge: '🕶️', color: '#eab308', speed: 1.65, resist: 1.0 },
+  { get name() { return t('member.sechan'); }, kor: '양세찬', badge: '🦷', color: '#06b6d4', speed: 1.75, resist: 1.08 },
+  { get name() { return t('member.jihyo'); }, kor: '송지효', badge: '🃏', color: '#ec4899', speed: 1.85, resist: 1.18 }
 ];
 
 export function initNametagArena(app) {
@@ -505,7 +506,7 @@ export function initNametagArena(app) {
     ctx.fillStyle = '#94a3b8';
     ctx.font = '800 11px "Noto Sans HK", sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('⚡ 體力', w - 168, 32);
+    ctx.fillText(t('nt.stamina'), w - 168, 32);
     ctx.fillStyle = '#1e293b';
     ctx.fillRect(w - 122, 22, 96, 11);
     ctx.fillStyle = player.stamina < 25 ? '#ef3b42' : '#20c078';
@@ -517,7 +518,7 @@ export function initNametagArena(app) {
     }
 
     if (state === 'READY') {
-      drawBannerOverlay(w, h, '🏷️ SBS 大樓潛行撕名牌', '撳右上角「開始追擊戰」，繞去成員背後用手撕落魔術貼名牌！');
+      drawBannerOverlay(w, h, t('nt.bannerTitle'), t('nt.bannerSub'));
     }
   }
 
@@ -613,7 +614,7 @@ export function initNametagArena(app) {
     ctx.fillStyle = '#ffd026';
     ctx.font = '900 10px "Noto Sans HK", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('你 (R)', player.x, player.y - 23);
+    ctx.fillText(t('nt.youR'), player.x, player.y - 23);
   }
 
   function getTagBounds(w, h) {
@@ -654,7 +655,7 @@ export function initNametagArena(app) {
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 12px "Noto Sans HK", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('👇 按住名牌向右下角用力拉到底撕走魔術貼！', box.cx, box.cy - 176);
+    ctx.fillText(t('nt.peelHint'), box.cx, box.cy - 176);
 
     // Black Velcro Base Loop Pad stitched onto jacket back
     ctx.fillStyle = '#18181b';
