@@ -2001,3 +2001,53 @@ h1, h2, h3, .studio-title { letter-spacing: -0.02em; color: #ffffff; }
     width: auto !important;
   }
 }
+
+/* ==================== Calm Royal-to-Deep Blue + Light-Tinted Liquid Glass ==================== */
+body {
+  background-color: #072456 !important;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(72, 168, 255, 0.28) 0%, transparent 48%),
+    linear-gradient(155deg, #072456 0%, #0d3f8f 52%, #1358b8 100%) !important;
+  background-attachment: scroll !important;
+}
+
+/* Sleek & quiet outer panels */
+.studio-header,
+.game-tabs,
+.game-panel,
+.hub-card {
+  background: rgba(255, 255, 255, 0.08) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  border-radius: 18px !important;
+}
+
+.studio-header { padding: 8px 14px !important; }
+.game-tabs { padding: 6px 10px !important; }
+
+/* Kill all leftover solid black/dark-navy pill backgrounds */
+.coin-badge,
+.chip-toggle,
+.platform-mode-btn,
+.game-tab-btn,
+.stat-pill,
+.hud-badge,
+.rm-bet-panel,
+.rm-bet-hist-btn,
+.studio-select {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+  color: #ffffff !important;
+}
+
+/* Active tab / selected pill: crisp brighter white-glass tint */
+.game-tab-btn[aria-selected="true"],
+.platform-mode-btn[aria-pressed="true"],
+.chip-toggle[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.28) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+}
