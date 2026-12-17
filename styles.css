@@ -2594,3 +2594,39 @@ body {
   -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
 }
 
+/* Collapse standalone .rm-bet-panel wrapper inside .panel-right-col */
+.panel-right-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.panel-right-col .rm-bet-panel,
+.rm-bet-panel {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.rm-bet-mode-toggle {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+@media (max-width: 768px) {
+  .panel-right-col {
+    align-items: flex-start;
+    width: 100%;
+  }
+  .panel-right-col .rm-bet-mode-toggle {
+    flex-wrap: wrap !important;
+  }
+}
+
