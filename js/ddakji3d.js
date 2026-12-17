@@ -2,10 +2,10 @@
 // Driven 100% by ddakji-physics.js rigid-body + aerodynamic edge-wedge simulation.
 
 import * as THREE from 'three';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218b';
-import { sound } from './audio.js?v=20261218b';
-import { t, onLangChange } from './i18n.js?v=20261218b';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218b';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218c';
+import { sound } from './audio.js?v=20261218c';
+import { t, onLangChange } from './i18n.js?v=20261218c';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218c';
 import {
   classifyAimZone,
   createDdakjiWorld,
@@ -15,7 +15,7 @@ import {
   TILE_D,
   TILE_H,
   TILE_W
-} from './ddakji-physics.js?v=20261218b';
+} from './ddakji-physics.js?v=20261218c';
 
 const MAX_ATTEMPTS = 3;
 
@@ -112,17 +112,21 @@ function createDeformableDdakjiTile(primaryColor, trimColor, showFlippedBadge = 
   group.add(baseMesh);
 
   // Interlocking origami folded top pinwheel flaps + crease ribs
-  const flapGeo = new THREE.BoxGeometry(TILE_W * 0.48, 0.024, TILE_D * 0.48);
+  const flapGeo = new THREE.BoxGeometry(TILE_W * 0.42, 0.018, TILE_D * 0.42);
   const flapMat = new THREE.MeshStandardMaterial({
     color: trimColor,
     roughness: 0.56,
-    metalness: 0.05
+    metalness: 0.05,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1
   });
+  const fy = slabH * 0.50 + 0.020;
   const flapPositions = [
-    [-0.31, slabH * 0.52, -0.31, 0.03, 0.03],
-    [0.31, slabH * 0.52, -0.31, 0.03, -0.03],
-    [-0.31, slabH * 0.52, 0.31, -0.03, 0.03],
-    [0.31, slabH * 0.52, 0.31, -0.03, -0.03]
+    [-0.26, fy, -0.26, 0.03, 0.03],
+    [0.26, fy, -0.26, 0.03, -0.03],
+    [-0.26, fy, 0.26, -0.03, 0.03],
+    [0.26, fy, 0.26, -0.03, -0.03]
   ];
   const flaps = [];
   for (const [fx, fy, fz, rx, rz] of flapPositions) {
@@ -136,24 +140,24 @@ function createDeformableDdakjiTile(primaryColor, trimColor, showFlippedBadge = 
   }
 
   // Center X-crease ridge emblem
-  const seamMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
-  const seam1 = new THREE.Mesh(new THREE.BoxGeometry(TILE_W * 0.92, 0.02, 0.09), seamMat);
-  seam1.position.y = slabH * 0.55;
+  const seamMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const seam1 = new THREE.Mesh(new THREE.BoxGeometry(TILE_W * 0.84, 0.008, 0.09), seamMat);
+  seam1.position.y = slabH * 0.50 + 0.034;
   seam1.rotation.y = Math.PI / 4;
   group.add(seam1);
 
-  const seam2 = new THREE.Mesh(new THREE.BoxGeometry(TILE_W * 0.92, 0.02, 0.09), seamMat);
-  seam2.position.y = slabH * 0.55;
+  const seam2 = new THREE.Mesh(new THREE.BoxGeometry(TILE_W * 0.84, 0.008, 0.09), seamMat);
+  seam2.position.y = slabH * 0.50 + 0.039;
   seam2.rotation.y = -Math.PI / 4;
   group.add(seam2);
 
   if (showFlippedBadge && badgeTex) {
     const badgeMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(TILE_W * 0.74, TILE_D * 0.74),
-      new THREE.MeshStandardMaterial({ map: badgeTex, roughness: 0.42, metalness: 0.1 })
+      new THREE.MeshStandardMaterial({ map: badgeTex, roughness: 0.42, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
     );
     badgeMesh.rotation.x = Math.PI / 2;
-    badgeMesh.position.y = -slabH * 0.505;
+    badgeMesh.position.y = -slabH * 0.50 - 0.006;
     group.add(badgeMesh);
   }
 
@@ -266,7 +270,7 @@ export function initDdakji3D(app) {
   const shadowRes = isMobileScreen ? 512 : 1024;
   dirLight.shadow.mapSize.set(2048, 2048);
   dirLight.shadow.bias = -0.0005;
-  dirLight.shadow.normalBias = 0.02;
+  dirLight.shadow.normalBias = 0.035;
   dirLight.shadow.camera.left = -4.5;
   dirLight.shadow.camera.right = 4.5;
   dirLight.shadow.camera.top = 4.5;
