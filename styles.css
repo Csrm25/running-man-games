@@ -2367,4 +2367,59 @@ body {
   -webkit-backdrop-filter: blur(14px) !important;
 }
 
+/* ==================== Global 9-Tab Liquid Glass Chrome & Nunchi ==================== */
+.viewport-frame,
+.stage-ctrl-bar,
+.ddakji-controls,
+.ddakji-slider-row,
+.bokbulbok-toolbar,
+.nametag-controls,
+.mouse-controls,
+.tug-controls,
+.watergun-controls,
+.dart-controls {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
 
+.feed-bar,
+.stage-hint-bar,
+.feed-hint {
+  background: rgba(255, 255, 255, 0.11) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
+.stage-hud-bar .hud-badge,
+.stage-ctrl-bar .chip-toggle,
+.ddakji-controls .chip-toggle,
+.bokbulbok-toolbar .chip-toggle,
+.nametag-controls .chip-toggle,
+.mouse-controls .chip-toggle,
+.tug-controls .chip-toggle,
+.watergun-controls .chip-toggle,
+.dart-controls .chip-toggle {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
+/* Nunchi (#tab-nunchi) sapphire spotlight & frosted player cards */
+#tab-nunchi .viewport-frame {
+  background: radial-gradient(circle at 50% 40%, rgba(45, 130, 240, 0.34) 0%, rgba(12, 42, 98, 0.58) 65%, rgba(6, 22, 56, 0.72) 100%) !important;
+}
+
+#nunchi-arena > * {
+  background: rgba(255, 255, 255, 0.11) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 16px !important;
+  color: #ffffff !important;
+}
+
+#nunchi-arena > .is-active,
+#nunchi-arena > [data-active="true"] {
+  border-color: rgba(125, 211, 252, 0.85) !important;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
