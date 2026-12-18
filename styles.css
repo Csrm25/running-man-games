@@ -3101,3 +3101,17 @@ body {
   }
 }
 
+/* Hide redundant global header mode switcher bar across all screen sizes */
+#platform-mode-bar,
+.studio-header .platform-mode-bar {
+  display: none !important;
+}
+
+@media (min-width: 769px) {
+  .studio-header .brand-titles h1 {
+    overflow: visible !important;
+    text-overflow: clip !important;
+    font-size: clamp(1rem, 1.5vw, 1.18rem) !important;
+  }
+}
+
