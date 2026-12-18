@@ -1,7 +1,7 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
-import { t } from './i18n.js?v=20261218aw';
+import { t } from './i18n.js?v=20261218az';
 
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
@@ -854,9 +854,9 @@ export function createStore(storage) {
   }
 
   function loadUsedNames() {
-    if (typeof localStorage === 'undefined') return [];
     try {
-      const raw = localStorage.getItem(USED_NAMES_KEY);
+      if (!storage) return [];
+      const raw = storage.getItem(USED_NAMES_KEY);
       const arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr : [];
     } catch {
@@ -865,9 +865,9 @@ export function createStore(storage) {
   }
 
   function saveUsedNames(arr) {
-    if (typeof localStorage === 'undefined') return;
     try {
-      localStorage.setItem(USED_NAMES_KEY, JSON.stringify(arr));
+      if (!storage) return;
+      storage.setItem(USED_NAMES_KEY, JSON.stringify(arr));
     } catch {
       // ignore storage errors
     }
@@ -998,6 +998,17 @@ export function createStore(storage) {
   };
 }
 
-export const store = createStore(
-  typeof globalThis.localStorage !== 'undefined' ? globalThis.localStorage : null
-);
+function getSafeLocalStorage() {
+  try {
+    if (typeof globalThis === 'undefined' || !globalThis.localStorage) return null;
+    const ls = globalThis.localStorage;
+    const testKey = '__rm_ls_test__';
+    ls.setItem(testKey, '1');
+    ls.removeItem(testKey);
+    return ls;
+  } catch {
+    return null;
+  }
+}
+
+export const store = createStore(getSafeLocalStorage());
