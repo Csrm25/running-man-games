@@ -2947,11 +2947,21 @@ body {
 
 .rm-header-popover {
   position: fixed !important;
-  z-index: 1250 !important;
+  z-index: 1000 !important;
   background: linear-gradient(155deg, rgba(16, 68, 168, 0.80) 0%, rgba(10, 44, 118, 0.86) 100%) !important;
   backdrop-filter: blur(36px) saturate(190%) !important;
   -webkit-backdrop-filter: blur(36px) saturate(190%) !important;
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 18px 44px rgba(3, 14, 38, 0.48) !important;
 }
+
+/* Strict final z-index stacking order */
+#rm-bet-mode-modal { z-index: 900 !important; }
+.game-tabs { z-index: 950 !important; }
+.studio-header { z-index: 960 !important; }
+.rm-header-popover { z-index: 1000 !important; }
+.hub-modal-backdrop { z-index: 1100 !important; }
+#rm-share-popout { z-index: 1150 !important; }
+#rm-economy-toast, .rm-economy-toast { z-index: 1200 !important; }
+#welcome-name-modal { z-index: 1300 !important; }
 

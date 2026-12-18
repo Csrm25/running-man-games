@@ -3,9 +3,9 @@
 // physical dart flight & sticking to the rotating wheel, and R Coin integration.
 
 import * as THREE from 'three';
-import { sound } from './audio.js?v=20261218c';
-import { t, onLangChange } from './i18n.js?v=20261218c';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261218c';
+import { sound } from './audio.js?v=20261218al';
+import { t, onLangChange } from './i18n.js?v=20261218al';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261218al';
 
 const DIFF_SETTINGS = {
   easy: { get label() { return t('dart.diffEasy'); }, spinSpeed: 1.1, bullR: 0.42, targetScore: 120, tierWin: 'normalWin', tierLoss: 'normalLoss' },
