@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=20261218at';
+import { t } from './i18n.js?v=20261218au';
 // Real-Time 3D Rigid-Body & Elastic Paper Physics Simulation for Ddakji (딱지치기)
 // Zero DOM/Three.js dependencies for deterministic unit testing and mobile performance.
 

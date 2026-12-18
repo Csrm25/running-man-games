@@ -3210,5 +3210,19 @@ select.lang-select option,
     max-width: 100% !important;
     object-fit: contain !important;
   }
+  #ddakji-3d-container {
+    height: clamp(190px, 28dvh, 240px) !important;
+    min-height: 190px !important;
+    max-height: 28dvh !important;
+  }
+  #nunchi-arena {
+    gap: 6px !important;
+  }
+  #nunchi-arena > * {
+    min-width: 0 !important;
+    flex: 1 1 30% !important;
+    padding: 8px 6px !important;
+    font-size: 12px !important;
+  }
 }
 
