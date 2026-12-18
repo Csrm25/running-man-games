@@ -1,11 +1,11 @@
 // Three.js 3D Interactive Physics Ddakji Arena (딱지치기・真實物理摺紙對決)
 // Driven 100% by ddakji-physics.js rigid-body + aerodynamic edge-wedge simulation.
 
-import * as THREE from '../vendor/three.module.js?v=20261218bb';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218bb';
-import { sound } from './audio.js?v=20261218bb';
-import { t, onLangChange } from './i18n.js?v=20261218bb';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218bb';
+import * as THREE from '../vendor/three.module.js?v=20261218bc';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218bc';
+import { sound } from './audio.js?v=20261218bc';
+import { t, onLangChange } from './i18n.js?v=20261218bc';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218bc';
 import {
   classifyAimZone,
   createDdakjiWorld,
@@ -15,7 +15,7 @@ import {
   TILE_D,
   TILE_H,
   TILE_W
-} from './ddakji-physics.js?v=20261218bb';
+} from './ddakji-physics.js?v=20261218bc';
 
 const MAX_ATTEMPTS = 3;
 
@@ -249,7 +249,7 @@ export function initDdakji3D(app) {
   const isMobileScreen = (window.innerWidth || 1024) < 768 || (window.devicePixelRatio || 1) > 2;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   container.replaceChildren();
   container.appendChild(renderer.domElement);

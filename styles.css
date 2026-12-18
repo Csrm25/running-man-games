@@ -3282,3 +3282,85 @@ select.lang-select option,
   }
 }
 
+/* ==================== Final UI/Proportion Polish Batch ==================== */
+/* 1. Hide .game-tabs scrollbar & fit all 9 tabs on 1440px+ */
+.game-tabs {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.game-tabs::-webkit-scrollbar {
+  display: none !important;
+}
+@media (min-width: 1280px) {
+  .app-shell {
+    max-width: 1360px !important;
+  }
+}
+
+/* 2. Compact mobile portrait (390x680): keep #ddakji-strike-btn above .game-tabs */
+@media (max-height: 740px) and (max-width: 768px) {
+  .app-shell {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+  }
+  #ddakji-3d-container {
+    height: clamp(140px, 23dvh, 210px) !important;
+    min-height: 140px !important;
+    max-height: 23dvh !important;
+  }
+  #tab-ddakji .ddakji-controls,
+  #tab-ddakji .ddakji-slider-row {
+    padding: 4px 8px !important;
+    gap: 4px !important;
+  }
+}
+
+/* 3. Mobile landscape (844x390): slim header/tabs & cap canvas height */
+@media (max-height: 460px) and (orientation: landscape) {
+  .studio-header {
+    padding: 4px 10px !important;
+    min-height: 36px !important;
+  }
+  .game-tabs {
+    padding: 3px 8px !important;
+  }
+  #pirate-3d-container,
+  #ddakji-3d-container,
+  #dart-3d-container,
+  #bokbulbok-3d-container,
+  .viewport-3d,
+  .viewport-studio-2d {
+    height: clamp(160px, 54dvh, 240px) !important;
+    min-height: 160px !important;
+    max-height: 54dvh !important;
+  }
+}
+
+/* 4. Tablet portrait (768x1024): keep header single-row */
+@media (max-width: 900px) {
+  .studio-header {
+    flex-wrap: nowrap !important;
+  }
+  .studio-header .brand-titles {
+    display: none !important;
+  }
+}
+
+/* 5. Prevent iOS auto-zoom on select & restore 36-38px touch targets */
+@media (max-width: 640px) {
+  select.studio-select {
+    font-size: 16px !important;
+  }
+  .game-tab-btn {
+    min-height: 38px !important;
+  }
+  .rm-bet-panel .rm-bet-hist-btn {
+    min-height: 36px !important;
+  }
+}
+
+/* 6. Remove redundant nested backdrop-filter on .rm-bet-panel .rm-bet-hist-btn */
+.rm-bet-panel .rm-bet-hist-btn:not([data-action="share"]) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+

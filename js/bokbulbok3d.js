@@ -2,12 +2,12 @@
 // Mode A: 6 interactive 3D eggs in a wooden crate (4 boiled safe, 2 raw egg yolk 3D splat!)
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
-import * as THREE from '../vendor/three.module.js?v=20261218bb';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261218bb';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218bb';
-import { sound } from './audio.js?v=20261218bb';
-import { t, onLangChange } from './i18n.js?v=20261218bb';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261218bb';
+import * as THREE from '../vendor/three.module.js?v=20261218bc';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261218bc';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218bc';
+import { sound } from './audio.js?v=20261218bc';
+import { t, onLangChange } from './i18n.js?v=20261218bc';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261218bc';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -58,7 +58,7 @@ export function initBokbulbok3D(app) {
   const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   container.appendChild(renderer.domElement);
   renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
