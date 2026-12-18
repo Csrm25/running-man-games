@@ -3,12 +3,12 @@
 // articulated 3D Pirate Uncle inside, 18 raycasted 3D keyhole slots, hover 3D dagger preview,
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
-import * as THREE from '../vendor/three.module.js?v=20261218ba';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218ba';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261218ba';
-import { sound } from './audio.js?v=20261218ba';
-import { t, onLangChange } from './i18n.js?v=20261218ba';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218ba';
+import * as THREE from '../vendor/three.module.js?v=20261218bb';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218bb';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261218bb';
+import { sound } from './audio.js?v=20261218bb';
+import { t, onLangChange } from './i18n.js?v=20261218bb';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218bb';
 
 const PIRATE_BOUNDS = {
   centerY: 0.46,
@@ -49,7 +49,8 @@ export function initPirate3D(app) {
   const scene = new THREE.Scene();
 
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 100);
-  camera.position.set(0, 2.05, 4.95);
+  const isMobileCam = (window.innerWidth || 1024) <= 768;
+  camera.position.set(0, isMobileCam ? 2.25 : 2.05, isMobileCam ? 5.85 : 4.95);
 
   const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
