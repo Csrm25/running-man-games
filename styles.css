@@ -3103,7 +3103,8 @@ body {
 
 /* Hide redundant global header mode switcher bar across all screen sizes */
 #platform-mode-bar,
-.studio-header .platform-mode-bar {
+.studio-header .platform-mode-bar,
+.mode-switch {
   display: none !important;
 }
 
