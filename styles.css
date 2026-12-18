@@ -3116,3 +3116,59 @@ body {
   }
 }
 
+/* ==================== Unified Title Alignment, Single-Row Toolbar & Readable Selects ==================== */
+.panel-topbar {
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  min-height: 44px !important;
+  padding: 8px 14px !important;
+  gap: 10px !important;
+}
+
+.panel-title-box {
+  padding-top: 2px !important;
+}
+
+.panel-title-box h2 {
+  font-size: 17px !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+}
+
+@media (min-width: 960px) {
+  .panel-topbar {
+    align-items: center !important;
+  }
+  .panel-right-col {
+    flex-direction: row !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+}
+
+/* Fix blank <select> dropdowns across all 9 tabs */
+select.studio-select,
+select.lang-select,
+.game-panel select {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  opacity: 1 !important;
+}
+
+select.studio-select option,
+select.lang-select option,
+.game-panel select option {
+  background-color: #0d2b6b !important;
+  color: #ffffff !important;
+}
+
+.mouse-idle-banner,
+#mouse-idle-banner,
+.mouse-banner {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+
