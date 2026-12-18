@@ -2977,8 +2977,10 @@ body {
   }
 }
 
+/* Ddakji (#tab-ddakji): keep sliders & strike button visible inside 100vh */
 /* Ddakji (#tab-ddakji): keep sliders & strike button visible inside 100dvh */
 #ddakji-3d-container {
+  max-height: clamp(240px, calc(100vh - 340px), 480px) !important;
   max-height: clamp(240px, calc(100dvh - 340px), 480px) !important;
 }
 

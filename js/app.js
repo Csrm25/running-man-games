@@ -1,19 +1,19 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261218au';
-import { store } from './store.js?v=20261218au';
-import { initHubUI } from './hub-ui.js?v=20261218au';
-import { initMouseGame } from './mouse-game.js?v=20261218au';
-import { initPirate3D } from './pirate3d.js?v=20261218au';
-import { initNametagArena } from './nametag-arena.js?v=20261218au';
-import { initDdakji3D } from './ddakji3d.js?v=20261218au';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261218au';
-import { initTugOfWar } from './tugofwar.js?v=20261218au';
-import { initWaterGun } from './watergun.js?v=20261218au';
-import { initDart3D } from './dart3d.js?v=20261218au';
-import { initNunchiGame } from './nunchi.js?v=20261218au';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261218au';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261218au';
+import { sound } from './audio.js?v=20261218av';
+import { store } from './store.js?v=20261218av';
+import { initHubUI } from './hub-ui.js?v=20261218av';
+import { initMouseGame } from './mouse-game.js?v=20261218av';
+import { initPirate3D } from './pirate3d.js?v=20261218av';
+import { initNametagArena } from './nametag-arena.js?v=20261218av';
+import { initDdakji3D } from './ddakji3d.js?v=20261218av';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261218av';
+import { initTugOfWar } from './tugofwar.js?v=20261218av';
+import { initWaterGun } from './watergun.js?v=20261218av';
+import { initDart3D } from './dart3d.js?v=20261218av';
+import { initNunchiGame } from './nunchi.js?v=20261218av';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261218av';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261218av';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
@@ -111,7 +111,7 @@ sfxSlider?.addEventListener('input', () => {
 // Lazy-init & lifecycle management for all 8 interactive game tabs + Platform-Wide Mode
 const controllers = {};
 let activeTab = 'pirate';
-let platformMode = localStorage.getItem('rm_platform_mode_v1') || 'ai-battle';
+let platformMode = (() => { try { return localStorage.getItem('rm_platform_mode_v1') || 'ai-battle'; } catch { return 'ai-battle'; } })();
 const modeRosterEl = document.getElementById('platform-mode-roster');
 
 function syncPlatformModeUI(mode) {
@@ -310,20 +310,23 @@ function initInfoPopovers() {
 }
 
 function bootApp() {
-  initSettingsSheet();
-  initInfoPopovers();
-  syncPlatformModeUI(platformMode);
-  initHubUI(store, { showVarietyCaption });
-  initFirstTimeNameSetup(store);
-  betting = createBettingManager(store);
-  window.__rmBetting = betting;
-  sound.setBgmTheme('pirate');
-  const ctrl = ensureTabInitialized('pirate');
+  try { initSettingsSheet(); } catch (err) { console.error('[boot] initSettingsSheet:', err); }
+  try { initInfoPopovers(); } catch (err) { console.error('[boot] initInfoPopovers:', err); }
+  try { syncPlatformModeUI(platformMode); } catch (err) { console.error('[boot] syncPlatformModeUI:', err); }
+  try { initHubUI(store, { showVarietyCaption }); } catch (err) { console.error('[boot] initHubUI:', err); }
+  try { initFirstTimeNameSetup(store); } catch (err) { console.error('[boot] initFirstTimeNameSetup:', err); }
+  try {
+    betting = createBettingManager(store);
+    window.__rmBetting = betting;
+  } catch (err) { console.error('[boot] createBettingManager:', err); }
+  try { sound.setBgmTheme('pirate'); } catch (err) { console.error('[boot] setBgmTheme:', err); }
+  let ctrl = null;
+  try { ctrl = ensureTabInitialized('pirate'); } catch (err) { console.error('[boot] ensureTabInitialized:', err); }
   requestAnimationFrame(() => {
-    ctrl?.onResume?.();
+    try { ctrl?.onResume?.(); } catch (err) { console.error('[boot] onResume:', err); }
     window.dispatchEvent(new Event('resize'));
   });
-  window.__rmBetting?.openModeModal?.('pirate', true);
+  try { window.__rmBetting?.openModeModal?.('pirate', true); } catch (err) { console.error('[boot] openModeModal:', err); }
 }
 
 if (document.readyState === 'loading') {

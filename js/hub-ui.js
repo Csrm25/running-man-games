@@ -1,7 +1,7 @@
-import { t, onLangChange } from './i18n.js?v=20261218au';
+import { t, onLangChange } from './i18n.js?v=20261218av';
 // Running Man Games — Header Wallet/Streak/Daily Controls & Player Hub Modal UI
 
-import { sound } from './audio.js?v=20261218au';
+import { sound } from './audio.js?v=20261218av';
 import {
   AVATAR_CHOICES,
   GAME_IDS,
@@ -9,7 +9,7 @@ import {
   REWARD_TIERS,
   TIER_LABELS,
   getLocalDateKey
-} from './store.js?v=20261218au';
+} from './store.js?v=20261218av';
 
 const TX_TYPE_LABELS = {
   get game() { return t('tx.game'); },
@@ -596,6 +596,7 @@ export function initHubUI(store, { showVarietyCaption }) {
     const json = store.exportStateJson();
     if (importTextarea) importTextarea.value = json;
     try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(json);
       setBannerMsg(backupMsg, t('hx.copied'), 'ok');
     } catch {
