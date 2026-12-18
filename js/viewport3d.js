@@ -2,7 +2,7 @@
 // Ensures Three.js 3D models stay dead-center and never clip or drift across
 // portrait phones (9:16), tablets (3:4), split panes (1:1), 16:9 laptops, Ultrawide (21:9), and Retina/HiDPI displays.
 
-import * as THREE from '../vendor/three.module.js?v=20261218av';
+import * as THREE from '../vendor/three.module.js?v=20261218aw';
 
 /**
  * Computes the minimum camera distance from `target` so a 3D bounding volume

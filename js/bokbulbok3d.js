@@ -2,12 +2,12 @@
 // Mode A: 6 interactive 3D eggs in a wooden crate (4 boiled safe, 2 raw egg yolk 3D splat!)
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
-import * as THREE from '../vendor/three.module.js?v=20261218av';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261218av';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218av';
-import { sound } from './audio.js?v=20261218av';
-import { t, onLangChange } from './i18n.js?v=20261218av';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261218av';
+import * as THREE from '../vendor/three.module.js?v=20261218aw';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261218aw';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218aw';
+import { sound } from './audio.js?v=20261218aw';
+import { t, onLangChange } from './i18n.js?v=20261218aw';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261218aw';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
