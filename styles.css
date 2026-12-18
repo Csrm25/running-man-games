@@ -3228,3 +3228,15 @@ select.lang-select option,
   }
 }
 
+/* ==================== Reusable .rm-liquid-glass Utility ==================== */
+.rm-liquid-glass,
+#variety-caption-layer > *,
+.variety-caption {
+  background: rgba(14, 42, 92, 0.42) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 12px 32px rgba(4, 20, 56, 0.38) !important;
+  color: #ffffff !important;
+}
+
