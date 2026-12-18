@@ -3172,3 +3172,43 @@ select.lang-select option,
   border: 1px solid rgba(255, 255, 255, 0.22) !important;
 }
 
+/* #tab-bokbulbok inactive mode button */
+#tab-bokbulbok .chip-toggle:not([aria-pressed="true"]) {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
+/* ==================== Mobile Portrait Single-Screen Fit (max-width: 768px) ==================== */
+@media (max-width: 768px) {
+  .game-panel {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+  .panel-topbar {
+    gap: 6px !important;
+    padding: 6px 10px !important;
+  }
+  .stage-hud-bar,
+  .stage-ctrl-bar {
+    padding: 6px 8px !important;
+    gap: 6px !important;
+  }
+  #pirate-3d-container,
+  #ddakji-3d-container,
+  #dart-3d-container,
+  #bokbulbok-3d-container,
+  .viewport-3d,
+  .viewport-studio-2d {
+    height: clamp(220px, 38dvh, 340px) !important;
+    min-height: 220px !important;
+    max-height: 42dvh !important;
+  }
+  .viewport-studio-2d canvas {
+    max-height: 100% !important;
+    width: auto !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+  }
+}
+
