@@ -1,6 +1,26 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
+  <script>
+  (function(){
+    function show(msg){
+      var d = document.getElementById('rm-debug-err');
+      if(!d){
+        d = document.createElement('div');
+        d.id = 'rm-debug-err';
+        d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:#dc2626;color:#fff;font:12px/1.4 monospace;padding:8px 10px;white-space:pre-wrap;word-break:break-all;max-height:40vh;overflow:auto;';
+        (document.body || document.documentElement).appendChild(d);
+      }
+      d.textContent += (d.textContent ? '\n' : '') + msg;
+    }
+    window.addEventListener('error', function(e){
+      show('[ERR] ' + (e.message || e.type) + ' @ ' + (e.filename || '?') + ':' + (e.lineno || 0));
+    }, true);
+    window.addEventListener('unhandledrejection', function(e){
+      show('[PROMISE] ' + (e.reason && (e.reason.stack || e.reason.message) || String(e.reason)));
+    });
+  })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Running Man 3D 互動遊戲樂園 | 捉老鼠・立體桶大叔・撕名牌・拍畫片</title>
