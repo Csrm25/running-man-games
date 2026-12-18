@@ -3078,3 +3078,26 @@ body {
   inset: -6px -4px;
 }
 
+/* Fix 360px/390px gear button overflow, mode-bar scrollbar & mobile bet card clearance */
+@media (max-width: 640px) {
+  .studio-header .header-controls {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    justify-content: flex-end !important;
+  }
+  #btn-open-hub {
+    max-width: 112px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .studio-header .platform-mode-bar {
+    overflow: hidden !important;
+  }
+}
+
+@media (max-width: 768px) {
+  #rm-bet-mode-modal .hub-modal {
+    bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
