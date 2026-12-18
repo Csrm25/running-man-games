@@ -2965,3 +2965,25 @@ body {
 #rm-economy-toast, .rm-economy-toast { z-index: 1200 !important; }
 #welcome-name-modal { z-index: 1300 !important; }
 
+/* Toast positioning: never cover .game-tabs or mobile dock */
+#rm-economy-toast,
+.rm-economy-toast {
+  bottom: calc(20px + env(safe-area-inset-bottom)) !important;
+}
+@media (max-width: 768px) {
+  #rm-economy-toast,
+  .rm-economy-toast {
+    bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* Ddakji (#tab-ddakji): keep sliders & strike button visible inside 100dvh */
+#ddakji-3d-container {
+  max-height: clamp(240px, calc(100dvh - 340px), 480px) !important;
+}
+
+/* Nametag (#tab-nametag): brighten idle screen so nametags read clearly */
+#tab-nametag .viewport-frame {
+  filter: brightness(1.12);
+}
+
