@@ -1,6 +1,6 @@
 // Running Man Games — Universal Game Result Sharing System (9:16 Vertical Poster Default + 1:1 + 16:9)
-import { GAME_META } from './store.js?v=20261218an';
-import { t, onLangChange } from './i18n.js?v=20261218an';
+import { GAME_META } from './store.js?v=20261218ap';
+import { t, onLangChange } from './i18n.js?v=20261218ap';
 
 let lastSharedPayload = null;
 let currentBlob = null;
@@ -20,7 +20,7 @@ function getLogoImg() {
     const im = new Image();
     im.onload = () => { cachedLogoImg = im; res(im); };
     im.onerror = () => res(null);
-    im.src = './assets/apple-touch-icon.png?v=20261218an';
+    im.src = './assets/apple-touch-icon.png?v=20261218ap';
   });
 }
 
@@ -143,11 +143,11 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
   const padX = 64;
   const contentW = W - padX * 2; // 952
 
-  // 1. Rich layered vertical dark gradient
+  // 1. Running Man royal-to-deep blue gradient
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#0B1224');
-  bg.addColorStop(0.5, '#111E3D');
-  bg.addColorStop(1, '#070B16');
+  bg.addColorStop(0, '#072456');
+  bg.addColorStop(0.52, '#0d3f8f');
+  bg.addColorStop(1, '#1358b8');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
@@ -247,13 +247,13 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
   ctx.roundRect(artX, artY, artW, artH, 40);
   ctx.stroke();
 
-  // 4. Bottom Glass Result Card (y: 1096-1680, height: 584)
-  const cardY = 988, cardH = 620;
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+  // 4. Bottom Frosted Liquid Glass Result Card
+  const cardY = 988, cardH = 560;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
   ctx.beginPath();
   ctx.roundRect(padX, cardY, contentW, cardH, 40);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
