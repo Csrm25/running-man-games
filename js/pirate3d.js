@@ -4,11 +4,11 @@
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
 import * as THREE from 'three';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218am';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261218am';
-import { sound } from './audio.js?v=20261218am';
-import { t, onLangChange } from './i18n.js?v=20261218am';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218am';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218an';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261218an';
+import { sound } from './audio.js?v=20261218an';
+import { t, onLangChange } from './i18n.js?v=20261218an';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218an';
 
 const PIRATE_BOUNDS = {
   centerY: 0.46,
@@ -49,7 +49,7 @@ export function initPirate3D(app) {
   const scene = new THREE.Scene();
 
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 100);
-  camera.position.set(0, 2.35, 6.1);
+  camera.position.set(0, 2.05, 4.95);
 
   const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));

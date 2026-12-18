@@ -1,19 +1,19 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261218am';
-import { store } from './store.js?v=20261218am';
-import { initHubUI } from './hub-ui.js?v=20261218am';
-import { initMouseGame } from './mouse-game.js?v=20261218am';
-import { initPirate3D } from './pirate3d.js?v=20261218am';
-import { initNametagArena } from './nametag-arena.js?v=20261218am';
-import { initDdakji3D } from './ddakji3d.js?v=20261218am';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261218am';
-import { initTugOfWar } from './tugofwar.js?v=20261218am';
-import { initWaterGun } from './watergun.js?v=20261218am';
-import { initDart3D } from './dart3d.js?v=20261218am';
-import { initNunchiGame } from './nunchi.js?v=20261218am';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261218am';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261218am';
+import { sound } from './audio.js?v=20261218an';
+import { store } from './store.js?v=20261218an';
+import { initHubUI } from './hub-ui.js?v=20261218an';
+import { initMouseGame } from './mouse-game.js?v=20261218an';
+import { initPirate3D } from './pirate3d.js?v=20261218an';
+import { initNametagArena } from './nametag-arena.js?v=20261218an';
+import { initDdakji3D } from './ddakji3d.js?v=20261218an';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261218an';
+import { initTugOfWar } from './tugofwar.js?v=20261218an';
+import { initWaterGun } from './watergun.js?v=20261218an';
+import { initDart3D } from './dart3d.js?v=20261218an';
+import { initNunchiGame } from './nunchi.js?v=20261218an';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261218an';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261218an';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
@@ -276,8 +276,42 @@ function initSettingsSheet() {
   });
 }
 
+function initInfoPopovers() {
+  document.querySelectorAll('.panel-title-box').forEach((box) => {
+    const h2 = box.querySelector('h2');
+    const p = box.querySelector('p');
+    if (!h2 || !p || box.querySelector('.rm-info-btn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rm-info-btn';
+    btn.textContent = 'i';
+    btn.setAttribute('aria-label', 'Game Info');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = !box.classList.contains('is-info-open');
+      document.querySelectorAll('.panel-title-box.is-info-open').forEach((b) => {
+        b.classList.remove('is-info-open');
+        b.querySelector('.rm-info-btn')?.setAttribute('aria-expanded', 'false');
+      });
+      if (open) {
+        box.classList.add('is-info-open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+    h2.appendChild(btn);
+  });
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.panel-title-box.is-info-open').forEach((b) => {
+      b.classList.remove('is-info-open');
+      b.querySelector('.rm-info-btn')?.setAttribute('aria-expanded', 'false');
+    });
+  });
+}
+
 function bootApp() {
   initSettingsSheet();
+  initInfoPopovers();
   syncPlatformModeUI(platformMode);
   initHubUI(store, { showVarietyCaption });
   initFirstTimeNameSetup(store);

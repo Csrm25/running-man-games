@@ -2987,3 +2987,94 @@ body {
   filter: brightness(1.12);
 }
 
+/* ==================== Compact Tabs, Info Toggle & 44px Touch Targets ==================== */
+.game-tab-btn .tab-tag,
+.game-tab-btn small {
+  display: none !important;
+}
+
+.panel-title-box {
+  position: relative;
+}
+.panel-title-box h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.panel-title-box p {
+  display: none !important;
+}
+.panel-title-box.is-info-open p {
+  display: block !important;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 950;
+  width: min(360px, 85vw);
+  margin-top: 6px !important;
+  padding: 10px 12px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(155deg, rgba(16, 68, 168, 0.90) 0%, rgba(10, 44, 118, 0.94) 100%) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow: 0 12px 28px rgba(3, 14, 38, 0.45) !important;
+  color: #ffffff !important;
+}
+.rm-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+@media (min-width: 769px) {
+  .panel-topbar {
+    align-items: center !important;
+    min-height: 48px !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 6px !important;
+  }
+}
+
+/* Nunchi: tighten internal padding & enlarge player cards */
+#tab-nunchi .viewport-frame {
+  padding: 12px !important;
+}
+#nunchi-arena {
+  gap: 10px !important;
+}
+#nunchi-arena > * {
+  min-width: 140px !important;
+  padding: 14px 12px !important;
+}
+
+/* 44px minimum touch target hit-area on slim visual pills */
+.game-tab-btn,
+.platform-mode-btn,
+.studio-header .chip-toggle,
+.rm-bet-panel .rm-bet-hist-btn,
+.hub-close-btn,
+.rm-info-btn {
+  position: relative;
+}
+.game-tab-btn::after,
+.platform-mode-btn::after,
+.studio-header .chip-toggle::after,
+.rm-bet-panel .rm-bet-hist-btn::after,
+.hub-close-btn::after,
+.rm-info-btn::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
+}
+
