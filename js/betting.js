@@ -1,7 +1,7 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
-import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261220bm';
-import { t, onLangChange } from './i18n.js?v=20261220bm';
-import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261220bm';
+import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261220bn';
+import { t, onLangChange } from './i18n.js?v=20261220bn';
+import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261220bn';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -570,6 +570,7 @@ export function createBettingManager(store) {
       bet.settled = true;
 
       if (outcome === 'win') {
+        st.lossStreak = 0;
         const payout = Math.round(bet.stake * bet.multiplier);
         const payRes = store.applyTransaction({
           txKey: `${bet.betId}_payout`,
@@ -585,14 +586,41 @@ export function createBettingManager(store) {
           'win'
         );
       } else {
+        st.lossStreak = (Number(st.lossStreak) || 0) + 1;
+        const mult = gameId === 'pirate' ? 2 : 1.5;
+        const totalLoss = Math.round(bet.stake * mult);
+        const extraPenalty = Math.max(0, totalLoss - bet.stake);
+        if (extraPenalty > 0) {
+          store.applyTransaction({
+            txKey: `${bet.betId}_extra_loss`,
+            type: 'adjustment',
+            gameId,
+            delta: -extraPenalty,
+            reason: gameId === 'pirate'
+              ? `桶大叔引爆 2x 懲罰 -${extraPenalty} R幣`
+              : `敗場 1.5x 加罰 -${extraPenalty} R幣`
+          });
+        }
+        let taxNote = '';
+        if (st.lossStreak >= 2) {
+          store.applyTransaction({
+            txKey: `${bet.betId}_tax_${st.lossStreak}`,
+            type: 'adjustment',
+            gameId,
+            delta: -10,
+            reason: `臭手懲罰稅（連敗 ${st.lossStreak} 場） -10 R幣`
+          });
+          taxNote = ` · 臭手懲罰稅 -10 R幣`;
+        }
         const finalBal = store.getState().wallet.balance;
         showEconomyToast(
-          t('bx.loss',{name:escapeHtml(playerName),stake:bet.stake,bal:finalBal}),
+          `${t('bx.loss',{name:escapeHtml(playerName),stake:totalLoss,bal:finalBal})}${taxNote}`,
           'loss'
         );
       }
 
-      const delta = outcome === 'win' ? (Math.round(bet.stake * bet.multiplier) - bet.stake) : -bet.stake;
+      const lossTotal = outcome === 'win' ? 0 : Math.round(bet.stake * (gameId === 'pirate' ? 2 : 1.5)) + ((Number(st.lossStreak) || 0) >= 2 ? 10 : 0);
+      const delta = outcome === 'win' ? (Math.round(bet.stake * bet.multiplier) - bet.stake) : -lossTotal;
       st.lastResult = { gameId, won: outcome === 'win', delta, balance: store.getState().wallet.balance, playerName, avatar: playerAvatar, detail: getBetTypeLabel(bet.betType), dateStr: new Date().toLocaleDateString(), snapshot: captureGameSnapshot(gameId) };
       showSharePopout(st.lastResult);
       st.pendingBet = null;
@@ -602,11 +630,31 @@ export function createBettingManager(store) {
     }
 
     if (normalRes && normalRes.ok && !normalRes.duplicate) {
-      if (st) { st.lastResult = { gameId, won: outcome === 'win', delta: normalRes.appliedDelta, balance: normalRes.balanceAfter, playerName, avatar: playerAvatar, detail: normalRes.record?.detail || '', dateStr: new Date().toLocaleDateString(), snapshot: captureGameSnapshot(gameId) }; showSharePopout(st.lastResult); }
-      const d = normalRes.appliedDelta;
+      let extraTax = 0;
+      if (st) {
+        if (outcome === 'win') {
+          st.lossStreak = 0;
+        } else {
+          st.lossStreak = (Number(st.lossStreak) || 0) + 1;
+          if (st.lossStreak >= 2) {
+            store.applyTransaction({
+              txKey: `tax_${gameId}_${Date.now()}`,
+              type: 'adjustment',
+              gameId,
+              delta: -10,
+              reason: `臭手懲罰稅（連敗 ${st.lossStreak} 場） -10 R幣`
+            });
+            extraTax = 10;
+          }
+        }
+      }
+      const d = (normalRes.appliedDelta || 0) - extraTax;
+      const finalBal = store.getState().wallet.balance;
+      if (st) { st.lastResult = { gameId, won: outcome === 'win', delta: d, balance: finalBal, playerName, avatar: playerAvatar, detail: normalRes.record?.detail || '', dateStr: new Date().toLocaleDateString(), snapshot: captureGameSnapshot(gameId) }; showSharePopout(st.lastResult); }
       const sign = d >= 0 ? '+' : '';
+      const taxNote = extraTax > 0 ? ' · 臭手懲罰稅 -10 R幣' : '';
       showEconomyToast(
-        t('bx.done',{icon:d >= 0 ? '🏆' : '💥',name:escapeHtml(playerName),game:gameName,d:sign+d,bal:normalRes.balanceAfter}),
+        `${t('bx.done',{icon:d >= 0 ? '🏆' : '💥',name:escapeHtml(playerName),game:gameName,d:sign+d,bal:finalBal})}${taxNote}`,
         d >= 0 ? 'win' : 'loss'
       );
     }
