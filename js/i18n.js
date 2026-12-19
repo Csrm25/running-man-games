@@ -569,7 +569,6 @@ const DICT = {
     'pirate.rewardPreview': '💰 勝 +30 / 敗 -15',
     'pirate.tensionLabel': '驚險度',
     'pirate.newBtn': '🔄 洗牌新機關',
-    'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，揀個順眼嘅窿口點擊插劍！',
   },
   'zh-TW': {
     "pirate.detailFirst": "第一劍就爆",
@@ -1122,7 +1121,6 @@ const DICT = {
     'pirate.rewardPreview': '💰 勝 +30 / 敗 -15',
     'pirate.tensionLabel': '驚險度',
     'pirate.newBtn': '🔄 洗牌新機關',
-    'pirate.statusIdle': '拖曳畫面 360° 轉動立體木桶，選擇孔位點擊插劍！',
   },
   en: {
     "pirate.detailFirst": "First-sword pop",
@@ -1675,7 +1673,6 @@ const DICT = {
     'pirate.rewardPreview': '💰 Win +30 / Lose -15',
     'pirate.tensionLabel': 'Tension',
     'pirate.newBtn': '🔄 New Barrel',
-    'pirate.statusIdle': 'Drag to rotate the 3D barrel 360°, then click any hole to stab a sword!',
   },
   ko: {
     "pirate.detailFirst": "첫 칼에 폭발",
@@ -2228,7 +2225,6 @@ const DICT = {
     'pirate.rewardPreview': '💰 승 +30 / 패 -15',
     'pirate.tensionLabel': '긴장도',
     'pirate.newBtn': '🔄 새 통 섞기',
-    'pirate.statusIdle': '화면을 드래그해 3D 통을 360° 회전시키고 구멍을 클릭해 칼을 꽂으세요!',
   },
 };
 
@@ -2241,6 +2237,18 @@ function loadInitialLang() {
     if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
   } catch {
     // ignore storage errors
+  }
+  if (typeof navigator !== 'undefined') {
+    const langs = Array.isArray(navigator.languages) && navigator.languages.length
+      ? navigator.languages
+      : (navigator.language ? [navigator.language] : []);
+    for (const raw of langs) {
+      const code = String(raw || '').toLowerCase();
+      if (code.startsWith('yue') || code === 'zh-hk' || code === 'zh-mo') return 'yue-HK';
+      if (code.startsWith('zh-tw') || code.startsWith('zh-hant')) return 'zh-TW';
+      if (code.startsWith('ko')) return 'ko';
+      if (code.startsWith('en')) return 'en';
+    }
   }
   return 'yue-HK'; // Default to Hong Kong Cantonese for new visitors
 }

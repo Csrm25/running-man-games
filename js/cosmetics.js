@@ -1,6 +1,6 @@
 // Running Man 3D Games Hub — Local R-Coin Skin & Title Store (zero backend)
 
-import { getSafeLocalStorage } from './store.js?v=20261220bo';
+import { getSafeLocalStorage } from './store.js?v=20261220bp';
 
 const COSMETICS_KEY = 'rm_cosmetics_v1';
 
