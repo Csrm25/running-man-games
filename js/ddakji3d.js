@@ -1,12 +1,12 @@
 // Three.js 3D Interactive Physics Ddakji Arena (딱지치기・真實物理摺紙對決)
 // Driven 100% by ddakji-physics.js rigid-body + aerodynamic edge-wedge simulation.
 
-import * as THREE from '../vendor/three.module.js?v=20261218bd';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218bd';
-import { sound } from './audio.js?v=20261218bd';
-import { t, onLangChange } from './i18n.js?v=20261218bd';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218bd';
-import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261218bd';
+import * as THREE from '../vendor/three.module.js?v=20261218be';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218be';
+import { sound } from './audio.js?v=20261218be';
+import { t, onLangChange } from './i18n.js?v=20261218be';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218be';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261218be';
 import {
   classifyAimZone,
   createDdakjiWorld,
@@ -16,7 +16,7 @@ import {
   TILE_D,
   TILE_H,
   TILE_W
-} from './ddakji-physics.js?v=20261218bd';
+} from './ddakji-physics.js?v=20261218be';
 
 const MAX_ATTEMPTS = 3;
 

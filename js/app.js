@@ -1,19 +1,20 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261218bd';
-import { store } from './store.js?v=20261218bd';
-import { initHubUI } from './hub-ui.js?v=20261218bd';
-import { initMouseGame } from './mouse-game.js?v=20261218bd';
-import { initPirate3D } from './pirate3d.js?v=20261218bd';
-import { initNametagArena } from './nametag-arena.js?v=20261218bd';
-import { initDdakji3D } from './ddakji3d.js?v=20261218bd';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261218bd';
-import { initTugOfWar } from './tugofwar.js?v=20261218bd';
-import { initWaterGun } from './watergun.js?v=20261218bd';
-import { initDart3D } from './dart3d.js?v=20261218bd';
-import { initNunchiGame } from './nunchi.js?v=20261218bd';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261218bd';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261218bd';
+import { sound } from './audio.js?v=20261218be';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261218be';
+import { getLadderState } from './rm-ladder.js?v=20261218be';
+import { initHubUI } from './hub-ui.js?v=20261218be';
+import { initMouseGame } from './mouse-game.js?v=20261218be';
+import { initPirate3D } from './pirate3d.js?v=20261218be';
+import { initNametagArena } from './nametag-arena.js?v=20261218be';
+import { initDdakji3D } from './ddakji3d.js?v=20261218be';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261218be';
+import { initTugOfWar } from './tugofwar.js?v=20261218be';
+import { initWaterGun } from './watergun.js?v=20261218be';
+import { initDart3D } from './dart3d.js?v=20261218be';
+import { initNunchiGame } from './nunchi.js?v=20261218be';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261218be';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261218be';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
@@ -187,10 +188,110 @@ function ensureTabInitialized(tabName) {
   return controllers[tabName];
 }
 
-function switchTab(nextTab) {
-  if (activeTab === nextTab) return;
-  controllers[activeTab]?.onPause?.();
+let inHub = true;
+const hubHomeEl = document.getElementById('hub-home');
+const hubGridEl = document.getElementById('hub-grid');
+const hubBackBarEl = document.getElementById('hub-back-bar');
+const backToHubBtn = document.getElementById('btn-back-to-hub');
+
+const HUB_SHORT_TITLES = {
+  pirate: '3D 桶大叔',
+  bokbulbok: '3D 拍雞蛋',
+  ddakji: '3D 拍畫片',
+  nametag: '撕名牌',
+  mouse: '捉老鼠',
+  tugofwar: '熱血拔河',
+  watergun: '水槍大戰',
+  dart: '3D 飛鏢',
+  nunchi: '眼色遊戲'
+};
+
+function renderHubGrid() {
+  if (!hubGridEl) return;
+  hubGridEl.innerHTML = '';
+  GAME_IDS.forEach((gameId) => {
+    const meta = GAME_META[gameId] || { emoji: '🎮', name: gameId };
+    let bestLevel = 0;
+    try {
+      bestLevel = Number(getLadderState(gameId)?.bestLevel) || 0;
+    } catch {
+      bestLevel = 0;
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'hub-card rm-liquid-glass';
+    btn.dataset.gameId = gameId;
+    btn.setAttribute('role', 'listitem');
+    btn.setAttribute('aria-label', `${HUB_SHORT_TITLES[gameId] || meta.name} (${bestLevel > 0 ? `Lv.${bestLevel}/5` : '未挑戰'})`);
+
+    const emojiEl = document.createElement('span');
+    emojiEl.className = 'hub-card-emoji';
+    emojiEl.setAttribute('aria-hidden', 'true');
+    emojiEl.textContent = meta.emoji || '🎮';
+
+    const titleEl = document.createElement('span');
+    titleEl.className = 'hub-card-title';
+    titleEl.textContent = HUB_SHORT_TITLES[gameId] || meta.name || gameId;
+
+    const badgeEl = document.createElement('span');
+    badgeEl.className = `hub-card-badge${bestLevel > 0 ? ' is-cleared' : ''}`;
+    badgeEl.textContent = bestLevel > 0 ? `Lv.${bestLevel}/5` : '未挑戰';
+
+    btn.appendChild(emojiEl);
+    btn.appendChild(titleEl);
+    btn.appendChild(badgeEl);
+
+    btn.addEventListener('click', () => {
+      sound.unlockAudio();
+      sound.playTick();
+      openGameFromHub(gameId);
+    });
+    hubGridEl.appendChild(btn);
+  });
+}
+
+function showHubChrome(isHub) {
+  inHub = isHub;
+  document.body.classList.toggle('is-in-hub', isHub);
+  document.body.classList.toggle('is-in-game', !isHub);
+  if (hubHomeEl) hubHomeEl.hidden = !isHub;
+  if (hubBackBarEl) hubBackBarEl.hidden = isHub;
+}
+
+function goHomeToHub() {
+  if (activeTab) controllers[activeTab]?.onPause?.();
+  const modeModal = document.getElementById('rm-bet-mode-modal');
+  if (modeModal) { modeModal.hidden = true; modeModal.style.display = 'none'; }
+  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart', 'nunchi'].forEach((name) => {
+    const panel = document.getElementById(`tab-${name}`);
+    if (panel) panel.hidden = true;
+  });
+  showHubChrome(true);
+  renderHubGrid();
+  if (window.innerWidth <= 768) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openGameFromHub(nextTab) {
+  showHubChrome(false);
+  switchTab(nextTab, true);
+  if (window.innerWidth <= 768) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+backToHubBtn?.addEventListener('click', () => {
+  sound.unlockAudio();
+  sound.playTick();
+  goHomeToHub();
+});
+
+onLangChange(() => {
+  if (hubGridEl) renderHubGrid();
+});
+
+function switchTab(nextTab, force = false) {
+  if (!force && activeTab === nextTab && !inHub) return;
+  if (activeTab && activeTab !== nextTab) controllers[activeTab]?.onPause?.();
   activeTab = nextTab;
+  showHubChrome(false);
   sound.setBgmTheme(nextTab);
 
   document.querySelectorAll('.game-tab-btn').forEach((btn) => {
@@ -207,7 +308,6 @@ function switchTab(nextTab) {
   });
 
   const ctrl = ensureTabInitialized(nextTab);
-  window.__rmBetting?.openModeModal?.(nextTab, true);
   requestAnimationFrame(() => {
     ctrl?.onResume?.();
     window.dispatchEvent(new Event('resize'));
@@ -218,7 +318,7 @@ document.querySelectorAll('.game-tab-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     sound.unlockAudio();
     sound.playTick();
-    switchTab(btn.dataset.tab);
+    switchTab(btn.dataset.tab, true);
     if (window.innerWidth <= 768) window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 });
@@ -319,14 +419,8 @@ function bootApp() {
     betting = createBettingManager(store);
     window.__rmBetting = betting;
   } catch (err) { console.error('[boot] createBettingManager:', err); }
-  try { sound.setBgmTheme('pirate'); } catch (err) { console.error('[boot] setBgmTheme:', err); }
-  let ctrl = null;
-  try { ctrl = ensureTabInitialized('pirate'); } catch (err) { console.error('[boot] ensureTabInitialized:', err); }
-  requestAnimationFrame(() => {
-    try { ctrl?.onResume?.(); } catch (err) { console.error('[boot] onResume:', err); }
-    window.dispatchEvent(new Event('resize'));
-  });
-  try { window.__rmBetting?.openModeModal?.('pirate', true); } catch (err) { console.error('[boot] openModeModal:', err); }
+  try { showHubChrome(true); } catch (err) { console.error('[boot] showHubChrome:', err); }
+  try { renderHubGrid(); } catch (err) { console.error('[boot] renderHubGrid:', err); }
 }
 
 if (document.readyState === 'loading') {
