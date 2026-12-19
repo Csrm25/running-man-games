@@ -1,21 +1,21 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261220bk';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261220bk';
-import { getLadderState } from './rm-ladder.js?v=20261220bk';
-import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261220bk';
-import { initHubUI } from './hub-ui.js?v=20261220bk';
-import { initMouseGame } from './mouse-game.js?v=20261220bk';
-import { initPirate3D } from './pirate3d.js?v=20261220bk';
-import { initNametagArena } from './nametag-arena.js?v=20261220bk';
-import { initDdakji3D } from './ddakji3d.js?v=20261220bk';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261220bk';
-import { initTugOfWar } from './tugofwar.js?v=20261220bk';
-import { initWaterGun } from './watergun.js?v=20261220bk';
-import { initDart3D } from './dart3d.js?v=20261220bk';
-import { initNunchiGame } from './nunchi.js?v=20261220bk';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261220bk';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261220bk';
+import { sound } from './audio.js?v=20261220bl';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261220bl';
+import { getLadderState } from './rm-ladder.js?v=20261220bl';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261220bl';
+import { initHubUI } from './hub-ui.js?v=20261220bl';
+import { initMouseGame } from './mouse-game.js?v=20261220bl';
+import { initPirate3D } from './pirate3d.js?v=20261220bl';
+import { initNametagArena } from './nametag-arena.js?v=20261220bl';
+import { initDdakji3D } from './ddakji3d.js?v=20261220bl';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261220bl';
+import { initTugOfWar } from './tugofwar.js?v=20261220bl';
+import { initWaterGun } from './watergun.js?v=20261220bl';
+import { initDart3D } from './dart3d.js?v=20261220bl';
+import { initNunchiGame } from './nunchi.js?v=20261220bl';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261220bl';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261220bl';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
