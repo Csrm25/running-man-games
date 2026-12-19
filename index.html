@@ -27,14 +27,14 @@
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
   <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲樂園：桶大叔、拍雞蛋、拍畫片、撕名牌、捉老鼠、拔河、水槍、飛鏢大轉盤、劉在錫眼色遊戲，九大遊戲支援 R 幣錢包與四語切換！" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261220bp" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261220bp" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261220bp" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261220bp" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261220bq" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261220bq" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261220bq" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261220bq" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="RM 3D 遊戲樂園" />
   <meta name="theme-color" content="#0f1523" />
-  <link rel="stylesheet" href="./styles.css?v=20261220bp" />
+  <link rel="stylesheet" href="./styles.css?v=20261220bq" />
 </head>
 <body>
   <div id="variety-caption-layer" aria-live="polite"></div>
@@ -43,7 +43,7 @@
     <!-- Broadcast Studio Header -->
     <header class="studio-header">
       <div class="brand-group">
-        <img src="./assets/rm-logo-r-circle.png?v=20261220bp" alt="Running Man R" class="rm-nametag-logo" width="36" height="36" />
+        <img src="./assets/rm-logo-r-circle.png?v=20261220bq" alt="Running Man R" class="rm-nametag-logo" width="36" height="36" />
         <div class="brand-titles">
           <h1 data-i18n="app.title">Running Man 3D 互動綜藝遊戲樂園</h1>
         </div>
@@ -229,10 +229,10 @@
       <!-- Tactile Gesture Buttons -->
       <div id="mouse-action-panel" class="mouse-deck">
         <button id="btn-mouse-catch" type="button" class="btn-3d btn-green" disabled>
-          ✊ 捉到了！(잡았다) <span class="kbd-hint">1</span>
+          <span data-i18n="ui.mouseCatch">✊ 捉到了！(잡았다)</span> <span class="kbd-hint">1</span>
         </button>
         <button id="btn-mouse-miss" type="button" class="btn-3d btn-neutral" disabled>
-          🤦 走甩了！(놓쳤다) <span class="kbd-hint">2</span>
+          <span data-i18n="ui.mouseMiss">🤦 走甩了！(놓쳤다)</span> <span class="kbd-hint">2</span>
         </button>
         <button id="btn-mouse-release" type="button" class="btn-3d btn-orange" hidden disabled>
           👐 放生了！(풀어줬다) <span class="kbd-hint">3</span>
@@ -427,10 +427,10 @@
         </div>
 
         <div class="toolbar-group">
-          <button id="bbb-mode-eggs" type="button" class="btn-3d" style="padding:8px 14px; font-size:0.82rem;">
+          <button id="bbb-mode-eggs" type="button" class="btn-3d" style="padding:8px 14px; font-size:0.82rem;" data-i18n="ui.bbbModeEgg">
             🥚 3D 生熟蛋福不福
           </button>
-          <button id="bbb-mode-wheel" type="button" class="btn-3d btn-neutral" style="padding:8px 14px; font-size:0.82rem;">
+          <button id="bbb-mode-wheel" type="button" class="btn-3d btn-neutral" style="padding:8px 14px; font-size:0.82rem;" data-i18n="ui.bbbModeWheel">
             🎡 3D 物理懲罰轉盤
           </button>
         </div>
@@ -576,7 +576,7 @@
           <button id="wg-right-btn" type="button" class="btn-3d btn-neutral" style="min-width:64px;" data-i18n="wg.right">右移 ▶</button>
         </div>
         <button id="wg-shoot-btn" type="button" class="btn-3d btn-blue" style="flex:1; max-width:240px;">
-          💦 射水！ <span class="kbd-hint">Space</span>
+          <span data-i18n="ui.wgShoot">💦 射水！</span> <span class="kbd-hint">Space</span>
         </button>
       </div>
 
@@ -860,6 +860,6 @@
   <!-- Post-Game R Coin & Betting Result Toast -->
   <div id="rm-economy-toast" class="rm-economy-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/app.js?v=20261220bp"></script>
+  <script type="module" src="./js/app.js?v=20261220bq"></script>
 </body>
 </html>

@@ -1,21 +1,21 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261220bp';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261220bp';
-import { getLadderState } from './rm-ladder.js?v=20261220bp';
-import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261220bp';
-import { initHubUI } from './hub-ui.js?v=20261220bp';
-import { initMouseGame } from './mouse-game.js?v=20261220bp';
-import { initPirate3D } from './pirate3d.js?v=20261220bp';
-import { initNametagArena } from './nametag-arena.js?v=20261220bp';
-import { initDdakji3D } from './ddakji3d.js?v=20261220bp';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261220bp';
-import { initTugOfWar } from './tugofwar.js?v=20261220bp';
-import { initWaterGun } from './watergun.js?v=20261220bp';
-import { initDart3D } from './dart3d.js?v=20261220bp';
-import { initNunchiGame } from './nunchi.js?v=20261220bp';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261220bp';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261220bp';
+import { sound } from './audio.js?v=20261220bq';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261220bq';
+import { getLadderState } from './rm-ladder.js?v=20261220bq';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261220bq';
+import { initHubUI } from './hub-ui.js?v=20261220bq';
+import { initMouseGame } from './mouse-game.js?v=20261220bq';
+import { initPirate3D } from './pirate3d.js?v=20261220bq';
+import { initNametagArena } from './nametag-arena.js?v=20261220bq';
+import { initDdakji3D } from './ddakji3d.js?v=20261220bq';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261220bq';
+import { initTugOfWar } from './tugofwar.js?v=20261220bq';
+import { initWaterGun } from './watergun.js?v=20261220bq';
+import { initDart3D } from './dart3d.js?v=20261220bq';
+import { initNunchiGame } from './nunchi.js?v=20261220bq';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261220bq';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261220bq';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
@@ -406,9 +406,9 @@ function renderDailyMissionsCard() {
 function renderCosmeticsModal() {
   if (!cosmeticsListEl) return;
   const st = getCosmeticsState();
-  const coins = Number(store.getState()?.profile?.coins) || 0;
+  const coins = Number(store.getState()?.wallet?.balance) || 0;
   if (cosmeticsBalanceEl) {
-    cosmeticsBalanceEl.textContent = `💰 目前餘額：${coins} R幣`;
+    cosmeticsBalanceEl.textContent = `💰 ${t('share.balanceLabel')}: ${coins} R`;
   }
   cosmeticsListEl.innerHTML = '';
   COSMETIC_SLOTS.forEach((slot) => {
