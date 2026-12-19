@@ -1,12 +1,13 @@
 // Three.js 3D Interactive Physics Ddakji Arena (딱지치기・真實物理摺紙對決)
 // Driven 100% by ddakji-physics.js rigid-body + aerodynamic edge-wedge simulation.
 
-import * as THREE from '../vendor/three.module.js?v=20261218be';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218be';
-import { sound } from './audio.js?v=20261218be';
-import { t, onLangChange } from './i18n.js?v=20261218be';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218be';
-import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261218be';
+import * as THREE from '../vendor/three.module.js?v=20261218bf';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218bf';
+import { sound } from './audio.js?v=20261218bf';
+import { t, onLangChange } from './i18n.js?v=20261218bf';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218bf';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261218bf';
+import { shakeEl, haptic, burstParticles, playSfx } from './juice.js?v=20261218bf';
 import {
   classifyAimZone,
   createDdakjiWorld,
@@ -16,7 +17,7 @@ import {
   TILE_D,
   TILE_H,
   TILE_W
-} from './ddakji-physics.js?v=20261218be';
+} from './ddakji-physics.js?v=20261218bf';
 
 const MAX_ATTEMPTS = 3;
 
@@ -544,6 +545,16 @@ export function initDdakji3D(app) {
         roundFinished = true;
         if (currentTurn === 'p1') {
           wins += 1;
+          playSfx('flip');
+          haptic([20, 20, 35]);
+          {
+            const jHost = renderer?.domElement?.parentElement || renderer?.domElement;
+            shakeEl(jHost, 9, 240);
+            if (jHost) {
+              const jr = jHost.getBoundingClientRect();
+              burstParticles(jHost, jr.width * 0.5, jr.height * 0.55, '#ffd166', 20);
+            }
+          }
           sound.playDdakjiFlip(true);
           sound.playDdakjiVictory();
 

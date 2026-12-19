@@ -1,20 +1,20 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261218be';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261218be';
-import { getLadderState } from './rm-ladder.js?v=20261218be';
-import { initHubUI } from './hub-ui.js?v=20261218be';
-import { initMouseGame } from './mouse-game.js?v=20261218be';
-import { initPirate3D } from './pirate3d.js?v=20261218be';
-import { initNametagArena } from './nametag-arena.js?v=20261218be';
-import { initDdakji3D } from './ddakji3d.js?v=20261218be';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261218be';
-import { initTugOfWar } from './tugofwar.js?v=20261218be';
-import { initWaterGun } from './watergun.js?v=20261218be';
-import { initDart3D } from './dart3d.js?v=20261218be';
-import { initNunchiGame } from './nunchi.js?v=20261218be';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261218be';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261218be';
+import { sound } from './audio.js?v=20261218bf';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261218bf';
+import { getLadderState } from './rm-ladder.js?v=20261218bf';
+import { initHubUI } from './hub-ui.js?v=20261218bf';
+import { initMouseGame } from './mouse-game.js?v=20261218bf';
+import { initPirate3D } from './pirate3d.js?v=20261218bf';
+import { initNametagArena } from './nametag-arena.js?v=20261218bf';
+import { initDdakji3D } from './ddakji3d.js?v=20261218bf';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261218bf';
+import { initTugOfWar } from './tugofwar.js?v=20261218bf';
+import { initWaterGun } from './watergun.js?v=20261218bf';
+import { initDart3D } from './dart3d.js?v=20261218bf';
+import { initNunchiGame } from './nunchi.js?v=20261218bf';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261218bf';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261218bf';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {

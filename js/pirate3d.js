@@ -3,13 +3,14 @@
 // articulated 3D Pirate Uncle inside, 18 raycasted 3D keyhole slots, hover 3D dagger preview,
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
-import * as THREE from '../vendor/three.module.js?v=20261218be';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218be';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261218be';
-import { sound } from './audio.js?v=20261218be';
-import { t, onLangChange } from './i18n.js?v=20261218be';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218be';
-import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261218be';
+import * as THREE from '../vendor/three.module.js?v=20261218bf';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218bf';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261218bf';
+import { sound } from './audio.js?v=20261218bf';
+import { t, onLangChange } from './i18n.js?v=20261218bf';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218bf';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261218bf';
+import { shakeEl, hitstop, haptic, burstParticles, playSfx } from './juice.js?v=20261218bf';
 
 const PIRATE_BOUNDS = {
   centerY: 0.46,
@@ -588,11 +589,21 @@ export function initPirate3D(app) {
       if (statusEl) statusEl.textContent = t('pirate.suspense');
       const matchToken = currentMatchId;
 
-      trapTimer = setTimeout(() => {
+      trapTimer = setTimeout(async () => {
         if (matchToken !== currentMatchId) return;
         trapTimer = null;
         gameOver = true;
         busyAnimating = false;
+        playSfx('boom');
+        haptic([40, 30, 60]);
+        const jHost = renderer?.domElement?.parentElement || renderer?.domElement;
+        shakeEl(jHost, 12, 320);
+        if (jHost) {
+          const jr = jHost.getBoundingClientRect();
+          burstParticles(jHost, jr.width * 0.5, jr.height * 0.45, '#ff6b6b', 20);
+        }
+        await hitstop(90);
+        if (matchToken !== currentMatchId) return;
         pirateLaunched = true;
         pirateVelY = 0.27;
         pirateSpinVel = 0.26;
@@ -644,6 +655,16 @@ export function initPirate3D(app) {
     // SAFE STAB!
     usedCount++;
     barrelShake = 0.055;
+    playSfx('stab');
+    haptic([12]);
+    {
+      const jHost = renderer?.domElement?.parentElement || renderer?.domElement;
+      shakeEl(jHost, 4, 140);
+      if (jHost) {
+        const jr = jHost.getBoundingClientRect();
+        burstParticles(jHost, jr.width * 0.5, jr.height * 0.5, '#ffd166', 10);
+      }
+    }
     sound.playMetallicImpact();
     sound.setPirateTension(usedCount / (slots.length - 1));
     // Uncle Barrel flinches & turns toward the sword!
