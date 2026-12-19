@@ -3,14 +3,15 @@
 // articulated 3D Pirate Uncle inside, 18 raycasted 3D keyhole slots, hover 3D dagger preview,
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
-import * as THREE from '../vendor/three.module.js?v=20261218bf';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218bf';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261218bf';
-import { sound } from './audio.js?v=20261218bf';
-import { t, onLangChange } from './i18n.js?v=20261218bf';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218bf';
-import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261218bf';
-import { shakeEl, hitstop, haptic, burstParticles, playSfx } from './juice.js?v=20261218bf';
+import * as THREE from '../vendor/three.module.js?v=20261219bg';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261219bg';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261219bg';
+import { sound } from './audio.js?v=20261219bg';
+import { t, onLangChange } from './i18n.js?v=20261219bg';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261219bg';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261219bg';
+import { shakeEl, hitstop, haptic, burstParticles, playSfx } from './juice.js?v=20261219bg';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261219bg';
 
 const PIRATE_BOUNDS = {
   centerY: 0.46,
@@ -308,6 +309,10 @@ export function initPirate3D(app) {
 
   // ==================== 18 Interactive 3D Keyhole Slots & 3D Sword Factory ====================
   function buildSwordMesh(colorHex, ghost = false) {
+    try {
+      const tintHex = getEquippedCosmetics()?.tint?.hex;
+      if (tintHex != null && !ghost) colorHex = tintHex;
+    } catch {}
     const group = new THREE.Group();
     const matOpts = ghost
       ? { color: colorHex, transparent: true, opacity: 0.52, emissive: colorHex, emissiveIntensity: 0.45, roughness: 0.25 }

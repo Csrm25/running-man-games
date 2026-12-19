@@ -1,20 +1,21 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261218bf';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261218bf';
-import { getLadderState } from './rm-ladder.js?v=20261218bf';
-import { initHubUI } from './hub-ui.js?v=20261218bf';
-import { initMouseGame } from './mouse-game.js?v=20261218bf';
-import { initPirate3D } from './pirate3d.js?v=20261218bf';
-import { initNametagArena } from './nametag-arena.js?v=20261218bf';
-import { initDdakji3D } from './ddakji3d.js?v=20261218bf';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261218bf';
-import { initTugOfWar } from './tugofwar.js?v=20261218bf';
-import { initWaterGun } from './watergun.js?v=20261218bf';
-import { initDart3D } from './dart3d.js?v=20261218bf';
-import { initNunchiGame } from './nunchi.js?v=20261218bf';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261218bf';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261218bf';
+import { sound } from './audio.js?v=20261219bg';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261219bg';
+import { getLadderState } from './rm-ladder.js?v=20261219bg';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261219bg';
+import { initHubUI } from './hub-ui.js?v=20261219bg';
+import { initMouseGame } from './mouse-game.js?v=20261219bg';
+import { initPirate3D } from './pirate3d.js?v=20261219bg';
+import { initNametagArena } from './nametag-arena.js?v=20261219bg';
+import { initDdakji3D } from './ddakji3d.js?v=20261219bg';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261219bg';
+import { initTugOfWar } from './tugofwar.js?v=20261219bg';
+import { initWaterGun } from './watergun.js?v=20261219bg';
+import { initDart3D } from './dart3d.js?v=20261219bg';
+import { initNunchiGame } from './nunchi.js?v=20261219bg';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261219bg';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261219bg';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
@@ -164,6 +165,15 @@ function ensureTabInitialized(tabName) {
       const gId = opts?.gameId || tabName;
       const hasBet = Boolean(betting?.getPendingBet?.(gId) && !betting.getPendingBet(gId).settled);
       const res = store.recordGameOutcome({ ...opts, skipCoinDelta: hasBet });
+      try {
+        store.recordMissionEvent('game_play', { gameId: gId });
+        if (gId === 'pirate' && opts?.outcome === 'win') {
+          store.recordMissionEvent('pirate_win', { gameId: 'pirate' });
+        }
+        if (hasBet) {
+          store.recordMissionEvent('bet_play', { gameId: gId });
+        }
+      } catch {}
       betting.settleGameOutcome(gId, opts?.outcome, res);
       return res;
     },
@@ -258,6 +268,167 @@ function showHubChrome(isHub) {
   if (hubBackBarEl) hubBackBarEl.hidden = isHub;
 }
 
+const missionsCardEl = document.getElementById('hub-missions-card');
+const cosmeticsModalEl = document.getElementById('cosmetics-modal');
+const cosmeticsListEl = document.getElementById('cosmetics-list');
+const cosmeticsBalanceEl = document.getElementById('cosmetics-balance-bar');
+const openCosmeticsBtn = document.getElementById('btn-open-cosmetics');
+const closeCosmeticsBtn = document.getElementById('btn-close-cosmetics');
+
+function renderDailyMissionsCard() {
+  if (!missionsCardEl) return;
+  const info = store.getDailyMissions();
+  missionsCardEl.innerHTML = '';
+
+  const head = document.createElement('div');
+  head.className = 'hub-missions-head';
+
+  const title = document.createElement('span');
+  title.className = 'hub-missions-title';
+  title.textContent = '🎯 每日 RM 三重任務';
+
+  const meta = document.createElement('div');
+  meta.className = 'hub-missions-meta';
+
+  const prog = document.createElement('span');
+  prog.className = 'hub-missions-progress';
+  prog.textContent = `${info.completedCount}/${info.total}`;
+
+  const streak = document.createElement('span');
+  streak.className = 'hub-missions-streak';
+  streak.textContent = `🔥 連續 ${info.streak} 天`;
+
+  meta.appendChild(prog);
+  meta.appendChild(streak);
+  head.appendChild(title);
+  head.appendChild(meta);
+
+  const list = document.createElement('div');
+  list.className = 'hub-missions-list';
+  info.missions.forEach((m) => {
+    const row = document.createElement('div');
+    row.className = `hub-mission-row${m.done ? ' is-done' : ''}`;
+    row.textContent = `${m.done ? '✅' : '⬜'} ${m.label}`;
+    list.appendChild(row);
+  });
+
+  const claimBtn = document.createElement('button');
+  claimBtn.type = 'button';
+  claimBtn.className = 'hub-missions-claim-btn';
+  if (info.claimed) {
+    claimBtn.disabled = true;
+    claimBtn.textContent = '✅ 今日已領取 +100 R幣';
+  } else if (info.canClaim) {
+    claimBtn.disabled = false;
+    claimBtn.textContent = '🎁 領取獎勵 +100 R幣';
+    claimBtn.addEventListener('click', () => {
+      sound.unlockAudio();
+      const res = store.claimDailyMissionsReward();
+      if (res.ok) {
+        sound.playTick();
+        showVarietyCaption(`🎉 每日三重任務完成！+${res.delta} R幣`, 'win');
+      }
+      renderDailyMissionsCard();
+    });
+  } else {
+    claimBtn.disabled = true;
+    claimBtn.textContent = `完成全部 3 項領取 +100 R幣 (${info.completedCount}/${info.total})`;
+  }
+
+  missionsCardEl.appendChild(head);
+  missionsCardEl.appendChild(list);
+  missionsCardEl.appendChild(claimBtn);
+}
+
+function renderCosmeticsModal() {
+  if (!cosmeticsListEl) return;
+  const st = getCosmeticsState();
+  const coins = Number(store.getState()?.profile?.coins) || 0;
+  if (cosmeticsBalanceEl) {
+    cosmeticsBalanceEl.textContent = `💰 目前餘額：${coins} R幣`;
+  }
+  cosmeticsListEl.innerHTML = '';
+  COSMETIC_SLOTS.forEach((slot) => {
+    const heading = document.createElement('div');
+    heading.className = 'cosmetics-slot-title';
+    heading.textContent = slot.label;
+    cosmeticsListEl.appendChild(heading);
+
+    COSMETIC_CATALOG.filter((it) => it.slot === slot.id).forEach((item) => {
+      const owned = st.owned.includes(item.id);
+      const equipped = st.equipped[slot.id] === item.id;
+
+      const row = document.createElement('div');
+      row.className = 'cosmetics-item';
+
+      const info = document.createElement('div');
+      info.className = 'cosmetics-item-info';
+      if (item.color) {
+        const sw = document.createElement('span');
+        sw.className = 'cosmetics-swatch';
+        sw.style.background = item.color;
+        info.appendChild(sw);
+      } else if (item.badge) {
+        const b = document.createElement('span');
+        b.textContent = item.badge;
+        info.appendChild(b);
+      }
+      const nameEl = document.createElement('span');
+      nameEl.textContent = item.name;
+      info.appendChild(nameEl);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `cosmetics-action-btn${equipped ? ' is-equipped' : owned ? '' : ' is-buy'}`;
+      if (equipped) {
+        btn.disabled = true;
+        btn.textContent = '裝備中';
+      } else if (owned) {
+        btn.textContent = '裝備';
+        btn.addEventListener('click', () => {
+          sound.unlockAudio();
+          sound.playTick();
+          equipCosmetic(item.id);
+          renderCosmeticsModal();
+        });
+      } else {
+        btn.textContent = `${item.price} R幣`;
+        btn.disabled = coins < item.price;
+        btn.addEventListener('click', () => {
+          sound.unlockAudio();
+          const res = buyCosmetic(store, item.id);
+          if (res.ok) {
+            sound.playTick();
+            showVarietyCaption(`✨ 已解鎖並裝備「${item.name}」`, 'win');
+          } else if (res.reason === 'insufficient_coins') {
+            showVarietyCaption('R幣不足！', 'danger');
+          }
+          renderCosmeticsModal();
+        });
+      }
+
+      row.appendChild(info);
+      row.appendChild(btn);
+      cosmeticsListEl.appendChild(row);
+    });
+  });
+}
+
+openCosmeticsBtn?.addEventListener('click', () => {
+  sound.unlockAudio();
+  sound.playTick();
+  renderCosmeticsModal();
+  if (cosmeticsModalEl) cosmeticsModalEl.hidden = false;
+});
+
+closeCosmeticsBtn?.addEventListener('click', () => {
+  if (cosmeticsModalEl) cosmeticsModalEl.hidden = true;
+});
+
+cosmeticsModalEl?.addEventListener('click', (e) => {
+  if (e.target === cosmeticsModalEl) cosmeticsModalEl.hidden = true;
+});
+
 function goHomeToHub() {
   if (activeTab) controllers[activeTab]?.onPause?.();
   const modeModal = document.getElementById('rm-bet-mode-modal');
@@ -267,6 +438,7 @@ function goHomeToHub() {
     if (panel) panel.hidden = true;
   });
   showHubChrome(true);
+  renderDailyMissionsCard();
   renderHubGrid();
   if (window.innerWidth <= 768) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -420,6 +592,7 @@ function bootApp() {
     window.__rmBetting = betting;
   } catch (err) { console.error('[boot] createBettingManager:', err); }
   try { showHubChrome(true); } catch (err) { console.error('[boot] showHubChrome:', err); }
+  try { renderDailyMissionsCard(); } catch (err) { console.error('[boot] renderDailyMissionsCard:', err); }
   try { renderHubGrid(); } catch (err) { console.error('[boot] renderHubGrid:', err); }
 }
 

@@ -1,6 +1,7 @@
 // Running Man Games — Universal Game Result Sharing System (9:16 Vertical Poster Default + 1:1 + 16:9)
-import { GAME_META } from './store.js?v=20261218bf';
-import { t, onLangChange } from './i18n.js?v=20261218bf';
+import { GAME_META } from './store.js?v=20261219bg';
+import { t, onLangChange } from './i18n.js?v=20261219bg';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261219bg';
 
 let lastSharedPayload = null;
 let currentBlob = null;
@@ -20,7 +21,7 @@ function getLogoImg() {
     const im = new Image();
     im.onload = () => { cachedLogoImg = im; res(im); };
     im.onerror = () => res(null);
-    im.src = './assets/apple-touch-icon.png?v=20261218bf';
+    im.src = './assets/apple-touch-icon.png?v=20261219bg';
   });
 }
 
@@ -159,12 +160,35 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
   ctx.fillStyle = rg;
   ctx.fillRect(0, 0, W, H);
 
-  // Delicate rounded outer frame border
-  ctx.strokeStyle = data.empty ? 'rgba(59, 130, 246, 0.45)' : (data.won ? 'rgba(74, 222, 128, 0.45)' : 'rgba(248, 113, 113, 0.45)');
-  ctx.lineWidth = 4;
+  // Delicate rounded outer frame border (uses equipped cosmetic frame accent)
+  let eqCosmetics = null;
+  try { eqCosmetics = getEquippedCosmetics(); } catch {}
+  ctx.strokeStyle = eqCosmetics?.frame?.color || (data.empty ? 'rgba(59, 130, 246, 0.45)' : (data.won ? 'rgba(74, 222, 128, 0.45)' : 'rgba(248, 113, 113, 0.45)'));
+  ctx.lineWidth = eqCosmetics?.frame?.id && eqCosmetics.frame.id !== 'frame_classic_blue' ? 8 : 4;
   ctx.beginPath();
   ctx.roundRect(24, 24, W - 48, H - 48, 44);
   ctx.stroke();
+
+  if (eqCosmetics?.title?.name) {
+    ctx.save();
+    ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
+    const label = `${eqCosmetics.title.badge || '✨'} ${eqCosmetics.title.name}`;
+    const tw = Math.min(W - 140, ctx.measureText(label).width + 44);
+    const tx = (W - tw) / 2;
+    const ty = 46;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+    ctx.beginPath();
+    ctx.roundRect(tx, ty, tw, 44, 22);
+    ctx.fill();
+    ctx.strokeStyle = eqCosmetics?.frame?.color || '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#fef08a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, W / 2, ty + 22);
+    ctx.restore();
+  }
 
   // 2. Top Brand Bar (y: 96-184)
   if (logoImg) {

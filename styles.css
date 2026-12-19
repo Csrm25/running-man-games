@@ -3537,4 +3537,240 @@ body.is-in-game .game-tabs {
   }
 }
 
+/* ==================== Daily RM Trio Missions Card ==================== */
+.hub-missions-card {
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.hub-missions-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.hub-missions-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.hub-missions-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hub-missions-progress,
+.hub-missions-streak {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+}
+
+.hub-missions-streak {
+  background: rgba(251, 146, 60, 0.24);
+  color: #fed7aa;
+}
+
+.hub-missions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.hub-mission-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.hub-mission-row.is-done {
+  color: #bbf7d0;
+  text-decoration: line-through;
+  opacity: 0.9;
+}
+
+.hub-missions-claim-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(250, 204, 21, 0.65);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.34), rgba(245, 158, 11, 0.28));
+  color: #fef08a;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hub-missions-claim-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ==================== R-Coin Skin & Title Store ==================== */
+.hub-store-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.hub-store-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cosmetics-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(4, 12, 32, 0.72);
+  box-sizing: border-box;
+}
+
+.cosmetics-modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.cosmetics-modal {
+  width: min(100%, 440px);
+  max-height: 82vh;
+  overflow-y: auto;
+  border-radius: 20px;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.cosmetics-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.cosmetics-modal-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.cosmetics-close-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cosmetics-balance-bar {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fde047;
+  margin-bottom: 12px;
+}
+
+.cosmetics-slot-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.72);
+  margin: 10px 0 6px;
+  letter-spacing: 0.04em;
+}
+
+.cosmetics-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cosmetics-item-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.cosmetics-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  flex-shrink: 0;
+}
+
+.cosmetics-action-btn {
+  min-height: 44px;
+  min-width: 84px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cosmetics-action-btn.is-equipped {
+  background: rgba(34, 197, 94, 0.26);
+  border-color: rgba(74, 222, 128, 0.6);
+  color: #bbf7d0;
+}
+
+.cosmetics-action-btn.is-buy {
+  background: rgba(250, 204, 21, 0.24);
+  border-color: rgba(250, 204, 21, 0.6);
+  color: #fef08a;
+}
+
+.cosmetics-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
 

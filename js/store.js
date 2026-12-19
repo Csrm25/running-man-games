@@ -1,7 +1,7 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
-import { t } from './i18n.js?v=20261218bf';
+import { t } from './i18n.js?v=20261219bg';
 
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
@@ -979,6 +979,133 @@ export function createStore(storage) {
     return () => listeners.delete(listener);
   }
 
+  const MISSIONS_KEY = 'rm_daily_missions_v1';
+
+  function loadMissionsData(today) {
+    let raw = null;
+    try {
+      raw = storage?.getItem?.(MISSIONS_KEY) || null;
+    } catch {
+      raw = null;
+    }
+    let parsed = null;
+    try { parsed = raw ? JSON.parse(raw) : null; } catch { parsed = null; }
+    const streak = Math.max(0, Number(parsed?.streak) || 0);
+    const lastClaimDate = typeof parsed?.lastClaimDate === 'string' ? parsed.lastClaimDate : '';
+    if (!parsed || parsed.date !== today) {
+      return {
+        date: today,
+        pirateWin: false,
+        actionPlay: false,
+        betPlayed: false,
+        distinctGames: [],
+        claimed: false,
+        streak,
+        lastClaimDate
+      };
+    }
+    return {
+      date: today,
+      pirateWin: Boolean(parsed.pirateWin),
+      actionPlay: Boolean(parsed.actionPlay),
+      betPlayed: Boolean(parsed.betPlayed),
+      distinctGames: Array.isArray(parsed.distinctGames) ? parsed.distinctGames.filter(Boolean) : [],
+      claimed: Boolean(parsed.claimed),
+      streak,
+      lastClaimDate
+    };
+  }
+
+  function saveMissionsData(data) {
+    try {
+      storage?.setItem?.(MISSIONS_KEY, JSON.stringify(data));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function getDailyMissions(now = new Date()) {
+    const today = getLocalDateKey(now);
+    const d = loadMissionsData(today);
+    const missions = [
+      { id: 'pirate_win', label: '贏 1 局桶大叔', done: d.pirateWin },
+      { id: 'action_play', label: '玩 1 局拍畫片/捉老鼠/水槍', done: d.actionPlay },
+      {
+        id: 'bet_or_distinct',
+        label: '下注 1 局或玩 2 款遊戲',
+        done: d.betPlayed || d.distinctGames.length >= 2
+      }
+    ];
+    const completedCount = missions.filter((m) => m.done).length;
+    return {
+      date: today,
+      missions,
+      completedCount,
+      total: 3,
+      claimed: d.claimed,
+      canClaim: completedCount >= 3 && !d.claimed,
+      streak: d.streak
+    };
+  }
+
+  function recordMissionEvent(type, meta = {}, now = new Date()) {
+    const today = getLocalDateKey(now);
+    const d = loadMissionsData(today);
+    let changed = false;
+
+    const gId = meta?.gameId || '';
+    if (gId && !d.distinctGames.includes(gId)) {
+      d.distinctGames.push(gId);
+      changed = true;
+    }
+    if (type === 'pirate_win' && !d.pirateWin) {
+      d.pirateWin = true;
+      changed = true;
+    }
+    if (
+      (type === 'game_play' || type === 'ddakji_play' || type === 'pirate_win') &&
+      ['ddakji', 'mouse', 'watergun'].includes(gId) &&
+      !d.actionPlay
+    ) {
+      d.actionPlay = true;
+      changed = true;
+    }
+    if (type === 'bet_play' && !d.betPlayed) {
+      d.betPlayed = true;
+      changed = true;
+    }
+    if (changed) {
+      saveMissionsData(d);
+      listeners.forEach((fn) => {
+        try { fn(getState()); } catch {}
+      });
+    }
+    return getDailyMissions(now);
+  }
+
+  function claimDailyMissionsReward(now = new Date()) {
+    const today = getLocalDateKey(now);
+    const yesterday = getYesterdayDateKey(now);
+    const d = loadMissionsData(today);
+    const status = getDailyMissions(now);
+    if (d.claimed || status.completedCount < 3) {
+      return { ok: false, delta: 0, streak: d.streak };
+    }
+    d.claimed = true;
+    d.streak = d.lastClaimDate === yesterday ? d.streak + 1 : 1;
+    d.lastClaimDate = today;
+    saveMissionsData(d);
+
+    const tx = applyTransaction({
+      delta: 100,
+      source: 'daily-missions',
+      gameId: 'hub',
+      detail: `每日 RM 三重任務獎勵（連續 ${d.streak} 天）`,
+      dedupeKey: `daily-missions:${today}`
+    });
+    return { ok: true, delta: tx?.appliedDelta ?? 100, streak: d.streak };
+  }
+
   loadInitialState();
 
   return {
@@ -994,11 +1121,14 @@ export function createStore(storage) {
     exportStateJson,
     importStateJson,
     resetAllData,
+    getDailyMissions,
+    recordMissionEvent,
+    claimDailyMissionsReward,
     subscribe
   };
 }
 
-function getSafeLocalStorage() {
+export function getSafeLocalStorage() {
   try {
     if (typeof globalThis === 'undefined' || !globalThis.localStorage) return null;
     const ls = globalThis.localStorage;
