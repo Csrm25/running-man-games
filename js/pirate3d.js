@@ -3,15 +3,15 @@
 // articulated 3D Pirate Uncle inside, 18 raycasted 3D keyhole slots, hover 3D dagger preview,
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
-import * as THREE from '../vendor/three.module.js?v=20261219bk';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261219bk';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261219bk';
-import { sound } from './audio.js?v=20261219bk';
-import { t, onLangChange } from './i18n.js?v=20261219bk';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261219bk';
-import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261219bk';
-import { shakeEl, hitstop, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261219bk';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261219bk';
+import * as THREE from '../vendor/three.module.js?v=20261220bk';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261220bk';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261220bk';
+import { sound } from './audio.js?v=20261220bk';
+import { t, onLangChange } from './i18n.js?v=20261220bk';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261220bk';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261220bk';
+import { shakeEl, hitstop, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261220bk';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261220bk';
 
 const PIRATE_BOUNDS = {
   centerY: 0.46,
@@ -599,13 +599,17 @@ export function initPirate3D(app) {
         trapTimer = null;
         gameOver = true;
         busyAnimating = false;
-        playSfx('boom');
-        haptic([40, 30, 60]);
-        const jHost = renderer?.domElement?.parentElement || renderer?.domElement;
-        shakeEl(jHost, 12, 320);
-        if (jHost) {
-          const jr = jHost.getBoundingClientRect();
-          juiceBurstParticles(jHost, jr.width * 0.5, jr.height * 0.45, '#ff6b6b', 20);
+        try {
+          playSfx('boom');
+          haptic([40, 30, 60]);
+          const jHost = renderer?.domElement?.parentElement || renderer?.domElement;
+          shakeEl(jHost, 12, 320);
+          if (jHost) {
+            const jr = jHost.getBoundingClientRect();
+            juiceBurstParticles(jHost, jr.width * 0.5, jr.height * 0.45, '#ff6b6b', 20);
+          }
+        } catch (err) {
+          console.warn('[pirate3d] juice boom error:', err);
         }
         await hitstop(90);
         if (matchToken !== currentMatchId) return;
