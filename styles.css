@@ -4115,6 +4115,98 @@ body.is-in-game .game-tabs {
   }
 }
 
+/* ==================== Negative Balance & PD Loan Card ==================== */
+#r-coin-count.is-negative,
+.hub-kpi-value.is-negative {
+  color: #ff6b6b !important;
+}
+
+.rcoin-badge.is-negative {
+  border-color: rgba(255, 107, 107, 0.72) !important;
+  box-shadow: 0 0 12px rgba(255, 107, 107, 0.25) !important;
+}
+
+.hub-pd-loan-card {
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(14, 32, 68, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.pd-loan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.pd-loan-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.pd-debt-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f1f5f9;
+  white-space: nowrap;
+}
+
+.pd-debt-badge.is-slave {
+  background: rgba(239, 68, 68, 0.26);
+  border-color: rgba(255, 107, 107, 0.65);
+  color: #fecaca;
+}
+
+.pd-loan-quote {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: rgba(226, 238, 255, 0.8);
+}
+
+.pd-loan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pd-loan-btn {
+  flex: 1 1 120px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(250, 204, 21, 0.52);
+  background: rgba(250, 204, 21, 0.2);
+  color: #fef08a;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pd-loan-btn.is-repay {
+  border-color: rgba(74, 222, 128, 0.6);
+  background: rgba(34, 197, 94, 0.24);
+  color: #bbf7d0;
+}
+
+.pd-loan-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+
 
 
 

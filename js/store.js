@@ -1,7 +1,7 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
-import { t } from './i18n.js?v=20261219bi';
+import { t } from './i18n.js?v=20261219bj';
 
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
@@ -144,7 +144,9 @@ export function createDefaultState(now = new Date()) {
     wallet: {
       balance: 0,
       totalEarned: 0,
-      totalSpent: 0
+      totalSpent: 0,
+      pdDebt: 0,
+      pdLoanCount: 0
     },
     profile: {
       name: t('member.challenger'),
@@ -612,8 +614,21 @@ export function createStore(storage) {
     }
 
     const reqDelta = isSafeInt(Number(delta)) ? Number(delta) : Math.trunc(Number(delta) || 0);
+    if (typeof state.wallet.pdDebt !== 'number' || !Number.isFinite(state.wallet.pdDebt)) {
+      state.wallet.pdDebt = 0;
+    }
+    if (typeof state.wallet.pdLoanCount !== 'number' || !Number.isFinite(state.wallet.pdLoanCount)) {
+      state.wallet.pdLoanCount = 0;
+    }
+    let effectiveDelta = reqDelta;
+    let autoRepay = 0;
+    if (reqDelta > 0 && type !== 'pd_loan' && type !== 'pd_repay' && state.wallet.pdDebt > 0) {
+      autoRepay = Math.min(state.wallet.pdDebt, Math.ceil(reqDelta * 0.5));
+      effectiveDelta = reqDelta - autoRepay;
+      state.wallet.pdDebt = Math.max(0, state.wallet.pdDebt - autoRepay);
+    }
     const balanceBefore = state.wallet.balance;
-    const balanceAfter = Math.max(0, balanceBefore + reqDelta);
+    const balanceAfter = Math.max(-300, balanceBefore + effectiveDelta);
     const appliedDelta = balanceAfter - balanceBefore;
     const nowIso = new Date().toISOString();
 
@@ -622,6 +637,21 @@ export function createStore(storage) {
       state.wallet.totalEarned += appliedDelta;
     } else if (appliedDelta < 0) {
       state.wallet.totalSpent += Math.abs(appliedDelta);
+    }
+    if (autoRepay > 0) {
+      state.transactions.unshift({
+        id: makeId('tx'),
+        txKey: makeId('pd_auto'),
+        type: 'adjustment',
+        gameId: gameId && GAME_IDS.includes(gameId) ? gameId : null,
+        tier: null,
+        requestedDelta: -autoRepay,
+        appliedDelta: -autoRepay,
+        balanceBefore: balanceBefore + reqDelta,
+        balanceAfter,
+        reason: `自動償還 PD 借款 -${autoRepay} R幣（剩餘欠款 ${state.wallet.pdDebt}）`,
+        timestamp: nowIso
+      });
     }
 
     const tx = {
@@ -1106,6 +1136,52 @@ export function createStore(storage) {
     return { ok: true, delta: tx?.appliedDelta ?? 100, streak: d.streak };
   }
 
+  function borrowFromPD(amount = 50) {
+    const loan = amount === 100 ? 100 : 50;
+    const balance = Number(state.wallet.balance) || 0;
+    const debt = Number(state.wallet.pdDebt) || 0;
+    if (balance >= 20) {
+      return { ok: false, reason: 'balance_too_high', balance, pdDebt: debt };
+    }
+    if (debt >= 300) {
+      return { ok: false, reason: 'max_debt', balance, pdDebt: debt };
+    }
+    const repayAmount = Math.round(loan * 1.2);
+    state.wallet.pdDebt = Math.min(300, debt + repayAmount);
+    state.wallet.pdLoanCount = (Number(state.wallet.pdLoanCount) || 0) + 1;
+    const tx = commitTransaction({
+      txKey: makeId('pd_loan'),
+      type: 'pd_loan',
+      delta: loan,
+      reason: `向 PD 借款 +${loan} R幣（需還 ${repayAmount}）`
+    });
+    emit();
+    return {
+      ok: true,
+      amount: loan,
+      repayAmount,
+      balanceAfter: tx.balanceAfter,
+      pdDebt: state.wallet.pdDebt,
+      pdLoanCount: state.wallet.pdLoanCount
+    };
+  }
+
+  function repayPDDebt() {
+    const balance = Number(state.wallet.balance) || 0;
+    const debt = Number(state.wallet.pdDebt) || 0;
+    if (debt <= 0) return { ok: false, reason: 'no_debt' };
+    if (balance < debt) return { ok: false, reason: 'insufficient_balance' };
+    state.wallet.pdDebt = 0;
+    const tx = commitTransaction({
+      txKey: makeId('pd_repay'),
+      type: 'pd_repay',
+      delta: -debt,
+      reason: `一鍵清債 PD 借款 -${debt} R幣`
+    });
+    emit();
+    return { ok: true, repaid: debt, balanceAfter: tx.balanceAfter, pdDebt: 0 };
+  }
+
   loadInitialState();
 
   return {
@@ -1124,6 +1200,8 @@ export function createStore(storage) {
     getDailyMissions,
     recordMissionEvent,
     claimDailyMissionsReward,
+    borrowFromPD,
+    repayPDDebt,
     subscribe
   };
 }

@@ -1,7 +1,7 @@
 // Running Man Games — Universal Game Result Sharing System (9:16 Vertical Poster Default + 1:1 + 16:9)
-import { GAME_META } from './store.js?v=20261219bi';
-import { t, onLangChange } from './i18n.js?v=20261219bi';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261219bi';
+import { GAME_META, store } from './store.js?v=20261219bj';
+import { t, onLangChange } from './i18n.js?v=20261219bj';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261219bj';
 
 let lastSharedPayload = null;
 let currentBlob = null;
@@ -21,7 +21,7 @@ function getLogoImg() {
     const im = new Image();
     im.onload = () => { cachedLogoImg = im; res(im); };
     im.onerror = () => res(null);
-    im.src = './assets/apple-touch-icon.png?v=20261219bi';
+    im.src = './assets/apple-touch-icon.png?v=20261219bj';
   });
 }
 
@@ -169,21 +169,28 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
   ctx.roundRect(24, 24, W - 48, H - 48, 44);
   ctx.stroke();
 
-  if (eqCosmetics?.title?.name) {
+  let isDebtSlave = false;
+  try {
+    const w = store.getState()?.wallet || {};
+    isDebtSlave = (Number(w.balance) || 0) < 0 || (Number(w.pdDebt) || 0) >= 100;
+  } catch {}
+  if (isDebtSlave || eqCosmetics?.title?.name) {
     ctx.save();
     ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
-    const label = `${eqCosmetics.title.badge || '✨'} ${eqCosmetics.title.name}`;
+    const label = isDebtSlave
+      ? '💸 PD 債務奴隸'
+      : `${eqCosmetics.title.badge || '✨'} ${eqCosmetics.title.name}`;
     const tw = Math.min(W - 140, ctx.measureText(label).width + 44);
     const tx = (W - tw) / 2;
     const ty = 46;
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+    ctx.fillStyle = isDebtSlave ? 'rgba(127, 29, 29, 0.88)' : 'rgba(15, 23, 42, 0.78)';
     ctx.beginPath();
     ctx.roundRect(tx, ty, tw, 44, 22);
     ctx.fill();
-    ctx.strokeStyle = eqCosmetics?.frame?.color || '#38bdf8';
+    ctx.strokeStyle = isDebtSlave ? '#ff6b6b' : (eqCosmetics?.frame?.color || '#38bdf8');
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = '#fef08a';
+    ctx.fillStyle = isDebtSlave ? '#fecaca' : '#fef08a';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, W / 2, ty + 22);

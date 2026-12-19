@@ -1,7 +1,7 @@
-import { t, onLangChange } from './i18n.js?v=20261219bi';
+import { t, onLangChange } from './i18n.js?v=20261219bj';
 // Running Man Games — Header Wallet/Streak/Daily Controls & Player Hub Modal UI
 
-import { sound } from './audio.js?v=20261219bi';
+import { sound } from './audio.js?v=20261219bj';
 import {
   AVATAR_CHOICES,
   GAME_IDS,
@@ -9,7 +9,7 @@ import {
   REWARD_TIERS,
   TIER_LABELS,
   getLocalDateKey
-} from './store.js?v=20261219bi';
+} from './store.js?v=20261219bj';
 
 const TX_TYPE_LABELS = {
   get game() { return t('tx.game'); },
@@ -177,8 +177,20 @@ export function initHubUI(store, { showVarietyCaption }) {
           ? `${Math.round((state.stats.totalWins / state.stats.totalPlayed) * 100)}%`
           : '0%';
       const canDaily = store.canClaimDailyLogin();
+      const bal = Number(state.wallet.balance) || 0;
+      const pdDebt = Number(state.wallet.pdDebt) || 0;
+      const isDebtSlave = bal < 0 || pdDebt >= 100;
+      if (coinEl) {
+        coinEl.classList.toggle('is-negative', bal < 0);
+        coinEl.closest('.rcoin-badge')?.classList.toggle('is-negative', bal < 0);
+      }
       const cards = [
-        { label: t('hx.kpiBal'), value: t('hx.coins',{n:state.wallet.balance}), sub: t('hx.floor') },
+        {
+          label: isDebtSlave ? `${t('hx.kpiBal')} · PD 債務奴隸` : t('hx.kpiBal'),
+          value: t('hx.coins',{n:bal}),
+          sub: pdDebt > 0 ? `PD 欠款 ${pdDebt} R幣` : (bal < 0 ? '負債中 · 可向 PD 借款' : t('hx.floor')),
+          neg: bal < 0
+        },
         {
           label: t('hx.kpiStreak'),
           value: t('hx.wins',{n:state.streaks.currentWinStreak}),
@@ -203,14 +215,74 @@ export function initHubUI(store, { showVarietyCaption }) {
         lbl.className = 'hub-kpi-label';
         lbl.textContent = c.label;
         const val = document.createElement('div');
-        val.className = 'hub-kpi-value mono-num';
+        val.className = `hub-kpi-value mono-num${c.neg ? ' is-negative' : ''}`;
         val.textContent = c.value;
         const sub = document.createElement('div');
         sub.className = 'hub-kpi-sub';
         sub.textContent = c.sub;
-        div.append(lbl, val, sub);
+        div.appendChild(lbl);
+        div.appendChild(val);
+        div.appendChild(sub);
         kpiGrid.appendChild(div);
       });
+
+      const pdCard = document.getElementById('hub-pd-loan-card');
+      if (pdCard) {
+        pdCard.innerHTML = '';
+        const head = document.createElement('div');
+        head.className = 'pd-loan-head';
+        const hTitle = document.createElement('span');
+        hTitle.className = 'pd-loan-title';
+        hTitle.textContent = '🎬 向 PD 借 R幣';
+        const debtPill = document.createElement('span');
+        debtPill.className = `pd-debt-badge${isDebtSlave ? ' is-slave' : ''}`;
+        debtPill.textContent = isDebtSlave
+          ? `PD 債務奴隸 · 欠款 ${pdDebt} R幣`
+          : `PD 欠款 ${pdDebt} R幣`;
+        head.appendChild(hTitle);
+        head.appendChild(debtPill);
+
+        const quote = document.createElement('p');
+        quote.className = 'pd-loan-quote';
+        quote.textContent = '「借 50 還 60，唔還就等水炸彈！」（贏錢自動扣除 50% 還款）';
+
+        const actions = document.createElement('div');
+        actions.className = 'pd-loan-actions';
+
+        const canBorrow = bal < 20 && pdDebt < 300;
+        [50, 100].forEach((amt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pd-loan-btn';
+          btn.disabled = !canBorrow;
+          btn.textContent = `借 +${amt} R幣`;
+          btn.addEventListener('click', () => {
+            const res = store.borrowFromPD(amt);
+            if (res.ok) {
+              opts?.showVarietyCaption?.(`🎬 向 PD 借款 +${amt} R幣（需還 ${res.repayAmount}）`, 'danger');
+            }
+          });
+          actions.appendChild(btn);
+        });
+
+        if (pdDebt > 0 && bal >= pdDebt) {
+          const repayBtn = document.createElement('button');
+          repayBtn.type = 'button';
+          repayBtn.className = 'pd-loan-btn is-repay';
+          repayBtn.textContent = `一鍵清債 (-${pdDebt})`;
+          repayBtn.addEventListener('click', () => {
+            const res = store.repayPDDebt();
+            if (res.ok) {
+              opts?.showVarietyCaption?.(`🎉 已清債！無債一身輕！`, 'win');
+            }
+          });
+          actions.appendChild(repayBtn);
+        }
+
+        pdCard.appendChild(head);
+        pdCard.appendChild(quote);
+        pdCard.appendChild(actions);
+      }
 
       // Quick Daily Login action banner inside KPI grid if claimable
       if (canDaily) {
