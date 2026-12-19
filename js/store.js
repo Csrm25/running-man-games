@@ -1,7 +1,7 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
-import { t } from './i18n.js?v=20261220bn';
+import { t } from './i18n.js?v=20261220bo';
 
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
@@ -628,7 +628,7 @@ export function createStore(storage) {
       state.wallet.pdDebt = Math.max(0, state.wallet.pdDebt - autoRepay);
     }
     const balanceBefore = state.wallet.balance;
-    const balanceAfter = Math.max(-300, balanceBefore + effectiveDelta);
+    const balanceAfter = Math.max(-500, balanceBefore + effectiveDelta);
     const appliedDelta = balanceAfter - balanceBefore;
     const nowIso = new Date().toISOString();
 
@@ -1140,14 +1140,11 @@ export function createStore(storage) {
     const loan = amount === 100 ? 100 : 50;
     const balance = Number(state.wallet.balance) || 0;
     const debt = Number(state.wallet.pdDebt) || 0;
-    if (balance >= 20) {
-      return { ok: false, reason: 'balance_too_high', balance, pdDebt: debt };
-    }
-    if (debt >= 300) {
+    if (debt >= 500) {
       return { ok: false, reason: 'max_debt', balance, pdDebt: debt };
     }
     const repayAmount = Math.round(loan * 1.2);
-    state.wallet.pdDebt = Math.min(300, debt + repayAmount);
+    state.wallet.pdDebt = Math.min(500, debt + repayAmount);
     state.wallet.pdLoanCount = (Number(state.wallet.pdLoanCount) || 0) + 1;
     const tx = commitTransaction({
       txKey: makeId('pd_loan'),

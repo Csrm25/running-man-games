@@ -3,20 +3,20 @@
 // articulated 3D Pirate Uncle inside, 18 raycasted 3D keyhole slots, hover 3D dagger preview,
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
-import * as THREE from '../vendor/three.module.js?v=20261220bn';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261220bn';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261220bn';
-import { sound } from './audio.js?v=20261220bn';
-import { t, onLangChange } from './i18n.js?v=20261220bn';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261220bn';
-import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261220bn';
-import { shakeEl, hitstop, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261220bn';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261220bn';
+import * as THREE from '../vendor/three.module.js?v=20261220bo';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261220bo';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261220bo';
+import { sound } from './audio.js?v=20261220bo';
+import { t, onLangChange } from './i18n.js?v=20261220bo';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261220bo';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261220bo';
+import { shakeEl, hitstop, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261220bo';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261220bo';
 
 const PIRATE_BOUNDS = {
-  centerY: 0.46,
-  worldWidth: 5.15,
-  worldHeight: 4.75,
+  centerY: 0.85,
+  worldWidth: 6.1,
+  worldHeight: 5.8,
   defaultPhi: 1.24,
   defaultTheta: 0
 };
@@ -614,7 +614,7 @@ export function initPirate3D(app) {
         await hitstop(90);
         if (matchToken !== currentMatchId) return;
         pirateLaunched = true;
-        pirateVelY = 0.27;
+        pirateVelY = 0.21;
         pirateSpinVel = 0.26;
         barrelShake = 0.24;
         slots[slotIdx].bezel.material.color.setHex(0xef3b42);
@@ -635,7 +635,7 @@ export function initPirate3D(app) {
             tier,
             detail: firstShot ? t('pirate.detailFirst') : t('pirate.detailNth', { n: usedCount + 1 })
           });
-          const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
+          const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : `${res.requestedDelta || 0} R幣`;
           const msg = firstShot
             ? t('pirate.firstShotLose', { name: actor.name, coins: coinTxt })
             : t('pirate.normalLose', { name: actor.name, n: usedCount + 1, coins: coinTxt });

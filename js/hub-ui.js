@@ -1,7 +1,7 @@
-import { t, onLangChange } from './i18n.js?v=20261220bn';
+import { t, onLangChange } from './i18n.js?v=20261220bo';
 // Running Man Games — Header Wallet/Streak/Daily Controls & Player Hub Modal UI
 
-import { sound } from './audio.js?v=20261220bn';
+import { sound } from './audio.js?v=20261220bo';
 import {
   AVATAR_CHOICES,
   GAME_IDS,
@@ -9,7 +9,7 @@ import {
   REWARD_TIERS,
   TIER_LABELS,
   getLocalDateKey
-} from './store.js?v=20261220bn';
+} from './store.js?v=20261220bo';
 
 const TX_TYPE_LABELS = {
   get game() { return t('tx.game'); },
@@ -249,7 +249,7 @@ export function initHubUI(store, { showVarietyCaption }) {
         const actions = document.createElement('div');
         actions.className = 'pd-loan-actions';
 
-        const canBorrow = bal < 20 && pdDebt < 300;
+        const canBorrow = pdDebt < 500;
         [50, 100].forEach((amt) => {
           const btn = document.createElement('button');
           btn.type = 'button';

@@ -1,7 +1,7 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
-import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261220bn';
-import { t, onLangChange } from './i18n.js?v=20261220bn';
-import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261220bn';
+import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261220bo';
+import { t, onLangChange } from './i18n.js?v=20261220bo';
+import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261220bo';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -221,20 +221,21 @@ export function createBettingManager(store) {
           ? `<div class="rm-bet-locked rm-bet-confirmed-flash">
               <span>🔥 <strong>${getBetTypeLabel(st.pendingBet.betType)}</strong> ${t('bet.confirmedBtn', { n: st.pendingBet.stake })} (${st.pendingBet.multiplier}x)</span>
               <span>${t('bet.summary', { stake: st.pendingBet.stake, payout: Math.round(st.pendingBet.stake * st.pendingBet.multiplier), net: Math.round(st.pendingBet.stake * st.pendingBet.multiplier) - st.pendingBet.stake })}</span>
+              ${st.pendingBet.aiPot ? `<div class="rm-ai-pot-summary" style="margin-top:6px;padding:6px 10px;border-radius:10px;background:rgba(18,66,148,0.45);border:1px solid rgba(255,255,255,0.22);font-size:12px;color:rgba(255,255,255,0.92);">${formatAiPotSummary(st.pendingBet)}</div>` : ''}
             </div>`
           : `<div class="rm-bet-controls">
-              ${balance < stakeNum && balance > -300 ? `<div style="margin-bottom:8px;padding:6px 10px;border-radius:10px;background:rgba(239,68,68,0.2);border:1px solid rgba(255,107,107,0.55);color:#fecaca;font-size:12px;font-weight:700;">💸 負債下注中 · PD 盯實你！（上限 -300 R幣）</div>` : ''}
+              ${balance < stakeNum && balance > -500 ? `<div style="margin-bottom:8px;padding:6px 10px;border-radius:10px;background:rgba(239,68,68,0.2);border:1px solid rgba(255,107,107,0.55);color:#fecaca;font-size:12px;font-weight:700;">💸 負債下注中 · PD 盯實你！（上限 -500 R幣）</div>` : ''}
               <div class="rm-bet-presets">
                 ${PRESET_STAKES.map(
                   (amt) =>
-                    `<button type="button" class="rm-bet-chip mono-num ${stakeNum === amt ? 'is-active' : ''}" data-modal-action="preset" data-val="${amt}" ${balance <= -300 ? 'disabled' : ''}>${amt}</button>`
+                    `<button type="button" class="rm-bet-chip mono-num ${stakeNum === amt ? 'is-active' : ''}" data-modal-action="preset" data-val="${amt}" ${balance <= -500 ? 'disabled' : ''}>${amt}</button>`
                 ).join('')}
                 <button type="button" class="rm-bet-chip rm-bet-allin mono-num ${stakeNum === balance && balance > 0 ? 'is-active' : ''}" data-modal-action="preset" data-val="${Math.max(1, balance)}" ${balance < 1 ? 'disabled' : ''}>${t('bet.allIn')}</button>
                 <input type="number" class="rm-bet-custom mono-num" data-modal-action="custom" min="1" max="${Math.max(100, balance)}" step="1" value="${stakeNum}" placeholder="${t('bet.customPlaceholder')}" aria-label="${t('bet.customPlaceholder')}" />
               </div>
               <div class="rm-bet-preview" style="margin-top:10px;">
                 <span>${t('bet.summary', { stake: stakeNum, payout: potentialPayout, net: Math.max(0, potentialPayout - stakeNum) })}</span>
-                <button type="button" class="btn-3d btn-green rm-bet-confirm-btn" data-modal-action="confirm" ${balance <= -300 ? 'disabled' : ''}>
+                <button type="button" class="btn-3d btn-green rm-bet-confirm-btn" data-modal-action="confirm" ${balance <= -500 ? 'disabled' : ''}>
                   ${balance < stakeNum ? `賒數下注 (${stakeNum})` : `${t('bet.confirmBtn')} (${stakeNum})`}
                 </button>
               </div>
@@ -528,20 +529,49 @@ export function createBettingManager(store) {
       return;
     }
 
+    const aiBets = generateAiBets();
+    const aiPot = aiBets.reduce((sum, b) => sum + b.stake, 0);
     st.pendingBet = {
       betId,
       gameId,
       stake,
       betType: st.betType,
       multiplier: mult,
-      settled: false
+      settled: false,
+      aiBets,
+      aiPot
     };
     savePendingBets();
     renderGamePanel(gameId);
+    const potText = formatAiPotSummary(st.pendingBet);
     showEconomyToast(
-      t('bx.locked',{name:escapeHtml(store.getState().profile.name),stake,type:getBetTypeLabel(st.betType)}),
+      `${t('bx.locked',{name:escapeHtml(store.getState().profile.name),stake,type:getBetTypeLabel(st.betType)})} · ${potText}`,
       'info'
     );
+  }
+
+  const AI_BETTORS = [
+    { name: '池錫辰', min: 10, max: 20 },
+    { name: '金鍾國', min: 40, max: 80 },
+    { name: '哈哈', min: 40, max: 80 },
+    { name: '李光洙', min: 20, max: 100 }
+  ];
+
+  function generateAiBets() {
+    const shuffled = AI_BETTORS.slice().sort(() => Math.random() - 0.5);
+    const count = 2 + Math.floor(Math.random() * 2); // 2-3 RM members join each pot
+    return shuffled.slice(0, count).map((m) => ({
+      name: m.name,
+      stake: Math.round((m.min + Math.random() * (m.max - m.min)) / 5) * 5
+    }));
+  }
+
+  function formatAiPotSummary(bet) {
+    if (!bet || !Array.isArray(bet.aiBets) || !bet.aiBets.length) return '';
+    const totalPot = (Number(bet.stake) || 0) + (Number(bet.aiPot) || 0);
+    const parts = bet.aiBets.map((b) => `${b.name} ${b.stake}`);
+    parts.push(`你 ${bet.stake}`);
+    return `總彩池 ${totalPot} R幣 · ${parts.join(' / ')}`;
   }
 
   function showSharePopout(payload) {
@@ -571,18 +601,19 @@ export function createBettingManager(store) {
 
       if (outcome === 'win') {
         st.lossStreak = 0;
-        const payout = Math.round(bet.stake * bet.multiplier);
+        const aiPot = Number(bet.aiPot) || 0;
+        const payout = Math.round(bet.stake * bet.multiplier) + aiPot;
         const payRes = store.applyTransaction({
           txKey: `${bet.betId}_payout`,
           type: 'bet_payout',
           gameId,
           delta: payout,
-          reason: t('bx.reasonPay',{game:gameName,type:getBetTypeLabel(bet.betType),m:bet.multiplier})
+          reason: t('bx.reasonPay',{game:gameName,type:getBetTypeLabel(bet.betType),m:bet.multiplier}) + (aiPot > 0 ? ` + RM 彩池 +${aiPot}` : '')
         });
         const finalBal = payRes.ok ? payRes.balanceAfter : store.getState().wallet.balance;
         const net = payout - bet.stake;
         showEconomyToast(
-          t('bx.win',{name:escapeHtml(playerName),payout,net,bal:finalBal}),
+          t('bx.win',{name:escapeHtml(playerName),payout,net,bal:finalBal}) + (aiPot > 0 ? `（含 RM 彩池 +${aiPot}）` : ''),
           'win'
         );
       } else {

@@ -4210,3 +4210,59 @@ body.is-in-game .game-tabs {
 
 
 
+
+/* === 2026-12-19 iPad/Mobile UI Fixes === */
+
+/* 3. Permanently hide duplicate floating yellow 分享戰績 popout */
+#rm-share-popout {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 4. High-contrast frosted Lv.1-Lv.5 stage dropdown popover & single-line rows */
+.rm-ladder-select,
+.rm-ladder-popover,
+.rm-ladder-menu {
+  background: rgba(11, 36, 84, 0.90) !important;
+  backdrop-filter: blur(26px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  color: rgba(255, 255, 255, 0.95) !important;
+  min-width: 250px;
+}
+
+.rm-ladder-select option {
+  background: #0b2454 !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  white-space: nowrap;
+}
+
+.rm-ladder-select option:disabled,
+.rm-ladder-item.is-locked {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.rm-ladder-item,
+.rm-ladder-row {
+  white-space: nowrap !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  min-width: 250px !important;
+}
+
+/* 5b. Frosted Liquid Glass blue surfaces for Ddakji slider & power-bar boxes */
+#tab-ddakji .ddakji-slider-row,
+#tab-ddakji .power-meter-track,
+#tab-ddakji .power-meter-wrap,
+#tab-ddakji .ddakji-power-wrap,
+.ddakji-slider-row,
+.power-meter-track {
+  background: rgba(18, 66, 148, 0.42) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
