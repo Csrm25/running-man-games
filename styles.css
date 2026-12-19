@@ -3364,3 +3364,26 @@ select.lang-select option,
   -webkit-backdrop-filter: none !important;
 }
 
+/* ==================== RM-Member Difficulty Ladder Controls ==================== */
+.rm-ladder-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.rm-ladder-select {
+  max-width: 175px;
+  font-size: 12px !important;
+  padding: 5px 10px !important;
+  border-radius: 999px !important;
+}
+.rm-ladder-hint {
+  font-size: 11.5px !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(250, 204, 21, 0.22) !important;
+  border: 1px solid rgba(250, 204, 21, 0.55) !important;
+  color: #fef08a !important;
+  white-space: nowrap !important;
+}
+

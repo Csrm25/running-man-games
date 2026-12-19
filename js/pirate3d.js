@@ -3,12 +3,13 @@
 // articulated 3D Pirate Uncle inside, 18 raycasted 3D keyhole slots, hover 3D dagger preview,
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
-import * as THREE from '../vendor/three.module.js?v=20261218bc';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218bc';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261218bc';
-import { sound } from './audio.js?v=20261218bc';
-import { t, onLangChange } from './i18n.js?v=20261218bc';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218bc';
+import * as THREE from '../vendor/three.module.js?v=20261218bd';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261218bd';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261218bd';
+import { sound } from './audio.js?v=20261218bd';
+import { t, onLangChange } from './i18n.js?v=20261218bd';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261218bd';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261218bd';
 
 const PIRATE_BOUNDS = {
   centerY: 0.46,
@@ -854,6 +855,12 @@ export function initPirate3D(app) {
   btnNew.addEventListener('click', () => {
     sound.playClap(true);
     resetPirateGame();
+  });
+  const pirateToolbar = document.querySelector('#tab-pirate .toolbar-group');
+  renderLadderControls({
+    containerEl: pirateToolbar,
+    gameId: 'pirate',
+    onLevelChange: () => resetPirateGame(),
   });
 
   function rotateOrbitBy(deltaAngle) {
