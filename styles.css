@@ -4025,5 +4025,96 @@ body.is-in-game .game-tabs {
   cursor: not-allowed;
 }
 
+/* ==================== Player Center Modal Mobile UI Fixes ==================== */
+#btn-hub-close {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 0 14px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  border-radius: 999px !important;
+  line-height: 1 !important;
+}
+
+.hub-tabs {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  -webkit-overflow-scrolling: touch;
+  height: auto !important;
+  min-height: fit-content !important;
+}
+
+.hub-tabs::-webkit-scrollbar {
+  display: none !important;
+}
+
+.hub-tab-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  height: auto !important;
+  min-height: 38px !important;
+  padding: 8px 12px !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  line-height: 1.2 !important;
+}
+
+.hub-dialog-body {
+  padding-bottom: calc(28px + env(safe-area-inset-bottom)) !important;
+}
+
+@media (max-width: 640px) {
+  .hub-tabs {
+    padding: 10px 14px !important;
+    gap: 6px !important;
+  }
+
+  .hub-tab-btn {
+    font-size: 12px !important;
+    padding: 8px 10px !important;
+    min-height: 36px !important;
+  }
+
+  .hub-avatar-group {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .hub-avatar-btn {
+    width: 100% !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .hub-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .hub-kpi-card {
+    padding: 12px !important;
+    min-width: 0 !important;
+  }
+}
+
+
 
 
