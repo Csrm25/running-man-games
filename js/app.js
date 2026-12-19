@@ -1,21 +1,21 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261219bg';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261219bg';
-import { getLadderState } from './rm-ladder.js?v=20261219bg';
-import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261219bg';
-import { initHubUI } from './hub-ui.js?v=20261219bg';
-import { initMouseGame } from './mouse-game.js?v=20261219bg';
-import { initPirate3D } from './pirate3d.js?v=20261219bg';
-import { initNametagArena } from './nametag-arena.js?v=20261219bg';
-import { initDdakji3D } from './ddakji3d.js?v=20261219bg';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261219bg';
-import { initTugOfWar } from './tugofwar.js?v=20261219bg';
-import { initWaterGun } from './watergun.js?v=20261219bg';
-import { initDart3D } from './dart3d.js?v=20261219bg';
-import { initNunchiGame } from './nunchi.js?v=20261219bg';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261219bg';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261219bg';
+import { sound } from './audio.js?v=20261219bh';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261219bh';
+import { getLadderState } from './rm-ladder.js?v=20261219bh';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261219bh';
+import { initHubUI } from './hub-ui.js?v=20261219bh';
+import { initMouseGame } from './mouse-game.js?v=20261219bh';
+import { initPirate3D } from './pirate3d.js?v=20261219bh';
+import { initNametagArena } from './nametag-arena.js?v=20261219bh';
+import { initDdakji3D } from './ddakji3d.js?v=20261219bh';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261219bh';
+import { initTugOfWar } from './tugofwar.js?v=20261219bh';
+import { initWaterGun } from './watergun.js?v=20261219bh';
+import { initDart3D } from './dart3d.js?v=20261219bh';
+import { initNunchiGame } from './nunchi.js?v=20261219bh';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261219bh';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261219bh';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
@@ -216,10 +216,31 @@ const HUB_SHORT_TITLES = {
   nunchi: '眼色遊戲'
 };
 
+const HUB_TAGLINES = {
+  pirate: '臭手危機一髮・拔劍心跳對決',
+  bokbulbok: '生熟蛋福不福・一拍定勝負',
+  ddakji: '物理蓄力翻轉・重擊拍飛畫片',
+  nametag: '潛行背後撕牌・極速追擊戰',
+  mouse: '經典圍圈節拍・數錯即食氣錘',
+  tugofwar: '節奏爆發拉鋸・熱血團隊對抗',
+  watergun: '閃避精準射擊・濕身淘汰賽',
+  dart: '旋轉大轉盤・鎖定高分靶心',
+  nunchi: '韓綜心理博弈・讀懂全場眼色'
+};
+
+const HUB_ICON_SVGS = {
+  ddakji: `<svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="4" transform="rotate(-8 16 16)" fill="url(#ddakjiA)" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/><path d="M8 10L24 22M24 10L8 22" stroke="rgba(255,255,255,0.55)" stroke-width="1.6" stroke-linecap="round"/><defs><linearGradient id="ddakjiA" x1="5" y1="5" x2="27" y2="27"><stop stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs></svg>`,
+  bokbulbok: `<svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 4C11 4 7 11.2 7 18.2C7 23.6 11 27.5 16 27.5C21 27.5 25 23.6 25 18.2C25 11.2 21 4 16 4Z" fill="url(#eggG)" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"/><ellipse cx="12.5" cy="13.5" rx="2.4" ry="4" transform="rotate(-18 12.5 13.5)" fill="rgba(255,255,255,0.55)"/><defs><linearGradient id="eggG" x1="9" y1="5" x2="23" y2="27"><stop stop-color="#fef9c3"/><stop offset="0.55" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs></svg>`
+};
+
+const hubTotalClearedEl = document.getElementById('hub-total-cleared');
+
 function renderHubGrid() {
   if (!hubGridEl) return;
   hubGridEl.innerHTML = '';
-  GAME_IDS.forEach((gameId) => {
+  let clearedCount = 0;
+
+  GAME_IDS.forEach((gameId, idx) => {
     const meta = GAME_META[gameId] || { emoji: '🎮', name: gameId };
     let bestLevel = 0;
     try {
@@ -227,29 +248,67 @@ function renderHubGrid() {
     } catch {
       bestLevel = 0;
     }
+    if (bestLevel > 0) clearedCount += 1;
+
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'hub-card rm-liquid-glass';
+    btn.className = `rm-hub-tile${idx === 0 ? ' is-featured' : ''}`;
     btn.dataset.gameId = gameId;
     btn.setAttribute('role', 'listitem');
     btn.setAttribute('aria-label', `${HUB_SHORT_TITLES[gameId] || meta.name} (${bestLevel > 0 ? `Lv.${bestLevel}/5` : '未挑戰'})`);
 
-    const emojiEl = document.createElement('span');
-    emojiEl.className = 'hub-card-emoji';
-    emojiEl.setAttribute('aria-hidden', 'true');
-    emojiEl.textContent = meta.emoji || '🎮';
+    const topRow = document.createElement('div');
+    topRow.className = 'rm-hub-tile-top';
+
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'rm-hub-icon';
+    iconWrap.setAttribute('aria-hidden', 'true');
+    if (HUB_ICON_SVGS[gameId]) {
+      iconWrap.innerHTML = HUB_ICON_SVGS[gameId];
+    } else {
+      iconWrap.textContent = meta.emoji || '🎮';
+    }
+    topRow.appendChild(iconWrap);
+
+    if (idx === 0) {
+      const feat = document.createElement('span');
+      feat.className = 'rm-hub-featured-tag';
+      feat.textContent = '★ 人氣主打';
+      topRow.appendChild(feat);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'rm-hub-tile-body';
 
     const titleEl = document.createElement('span');
-    titleEl.className = 'hub-card-title';
+    titleEl.className = 'rm-hub-title';
     titleEl.textContent = HUB_SHORT_TITLES[gameId] || meta.name || gameId;
 
+    const tagEl = document.createElement('span');
+    tagEl.className = 'rm-hub-tagline';
+    tagEl.textContent = HUB_TAGLINES[gameId] || '點擊開始遊玩';
+
+    body.appendChild(titleEl);
+    body.appendChild(tagEl);
+
+    const footer = document.createElement('div');
+    footer.className = 'rm-hub-footer';
+
     const badgeEl = document.createElement('span');
-    badgeEl.className = `hub-card-badge${bestLevel > 0 ? ' is-cleared' : ''}`;
+    badgeEl.className = `rm-hub-badge${bestLevel > 0 ? ' is-cleared' : ''}`;
     badgeEl.textContent = bestLevel > 0 ? `Lv.${bestLevel}/5` : '未挑戰';
 
-    btn.appendChild(emojiEl);
-    btn.appendChild(titleEl);
-    btn.appendChild(badgeEl);
+    const arrowEl = document.createElement('span');
+    arrowEl.className = 'rm-hub-arrow';
+    arrowEl.setAttribute('aria-hidden', 'true');
+    arrowEl.textContent = '↗';
+
+    footer.appendChild(badgeEl);
+    footer.appendChild(arrowEl);
+
+    btn.appendChild(topRow);
+    btn.appendChild(body);
+    btn.appendChild(footer);
 
     btn.addEventListener('click', () => {
       sound.unlockAudio();
@@ -258,6 +317,10 @@ function renderHubGrid() {
     });
     hubGridEl.appendChild(btn);
   });
+
+  if (hubTotalClearedEl) {
+    hubTotalClearedEl.textContent = `已通關 ${clearedCount}/${GAME_IDS.length}`;
+  }
 }
 
 function showHubChrome(isHub) {
