@@ -1,14 +1,14 @@
 // Three.js 3D Interactive Physics Ddakji Arena (딱지치기・真實物理摺紙對決)
 // Driven 100% by ddakji-physics.js rigid-body + aerodynamic edge-wedge simulation.
 
-import * as THREE from '../vendor/three.module.js?v=20261219bj';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261219bj';
-import { sound } from './audio.js?v=20261219bj';
-import { t, onLangChange } from './i18n.js?v=20261219bj';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261219bj';
-import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261219bj';
-import { shakeEl, haptic, burstParticles, playSfx } from './juice.js?v=20261219bj';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261219bj';
+import * as THREE from '../vendor/three.module.js?v=20261219bk';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261219bk';
+import { sound } from './audio.js?v=20261219bk';
+import { t, onLangChange } from './i18n.js?v=20261219bk';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261219bk';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261219bk';
+import { shakeEl, haptic, burstParticles, playSfx } from './juice.js?v=20261219bk';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261219bk';
 import {
   classifyAimZone,
   createDdakjiWorld,
@@ -18,7 +18,7 @@ import {
   TILE_D,
   TILE_H,
   TILE_W
-} from './ddakji-physics.js?v=20261219bj';
+} from './ddakji-physics.js?v=20261219bk';
 
 const MAX_ATTEMPTS = 3;
 
