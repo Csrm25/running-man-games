@@ -1,7 +1,7 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
-import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261220bl';
-import { t, onLangChange } from './i18n.js?v=20261220bl';
-import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261220bl';
+import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261220bm';
+import { t, onLangChange } from './i18n.js?v=20261220bm';
+import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261220bm';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -223,19 +223,19 @@ export function createBettingManager(store) {
               <span>${t('bet.summary', { stake: st.pendingBet.stake, payout: Math.round(st.pendingBet.stake * st.pendingBet.multiplier), net: Math.round(st.pendingBet.stake * st.pendingBet.multiplier) - st.pendingBet.stake })}</span>
             </div>`
           : `<div class="rm-bet-controls">
+              ${balance < stakeNum && balance > -300 ? `<div style="margin-bottom:8px;padding:6px 10px;border-radius:10px;background:rgba(239,68,68,0.2);border:1px solid rgba(255,107,107,0.55);color:#fecaca;font-size:12px;font-weight:700;">💸 負債下注中 · PD 盯實你！（上限 -300 R幣）</div>` : ''}
               <div class="rm-bet-presets">
                 ${PRESET_STAKES.map(
                   (amt) =>
-                    `<button type="button" class="rm-bet-chip mono-num ${stakeNum === amt ? 'is-active' : ''}" data-modal-action="preset" data-val="${amt}" ${amt > balance ? 'disabled' : ''}>${amt}</button>`
+                    `<button type="button" class="rm-bet-chip mono-num ${stakeNum === amt ? 'is-active' : ''}" data-modal-action="preset" data-val="${amt}" ${balance <= -300 ? 'disabled' : ''}>${amt}</button>`
                 ).join('')}
-                <button type="button" class="rm-bet-chip rm-bet-allin mono-num ${stakeNum === balance && balance > 0 ? 'is-active' : ''}" data-modal-action="preset" data-val="${balance}" ${balance < 1 ? 'disabled' : ''}>${t('bet.allIn')}</button>
-                <input type="number" class="rm-bet-custom mono-num" data-modal-action="custom" min="1" max="${Math.max(1, balance)}" step="1" value="${stakeNum}" placeholder="${t('bet.customPlaceholder')}" aria-label="${t('bet.customPlaceholder')}" />
-                
+                <button type="button" class="rm-bet-chip rm-bet-allin mono-num ${stakeNum === balance && balance > 0 ? 'is-active' : ''}" data-modal-action="preset" data-val="${Math.max(1, balance)}" ${balance < 1 ? 'disabled' : ''}>${t('bet.allIn')}</button>
+                <input type="number" class="rm-bet-custom mono-num" data-modal-action="custom" min="1" max="${Math.max(100, balance)}" step="1" value="${stakeNum}" placeholder="${t('bet.customPlaceholder')}" aria-label="${t('bet.customPlaceholder')}" />
               </div>
               <div class="rm-bet-preview" style="margin-top:10px;">
                 <span>${t('bet.summary', { stake: stakeNum, payout: potentialPayout, net: Math.max(0, potentialPayout - stakeNum) })}</span>
-                <button type="button" class="btn-3d btn-green rm-bet-confirm-btn" data-modal-action="confirm" ${!canAfford ? 'disabled' : ''}>
-                  ${t('bet.confirmBtn')} (${stakeNum})
+                <button type="button" class="btn-3d btn-green rm-bet-confirm-btn" data-modal-action="confirm" ${balance <= -300 ? 'disabled' : ''}>
+                  ${balance < stakeNum ? `賒數下注 (${stakeNum})` : `${t('bet.confirmBtn')} (${stakeNum})`}
                 </button>
               </div>
             </div>`

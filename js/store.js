@@ -1,7 +1,7 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
-import { t } from './i18n.js?v=20261220bl';
+import { t } from './i18n.js?v=20261220bm';
 
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
@@ -270,11 +270,11 @@ export function validateImportPayload(raw) {
   const w = candidate.wallet;
   if (
     !isPlainObject(w) ||
-    !isSafeInt(w.balance) || w.balance < 0 ||
+    !isSafeInt(w.balance) || w.balance < -300 ||
     !isSafeInt(w.totalEarned) || w.totalEarned < 0 ||
     !isSafeInt(w.totalSpent) || w.totalSpent < 0
   ) {
-    return { ok: false, error: '錢包資料無效或出現負數 R 幣' };
+    return { ok: false, error: '錢包資料無效或負債超過上限 -300 R 幣' };
   }
 
   // 2. Profile
