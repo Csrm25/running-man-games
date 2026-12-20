@@ -3,15 +3,15 @@
 // articulated 3D Pirate Uncle inside, 18 raycasted 3D keyhole slots, hover 3D dagger preview,
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
-import * as THREE from '../vendor/three.module.js?v=20261220bt';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261220bt';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261220bt';
-import { sound } from './audio.js?v=20261220bt';
-import { t, onLangChange } from './i18n.js?v=20261220bt';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261220bt';
-import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261220bt';
-import { shakeEl, hitstop, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261220bt';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261220bt';
+import * as THREE from '../vendor/three.module.js?v=20261220bu';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261220bu';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261220bu';
+import { sound } from './audio.js?v=20261220bu';
+import { t, onLangChange } from './i18n.js?v=20261220bu';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261220bu';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261220bu';
+import { shakeEl, hitstop, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261220bu';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261220bu';
 
 const PIRATE_BOUNDS = {
   centerY: 0.85,
