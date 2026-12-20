@@ -4330,4 +4330,13 @@ body.is-in-game .game-tabs {
   backdrop-filter: var(--rm-glass-blur);
   -webkit-backdrop-filter: var(--rm-glass-blur);
   box-shadow: var(--rm-glass-shadow);
+  pointer-events: none !important;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+#tug-stage img,
+.tug-sprite,
+.tug-team-sprite {
+  background: transparent !important;
+  mix-blend-mode: multiply;
 }

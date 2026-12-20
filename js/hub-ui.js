@@ -1,7 +1,7 @@
-import { t, onLangChange } from './i18n.js?v=20261220bu';
+import { t, onLangChange } from './i18n.js?v=20261220bv';
 // Running Man Games — Header Wallet/Streak/Daily Controls & Player Hub Modal UI
 
-import { sound } from './audio.js?v=20261220bu';
+import { sound } from './audio.js?v=20261220bv';
 import {
   AVATAR_CHOICES,
   GAME_IDS,
@@ -9,7 +9,7 @@ import {
   REWARD_TIERS,
   TIER_LABELS,
   getLocalDateKey
-} from './store.js?v=20261220bu';
+} from './store.js?v=20261220bv';
 
 const TX_TYPE_LABELS = {
   get game() { return t('tx.game'); },
@@ -186,9 +186,9 @@ export function initHubUI(store, { showVarietyCaption }) {
       }
       const cards = [
         {
-          label: isDebtSlave ? `${t('hx.kpiBal')} · PD 債務奴隸` : t('hx.kpiBal'),
+          label: isDebtSlave ? t('pd.slave', { n: pdDebt }) : t('hx.kpiBal'),
           value: t('hx.coins',{n:bal}),
-          sub: pdDebt > 0 ? `PD 欠款 ${pdDebt} R幣` : (bal < 0 ? '負債中 · 可向 PD 借款' : t('hx.floor')),
+          sub: pdDebt > 0 ? t('pd.debt', { n: pdDebt }) : (bal < 0 ? t('pd.title') : t('hx.floor')),
           neg: bal < 0
         },
         {

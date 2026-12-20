@@ -1,7 +1,7 @@
 // Running Man Games — Universal Game Result Sharing System (9:16 Vertical Poster Default + 1:1 + 16:9)
-import { GAME_META, store } from './store.js?v=20261220bu';
-import { t, onLangChange } from './i18n.js?v=20261220bu';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261220bu';
+import { GAME_META, store } from './store.js?v=20261220bv';
+import { t, onLangChange } from './i18n.js?v=20261220bv';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261220bv';
 
 let lastSharedPayload = null;
 let currentBlob = null;
@@ -21,7 +21,7 @@ function getLogoImg() {
     const im = new Image();
     im.onload = () => { cachedLogoImg = im; res(im); };
     im.onerror = () => res(null);
-    im.src = './assets/apple-touch-icon.png?v=20261220bu';
+    im.src = './assets/apple-touch-icon.png?v=20261220bv';
   });
 }
 
@@ -178,7 +178,7 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
     ctx.save();
     ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
     const label = isDebtSlave
-      ? '💸 PD 債務奴隸'
+      ? `💸 ${t('pd.slave', { n: 0 }).replace(/ ·.*$/, '')}`
       : `${eqCosmetics.title.badge || '✨'} ${eqCosmetics.title.name}`;
     const tw = Math.min(W - 140, ctx.measureText(label).width + 44);
     const tx = (W - tw) / 2;

@@ -2,8 +2,8 @@
 // Restores classic Korean variety / RM EP.811 rules:
 // "쥐를 잡자~ 쥐를 잡자~ 찍찍찍! 몇 마리?" -> N 마리 -> Clockwise "잡았다 (捉到了)" / "놓쳤다 (走甩了)" (+ EP.811 "풀어줬다" / "빵마리" / "고양이-야옹") -> Simultaneous ALL-PLAYER "만세! (萬歲!)" when the N-th mouse is caught!
 
-import { sound } from './audio.js?v=20261220bu';
-import { t, onLangChange, getLang } from './i18n.js?v=20261220bu';
+import { sound } from './audio.js?v=20261220bv';
+import { t, onLangChange, getLang } from './i18n.js?v=20261220bv';
 
 const KOR_NUMS = ['빵 마리!', '한 마리!', '두 마리!', '세 마리!', '네 마리!', '다섯 마리!'];
 
@@ -586,7 +586,7 @@ export function initMouseGame(app) {
         detail: `淘汰 ${eliminatedAis} 人・第 ${roundNum} 回合`
       });
       const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
-      app.showVarietyCaption(`🔨 뿅！遊戲黑洞淘汰！${coinTxt}`, 'danger');
+      app.showVarietyCaption(t('cap.mouse.elim', { coin: coinTxt }), 'danger');
       setFeed(`🔨 뿅！${reason}（結算：${coinTxt}）`);
       updateHud();
       phaseTimer = setTimeout(() => {
@@ -600,7 +600,7 @@ export function initMouseGame(app) {
     } else {
       victim.alive = false;
       eliminatedAis += 1;
-      app.showVarietyCaption(`🔨 ${victim.name} 失誤 OUT！`, 'win');
+      app.showVarietyCaption(t('cap.mouse.victimOut', { name: victim.name }), 'win');
       updateHud();
 
       const remainingAis = players.filter((p) => p.alive && !p.isPlayer);
@@ -619,7 +619,7 @@ export function initMouseGame(app) {
           });
           sound.playManse();
           spawnConfetti(viewW / 2, viewH / 2);
-          app.showVarietyCaption(`🏆 捉老鼠最終生還優勝者！+${res.appliedDelta} R幣`, 'win');
+          app.showVarietyCaption(t('cap.mouse.win', { n: res.appliedDelta }), 'win');
           centerBanner = '🏆 恭喜！你淘汰晒全部 RM 成員奪冠！';
           subBanner = `連金鍾國同宋智孝都敗喺你嘅節奏之下！（+${res.appliedDelta} R幣・連勝 ${res.streakAfter}）`;
           setFeed(`🏆 恭喜奪冠！結算贏取 +${res.appliedDelta} R幣！`);

@@ -1,7 +1,7 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
-import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261220bu';
-import { t, onLangChange } from './i18n.js?v=20261220bu';
-import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261220bu';
+import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261220bv';
+import { t, onLangChange } from './i18n.js?v=20261220bv';
+import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261220bv';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -641,7 +641,7 @@ export function createBettingManager(store) {
             delta: -10,
             reason: `臭手懲罰稅（連敗 ${st.lossStreak} 場） -10 R幣`
           });
-          taxNote = ` · 臭手懲罰稅 -10 R幣`;
+          taxNote = t('bet.taxNote', { n: 10 });
         }
         const finalBal = store.getState().wallet.balance;
         showEconomyToast(
@@ -683,7 +683,7 @@ export function createBettingManager(store) {
       const finalBal = store.getState().wallet.balance;
       if (st) { st.lastResult = { gameId, won: outcome === 'win', delta: d, balance: finalBal, playerName, avatar: playerAvatar, detail: normalRes.record?.detail || '', dateStr: new Date().toLocaleDateString(), snapshot: captureGameSnapshot(gameId) }; showSharePopout(st.lastResult); }
       const sign = d >= 0 ? '+' : '';
-      const taxNote = extraTax > 0 ? ' · 臭手懲罰稅 -10 R幣' : '';
+      const taxNote = extraTax > 0 ? t('bet.taxNote', { n: 10 }) : '';
       showEconomyToast(
         `${t('bx.done',{icon:d >= 0 ? '🏆' : '💥',name:escapeHtml(playerName),game:gameName,d:sign+d,bal:finalBal})}${taxNote}`,
         d >= 0 ? 'win' : 'loss'

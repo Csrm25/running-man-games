@@ -1,13 +1,14 @@
 // Progressive RM-Member Difficulty Ladder (Lv.1 -> Lv.5 Boss)
+import { t } from './i18n.js?v=20261220bv';
 const LADDER_STORAGE_KEY = 'rm_ladder_progress_v1';
 
 export const RM_LADDER_STAGES = [
   {
     level: 1,
     id: 'sukjin',
-    name: '池錫辰',
+    get name() { return t('member.sukjin'); },
     emoji: '👃',
-    label: 'Lv.1 池錫辰 👃',
+    get label() { return `Lv.1 ${t('member.sukjin')} 👃`; },
     multiplier: 1.0,
     aiThinkMs: 1350,
     sweetSpotWidth: 0.22,
@@ -17,9 +18,9 @@ export const RM_LADDER_STAGES = [
   {
     level: 2,
     id: 'haha',
-    name: '哈哈',
+    get name() { return t('member.haha'); },
     emoji: '🕶️',
-    label: 'Lv.2 哈哈 🕶️',
+    get label() { return `Lv.2 ${t('member.haha')} 🕶️`; },
     multiplier: 1.2,
     aiThinkMs: 1180,
     sweetSpotWidth: 0.19,
@@ -29,9 +30,9 @@ export const RM_LADDER_STAGES = [
   {
     level: 3,
     id: 'kwangsoo',
-    name: '李光洙',
+    get name() { return t('member.kwangsoo'); },
     emoji: '🦒',
-    label: 'Lv.3 李光洙 🦒',
+    get label() { return `Lv.3 ${t('member.kwangsoo')} 🦒`; },
     multiplier: 1.5,
     aiThinkMs: 1020,
     sweetSpotWidth: 0.16,
@@ -41,9 +42,9 @@ export const RM_LADDER_STAGES = [
   {
     level: 4,
     id: 'jaesuk',
-    name: '劉在錫',
+    get name() { return t('member.jaesuk'); },
     emoji: '🦗',
-    label: 'Lv.4 劉在錫 🦗',
+    get label() { return `Lv.4 ${t('member.jaesuk')} 🦗`; },
     multiplier: 2.0,
     aiThinkMs: 880,
     sweetSpotWidth: 0.13,
@@ -53,9 +54,9 @@ export const RM_LADDER_STAGES = [
   {
     level: 5,
     id: 'jongkook',
-    name: '金鍾國 / 宋智孝',
+    get name() { return t('member.jongkook'); },
     emoji: '🐯',
-    label: 'Lv.5 Boss 金鍾國 🐯',
+    get label() { return `Lv.5 Boss ${t('member.jongkook')} 🐯`; },
     multiplier: 2.5,
     aiThinkMs: 720,
     sweetSpotWidth: 0.10,
@@ -169,8 +170,8 @@ export function renderLadderControls({ containerEl, gameId, onLevelChange }) {
 
   const showWarmup = st.lossStreak >= 2 && st.selectedLevel > 1;
   wrap.innerHTML = `
-    <select class="studio-select rm-ladder-select" aria-label="難度階梯">${optionsHtml}</select>
-    ${showWarmup ? `<button type="button" class="chip-toggle rm-ladder-hint" title="降一級熱身">降一級熱身？</button>` : ''}
+    <select class="studio-select rm-ladder-select" aria-label="${t('ladder.ariaLabel')}">${optionsHtml}</select>
+    ${showWarmup ? `<button type="button" class="chip-toggle rm-ladder-hint" title="${t('ladder.warmupTitle')}">${t('ladder.warmup')}</button>` : ''}
   `;
 
   const sel = wrap.querySelector('.rm-ladder-select');

@@ -2,12 +2,12 @@
 // Mode A: 6 interactive 3D eggs in a wooden crate (4 boiled safe, 2 raw egg yolk 3D splat!)
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
-import * as THREE from '../vendor/three.module.js?v=20261220bu';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261220bu';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261220bu';
-import { sound } from './audio.js?v=20261220bu';
-import { t, onLangChange } from './i18n.js?v=20261220bu';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261220bu';
+import * as THREE from '../vendor/three.module.js?v=20261220bv';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261220bv';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261220bv';
+import { sound } from './audio.js?v=20261220bv';
+import { t, onLangChange } from './i18n.js?v=20261220bv';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261220bv';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -894,7 +894,7 @@ export function initBokbulbok3D(app) {
               : res.appliedDelta < 0
                 ? `${res.appliedDelta} R幣`
                 : '0 R幣 (保底)';
-          app.showVarietyCaption(`🎯 命運決定：${prize}（${coinTxt}）`, isSafe ? 'win' : 'danger');
+          app.showVarietyCaption(t('cap.bok.result', { prize, coin: coinTxt }), isSafe ? 'win' : 'danger');
           if (statusEl) statusEl.textContent = `🎯 3D 轉盤停定！結果係：【${prize}】（${coinTxt}）！`;
         }
       }

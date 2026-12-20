@@ -2,10 +2,10 @@
 // Large central 3D spinning target wheel, 4 difficulty levels (Easy/Normal/Hard/Expert),
 // physical dart flight & sticking to the rotating wheel, and R Coin integration.
 
-import * as THREE from '../vendor/three.module.js?v=20261220bu';
-import { sound } from './audio.js?v=20261220bu';
-import { t, onLangChange } from './i18n.js?v=20261220bu';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261220bu';
+import * as THREE from '../vendor/three.module.js?v=20261220bv';
+import { sound } from './audio.js?v=20261220bv';
+import { t, onLangChange } from './i18n.js?v=20261220bv';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261220bv';
 
 const DIFF_SETTINGS = {
   easy: { get label() { return t('dart.diffEasy'); }, spinSpeed: 1.1, bullR: 0.42, targetScore: 120, tierWin: 'normalWin', tierLoss: 'normalLoss' },
@@ -297,7 +297,7 @@ export function initDart3D(app) {
         ? `🎉 飛鏢挑戰成功！總分 ${totalScore} 分！${coinTxt}`
         : `😅 差少少！總分 ${totalScore} / ${cfg.targetScore} 分${coinTxt}`;
     }
-    app?.showVarietyCaption?.(won ? `🎯 飛鏢神射手！+${res?.delta ?? 50} R幣` : '🎯 下次再接再厲！', won ? 'win' : 'danger');
+    app?.showVarietyCaption?.(won ? t('cap.dart.win', { n: res?.delta ?? 50 }) : t('cap.dart.loss'), won ? 'win' : 'danger');
     updateHud();
   }
 

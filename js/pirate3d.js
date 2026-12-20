@@ -3,15 +3,15 @@
 // articulated 3D Pirate Uncle inside, 18 raycasted 3D keyhole slots, hover 3D dagger preview,
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
-import * as THREE from '../vendor/three.module.js?v=20261220bu';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261220bu';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261220bu';
-import { sound } from './audio.js?v=20261220bu';
-import { t, onLangChange } from './i18n.js?v=20261220bu';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261220bu';
-import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261220bu';
-import { shakeEl, hitstop, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261220bu';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261220bu';
+import * as THREE from '../vendor/three.module.js?v=20261220bv';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261220bv';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261220bv';
+import { sound } from './audio.js?v=20261220bv';
+import { t, onLangChange } from './i18n.js?v=20261220bv';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261220bv';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261220bv';
+import { shakeEl, hitstop, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261220bv';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261220bv';
 
 const PIRATE_BOUNDS = {
   centerY: 0.85,
@@ -655,7 +655,7 @@ export function initPirate3D(app) {
           });
           const msg = t('pirate.aiLoseWin', { name: actor.name, n: res.appliedDelta });
           if (statusEl) statusEl.textContent = msg;
-          app.showVarietyCaption(`🤣 ${actor.name} 臭手引爆！+${res.appliedDelta} R幣`, 'win');
+          app.showVarietyCaption(t('cap.pirate.unlucky', { name: actor.name, n: res.appliedDelta }), 'win');
         }
       }, 320);
       return;
@@ -694,7 +694,7 @@ export function initPirate3D(app) {
       sound.playPirateSurprise(true);
       sound.setPirateTension(0.1);
       if (statusEl) statusEl.textContent = t('pirate.perfectWin', { n: res.appliedDelta });
-      app.showVarietyCaption(`🏆 宋智孝級神之金手！+${res.appliedDelta} R幣`, 'win');
+      app.showVarietyCaption(t('cap.pirate.perfect', { n: res.appliedDelta }), 'win');
       updatePirateHud();
       return;
     }

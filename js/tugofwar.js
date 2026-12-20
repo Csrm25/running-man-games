@@ -1,16 +1,16 @@
 const customCharImg = new Image();
-customCharImg.src = './assets/custom-character.png?v=20261220bu';
+customCharImg.src = './assets/custom-character.png?v=20261220bv';
 // Running Man 6th Game: RM 熱血拔河對決 (Tug of War)
 // Features 3-2-1-GO countdown, rhythmic pull timing meter + team synergy burst (영차!),
 // animated 4v4 characters across a water penalty pool, cheering crowd, and unique sound cues.
 
-import { sound } from './audio.js?v=20261220bu';
-import { t, onLangChange } from './i18n.js?v=20261220bu';
+import { sound } from './audio.js?v=20261220bv';
+import { t, onLangChange } from './i18n.js?v=20261220bv';
 
 const OPPONENTS = {
-  sukjin: { name: '池錫辰王鼻子隊 (Lv.1)', power: 0.22, surge: 0.10, tierWin: 'normalWin', tierLoss: 'normalLoss' },
-  sechan: { name: '梁世燦小聰明隊 (Lv.2)', power: 0.40, surge: 0.20, tierWin: 'difficultWin', tierLoss: 'normalLoss' },
-  jongkook: { name: '金鍾國能力者隊 (Lv.3)', power: 0.54, surge: 0.28, tierWin: 'specialWin', tierLoss: 'difficultLoss' }
+  sukjin: { get name() { return t('tug.team.sukjin'); }, power: 0.22, surge: 0.10, tierWin: 'normalWin', tierLoss: 'normalLoss' },
+  sechan: { get name() { return t('tug.team.sechan'); }, power: 0.40, surge: 0.20, tierWin: 'difficultWin', tierLoss: 'normalLoss' },
+  jongkook: { get name() { return t('tug.team.jongkook'); }, power: 0.54, surge: 0.28, tierWin: 'specialWin', tierLoss: 'difficultLoss' }
 };
 
 export function initTugOfWar(app) {
@@ -195,13 +195,13 @@ export function initTugOfWar(app) {
       sound.playTugVictory();
       sound.playCrowdCheer(1.0);
       sound.speak('이겼다! 만세!', 'ko-KR', 1.2, 1.15);
-      app.showVarietyCaption(`🏆 拔河大勝 ${opp.name}！+${res.appliedDelta} R幣`, 'win');
+      app.showVarietyCaption(t('cap.tug.win', { team: opp.name, n: res.appliedDelta }), 'win');
       setStatus(`🏆 漂亮勝利！對手被拉入懲罰水池，贏取 +${res.appliedDelta} R幣（連勝 ${res.streakAfter}）！`);
     } else {
       sound.playTugDefeat();
       sound.speak('아이고!', 'ko-KR', 1.15, 0.95);
       const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : `${res.requestedDelta || 0} R幣`;
-      app.showVarietyCaption(`💦 全隊跌落水池！${coinTxt}`, 'danger');
+      app.showVarietyCaption(t('cap.tug.loss', { coin: coinTxt }), 'danger');
       setStatus(`💀 哎呀！被 ${opp.name} 拉過界跌落懲罰水池（${coinTxt}）！再戰一場雪恥！`);
     }
   }

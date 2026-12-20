@@ -1,14 +1,14 @@
 // Three.js 3D Interactive Physics Ddakji Arena (딱지치기・真實物理摺紙對決)
 // Driven 100% by ddakji-physics.js rigid-body + aerodynamic edge-wedge simulation.
 
-import * as THREE from '../vendor/three.module.js?v=20261220bu';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261220bu';
-import { sound } from './audio.js?v=20261220bu';
-import { t, onLangChange } from './i18n.js?v=20261220bu';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261220bu';
-import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261220bu';
-import { shakeEl, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261220bu';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261220bu';
+import * as THREE from '../vendor/three.module.js?v=20261220bv';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261220bv';
+import { sound } from './audio.js?v=20261220bv';
+import { t, onLangChange } from './i18n.js?v=20261220bv';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261220bv';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261220bv';
+import { shakeEl, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261220bv';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261220bv';
 import {
   classifyAimZone,
   createDdakjiWorld,
@@ -18,7 +18,7 @@ import {
   TILE_D,
   TILE_H,
   TILE_W
-} from './ddakji-physics.js?v=20261220bu';
+} from './ddakji-physics.js?v=20261220bv';
 
 const MAX_ATTEMPTS = 3;
 
@@ -576,7 +576,7 @@ export function initDdakji3D(app) {
             statusEl.textContent = `🎉 P1 勝出！第 ${turnCount} 回合將對手畫片凌空 180° 拍翻！${coinNote}（按 Reset 或拍擊開新局）`;
           }
           app?.showVarietyCaption?.(
-            `💥 P1 物理反殺 ${profile.name}！+${rewards[tier] ?? 50} 金幣！`,
+            t('cap.ddakji.p1Win', { name: profile.name, n: rewards[tier] ?? 50 }),
             'win'
           );
         } else {
@@ -594,7 +594,7 @@ export function initDdakji3D(app) {
           if (statusEl) {
             statusEl.textContent = `😱 ${p2Label} 第 ${turnCount} 回合反擊成功，將你嘅畫片拍翻！${coinNote}`;
           }
-          app?.showVarietyCaption?.(`🟥 ${p2Label} 拍翻成功！`, 'danger');
+          app?.showVarietyCaption?.(t('cap.ddakji.p2Win', { name: p2Label }), 'danger');
         }
       } else {
         sound.playDdakjiFlip(false);

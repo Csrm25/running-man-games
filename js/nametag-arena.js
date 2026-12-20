@@ -1,7 +1,7 @@
 // Running Man 2.5D SBS Studio Stealth Name-Tag Chase + Physical Drag-to-Peel Velcro Minigame ("이름표 뜯기")
 
-import { sound } from './audio.js?v=20261220bu';
-import { t, onLangChange } from './i18n.js?v=20261220bu';
+import { sound } from './audio.js?v=20261220bv';
+import { t, onLangChange } from './i18n.js?v=20261220bv';
 
 const PILLARS = [
   { x: 210, y: 120, w: 74, h: 74 },
@@ -332,7 +332,7 @@ export function initNametagArena(app) {
           detail: `第 ${level} 關被能力者反撕（已撕 ${rippedCount} 人）`
         });
         const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
-        app.showVarietyCaption(`🐯 金鍾國一秒撕走你塊名牌！${coinTxt}`, 'danger');
+        app.showVarietyCaption(t('cap.nametag.ripped', { coin: coinTxt }), 'danger');
         setStatus(`💀 被能力者金鍾國捉住撕走名牌（${coinTxt}）！撳右上角「重新部署」再戰！`);
       }
     }
@@ -380,7 +380,7 @@ export function initNametagArena(app) {
             detail: `第 ${level} 關全數淘汰`
           });
           sound.playNametagVictory();
-          app.showVarietyCaption(`🏆 第 ${level} 關全數淘汰！+${res.appliedDelta} R幣`, 'win');
+          app.showVarietyCaption(t('cap.nametag.cleared', { lv: level, n: res.appliedDelta }), 'win');
           setStatus(`🏆 恭喜清空第 ${level} 關所有目標（+${res.appliedDelta} R幣・連勝 ${res.streakAfter}）！撳「下一關挑戰」迎戰更快嘅金鍾國！`);
           startBtn.textContent = t('nametag.nextLevelBtn', { level: level + 1 });
         } else {
@@ -408,7 +408,7 @@ export function initNametagArena(app) {
       peelState = null;
       state = 'ARENA';
       sound.playMiss();
-      app.showVarietyCaption('💦 掙脫咗！撕得唔夠快！', 'danger');
+      app.showVarietyCaption(t('cap.nametag.escaped'), 'danger');
       setStatus(`😮 ${npc.name} 扭身掙脫咗！再追上去由背後埋身！`);
     }
   }
@@ -813,7 +813,7 @@ export function initNametagArena(app) {
           rippedCount += 1;
           sound.playTagTearComplete();
           sound.speak(`${peelState.npc.kor} 아웃!`, 'ko-KR', 1.1, 0.95);
-          app.showVarietyCaption(`🏷️ 쩍—！${peelState.npc.name} 名牌撕落 OUT！`, 'win');
+          app.showVarietyCaption(t('cap.nametag.out', { name: peelState.npc.name }), 'win');
         }
       }
       return;
