@@ -4441,3 +4441,130 @@ body::before {
     border-color: rgba(255, 255, 255, 0.55) !important;
   }
 }
+
+/* =====================================================================
+ * Apple HIG Curves, Concentric Squircle Radii & Retina Hairline Geometry
+ * ===================================================================== */
+:root {
+  --hig-r-sheet: 28px;
+  --hig-r-popover: 24px;
+  --hig-r-card: 20px;
+  --hig-r-control: 12px;
+  --hig-r-pill: 9999px;
+  --hig-hairline: 1px;
+  --hig-tap: 44px;
+  --hig-pad-sheet: 16px;
+  --hig-pad-popover: 12px;
+  --hig-pad-card: 12px;
+}
+
+@media (min-resolution: 2dppx) {
+  :root {
+    --hig-hairline: 0.5px;
+  }
+}
+
+/* Concentric continuous corners (inner = max(outer - padding, 0)) */
+.rm-modal-card {
+  border-radius: var(--hig-r-sheet);
+  padding: var(--hig-pad-sheet);
+}
+.rm-modal-card button,
+.rm-modal-card input,
+.rm-modal-card select {
+  border-radius: max(calc(var(--hig-r-sheet) - var(--hig-pad-sheet)), var(--hig-r-control));
+}
+
+.rm-bet-popover {
+  border-radius: var(--hig-r-popover);
+  padding: var(--hig-pad-popover);
+}
+.rm-bet-popover button,
+.rm-bet-popover input,
+.rm-bet-popover .rm-bet-chip {
+  border-radius: max(calc(var(--hig-r-popover) - var(--hig-pad-popover)), var(--hig-r-control));
+}
+
+.pd-loan-card,
+.hub-mission-card,
+.cosmetics-card {
+  border-radius: var(--hig-r-card);
+  padding: var(--hig-pad-card);
+}
+.pd-loan-card .pd-loan-btn,
+.pd-loan-card button {
+  border-radius: var(--hig-r-pill);
+}
+
+/* Full capsule pills ONLY on floating nav, compact pills, segmented controls & badges */
+.app-header,
+.hub-back-btn,
+.pd-debt-badge,
+.rm-bet-chip.is-pill {
+  border-radius: var(--hig-r-pill);
+}
+
+/* Progressive enhancement: true CSS squircle corners where supported */
+@supports (corner-shape: squircle) {
+  .rm-modal-card,
+  .rm-bet-popover,
+  .pd-loan-card,
+  .hub-mission-card,
+  .cosmetics-card {
+    corner-shape: squircle;
+  }
+}
+
+/* True Apple Retina directional specular hairline rim (no flat white box outline) */
+[data-liquid-glass],
+.app-header,
+.hub-back-btn,
+.pd-loan-card,
+.rm-bet-popover,
+.rm-modal-card {
+  border-width: var(--hig-hairline);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.rm-modal-card::before,
+.rm-bet-popover::before,
+.pd-loan-card::before,
+.hub-back-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--hig-hairline);
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0.12) 38%,
+    rgba(255, 255, 255, 0.04) 70%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Crisp Retina row dividers inside cards (no 4-sided nested boxes) */
+.pd-loan-card .pd-loan-divider,
+.rm-modal-card hr,
+.rm-bet-row + .rm-bet-row {
+  border: 0;
+  border-top: var(--hig-hairline) solid rgba(255, 255, 255, 0.08);
+}
+
+/* Apple HIG >=44px tap targets & vertical optical centering */
+.hub-back-btn,
+.pd-loan-btn,
+.rm-bet-confirm-btn,
+.rm-bet-chip {
+  min-height: var(--hig-tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}

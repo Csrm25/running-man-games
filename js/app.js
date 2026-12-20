@@ -1,22 +1,22 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261220bx';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261220bx';
-import { getLadderState } from './rm-ladder.js?v=20261220bx';
-import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261220bx';
-import { initHubUI } from './hub-ui.js?v=20261220bx';
-import { initMouseGame } from './mouse-game.js?v=20261220bx';
-import { initPirate3D } from './pirate3d.js?v=20261220bx';
-import { initNametagArena } from './nametag-arena.js?v=20261220bx';
-import { initDdakji3D } from './ddakji3d.js?v=20261220bx';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261220bx';
-import { initTugOfWar } from './tugofwar.js?v=20261220bx';
-import { initWaterGun } from './watergun.js?v=20261220bx';
-import { initDart3D } from './dart3d.js?v=20261220bx';
-import { initNunchiGame } from './nunchi.js?v=20261220bx';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261220bx';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261220bx';
-import { initLiquidGlass } from './liquid-glass.js?v=20261220bx';
+import { sound } from './audio.js?v=20261220by';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261220by';
+import { getLadderState } from './rm-ladder.js?v=20261220by';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261220by';
+import { initHubUI } from './hub-ui.js?v=20261220by';
+import { initMouseGame } from './mouse-game.js?v=20261220by';
+import { initPirate3D } from './pirate3d.js?v=20261220by';
+import { initNametagArena } from './nametag-arena.js?v=20261220by';
+import { initDdakji3D } from './ddakji3d.js?v=20261220by';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261220by';
+import { initTugOfWar } from './tugofwar.js?v=20261220by';
+import { initWaterGun } from './watergun.js?v=20261220by';
+import { initDart3D } from './dart3d.js?v=20261220by';
+import { initNunchiGame } from './nunchi.js?v=20261220by';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261220by';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261220by';
+import { initLiquidGlass } from './liquid-glass.js?v=20261220by';
 
 // Progressive Apple Liquid Glass (zero-dependency, Chromium SDF rim refraction)
 if (typeof document !== 'undefined') {
