@@ -1,21 +1,21 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261220bq';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261220bq';
-import { getLadderState } from './rm-ladder.js?v=20261220bq';
-import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261220bq';
-import { initHubUI } from './hub-ui.js?v=20261220bq';
-import { initMouseGame } from './mouse-game.js?v=20261220bq';
-import { initPirate3D } from './pirate3d.js?v=20261220bq';
-import { initNametagArena } from './nametag-arena.js?v=20261220bq';
-import { initDdakji3D } from './ddakji3d.js?v=20261220bq';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261220bq';
-import { initTugOfWar } from './tugofwar.js?v=20261220bq';
-import { initWaterGun } from './watergun.js?v=20261220bq';
-import { initDart3D } from './dart3d.js?v=20261220bq';
-import { initNunchiGame } from './nunchi.js?v=20261220bq';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261220bq';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261220bq';
+import { sound } from './audio.js?v=20261220br';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261220br';
+import { getLadderState } from './rm-ladder.js?v=20261220br';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261220br';
+import { initHubUI } from './hub-ui.js?v=20261220br';
+import { initMouseGame } from './mouse-game.js?v=20261220br';
+import { initPirate3D } from './pirate3d.js?v=20261220br';
+import { initNametagArena } from './nametag-arena.js?v=20261220br';
+import { initDdakji3D } from './ddakji3d.js?v=20261220br';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261220br';
+import { initTugOfWar } from './tugofwar.js?v=20261220br';
+import { initWaterGun } from './watergun.js?v=20261220br';
+import { initDart3D } from './dart3d.js?v=20261220br';
+import { initNunchiGame } from './nunchi.js?v=20261220br';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261220br';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261220br';
 
 const langSelector = document.getElementById('lang-selector');
 if (langSelector) {
@@ -255,7 +255,10 @@ function renderHubGrid() {
     btn.className = `rm-hub-tile${idx === 0 ? ' is-featured' : ''}`;
     btn.dataset.gameId = gameId;
     btn.setAttribute('role', 'listitem');
-    btn.setAttribute('aria-label', `${HUB_SHORT_TITLES[gameId] || meta.name} (${bestLevel > 0 ? `Lv.${bestLevel}/5` : '未挑戰'})`);
+    const cardTitle = t(`hub.title.${gameId}`) || HUB_SHORT_TITLES[gameId] || meta.name || gameId;
+    const cardTag = t(`hub.tag.${gameId}`) || HUB_TAGLINES[gameId] || '';
+    const clearedLabel = bestLevel > 0 ? `Lv.${bestLevel}/5` : t('hub.notCleared');
+    btn.setAttribute('aria-label', `${cardTitle} (${clearedLabel})`);
 
     const topRow = document.createElement('div');
     topRow.className = 'rm-hub-tile-top';
@@ -273,7 +276,7 @@ function renderHubGrid() {
     if (idx === 0) {
       const feat = document.createElement('span');
       feat.className = 'rm-hub-featured-tag';
-      feat.textContent = '★ 人氣主打';
+      feat.textContent = t('hub.featured');
       topRow.appendChild(feat);
     }
 
@@ -282,11 +285,11 @@ function renderHubGrid() {
 
     const titleEl = document.createElement('span');
     titleEl.className = 'rm-hub-title';
-    titleEl.textContent = HUB_SHORT_TITLES[gameId] || meta.name || gameId;
+    titleEl.textContent = cardTitle;
 
     const tagEl = document.createElement('span');
     tagEl.className = 'rm-hub-tagline';
-    tagEl.textContent = HUB_TAGLINES[gameId] || '點擊開始遊玩';
+    tagEl.textContent = cardTag;
 
     body.appendChild(titleEl);
     body.appendChild(tagEl);
@@ -296,7 +299,7 @@ function renderHubGrid() {
 
     const badgeEl = document.createElement('span');
     badgeEl.className = `rm-hub-badge${bestLevel > 0 ? ' is-cleared' : ''}`;
-    badgeEl.textContent = bestLevel > 0 ? `Lv.${bestLevel}/5` : '未挑戰';
+    badgeEl.textContent = clearedLabel;
 
     const arrowEl = document.createElement('span');
     arrowEl.className = 'rm-hub-arrow';
@@ -319,7 +322,7 @@ function renderHubGrid() {
   });
 
   if (hubTotalClearedEl) {
-    hubTotalClearedEl.textContent = `已通關 ${clearedCount}/${GAME_IDS.length}`;
+    hubTotalClearedEl.textContent = t('hub.cleared', { n: clearedCount, total: GAME_IDS.length });
   }
 }
 
@@ -348,7 +351,7 @@ function renderDailyMissionsCard() {
 
   const title = document.createElement('span');
   title.className = 'hub-missions-title';
-  title.textContent = '🎯 每日 RM 三重任務';
+  title.textContent = t('mission.title');
 
   const meta = document.createElement('div');
   meta.className = 'hub-missions-meta';
@@ -359,7 +362,7 @@ function renderDailyMissionsCard() {
 
   const streak = document.createElement('span');
   streak.className = 'hub-missions-streak';
-  streak.textContent = `🔥 連續 ${info.streak} 天`;
+  streak.textContent = t('mission.streak', { n: info.streak });
 
   meta.appendChild(prog);
   meta.appendChild(streak);
@@ -380,22 +383,22 @@ function renderDailyMissionsCard() {
   claimBtn.className = 'hub-missions-claim-btn';
   if (info.claimed) {
     claimBtn.disabled = true;
-    claimBtn.textContent = '✅ 今日已領取 +100 R幣';
+    claimBtn.textContent = t('mission.claimed');
   } else if (info.canClaim) {
     claimBtn.disabled = false;
-    claimBtn.textContent = '🎁 領取獎勵 +100 R幣';
+    claimBtn.textContent = t('mission.claim');
     claimBtn.addEventListener('click', () => {
       sound.unlockAudio();
       const res = store.claimDailyMissionsReward();
       if (res.ok) {
         sound.playTick();
-        showVarietyCaption(`🎉 每日三重任務完成！+${res.delta} R幣`, 'win');
+        showVarietyCaption(`${t('mission.title')} +${res.delta} R`, 'win');
       }
       renderDailyMissionsCard();
     });
   } else {
     claimBtn.disabled = true;
-    claimBtn.textContent = `完成全部 3 項領取 +100 R幣 (${info.completedCount}/${info.total})`;
+    claimBtn.textContent = t('mission.progress', { done: info.completedCount, total: info.total });
   }
 
   missionsCardEl.appendChild(head);
@@ -414,7 +417,7 @@ function renderCosmeticsModal() {
   COSMETIC_SLOTS.forEach((slot) => {
     const heading = document.createElement('div');
     heading.className = 'cosmetics-slot-title';
-    heading.textContent = slot.label;
+    heading.textContent = t(`store.slot.${slot.id}`) || slot.label;
     cosmeticsListEl.appendChild(heading);
 
     COSMETIC_CATALOG.filter((it) => it.slot === slot.id).forEach((item) => {
@@ -445,9 +448,9 @@ function renderCosmeticsModal() {
       btn.className = `cosmetics-action-btn${equipped ? ' is-equipped' : owned ? '' : ' is-buy'}`;
       if (equipped) {
         btn.disabled = true;
-        btn.textContent = '裝備中';
+        btn.textContent = t('store.equipped');
       } else if (owned) {
-        btn.textContent = '裝備';
+        btn.textContent = t('store.equip');
         btn.addEventListener('click', () => {
           sound.unlockAudio();
           sound.playTick();
@@ -455,16 +458,16 @@ function renderCosmeticsModal() {
           renderCosmeticsModal();
         });
       } else {
-        btn.textContent = `${item.price} R幣`;
+        btn.textContent = `${item.price} R`;
         btn.disabled = coins < item.price;
         btn.addEventListener('click', () => {
           sound.unlockAudio();
           const res = buyCosmetic(store, item.id);
           if (res.ok) {
             sound.playTick();
-            showVarietyCaption(`✨ 已解鎖並裝備「${item.name}」`, 'win');
+            showVarietyCaption(`✨ ${item.name}`, 'win');
           } else if (res.reason === 'insufficient_coins') {
-            showVarietyCaption('R幣不足！', 'danger');
+            showVarietyCaption(t('store.insufficient'), 'danger');
           }
           renderCosmeticsModal();
         });
@@ -657,6 +660,14 @@ function bootApp() {
   try { showHubChrome(true); } catch (err) { console.error('[boot] showHubChrome:', err); }
   try { renderDailyMissionsCard(); } catch (err) { console.error('[boot] renderDailyMissionsCard:', err); }
   try { renderHubGrid(); } catch (err) { console.error('[boot] renderHubGrid:', err); }
+  try {
+    onLangChange(() => {
+      renderHubGrid();
+      renderDailyMissionsCard();
+      if (backToHubBtn) backToHubBtn.textContent = t('hub.backBtn');
+      if (cosmeticsModalEl && !cosmeticsModalEl.hidden) renderCosmeticsModal();
+    });
+  } catch (err) { console.error('[boot] onLangChange:', err); }
 }
 
 if (document.readyState === 'loading') {

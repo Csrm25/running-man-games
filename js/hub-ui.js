@@ -1,7 +1,7 @@
-import { t, onLangChange } from './i18n.js?v=20261220bq';
+import { t, onLangChange } from './i18n.js?v=20261220br';
 // Running Man Games — Header Wallet/Streak/Daily Controls & Player Hub Modal UI
 
-import { sound } from './audio.js?v=20261220bq';
+import { sound } from './audio.js?v=20261220br';
 import {
   AVATAR_CHOICES,
   GAME_IDS,
@@ -9,7 +9,7 @@ import {
   REWARD_TIERS,
   TIER_LABELS,
   getLocalDateKey
-} from './store.js?v=20261220bq';
+} from './store.js?v=20261220br';
 
 const TX_TYPE_LABELS = {
   get game() { return t('tx.game'); },
@@ -233,18 +233,18 @@ export function initHubUI(store, { showVarietyCaption }) {
         head.className = 'pd-loan-head';
         const hTitle = document.createElement('span');
         hTitle.className = 'pd-loan-title';
-        hTitle.textContent = '🎬 向 PD 借 R幣';
+        hTitle.textContent = t('pd.title');
         const debtPill = document.createElement('span');
         debtPill.className = `pd-debt-badge${isDebtSlave ? ' is-slave' : ''}`;
         debtPill.textContent = isDebtSlave
-          ? `PD 債務奴隸 · 欠款 ${pdDebt} R幣`
-          : `PD 欠款 ${pdDebt} R幣`;
+          ? t('pd.slave', { n: pdDebt })
+          : t('pd.debt', { n: pdDebt });
         head.appendChild(hTitle);
         head.appendChild(debtPill);
 
         const quote = document.createElement('p');
         quote.className = 'pd-loan-quote';
-        quote.textContent = '「借 50 還 60，唔還就等水炸彈！」（贏錢自動扣除 50% 還款）';
+        quote.textContent = t('pd.quote');
 
         const actions = document.createElement('div');
         actions.className = 'pd-loan-actions';
@@ -255,11 +255,11 @@ export function initHubUI(store, { showVarietyCaption }) {
           btn.type = 'button';
           btn.className = 'pd-loan-btn';
           btn.disabled = !canBorrow;
-          btn.textContent = `借 +${amt} R幣`;
+          btn.textContent = t('pd.borrowBtn', { n: amt });
           btn.addEventListener('click', () => {
             const res = store.borrowFromPD(amt);
             if (res.ok) {
-              opts?.showVarietyCaption?.(`🎬 向 PD 借款 +${amt} R幣（需還 ${res.repayAmount}）`, 'danger');
+              opts?.showVarietyCaption?.(`${t('pd.title')} +${amt} R`, 'danger');
             }
           });
           actions.appendChild(btn);
@@ -269,11 +269,11 @@ export function initHubUI(store, { showVarietyCaption }) {
           const repayBtn = document.createElement('button');
           repayBtn.type = 'button';
           repayBtn.className = 'pd-loan-btn is-repay';
-          repayBtn.textContent = `一鍵清債 (-${pdDebt})`;
+          repayBtn.textContent = t('pd.repayBtn', { n: pdDebt });
           repayBtn.addEventListener('click', () => {
             const res = store.repayPDDebt();
             if (res.ok) {
-              opts?.showVarietyCaption?.(`🎉 已清債！無債一身輕！`, 'win');
+              opts?.showVarietyCaption?.(t('pd.repaidToast'), 'win');
             }
           });
           actions.appendChild(repayBtn);
