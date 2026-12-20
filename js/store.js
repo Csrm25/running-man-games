@@ -1,7 +1,7 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
-import { t } from './i18n.js?v=20261220bv';
+import { t } from './i18n.js?v=20261220bw';
 
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
@@ -270,11 +270,11 @@ export function validateImportPayload(raw) {
   const w = candidate.wallet;
   if (
     !isPlainObject(w) ||
-    !isSafeInt(w.balance) || w.balance < -500 ||
+    !isSafeInt(w.balance) ||
     !isSafeInt(w.totalEarned) || w.totalEarned < 0 ||
     !isSafeInt(w.totalSpent) || w.totalSpent < 0
   ) {
-    return { ok: false, error: '錢包資料無效或負債超過上限 -500 R 幣' };
+    return { ok: false, error: 'Wallet data invalid' };
   }
 
   // 2. Profile
@@ -628,7 +628,7 @@ export function createStore(storage) {
       state.wallet.pdDebt = Math.max(0, state.wallet.pdDebt - autoRepay);
     }
     const balanceBefore = state.wallet.balance;
-    const balanceAfter = Math.max(-500, balanceBefore + effectiveDelta);
+    const balanceAfter = balanceBefore + effectiveDelta;
     const appliedDelta = balanceAfter - balanceBefore;
     const nowIso = new Date().toISOString();
 
@@ -1136,21 +1136,19 @@ export function createStore(storage) {
     return { ok: true, delta: tx?.appliedDelta ?? 100, streak: d.streak };
   }
 
-  function borrowFromPD(amount = 50) {
-    const loan = amount === 100 ? 100 : 50;
-    const balance = Number(state.wallet.balance) || 0;
+  function borrowFromPD(amount = 100) {
+    const allowed = [50, 100, 300, 500];
+    const loan = allowed.includes(Number(amount)) ? Number(amount) : 100;
     const debt = Number(state.wallet.pdDebt) || 0;
-    if (debt >= 500) {
-      return { ok: false, reason: 'max_debt', balance, pdDebt: debt };
-    }
     const repayAmount = Math.round(loan * 1.2);
-    state.wallet.pdDebt = Math.min(500, debt + repayAmount);
+    state.wallet.pdDebt = debt + repayAmount;
     state.wallet.pdLoanCount = (Number(state.wallet.pdLoanCount) || 0) + 1;
+    state.wallet.pdTotalBorrowed = (Number(state.wallet.pdTotalBorrowed) || 0) + loan;
     const tx = commitTransaction({
       txKey: makeId('pd_loan'),
       type: 'pd_loan',
       delta: loan,
-      reason: `向 PD 借款 +${loan} R幣（需還 ${repayAmount}）`
+      reason: `PD Loan +${loan} R (repay ${repayAmount})`
     });
     notify('pd_loan');
     return {
@@ -1169,14 +1167,21 @@ export function createStore(storage) {
     if (debt <= 0) return { ok: false, reason: 'no_debt' };
     if (balance < debt) return { ok: false, reason: 'insufficient_balance' };
     state.wallet.pdDebt = 0;
+    state.wallet.pdTotalRepaid = (Number(state.wallet.pdTotalRepaid) || 0) + debt;
     const tx = commitTransaction({
       txKey: makeId('pd_repay'),
       type: 'pd_repay',
       delta: -debt,
-      reason: `一鍵清債 PD 借款 -${debt} R幣`
+      reason: `PD Debt Repaid -${debt} R`
     });
     notify('pd_repay');
     return { ok: true, repaid: debt, balanceAfter: tx.balanceAfter, pdDebt: 0 };
+  }
+
+  function setPDAutoRepayRate(rate) {
+    const valid = [0, 0.5, 1];
+    state.wallet.pdAutoRepayRate = valid.includes(Number(rate)) ? Number(rate) : 0.5;
+    notify('pd_rate');
   }
 
   loadInitialState();
@@ -1199,6 +1204,7 @@ export function createStore(storage) {
     claimDailyMissionsReward,
     borrowFromPD,
     repayPDDebt,
+    setPDAutoRepayRate,
     subscribe
   };
 }

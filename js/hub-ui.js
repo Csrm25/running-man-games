@@ -1,7 +1,7 @@
-import { t, onLangChange } from './i18n.js?v=20261220bv';
+import { t, onLangChange } from './i18n.js?v=20261220bw';
 // Running Man Games — Header Wallet/Streak/Daily Controls & Player Hub Modal UI
 
-import { sound } from './audio.js?v=20261220bv';
+import { sound } from './audio.js?v=20261220bw';
 import {
   AVATAR_CHOICES,
   GAME_IDS,
@@ -9,7 +9,7 @@ import {
   REWARD_TIERS,
   TIER_LABELS,
   getLocalDateKey
-} from './store.js?v=20261220bv';
+} from './store.js?v=20261220bw';
 
 const TX_TYPE_LABELS = {
   get game() { return t('tx.game'); },
@@ -229,13 +229,17 @@ export function initHubUI(store, { showVarietyCaption }) {
       const pdCard = document.getElementById('hub-pd-loan-card');
       if (pdCard) {
         pdCard.innerHTML = '';
+        const tierTitle = bal <= -3000 ? t('pd.tier.bankruptKing')
+          : bal <= -1500 ? t('pd.tier.sbsSlave')
+          : bal <= -500 ? t('pd.tier.topDebtor')
+          : (bal < 0 || pdDebt > 0 ? t('pd.tier.watchlist') : '');
         const head = document.createElement('div');
         head.className = 'pd-loan-head';
         const hTitle = document.createElement('span');
         hTitle.className = 'pd-loan-title';
-        hTitle.textContent = t('pd.title');
+        hTitle.textContent = tierTitle ? `${t('pd.title')} · ${tierTitle}` : t('pd.title');
         const debtPill = document.createElement('span');
-        debtPill.className = `pd-debt-badge${isDebtSlave ? ' is-slave' : ''}`;
+        debtPill.className = `pd-debt-badge${bal < 0 || pdDebt >= 100 ? ' is-slave' : ''}`;
         debtPill.textContent = isDebtSlave
           ? t('pd.slave', { n: pdDebt })
           : t('pd.debt', { n: pdDebt });
@@ -246,20 +250,32 @@ export function initHubUI(store, { showVarietyCaption }) {
         quote.className = 'pd-loan-quote';
         quote.textContent = t('pd.quote');
 
+        const statsEl = document.createElement('p');
+        statsEl.className = 'pd-loan-quote';
+        statsEl.style.opacity = '0.85';
+        statsEl.textContent = t('pd.statsLine', {
+          borrowed: Number(state.wallet.pdTotalBorrowed) || 0,
+          repaid: Number(state.wallet.pdTotalRepaid) || 0,
+          count: Number(state.wallet.pdLoanCount) || 0
+        });
+
         const actions = document.createElement('div');
         actions.className = 'pd-loan-actions';
 
-        const canBorrow = pdDebt < 500;
-        [50, 100].forEach((amt) => {
+        [
+          { amt: 100, key: 'pd.pkg.rescue' },
+          { amt: 300, key: 'pd.pkg.comeback' },
+          { amt: 500, key: 'pd.pkg.contract' }
+        ].forEach(({ amt, key }) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'pd-loan-btn';
-          btn.disabled = !canBorrow;
-          btn.textContent = t('pd.borrowBtn', { n: amt });
+          btn.textContent = t(key);
           btn.addEventListener('click', () => {
             const res = store.borrowFromPD(amt);
             if (res.ok) {
-              opts?.showVarietyCaption?.(`${t('pd.title')} +${amt} R`, 'danger');
+              const msg = amt === 500 ? t('pd.pkg.contractStamp') : `${t('pd.title')} +${amt} R`;
+              opts?.showVarietyCaption?.(msg, 'danger');
             }
           });
           actions.appendChild(btn);
@@ -269,7 +285,7 @@ export function initHubUI(store, { showVarietyCaption }) {
           const repayBtn = document.createElement('button');
           repayBtn.type = 'button';
           repayBtn.className = 'pd-loan-btn is-repay';
-          repayBtn.textContent = t('pd.repayBtn', { n: pdDebt });
+          repayBtn.textContent = `${t('pd.escapeTitle')} · ${t('pd.repayBtn', { n: pdDebt })}`;
           repayBtn.addEventListener('click', () => {
             const res = store.repayPDDebt();
             if (res.ok) {
@@ -279,9 +295,33 @@ export function initHubUI(store, { showVarietyCaption }) {
           actions.appendChild(repayBtn);
         }
 
+        const rateRow = document.createElement('div');
+        rateRow.className = 'pd-loan-actions';
+        rateRow.style.marginTop = '8px';
+        const rateLabel = document.createElement('span');
+        rateLabel.style.fontSize = '12px';
+        rateLabel.style.opacity = '0.85';
+        rateLabel.textContent = t('pd.autoRepayLabel');
+        rateRow.appendChild(rateLabel);
+        const curRate = typeof state.wallet.pdAutoRepayRate === 'number' ? state.wallet.pdAutoRepayRate : 0.5;
+        [
+          { v: 0, label: t('pd.autoRepayOff') },
+          { v: 0.5, label: '50%' },
+          { v: 1, label: '100%' }
+        ].forEach(({ v, label }) => {
+          const rb = document.createElement('button');
+          rb.type = 'button';
+          rb.className = `pd-loan-btn${curRate === v ? ' is-repay' : ''}`;
+          rb.textContent = label;
+          rb.addEventListener('click', () => store.setPDAutoRepayRate?.(v));
+          rateRow.appendChild(rb);
+        });
+
         pdCard.appendChild(head);
         pdCard.appendChild(quote);
+        pdCard.appendChild(statsEl);
         pdCard.appendChild(actions);
+        pdCard.appendChild(rateRow);
       }
 
       // Quick Daily Login action banner inside KPI grid if claimable

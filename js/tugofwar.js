@@ -1,11 +1,11 @@
 const customCharImg = new Image();
-customCharImg.src = './assets/custom-character.png?v=20261220bv';
+customCharImg.src = './assets/custom-character.png?v=20261220bw';
 // Running Man 6th Game: RM 熱血拔河對決 (Tug of War)
 // Features 3-2-1-GO countdown, rhythmic pull timing meter + team synergy burst (영차!),
 // animated 4v4 characters across a water penalty pool, cheering crowd, and unique sound cues.
 
-import { sound } from './audio.js?v=20261220bv';
-import { t, onLangChange } from './i18n.js?v=20261220bv';
+import { sound } from './audio.js?v=20261220bw';
+import { t, onLangChange } from './i18n.js?v=20261220bw';
 
 const OPPONENTS = {
   sukjin: { get name() { return t('tug.team.sukjin'); }, power: 0.22, surge: 0.10, tierWin: 'normalWin', tierLoss: 'normalLoss' },
