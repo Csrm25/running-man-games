@@ -2379,7 +2379,7 @@ const EXTRA_I18N = {
   }
 };
 Object.keys(EXTRA_I18N).forEach((k) => {
-  if (TRANSLATIONS[k]) Object.assign(TRANSLATIONS[k], EXTRA_I18N[k]);
+  if (DICT[k]) Object.assign(DICT[k], EXTRA_I18N[k]);
 });
 
 const listeners = new Set();
