@@ -30,14 +30,14 @@
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
   <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲樂園：桶大叔、拍雞蛋、拍畫片、撕名牌、捉老鼠、拔河、水槍、飛鏢大轉盤、劉在錫眼色遊戲，九大遊戲支援 R 幣錢包與四語切換！" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261220by" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261220by" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261220by" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261220by" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261224a" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261224a" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261224a" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261224a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="RM 3D 遊戲樂園" />
   <meta name="theme-color" content="#0f1523" />
-  <link rel="stylesheet" href="./styles.css?v=20261220by" />
+  <link rel="stylesheet" href="./styles.css?v=20261224a" />
 </head>
 <body>
   <div id="variety-caption-layer" aria-live="polite"></div>
@@ -46,7 +46,7 @@
     <!-- Broadcast Studio Header -->
     <header class="studio-header">
       <div class="brand-group">
-        <img src="./assets/rm-logo-r-circle.png?v=20261220by" alt="Running Man R" class="rm-nametag-logo" width="36" height="36" />
+        <img src="./assets/rm-logo-r-circle.png?v=20261224a" alt="Running Man R" class="rm-nametag-logo" width="36" height="36" />
         <div class="brand-titles">
           <h1 data-i18n="app.title">Running Man 3D 互動綜藝遊戲樂園</h1>
         </div>
@@ -137,6 +137,9 @@
       </button>
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="nunchi" id="tabbtn-nunchi">
         <span data-i18n="tab.nunchi">👀 劉在錫眼色遊戲</span> <span class="tab-tag" data-i18n="tab.nunchiTag">心理戰</span>
+      </button>
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="chamchamcham" id="tabbtn-chamchamcham">
+        <span data-i18n="tab.chamchamcham">🔨 Cham Cham Cham</span> <span class="tab-tag" data-i18n="tab.chamchamchamTag">Reflex Duel</span>
       </button>
     </nav>
 
@@ -667,6 +670,67 @@
         <button id="nunchi-call-btn" type="button" class="btn-3d btn-gold" style="padding:14px 34px; font-size:1.15rem;" disabled>✋ 叫 1！</button>
       </div>
     </section>
+
+    <!-- ==================== TAB 10: Cham Cham Cham (참참참) ==================== -->
+    <section id="tab-chamchamcham" role="tabpanel" aria-labelledby="tabbtn-chamchamcham" class="game-panel" hidden>
+      <div class="panel-topbar">
+        <div class="panel-title-box">
+          <h2 data-i18n="game.chamchamcham.title">🔨 Cham Cham Cham (참참참)</h2>
+          <p data-i18n="game.chamchamcham.desc">Classic Korean variety mind game! Swipe or tap Left, Up, Down, or Right on the final beat to attack or dodge.</p>
+        </div>
+
+        <div class="toolbar-group">
+          <select id="cham-mode-select" class="studio-select" aria-label="Mode" data-i18n-aria-label="cham.modeLabel">
+            <option value="match" data-i18n="cham.modeMatch">3-Round Match</option>
+            <option value="streak" data-i18n="cham.modeStreak">Streak Rush</option>
+          </select>
+          <select id="cham-opponent-select" class="studio-select" aria-label="Opponent" data-i18n-aria-label="cham.opponentLabel">
+            <option value="random" data-i18n="cham.oppRandom">🎲 Random RM Member</option>
+            <option value="jaesuk" data-i18n="member.jaesuk">Yoo Jae-suk</option>
+            <option value="kwangsoo" data-i18n="member.kwangsoo">Lee Kwang-soo</option>
+            <option value="jihyo" data-i18n="member.jihyo">Song Ji-hyo</option>
+            <option value="jongkook" data-i18n="member.jongkook">Kim Jong-kook</option>
+            <option value="haha" data-i18n="member.haha">Haha</option>
+            <option value="sukjin" data-i18n="member.sukjin">Ji Suk-jin</option>
+            <option value="somin" data-i18n="member.somin">Jeon So-min</option>
+          </select>
+          <button id="cham-start-btn" type="button" class="btn-3d btn-gold" data-i18n="cham.startBtn">🚀 Start Duel</button>
+        </div>
+      </div>
+
+      <div class="viewport-frame cham-stage-frame">
+        <div class="stage-hud-bar cham-hud-bar">
+          <div id="cham-role-badge" class="hud-badge cham-role-badge" data-role="attack">🔨</div>
+          <div id="cham-score-badge" class="hud-badge mono-num">1/3</div>
+          <div id="cham-streak-badge" class="hud-badge mono-num">🔥 0</div>
+        </div>
+        <div id="cham-chant-text" class="cham-chant-pill" aria-live="polite" data-i18n="cham.readyChant">CHAM · CHAM · CHAM</div>
+        <div id="cham-3d-container" class="viewport-3d cham-3d-container" aria-label="Cham Cham Cham 3D stage"></div>
+        <div class="cham-timer-track" aria-hidden="true">
+          <div id="cham-timer-fill" class="cham-timer-fill"></div>
+        </div>
+        <div id="cham-status-pill" class="cham-status-pill" aria-live="polite" data-i18n="cham.readyHint">Ready?</div>
+      </div>
+
+      <div id="cham-dpad" class="cham-dpad" role="group" aria-label="Choose direction" data-i18n-aria-label="cham.dpadAria">
+        <button type="button" class="cham-dir-btn" data-dir="left" disabled>
+          <span class="cham-dir-arrow" aria-hidden="true">←</span>
+          <span class="cham-dir-lbl" data-i18n="cham.dirLeft">Left</span>
+        </button>
+        <button type="button" class="cham-dir-btn" data-dir="up" disabled>
+          <span class="cham-dir-arrow" aria-hidden="true">↑</span>
+          <span class="cham-dir-lbl" data-i18n="cham.dirUp">Up</span>
+        </button>
+        <button type="button" class="cham-dir-btn" data-dir="down" disabled>
+          <span class="cham-dir-arrow" aria-hidden="true">↓</span>
+          <span class="cham-dir-lbl" data-i18n="cham.dirDown">Down</span>
+        </button>
+        <button type="button" class="cham-dir-btn" data-dir="right" disabled>
+          <span class="cham-dir-arrow" aria-hidden="true">→</span>
+          <span class="cham-dir-lbl" data-i18n="cham.dirRight">Right</span>
+        </button>
+      </div>
+    </section>
   </div>
 
   <!-- ==================== Player Hub Modal (Wallet, Profile, Rewards, Records, Transactions, JSON Backup) ==================== -->
@@ -782,6 +846,7 @@
                 <option value="watergun" data-i18n="gopt.watergun">🔫 RM 水槍大戰</option>
                 <option value="dart" data-i18n="gopt.dart">🎯 3D 飛鏢大轉盤</option>
                 <option value="nunchi" data-i18n="gopt.nunchi">👀 劉在錫眼色遊戲 (눈치게임)</option>
+                <option value="chamchamcham" data-i18n="gopt.chamchamcham">🔨 Cham Cham Cham (참참참)</option>
               </select>
             </div>
             <div id="hub-records-list" class="hub-log-list"></div>
@@ -861,6 +926,6 @@
   <!-- Post-Game R Coin & Betting Result Toast -->
   <div id="rm-economy-toast" class="rm-economy-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/app.js?v=20261220by"></script>
+  <script type="module" src="./js/app.js?v=20261224a"></script>
 </body>
 </html>

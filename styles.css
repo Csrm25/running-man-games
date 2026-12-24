@@ -3638,7 +3638,8 @@ body.is-in-game .game-tabs {
 .rm-hub-tile[data-game-id="tugofwar"]  { --tile-accent: 249, 115, 22; }
 .rm-hub-tile[data-game-id="watergun"]  { --tile-accent: 34, 211, 238; }
 .rm-hub-tile[data-game-id="dart"]      { --tile-accent: 236, 72, 153; }
-.rm-hub-tile[data-game-id="nunchi"]    { --tile-accent: 52, 211, 153; }
+.rm-hub-tile[data-game-id="nunchi"]       { --tile-accent: 52, 211, 153; }
+.rm-hub-tile[data-game-id="chamchamcham"] { --tile-accent: 251, 191, 36; }
 
 .rm-hub-tile:hover {
   transform: translateY(-4px) scale(1.01);
@@ -4568,3 +4569,258 @@ body::before {
   justify-content: center;
   line-height: 1.1;
 }
+
+/* ==================== TAB 10: Cham Cham Cham (참참참) ==================== */
+#tab-chamchamcham .cham-stage-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% 25%, rgba(37, 99, 235, 0.58) 0%, rgba(15, 41, 102, 0.88) 58%, rgba(7, 20, 56, 0.96) 100%);
+  border: var(--hig-hairline, 0.5px) solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 14px 36px rgba(3, 12, 34, 0.48);
+  overflow: hidden;
+}
+
+.cham-hud-bar {
+  position: static !important;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cham-role-badge[data-role="attack"] {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(250, 204, 21, 0.65);
+  color: #fef08a;
+}
+
+.cham-role-badge[data-role="defense"] {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #e0f2fe;
+}
+
+.cham-chant-pill {
+  font-size: clamp(1.15rem, 3.2vw, 1.65rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #facc15;
+  text-shadow: 0 3px 16px rgba(250, 204, 21, 0.45);
+  min-height: 1.4em;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cham-chant-pill.is-pop {
+  animation: chamChantPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes chamChantPop {
+  0% { transform: scale(0.8); }
+  55% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+.cham-3d-container {
+  position: relative;
+  width: 100%;
+  height: clamp(190px, 34dvh, 300px);
+  min-height: 185px;
+  max-height: 300px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.cham-3d-container:active {
+  cursor: grabbing;
+}
+
+.cham-timer-track {
+  width: min(100%, 420px);
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.cham-timer-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #38bdf8, #facc15, #f43f5e);
+  transform-origin: left center;
+  transform: scaleX(1);
+  transition: transform 0.06s linear;
+}
+
+.cham-status-pill {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  text-align: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.56);
+  border: var(--hig-hairline, 0.5px) solid rgba(255, 255, 255, 0.14);
+  max-width: 100%;
+}
+
+.cham-status-pill[data-tone="win"] {
+  color: #bbf7d0;
+  border-color: rgba(74, 222, 128, 0.55);
+}
+
+.cham-status-pill[data-tone="danger"] {
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+.cham-dpad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+  margin: 10px auto 0;
+}
+
+.cham-dir-btn {
+  min-height: 52px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  border: var(--hig-hairline, 0.5px) solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.42), rgba(15, 41, 102, 0.72));
+  color: #ffffff;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 16px rgba(3, 12, 34, 0.35);
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, opacity 0.14s ease;
+}
+
+.cham-dir-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.cham-dir-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.cham-dir-btn.is-player {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 6px 16px rgba(3, 12, 34, 0.4);
+}
+
+.cham-dir-btn.is-ai {
+  border-color: #facc15;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.5), 0 6px 16px rgba(3, 12, 34, 0.4);
+}
+
+.cham-dir-arrow {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.cham-dir-lbl {
+  font-size: 0.72rem;
+  opacity: 0.92;
+  letter-spacing: 0.02em;
+}
+
+.cham-fallback-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cham-fallback-head {
+  font-size: 4.5rem;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 4px solid #facc15;
+  background: rgba(15, 23, 42, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Compact 390x680 portrait fit above floating bottom dock */
+@media (max-height: 740px) and (max-width: 768px) {
+  #tab-chamchamcham .panel-topbar {
+    gap: 4px !important;
+    padding: 4px 6px !important;
+    margin-bottom: 4px !important;
+  }
+  #tab-chamchamcham .panel-title-box h2 {
+    font-size: 0.98rem !important;
+    margin: 0 !important;
+  }
+  #tab-chamchamcham .toolbar-group {
+    gap: 4px !important;
+  }
+  #tab-chamchamcham .cham-stage-frame {
+    padding: 6px 8px 8px;
+    gap: 4px;
+  }
+  #tab-chamchamcham .cham-chant-pill {
+    font-size: 1.05rem;
+    min-height: 1.2em;
+  }
+  #tab-chamchamcham .cham-3d-container {
+    height: clamp(132px, 22dvh, 175px);
+    min-height: 132px;
+    max-height: 175px;
+  }
+  #tab-chamchamcham .cham-status-pill {
+    font-size: 0.78rem;
+    padding: 3px 10px;
+  }
+  #tab-chamchamcham .cham-dpad {
+    margin-top: 6px;
+    gap: 6px;
+  }
+  #tab-chamchamcham .cham-dir-btn {
+    min-height: 46px;
+    padding: 4px 6px;
+    border-radius: 14px;
+  }
+}
+
+/* Ensure 10-game bottom dock scrolls cleanly with zero clipping and hidden scrollbar */
+.game-tabs {
+  overflow-x: auto !important;
+  flex-wrap: nowrap !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  padding-inline: 10px !important;
+}
+.game-tabs::-webkit-scrollbar {
+  display: none !important;
+}
+.game-tabs .game-tab-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
