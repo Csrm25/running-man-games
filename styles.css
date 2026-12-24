@@ -3640,6 +3640,7 @@ body.is-in-game .game-tabs {
 .rm-hub-tile[data-game-id="dart"]      { --tile-accent: 236, 72, 153; }
 .rm-hub-tile[data-game-id="nunchi"]       { --tile-accent: 52, 211, 153; }
 .rm-hub-tile[data-game-id="chamchamcham"] { --tile-accent: 251, 191, 36; }
+.rm-hub-tile[data-game-id="flyingchair"]  { --tile-accent: 14, 165, 233; }
 
 .rm-hub-tile:hover {
   transform: translateY(-4px) scale(1.01);
@@ -4823,4 +4824,229 @@ body::before {
   flex: 0 0 auto;
   white-space: nowrap;
 }
+
+/* ==================== TAB 11: Flying Chair (플라잉 체어) ==================== */
+#tab-flyingchair .fc-stage-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px 12px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(14, 165, 233, 0.42) 0%, rgba(12, 74, 110, 0.84) 55%, rgba(7, 24, 58, 0.96) 100%);
+  border: var(--hig-hairline, 0.5px) solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 14px 36px rgba(3, 12, 34, 0.48);
+  overflow: hidden;
+}
+
+.fc-hud-bar {
+  position: static !important;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.fc-mult-badge {
+  background: rgba(250, 204, 21, 0.24);
+  border-color: rgba(250, 204, 21, 0.72);
+  color: #fef08a;
+  font-weight: 900;
+}
+
+.fc-3d-container {
+  position: relative;
+  width: 100%;
+  height: clamp(190px, 34dvh, 300px);
+  min-height: 185px;
+  max-height: 300px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.fc-ai-bubbles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 20px;
+}
+
+.fc-ai-bubble {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #e0f2fe;
+  background: rgba(15, 23, 42, 0.62);
+  border: var(--hig-hairline, 0.5px) solid rgba(255, 255, 255, 0.18);
+  padding: 3px 9px;
+  border-radius: 999px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fc-ai-bubble.is-win {
+  color: #bbf7d0;
+  border-color: rgba(74, 222, 128, 0.55);
+}
+
+.fc-ai-bubble.is-danger {
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.6);
+}
+
+.fc-timer-track {
+  width: min(100%, 480px);
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.fc-timer-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #38bdf8, #facc15, #ef4444);
+  transform-origin: left center;
+  transform: scaleX(1);
+  transition: transform 0.08s linear;
+}
+
+.fc-question-pill {
+  font-size: clamp(0.92rem, 2.5vw, 1.08rem);
+  font-weight: 800;
+  color: #ffffff;
+  text-align: center;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: rgba(8, 32, 74, 0.72);
+  border: var(--hig-hairline, 0.5px) solid rgba(255, 255, 255, 0.18);
+  width: 100%;
+  max-width: 640px;
+}
+
+.fc-status-pill {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  text-align: center;
+}
+
+.fc-status-pill[data-tone="win"] { color: #86efac; }
+.fc-status-pill[data-tone="danger"] { color: #fca5a5; }
+.fc-status-pill[data-tone="suspense"] { color: #fde047; }
+
+.fc-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 720px;
+  margin: 8px auto 0;
+}
+
+.fc-choice-btn {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: var(--hig-hairline, 0.5px) solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.44), rgba(15, 41, 102, 0.74));
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px rgba(3, 12, 34, 0.34);
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+}
+
+.fc-choice-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.fc-choice-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.fc-choice-btn.is-selected {
+  border-color: #facc15;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45);
+}
+
+.fc-choice-btn.is-safe {
+  border-color: #4ade80;
+  background: linear-gradient(180deg, rgba(22, 163, 74, 0.65), rgba(20, 83, 45, 0.82));
+  opacity: 1;
+}
+
+.fc-choice-btn.is-danger {
+  border-color: #f87171;
+  background: linear-gradient(180deg, rgba(220, 38, 38, 0.65), rgba(127, 29, 29, 0.82));
+  opacity: 1;
+}
+
+.fc-choice-num {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 0.78rem;
+  color: #facc15;
+}
+
+.fc-choice-text {
+  line-height: 1.25;
+}
+
+.fc-fallback-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  justify-items: center;
+  height: 100%;
+  padding: 12px;
+}
+
+.fc-fb-chair {
+  font-size: 2.6rem;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+@media (max-height: 740px) and (max-width: 768px) {
+  #tab-flyingchair .fc-stage-frame {
+    padding: 6px 8px 8px;
+    gap: 4px;
+  }
+  #tab-flyingchair .fc-3d-container {
+    height: clamp(138px, 23dvh, 180px);
+    min-height: 138px;
+    max-height: 180px;
+  }
+  #tab-flyingchair .fc-choices {
+    margin-top: 6px;
+    gap: 6px;
+  }
+  #tab-flyingchair .fc-choice-btn {
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+  }
+}
+
 

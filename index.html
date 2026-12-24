@@ -30,14 +30,14 @@
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
   <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲樂園：桶大叔、拍雞蛋、拍畫片、撕名牌、捉老鼠、拔河、水槍、飛鏢大轉盤、劉在錫眼色遊戲，九大遊戲支援 R 幣錢包與四語切換！" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261224a" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261224a" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261224a" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261224a" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261224b" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261224b" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261224b" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261224b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="RM 3D 遊戲樂園" />
   <meta name="theme-color" content="#0f1523" />
-  <link rel="stylesheet" href="./styles.css?v=20261224a" />
+  <link rel="stylesheet" href="./styles.css?v=20261224b" />
 </head>
 <body>
   <div id="variety-caption-layer" aria-live="polite"></div>
@@ -46,7 +46,7 @@
     <!-- Broadcast Studio Header -->
     <header class="studio-header">
       <div class="brand-group">
-        <img src="./assets/rm-logo-r-circle.png?v=20261224a" alt="Running Man R" class="rm-nametag-logo" width="36" height="36" />
+        <img src="./assets/rm-logo-r-circle.png?v=20261224b" alt="Running Man R" class="rm-nametag-logo" width="36" height="36" />
         <div class="brand-titles">
           <h1 data-i18n="app.title">Running Man 3D 互動綜藝遊戲樂園</h1>
         </div>
@@ -140,6 +140,9 @@
       </button>
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="chamchamcham" id="tabbtn-chamchamcham">
         <span data-i18n="tab.chamchamcham">🔨 Cham Cham Cham</span> <span class="tab-tag" data-i18n="tab.chamchamchamTag">Reflex Duel</span>
+      </button>
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="flyingchair" id="tabbtn-flyingchair">
+        <span data-i18n="tab.flyingchair">🪑 Flying Chair</span> <span class="tab-tag" data-i18n="tab.flyingchairTag">Pool Launch</span>
       </button>
     </nav>
 
@@ -731,6 +734,43 @@
         </button>
       </div>
     </section>
+
+    <!-- ==================== TAB 11: Flying Chair (플라잉 체어) ==================== -->
+    <section id="tab-flyingchair" role="tabpanel" aria-labelledby="tabbtn-flyingchair" class="game-panel" hidden>
+      <div class="panel-topbar">
+        <div class="panel-title-box">
+          <h2 data-i18n="game.flyingchair.title">🪑 Flying Chair (플라잉 체어)</h2>
+          <p data-i18n="game.flyingchair.desc">Answer the PD sudden quiz, taboo prompt, or chair trap before time runs out! Miss once and splash into the pool.</p>
+        </div>
+
+        <div class="toolbar-group">
+          <button id="fc-cashout-btn" type="button" class="btn-3d btn-green" hidden disabled>💰 x1.5</button>
+          <button id="fc-start-btn" type="button" class="btn-3d btn-gold" data-i18n="fc.startBtn">🚀 Take Your Seat</button>
+        </div>
+      </div>
+
+      <div class="viewport-frame fc-stage-frame">
+        <div class="stage-hud-bar fc-hud-bar">
+          <div id="fc-round-badge" class="hud-badge mono-num">1/3</div>
+          <div id="fc-mult-badge" class="hud-badge fc-mult-badge mono-num">x1.0</div>
+          <div id="fc-streak-badge" class="hud-badge mono-num">🔥 0</div>
+        </div>
+        <div id="fc-3d-container" class="viewport-3d fc-3d-container" aria-label="Flying Chair 3D poolside stage"></div>
+        <div id="fc-ai-bubbles" class="fc-ai-bubbles" aria-live="polite"></div>
+        <div class="fc-timer-track" aria-hidden="true">
+          <div id="fc-timer-fill" class="fc-timer-fill"></div>
+        </div>
+        <div id="fc-question-text" class="fc-question-pill" aria-live="polite" data-i18n="fc.readyPrompt">Seated tight?</div>
+        <div id="fc-status-pill" class="fc-status-pill" aria-live="polite" data-i18n="fc.readyHint">Stay dry!</div>
+      </div>
+
+      <div id="fc-choices" class="fc-choices" role="group" aria-label="Quiz choices">
+        <button type="button" class="fc-choice-btn" data-idx="0" disabled><span class="fc-choice-num">A</span><span class="fc-choice-text">-</span></button>
+        <button type="button" class="fc-choice-btn" data-idx="1" disabled><span class="fc-choice-num">B</span><span class="fc-choice-text">-</span></button>
+        <button type="button" class="fc-choice-btn" data-idx="2" disabled><span class="fc-choice-num">C</span><span class="fc-choice-text">-</span></button>
+        <button type="button" class="fc-choice-btn" data-idx="3" disabled><span class="fc-choice-num">D</span><span class="fc-choice-text">-</span></button>
+      </div>
+    </section>
   </div>
 
   <!-- ==================== Player Hub Modal (Wallet, Profile, Rewards, Records, Transactions, JSON Backup) ==================== -->
@@ -847,6 +887,7 @@
                 <option value="dart" data-i18n="gopt.dart">🎯 3D 飛鏢大轉盤</option>
                 <option value="nunchi" data-i18n="gopt.nunchi">👀 劉在錫眼色遊戲 (눈치게임)</option>
                 <option value="chamchamcham" data-i18n="gopt.chamchamcham">🔨 Cham Cham Cham (참참참)</option>
+                <option value="flyingchair" data-i18n="gopt.flyingchair">🪑 Flying Chair (플라잉 체어)</option>
               </select>
             </div>
             <div id="hub-records-list" class="hub-log-list"></div>
@@ -926,6 +967,6 @@
   <!-- Post-Game R Coin & Betting Result Toast -->
   <div id="rm-economy-toast" class="rm-economy-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/app.js?v=20261224a"></script>
+  <script type="module" src="./js/app.js?v=20261224b"></script>
 </body>
 </html>

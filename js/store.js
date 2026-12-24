@@ -1,7 +1,7 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
-import { t } from './i18n.js?v=20261224a';
+import { t } from './i18n.js?v=20261224b';
 
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
@@ -13,7 +13,7 @@ export const MAX_TRANSACTIONS = 200;
 export const MAX_DEDUPE_KEYS = 500;
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
-export const GAME_IDS = ['pirate', 'bokbulbok', 'ddakji', 'nametag', 'mouse', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham'];
+export const GAME_IDS = ['pirate', 'bokbulbok', 'ddakji', 'nametag', 'mouse', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham', 'flyingchair'];
 
 export const GAME_META = {
   mouse: { id: 'mouse', get name() { return t('gopt.mouse').replace(/^\S+\s/, ''); }, emoji: '🐭' },
@@ -25,7 +25,8 @@ export const GAME_META = {
   watergun: { id: 'watergun', get name() { return t('gopt.watergun').replace(/^\S+\s/, ''); }, emoji: '🔫' },
   dart: { id: 'dart', get name() { return t('gopt.dart').replace(/^\S+\s/, ''); }, emoji: '🎯' },
   nunchi: { id: 'nunchi', get name() { return t('gopt.nunchi').replace(/^\S+\s/, ''); }, emoji: '👀' },
-  chamchamcham: { id: 'chamchamcham', get name() { return t('gopt.chamchamcham').replace(/^\S+\s/, ''); }, emoji: '🔨' }
+  chamchamcham: { id: 'chamchamcham', get name() { return t('gopt.chamchamcham').replace(/^\S+\s/, ''); }, emoji: '🔨' },
+  flyingchair: { id: 'flyingchair', get name() { return t('gopt.flyingchair').replace(/^\S+\s/, ''); }, emoji: '🪑' }
 };
 
 export const REWARD_TIERS = [
@@ -62,7 +63,8 @@ export const BET_MULTIPLIERS = {
   watergun: { normal: 1.7, hard: 2.4 },
   dart: { normal: 1.5, hard: 2.1 },
   nunchi: { normal: 1.5, hard: 2.2 },
-  chamchamcham: { normal: 1.6, hard: 2.3 }
+  chamchamcham: { normal: 1.6, hard: 2.3 },
+  flyingchair: { normal: 1.8, hard: 2.8 }
 };
 
 export const DEFAULT_DAILY_LOGIN_REWARD = 20;

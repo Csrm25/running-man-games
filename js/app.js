@@ -1,23 +1,24 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261224a';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261224a';
-import { getLadderState } from './rm-ladder.js?v=20261224a';
-import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261224a';
-import { initHubUI } from './hub-ui.js?v=20261224a';
-import { initMouseGame } from './mouse-game.js?v=20261224a';
-import { initPirate3D } from './pirate3d.js?v=20261224a';
-import { initNametagArena } from './nametag-arena.js?v=20261224a';
-import { initDdakji3D } from './ddakji3d.js?v=20261224a';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261224a';
-import { initTugOfWar } from './tugofwar.js?v=20261224a';
-import { initWaterGun } from './watergun.js?v=20261224a';
-import { initDart3D } from './dart3d.js?v=20261224a';
-import { initNunchiGame } from './nunchi.js?v=20261224a';
-import { initChamChamCham } from './chamchamcham.js?v=20261224a';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261224a';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261224a';
-import { initLiquidGlass } from './liquid-glass.js?v=20261224a';
+import { sound } from './audio.js?v=20261224b';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261224b';
+import { getLadderState } from './rm-ladder.js?v=20261224b';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261224b';
+import { initHubUI } from './hub-ui.js?v=20261224b';
+import { initMouseGame } from './mouse-game.js?v=20261224b';
+import { initPirate3D } from './pirate3d.js?v=20261224b';
+import { initNametagArena } from './nametag-arena.js?v=20261224b';
+import { initDdakji3D } from './ddakji3d.js?v=20261224b';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261224b';
+import { initTugOfWar } from './tugofwar.js?v=20261224b';
+import { initWaterGun } from './watergun.js?v=20261224b';
+import { initDart3D } from './dart3d.js?v=20261224b';
+import { initNunchiGame } from './nunchi.js?v=20261224b';
+import { initChamChamCham } from './chamchamcham.js?v=20261224b';
+import { initFlyingChair } from './flying-chair.js?v=20261224b';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261224b';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261224b';
+import { initLiquidGlass } from './liquid-glass.js?v=20261224b';
 
 // Progressive Apple Liquid Glass (zero-dependency, Chromium SDF rim refraction)
 if (typeof document !== 'undefined') {
@@ -206,6 +207,7 @@ function ensureTabInitialized(tabName) {
   else if (tabName === 'dart') controllers.dart = initDart3D(api);
   else if (tabName === 'nunchi') controllers.nunchi = initNunchiGame(api);
   else if (tabName === 'chamchamcham') controllers.chamchamcham = initChamChamCham(api);
+  else if (tabName === 'flyingchair') controllers.flyingchair = initFlyingChair(api);
   return controllers[tabName];
 }
 
@@ -225,7 +227,8 @@ const HUB_SHORT_TITLES = {
   watergun: '水槍大戰',
   dart: '3D 飛鏢',
   nunchi: '眼色遊戲',
-  chamchamcham: 'Cham Cham Cham'
+  chamchamcham: 'Cham Cham Cham',
+  flyingchair: 'Flying Chair'
 };
 
 const HUB_TAGLINES = {
@@ -238,7 +241,8 @@ const HUB_TAGLINES = {
   watergun: '閃避精準射擊・濕身淘汰賽',
   dart: '旋轉大轉盤・鎖定高分靶心',
   nunchi: '韓綜心理博弈・讀懂全場眼色',
-  chamchamcham: '참참참'
+  chamchamcham: '참참참',
+  flyingchair: '플라잉 체어'
 };
 
 const HUB_ICON_SVGS = {
@@ -512,7 +516,7 @@ function goHomeToHub() {
   if (activeTab) controllers[activeTab]?.onPause?.();
   const modeModal = document.getElementById('rm-bet-mode-modal');
   if (modeModal) { modeModal.hidden = true; modeModal.style.display = 'none'; }
-  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham'].forEach((name) => {
+  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham', 'flyingchair'].forEach((name) => {
     const panel = document.getElementById(`tab-${name}`);
     if (panel) panel.hidden = true;
   });
@@ -553,7 +557,7 @@ function switchTab(nextTab, force = false) {
     }
   });
 
-  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham'].forEach((name) => {
+  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham', 'flyingchair'].forEach((name) => {
     const panel = document.getElementById(`tab-${name}`);
     if (panel) panel.hidden = name !== nextTab;
   });
