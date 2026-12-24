@@ -1,11 +1,11 @@
 const customCharImg = new Image();
-customCharImg.src = './assets/custom-character.png?v=20261224b';
+customCharImg.src = './assets/custom-character.png?v=20261224c';
 // Running Man 6th Game: RM 熱血拔河對決 (Tug of War)
 // Features 3-2-1-GO countdown, rhythmic pull timing meter + team synergy burst (영차!),
 // animated 4v4 characters across a water penalty pool, cheering crowd, and unique sound cues.
 
-import { sound } from './audio.js?v=20261224b';
-import { t, onLangChange } from './i18n.js?v=20261224b';
+import { sound } from './audio.js?v=20261224c';
+import { t, onLangChange } from './i18n.js?v=20261224c';
 
 const OPPONENTS = {
   sukjin: { get name() { return t('tug.team.sukjin'); }, power: 0.22, surge: 0.10, tierWin: 'normalWin', tierLoss: 'normalLoss' },
@@ -138,7 +138,7 @@ export function initTugOfWar(app) {
         sound.playTugCountdown(true);
         sound.playCrowdCheer(0.7);
         sound.speak('시작!', 'ko-KR', 1.25, 1.15);
-        setStatus('🔥 開波！狂撳「發力拉繩 [Space]」對準綠色節奏區猛拉！儲滿 100% 即爆氣！');
+        setStatus(t('tug.startPrompt'));
         updateHud();
       }
     };
@@ -171,7 +171,7 @@ export function initTugOfWar(app) {
     sound.playRopePull(true);
     sound.playCrowdCheer(1.0);
     sound.speak('영차! 영차!', 'ko-KR', 1.25, 1.15);
-    app.showVarietyCaption('⚡ 全員齊心爆發！「영차!!」猛力反拉！', 'win');
+    app.showVarietyCaption(t('tug.burstCap'), 'win');
     spawnDust(viewW * 0.7, viewH * 0.68, 16, 'rgba(255, 208, 38, 0.75)');
     updateHud();
   }
@@ -186,7 +186,7 @@ export function initTugOfWar(app) {
       gameId: 'tugofwar',
       outcome: won ? 'win' : 'loss',
       tier,
-      detail: `${opp.name}・${won ? '拉贏過線' : '跌入水池'}`
+      detail: `${opp.name} · ${won ? t('tug.winWord') : t('tug.loseWord')}`
     });
     sound.setTugIntensity(0.15);
     updateHud();
@@ -196,13 +196,13 @@ export function initTugOfWar(app) {
       sound.playCrowdCheer(1.0);
       sound.speak('이겼다! 만세!', 'ko-KR', 1.2, 1.15);
       app.showVarietyCaption(t('cap.tug.win', { team: opp.name, n: res.appliedDelta }), 'win');
-      setStatus(`🏆 漂亮勝利！對手被拉入懲罰水池，贏取 +${res.appliedDelta} R幣（連勝 ${res.streakAfter}）！`);
+      setStatus(t('tug.winStatus', { d: res.appliedDelta, s: res.streakAfter }));
     } else {
       sound.playTugDefeat();
       sound.speak('아이고!', 'ko-KR', 1.15, 0.95);
-      const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : `${res.requestedDelta || 0} R幣`;
+      const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} ${t('p1.rcoin')}` : `${res.requestedDelta || 0} ${t('p1.rcoin')}`;
       app.showVarietyCaption(t('cap.tug.loss', { coin: coinTxt }), 'danger');
-      setStatus(`💀 哎呀！被 ${opp.name} 拉過界跌落懲罰水池（${coinTxt}）！再戰一場雪恥！`);
+      setStatus(t('tug.loseStatus', { name: opp.name, coin: coinTxt }));
     }
   }
 
@@ -477,7 +477,7 @@ export function initTugOfWar(app) {
     ropeVel = 0;
     burstCharge = 0;
     updateHud();
-    setStatus('揀好對手啦！撳「開始拔河」一決勝負！');
+    setStatus(t('tug.pickedOpp'));
   });
 
   pullBtn?.addEventListener('click', performPull);
@@ -522,11 +522,11 @@ export function initTugOfWar(app) {
     },
     onModeChange(mode) {
       if (mode === 'self-play') {
-        setStatus('🙋 單人練習模式：練習節奏狂拉同蓄力爆氣！');
+        setStatus(t('tug.modeSelf'));
       } else if (mode === 'multiplayer-preview') {
-        setStatus('🌐 多人預覽模式 [PREVIEW]：P1 vs P2-P4 本機輪替模擬！');
+        setStatus(t('tug.modeMulti'));
       } else {
-        setStatus('🤖 AI 對戰模式：揀好對手，撳「開始拔河」一決勝負！');
+        setStatus(t('tug.modeAi'));
       }
     }
   };

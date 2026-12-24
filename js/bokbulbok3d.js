@@ -2,12 +2,12 @@
 // Mode A: 6 interactive 3D eggs in a wooden crate (4 boiled safe, 2 raw egg yolk 3D splat!)
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
-import * as THREE from '../vendor/three.module.js?v=20261224b';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261224b';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261224b';
-import { sound } from './audio.js?v=20261224b';
-import { t, onLangChange } from './i18n.js?v=20261224b';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261224b';
+import * as THREE from '../vendor/three.module.js?v=20261224c';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261224c';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261224c';
+import { sound } from './audio.js?v=20261224c';
+import { t, onLangChange } from './i18n.js?v=20261224c';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261224c';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -526,9 +526,9 @@ export function initBokbulbok3D(app) {
           gameId: 'bokbulbok',
           outcome: 'loss',
           tier,
-          detail: `第 ${crackedInTray} 隻抽中生雞蛋`
+          detail: t('bb.rawDetail', { n: crackedInTray })
         });
-        const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
+        const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} ${t('p1.rcoin')}` : t('p1.rcoinFloor');
         app.showVarietyCaption(t('bbb.rawCaption', { coins: coinTxt }), 'danger');
         if (statusEl) statusEl.textContent = t('bbb.rawStatus', { coins: coinTxt });
       } else {
@@ -542,7 +542,7 @@ export function initBokbulbok3D(app) {
             gameId: 'bokbulbok',
             outcome: 'win',
             tier: 'difficultWin',
-            detail: '完美避開生蛋開齊 4 隻熟蛋'
+            detail: t('bb.clearDetail')
           });
           app.showVarietyCaption(t('bbb.winCaption', { n: res.appliedDelta }), 'win');
           if (statusEl) statusEl.textContent = t('bbb.winStatus', { total: eggs.filter((x) => !x.isRaw).length, n: res.appliedDelta });
@@ -724,7 +724,7 @@ export function initBokbulbok3D(app) {
     currentSpinId = `${Date.now().toString(36)}_${spinSeq}`;
     wheelVel = initialVel || (0.34 + Math.random() * 0.18);
     wheelSpinning = true;
-    if (statusEl) statusEl.textContent = '🎡 3D 轉盤高速旋轉中... 聽住指針啪啪聲睇下中邊個懲罰！';
+    if (statusEl) statusEl.textContent = t('bb.wheelSpin');
   }
 
   // ==================== Pointer Raycasting (Click Eggs OR Swipe-Flick 3D Wheel!) ====================
@@ -812,10 +812,10 @@ export function initBokbulbok3D(app) {
 
     if (isEggs) {
       updateEggHud();
-      if (statusEl) statusEl.textContent = '🥚 點擊 3D 木托盤上任何一隻立體雞蛋敲頭測試運氣！';
+      if (statusEl) statusEl.textContent = t('bb.eggHint');
     } else {
-      if (hudLeft) hudLeft.textContent = '🎡 用滑鼠直接撥動 3D 轉盤，或撳右邊按鈕旋轉！';
-      if (statusEl) statusEl.textContent = '🎡 試下直接喺 3D 轉盤上用滑鼠或手指用力一撥旋轉！';
+      if (hudLeft) hudLeft.textContent = t('bb.wheelHud');
+      if (statusEl) statusEl.textContent = t('bb.wheelHint');
     }
   }
 
@@ -876,8 +876,8 @@ export function initBokbulbok3D(app) {
           const winIdx = Math.floor(norm / arc) % n;
           const prize = wheelItems[winIdx];
 
-          const isSafe = /免死|加分|獎|安全|SAFE|WIN/i.test(prize);
-          const isHeavy = /水炮|請全場|終極|雙倍/i.test(prize);
+          const isSafe = /\u514d\u6b7b|\u52a0\u5206|\u734e|\u5b89\u5168|SAFE|WIN/i.test(prize);
+          const isHeavy = /\u6c34\u70ae|\u8acb\u5168\u5834|\u7d42\u6975|\u96d9\u500d/i.test(prize);
           sound.playWheelResult(isSafe);
           const outcome = isSafe ? 'win' : 'loss';
           const tier = isSafe ? 'difficultWin' : isHeavy ? 'difficultLoss' : 'normalLoss';
@@ -886,16 +886,16 @@ export function initBokbulbok3D(app) {
             gameId: 'bokbulbok',
             outcome,
             tier,
-            detail: `命運轉盤：${prize}`
+            detail: t('bb.wheelDetail', { prize })
           });
           const coinTxt =
             res.appliedDelta > 0
-              ? `+${res.appliedDelta} R幣`
+              ? `+${res.appliedDelta} ${t('p1.rcoin')}`
               : res.appliedDelta < 0
-                ? `${res.appliedDelta} R幣`
-                : '0 R幣 (保底)';
+                ? `${res.appliedDelta} ${t('p1.rcoin')}`
+                : t('p1.rcoinFloor');
           app.showVarietyCaption(t('cap.bok.result', { prize, coin: coinTxt }), isSafe ? 'win' : 'danger');
-          if (statusEl) statusEl.textContent = `🎯 3D 轉盤停定！結果係：【${prize}】（${coinTxt}）！`;
+          if (statusEl) statusEl.textContent = t('bb.wheelDone', { prize, coin: coinTxt });
         }
       }
 
@@ -963,8 +963,8 @@ export function initBokbulbok3D(app) {
       rafId = requestAnimationFrame(animate);
     },
     onModeChange(mode) {
-      const label = mode === 'self-play' ? '單人練習' : mode === 'multiplayer-preview' ? '多人預覽 [PREVIEW]' : 'AI 對戰';
-      app?.showVarietyCaption?.(`🥚 福不福挑戰已切換至：${label}`, 'info');
+      const label = mode === 'self-play' ? t('p1.modeSelf') : mode === 'multiplayer-preview' ? t('p1.modeMulti') : t('p1.modeAi');
+      app?.showVarietyCaption?.(t('bb.modeSwitched', { label }), 'info');
     }
   };
 }

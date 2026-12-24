@@ -1,5 +1,5 @@
 // Progressive RM-Member Difficulty Ladder (Lv.1 -> Lv.5 Boss)
-import { t } from './i18n.js?v=20261224b';
+import { t } from './i18n.js?v=20261224c';
 const LADDER_STORAGE_KEY = 'rm_ladder_progress_v1';
 
 export const RM_LADDER_STAGES = [

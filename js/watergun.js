@@ -2,13 +2,13 @@
 // Single-player poolside variety-show duel against an AI opponent with aiming,
 // water projectiles, splash particles, dodging/movement, 3-2-1-GO countdown, and R Coin rewards.
 
-import { sound } from './audio.js?v=20261224b';
-import { t, onLangChange } from './i18n.js?v=20261224b';
+import { sound } from './audio.js?v=20261224c';
+import { t, onLangChange } from './i18n.js?v=20261224c';
 
 const DIFF_CONFIG = {
-  easy: { name: '池錫辰 (簡單)', aiSpeed: 120, fireMs: 1650, projSpeed: 280, damage: 8, tierWin: 'normalWin', tierLoss: 'normalLoss' },
-  normal: { name: '劉在錫 (普通)', aiSpeed: 185, fireMs: 980, projSpeed: 370, damage: 14, tierWin: 'difficultWin', tierLoss: 'normalLoss' },
-  hard: { name: '金鍾國 (困難)', aiSpeed: 255, fireMs: 650, projSpeed: 450, damage: 18, tierWin: 'specialWin', tierLoss: 'difficultLoss' }
+  easy: { get name() { return t('wg.diffEasy'); }, aiSpeed: 120, fireMs: 1650, projSpeed: 280, damage: 8, tierWin: 'normalWin', tierLoss: 'normalLoss' },
+  normal: { get name() { return t('wg.diffNormal'); }, aiSpeed: 185, fireMs: 980, projSpeed: 370, damage: 14, tierWin: 'difficultWin', tierLoss: 'normalLoss' },
+  hard: { get name() { return t('wg.diffHard'); }, aiSpeed: 255, fireMs: 650, projSpeed: 450, damage: 18, tierWin: 'specialWin', tierLoss: 'difficultLoss' }
 };
 
 export function initWaterGun(app) {
@@ -134,9 +134,9 @@ export function initWaterGun(app) {
       gameId: 'watergun',
       outcome: won ? 'win' : 'loss',
       tier,
-      detail: `${cfg.name}・得分 ${score}`
+      detail: t('wg.detail', { name: cfg.name, score })
     });
-    const coinTxt = res?.applied ? ` (${res.delta >= 0 ? `+${res.delta}` : res.delta} R幣)` : '';
+    const coinTxt = res?.applied ? ` (${res.delta >= 0 ? `+${res.delta}` : res.delta} ${t('p1.rcoin')})` : '';
     if (statusEl) {
       statusEl.textContent = won
         ? t('wg.winMsg', { name: cfg.name, coins: coinTxt })
@@ -435,8 +435,8 @@ export function initWaterGun(app) {
       syncCanvasSize();
     },
     onModeChange(mode) {
-      const label = mode === 'self-play' ? '單人練習' : mode === 'multiplayer-preview' ? '多人預覽 [PREVIEW]' : 'AI 對戰';
-      if (statusEl) statusEl.textContent = `💦 水槍大戰已切換至【${label}】！`;
+      const label = mode === 'self-play' ? t('p1.modeSelf') : mode === 'multiplayer-preview' ? t('p1.modeMulti') : t('p1.modeAi');
+      if (statusEl) statusEl.textContent = t('wg.modeSwitched', { label });
     },
     destroy() {
       cancelAnimationFrame(rafId);

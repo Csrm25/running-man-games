@@ -1,7 +1,7 @@
 // Running Man 2.5D SBS Studio Stealth Name-Tag Chase + Physical Drag-to-Peel Velcro Minigame ("이름표 뜯기")
 
-import { sound } from './audio.js?v=20261224b';
-import { t, onLangChange } from './i18n.js?v=20261224b';
+import { sound } from './audio.js?v=20261224c';
+import { t, onLangChange } from './i18n.js?v=20261224c';
 
 const PILLARS = [
   { x: 210, y: 120, w: 74, h: 74 },
@@ -160,7 +160,7 @@ export function initNametagArena(app) {
 
     const hWp = pickWaypoint();
     hunter = {
-      name: '金鍾國 (能力者)',
+      get name() { return t('nt.spartaName'); },
       kor: '김종국',
       badge: '🐯',
       color: '#ef3b42',
@@ -177,7 +177,7 @@ export function initNametagArena(app) {
     state = 'ARENA';
     startBtn.textContent = t('nametag.redeployBtn');
     updateHud();
-    setStatus('🏃 潛行開始！避開紅色鈴鐺金鍾國同成員正面視線，繞去目標背後貼近即可撕名牌！');
+    setStatus(t('nt.startStatus'));
   }
 
   // ==================== Arena Update Tick ====================
@@ -293,7 +293,7 @@ export function initNametagArena(app) {
       if (canSee) {
         if (!hunter.chasing) {
           sound.playHunterBell(1.0);
-          setStatus('🚨 鈴鐺響起！能力者金鍾國發現你啦！快啲繞去石柱後面甩開佢！');
+          setStatus(t('nt.alertStatus'));
         }
         hunter.chasing = true;
         hunter.angle = hAngle;
@@ -329,11 +329,11 @@ export function initNametagArena(app) {
           gameId: 'nametag',
           outcome: 'loss',
           tier,
-          detail: `第 ${level} 關被能力者反撕（已撕 ${rippedCount} 人）`
+          detail: t('nt.caughtDetail', { lvl: level, n: rippedCount })
         });
-        const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
+        const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} ${t('p1.rcoin')}` : t('p1.rcoinFloor');
         app.showVarietyCaption(t('cap.nametag.ripped', { coin: coinTxt }), 'danger');
-        setStatus(`💀 被能力者金鍾國捉住撕走名牌（${coinTxt}）！撳右上角「重新部署」再戰！`);
+        setStatus(t('nt.caughtStatus', { coin: coinTxt }));
       }
     }
   }
@@ -355,7 +355,7 @@ export function initNametagArena(app) {
     };
     sound.playCollisionThud();
     sound.playVelcroGrain(0.1);
-    setStatus(`🏷️ 捉住 ${npc.name} 背脊啦！快用滑鼠或手指「按住名牌右上角向下拖拉」撕開魔術貼！`);
+    setStatus(t('nt.grabStatus', { name: npc.name }));
   }
 
   function updatePeelMinigame() {
@@ -377,15 +377,15 @@ export function initNametagArena(app) {
             gameId: 'nametag',
             outcome: 'win',
             tier,
-            detail: `第 ${level} 關全數淘汰`
+            detail: t('nt.clearDetail', { lvl: level })
           });
           sound.playNametagVictory();
           app.showVarietyCaption(t('cap.nametag.cleared', { lv: level, n: res.appliedDelta }), 'win');
-          setStatus(`🏆 恭喜清空第 ${level} 關所有目標（+${res.appliedDelta} R幣・連勝 ${res.streakAfter}）！撳「下一關挑戰」迎戰更快嘅金鍾國！`);
+          setStatus(t('nt.clearStatus', { lvl: level, d: res.appliedDelta, s: res.streakAfter }));
           startBtn.textContent = t('nametag.nextLevelBtn', { level: level + 1 });
         } else {
           state = 'ARENA';
-          setStatus(`💥 ${victim.name} OUT！仲有 ${remaining} 位成員未淘汰，繼續潛行！`);
+          setStatus(t('nt.outStatus', { name: victim.name, rem: remaining }));
         }
       }
       return;
@@ -409,7 +409,7 @@ export function initNametagArena(app) {
       state = 'ARENA';
       sound.playMiss();
       app.showVarietyCaption(t('cap.nametag.escaped'), 'danger');
-      setStatus(`😮 ${npc.name} 扭身掙脫咗！再追上去由背後埋身！`);
+      setStatus(t('nt.escapeStatus', { name: npc.name }));
     }
   }
 
@@ -886,8 +886,8 @@ export function initNametagArena(app) {
       rafId = requestAnimationFrame(loop);
     },
     onModeChange(mode) {
-      const label = mode === 'self-play' ? '單人練習' : mode === 'multiplayer-preview' ? '多人預覽 [PREVIEW]' : 'AI 對戰';
-      app?.showVarietyCaption?.(`🏷️ 撕名牌已切換至：${label}`, 'info');
+      const label = mode === 'self-play' ? t('p1.modeSelf') : mode === 'multiplayer-preview' ? t('p1.modeMulti') : t('p1.modeAi');
+      app?.showVarietyCaption?.(t('nt.modeSwitched', { label }), 'info');
     }
   };
 }

@@ -1,14 +1,14 @@
 // Three.js 3D Interactive Physics Ddakji Arena (딱지치기・真實物理摺紙對決)
 // Driven 100% by ddakji-physics.js rigid-body + aerodynamic edge-wedge simulation.
 
-import * as THREE from '../vendor/three.module.js?v=20261224b';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261224b';
-import { sound } from './audio.js?v=20261224b';
-import { t, onLangChange } from './i18n.js?v=20261224b';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261224b';
-import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261224b';
-import { shakeEl, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261224b';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261224b';
+import * as THREE from '../vendor/three.module.js?v=20261224c';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261224c';
+import { sound } from './audio.js?v=20261224c';
+import { t, onLangChange } from './i18n.js?v=20261224c';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261224c';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261224c';
+import { shakeEl, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261224c';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261224c';
 import {
   classifyAimZone,
   createDdakjiWorld,
@@ -18,7 +18,7 @@ import {
   TILE_D,
   TILE_H,
   TILE_W
-} from './ddakji-physics.js?v=20261224b';
+} from './ddakji-physics.js?v=20261224c';
 
 const MAX_ATTEMPTS = 3;
 
@@ -470,7 +470,7 @@ export function initDdakji3D(app) {
       }
     }
     if (statusEl && !world.isThrowActive() && turnCount === 1 && currentTurn === 'p1' && !roundFinished) {
-      statusEl.textContent = `傳統輪流對決【${profile.name}｜${profile.weightLabel}】！P1 先攻，未翻面即換 P2 反擊，先拍翻對手即勝！`;
+      statusEl.textContent = t('dd.intro', { name: profile.name, w: profile.weightLabel });
     }
   }
 
@@ -505,7 +505,7 @@ export function initDdakji3D(app) {
 
     if (!silent && statusEl) {
       const profile = world.getProfile();
-      statusEl.textContent = `已重新擺好【${profile.name} (${profile.weightLabel})】畫片！P1 先攻，雙方輪流各拍一次直到翻面！`;
+      statusEl.textContent = t('dd.reset', { name: profile.name, w: profile.weightLabel });
     }
   }
 
@@ -569,11 +569,11 @@ export function initDdakji3D(app) {
             gameId: 'ddakji',
             outcome: 'win',
             tier,
-            detail: `第 ${turnCount} 回合物理拍翻 ${profile.name} (${ev.maxTiltDeg}° 反轉)`
+            detail: t('dd.winDetail', { t: turnCount, name: profile.name, deg: ev.maxTiltDeg })
           });
           const coinNote = res?.applied ? ` 💰 +${res.delta} R Coin` : '';
           if (statusEl) {
-            statusEl.textContent = `🎉 P1 勝出！第 ${turnCount} 回合將對手畫片凌空 180° 拍翻！${coinNote}（按 Reset 或拍擊開新局）`;
+            statusEl.textContent = t('dd.winStatus', { t: turnCount, note: coinNote });
           }
           app?.showVarietyCaption?.(
             t('cap.ddakji.p1Win', { name: profile.name, n: rewards[tier] ?? 50 }),
@@ -587,12 +587,12 @@ export function initDdakji3D(app) {
             gameId: 'ddakji',
             outcome: 'loss',
             tier: lossTier,
-            detail: `第 ${turnCount} 回合被 ${profile.name} 拍翻 (${ev.maxTiltDeg}°)`
+            detail: t('dd.loseDetail', { t: turnCount, name: profile.name, deg: ev.maxTiltDeg })
           });
           const coinNote = res?.applied ? ` (${res.delta} R Coin)` : '';
           const p2Label = platformMode === 'ai-battle' ? profile.name : 'P2';
           if (statusEl) {
-            statusEl.textContent = `😱 ${p2Label} 第 ${turnCount} 回合反擊成功，將你嘅畫片拍翻！${coinNote}`;
+            statusEl.textContent = t('dd.loseStatus', { p2: p2Label, t: turnCount, note: coinNote });
           }
           app?.showVarietyCaption?.(t('cap.ddakji.p2Win', { name: p2Label }), 'danger');
         }
@@ -607,7 +607,7 @@ export function initDdakji3D(app) {
 
         if (currentTurn === 'p2' && platformMode === 'ai-battle') {
           if (statusEl) {
-            statusEl.textContent = `😮 最高掀起 ${ev.maxTiltDeg}° 未翻面！輪到【${profile.name}】反擊...`;
+            statusEl.textContent = t('dd.noFlipAi', { deg: ev.maxTiltDeg, name: profile.name });
           }
           clearAiTurnTimer();
           aiTurnTimer = setTimeout(() => {
@@ -631,7 +631,7 @@ export function initDdakji3D(app) {
         } else {
           const nextWho = currentTurn === 'p1' ? 'P1' : (platformMode === 'multiplayer-preview' ? 'P2 [PREVIEW]' : 'P2');
           if (statusEl) {
-            statusEl.textContent = `😮 最高掀起 ${ev.maxTiltDeg}° 跌返落嚟！換【${nextWho}】出手（第 ${turnCount} 回合）`;
+            statusEl.textContent = t('dd.noFlipNext', { deg: ev.maxTiltDeg, who: nextWho, t: turnCount });
           }
         }
       }
@@ -737,8 +737,8 @@ export function initDdakji3D(app) {
 
     if (statusEl) {
       statusEl.textContent = snapTiming
-        ? `⚡ 黃金破風出手！（力量 ${Math.round(throwPower * 100)}% / 切角 ${throwAngleDeg}° / 時機 ${finalCharge}%）`
-        : `💨 拍落去！（力量 ${Math.round(throwPower * 100)}% / 切角 ${throwAngleDeg}° / 時機 ${finalCharge}%）`;
+        ? t('dd.throwGold', { pw: Math.round(throwPower * 100), ang: throwAngleDeg, ch: finalCharge })
+        : t('dd.throwNorm', { pw: Math.round(throwPower * 100), ang: throwAngleDeg, ch: finalCharge });
     }
     updateHud();
   }

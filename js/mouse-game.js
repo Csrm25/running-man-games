@@ -2,8 +2,8 @@
 // Restores classic Korean variety / RM EP.811 rules:
 // "쥐를 잡자~ 쥐를 잡자~ 찍찍찍! 몇 마리?" -> N 마리 -> Clockwise "잡았다 (捉到了)" / "놓쳤다 (走甩了)" (+ EP.811 "풀어줬다" / "빵마리" / "고양이-야옹") -> Simultaneous ALL-PLAYER "만세! (萬歲!)" when the N-th mouse is caught!
 
-import { sound } from './audio.js?v=20261224b';
-import { t, onLangChange, getLang } from './i18n.js?v=20261224b';
+import { sound } from './audio.js?v=20261224c';
+import { t, onLangChange, getLang } from './i18n.js?v=20261224c';
 
 const KOR_NUMS = ['빵 마리!', '한 마리!', '두 마리!', '세 마리!', '네 마리!', '다섯 마리!'];
 
@@ -137,7 +137,7 @@ export function initMouseGame(app) {
       btnRelease.disabled = true;
       btnCat.disabled = true;
       btnManse.disabled = false;
-      btnManse.innerHTML = '🐾 喵！(야옹!) <span class="kbd-hint">Space</span>';
+      btnManse.innerHTML = `${t('mg.btnMeow')} <span class="kbd-hint">Space</span>`;
       return;
     }
 
@@ -261,20 +261,20 @@ export function initMouseGame(app) {
 
       if (chantStep === 1) {
         sound.playClap(false);
-        centerBanner = '👏 捉老鼠呀～ (쥐를 잡자~)';
-        subBanner = '全場跟拍子拍手！';
-        setFeed('👏 全員拍手：「捉老鼠呀～ (쥐를 잡자~)」');
+        centerBanner = t('mg.clapBanner');
+        subBanner = t('mg.clapSub');
+        setFeed(t('mg.clapFeed'));
         phaseTimer = setTimeout(runBeat, beatMs);
       } else if (chantStep === 2) {
         sound.playClap(false);
-        centerBanner = '👏 捉老鼠呀～ (쥐를 잡자~)';
+        centerBanner = t('mg.clapBanner');
         phaseTimer = setTimeout(runBeat, beatMs);
       } else if (chantStep === 3) {
         sound.playSqueak(0);
         sound.speak('쥐를 잡자 찍찍찍! 몇 마리?', 'ko-KR', 1.25, 1.15);
-        centerBanner = '🐭 吱吱吱！幾多隻？(찍찍찍! 몇 마리?)';
-        subBanner = `由 ${players[callerIdx].name} 指定今輪捉幾多隻老鼠！`;
-        setFeed(`🐭 全員：「吱吱吱！幾多隻？」→ 等待 ${players[callerIdx].name} 發號施令...`);
+        centerBanner = t('mg.askBanner');
+        subBanner = t('mg.askSub', { name: players[callerIdx].name });
+        setFeed(t('mg.askFeed', { name: players[callerIdx].name }));
         phaseTimer = setTimeout(() => beginCallNumber(), beatMs * 1.15);
       }
     };
@@ -291,11 +291,11 @@ export function initMouseGame(app) {
     if (callerIdx === 0) {
       windowMs = 4500;
       deadlineTs = performance.now() + windowMs;
-      centerBanner = '🎤 輪到你喊：幾多隻？(몇 마리?)';
-      subBanner = '快啲喺下方揀 1~5 隻（EP.811 模式可喊 0 隻設陷阱！）';
-      setFeed('🎤 輪到你發號施令！快揀今輪要捉幾多隻老鼠！');
+      centerBanner = t('mg.youCallBanner');
+      subBanner = t('mg.youCallSub');
+      setFeed(t('mg.youCallFeed'));
       phaseTimer = setTimeout(() => {
-        triggerBonk(0, '發號施令太慢甩拍子！食氣錘 OUT！');
+        triggerBonk(0, t('mg.callTimeout'));
       }, windowMs);
     } else {
       windowMs = Math.max(550, Math.round(780 / speedMult));
@@ -322,24 +322,24 @@ export function initMouseGame(app) {
 
     const p = players[whoIdx];
     const korLabel = KOR_NUMS[num] || `${num} 마리!`;
-    setPlayerBubble(whoIdx, `${num} 隻! (${korLabel})`, 'catch', '#ffd026', 1050);
+    setPlayerBubble(whoIdx, t('mg.numBubble', { n: num, kor: korLabel }), 'catch', '#ffd026', 1050);
     sound.playClap(true);
     if (num > 0) sound.playMouseScurry();
     sound.speak(korLabel, 'ko-KR', 1.25, 1.15);
 
     if (num === 0) {
-      centerBanner = `⚡ ${p.name} 大喊：「0 隻！(빵마리!)」`;
-      subBanner = '0 隻即係唔使捉！全場下一拍即刻撳「🙌 萬歲！」';
-      setFeed(`⚡ ${p.name} 出奇制勝喊「0 隻 (빵마리!)」！快撳「🙌 萬歲！(Space)」！`);
+      centerBanner = t('mg.zeroBanner', { name: p.name });
+      subBanner = t('mg.zeroSub');
+      setFeed(t('mg.zeroFeed', { name: p.name }));
       beginAllManse(whoIdx);
       return;
     }
 
-    centerBanner = `🎯 目標：捉齊 ${num} 隻老鼠！(${korLabel})`;
+    centerBanner = t('mg.targetBanner', { n: num, kor: korLabel });
     subBanner = blindMemory
-      ? '🧠 實戰盲數模式：靠自己腦記住捉咗幾多隻！'
-      : `順時針輪流出招，捉夠 ${num} 隻嘅下一拍全場齊嗌「🙌 萬歲！」`;
-    setFeed(`🎯 ${p.name} 指定捉 ${num} 隻老鼠！順時針開始！`);
+      ? t('mg.blindHint')
+      : t('mg.normalHint', { n: num });
+    setFeed(t('mg.targetFeed', { name: p.name, n: num }));
 
     turnIdx = nextAliveIdx(whoIdx);
     const beatDelay = Math.max(520, Math.round(760 / speedMult));
@@ -359,20 +359,20 @@ export function initMouseGame(app) {
     if (turnIdx === 0) {
       windowMs = Math.max(1350, Math.round(2200 / speedMult));
       deadlineTs = performance.now() + windowMs;
-      centerBanner = '👉 輪到你出招！(捉到了 / 走甩了)';
+      centerBanner = t('mg.turnBanner');
       subBanner = blindMemory
-        ? '🧠 小心數清楚仲有冇老鼠未捉！'
-        : `目前進度：已捉 ${caughtMice} / ${targetMice} 隻（仲爭 ${targetMice - caughtMice} 隻）`;
-      setFeed('👉 到你啦！按拍子揀「✊ 捉到了 [1]」或「🤦 走甩了 [2]」！（未捉齊千祈咪撳萬歲！）');
+        ? t('mg.turnBlind')
+        : t('mg.turnCount', { c: caughtMice, t: targetMice, rem: targetMice - caughtMice });
+      setFeed(t('mg.turnFeed'));
       phaseTimer = setTimeout(() => {
-        triggerBonk(0, '輪到你出招但猶豫超時甩拍！食氣錘 OUT！');
+        triggerBonk(0, t('mg.turnTimeout'));
       }, windowMs);
     } else {
       windowMs = Math.max(560, Math.round(840 / speedMult));
       deadlineTs = performance.now() + windowMs;
       subBanner = blindMemory
-        ? `輪到 ${actor.name} 出招... 專心心算隻數！`
-        : `輪到 ${actor.name} 出招（已捉 ${caughtMice} / ${targetMice} 隻）`;
+        ? t('mg.aiTurnBlind', { name: actor.name })
+        : t('mg.aiTurnCount', { name: actor.name, c: caughtMice, t: targetMice });
 
       phaseTimer = setTimeout(() => {
         executeAiTurn(turnIdx);
@@ -389,9 +389,9 @@ export function initMouseGame(app) {
     const pressure = (speedMult - 0.9) * 0.35 + (caughtMice >= targetMice - 1 ? 0.05 : 0);
     if (Math.random() < ai.blunder * (0.65 + pressure)) {
       // Funny authentic RM blunder: shouting Manse early!
-      setPlayerBubble(idx, '萬歲?! (만세!)', 'manse', '#ef3b42', 1100);
+      setPlayerBubble(idx, t('mg.manseEarlyBubble'), 'manse', '#ef3b42', 1100);
       sound.speak('만세!', 'ko-KR', 1.3, 1.3);
-      triggerBonk(idx, `${ai.name} 數錯隻數！仲爭 ${targetMice - caughtMice} 隻就衝出嚟嗌「萬歲」！`);
+      triggerBonk(idx, t('mg.aiEarlyBonk', { name: ai.name, rem: targetMice - caughtMice }));
       return;
     }
 
@@ -421,11 +421,11 @@ export function initMouseGame(app) {
       const uncaught = tableMice.find((m) => !m.caught);
       if (uncaught) uncaught.caught = true;
 
-      setPlayerBubble(idx, '✊ 捉到了! (잡았다!)', 'catch', '#20c078', 850);
+      setPlayerBubble(idx, t('mg.catchBubble'), 'catch', '#20c078', 850);
       sound.playCatch(idx === 0 ? comboStreak : 1);
       if (idx === 0 && comboStreak >= 2) sound.playMouseCombo(comboStreak);
       sound.speak('잡았다!', 'ko-KR', 1.32, 1.08);
-      setFeed(`✊ ${p.name}：「捉到了！(잡았다!)」`);
+      setFeed(t('mg.catchFeed', { name: p.name }));
 
       if (caughtMice >= targetMice) {
         // LAST MOUSE CAUGHT -> NEXT BEAT IS SIMULTANEOUS ALL-MANSE!
@@ -437,10 +437,10 @@ export function initMouseGame(app) {
       }
     } else if (action === 'miss') {
       if (idx === 0) comboStreak = 0;
-      setPlayerBubble(idx, '🤦 走甩了! (놓쳤다!)', 'miss', '#cbd5e1', 850);
+      setPlayerBubble(idx, t('mg.missBubble'), 'miss', '#cbd5e1', 850);
       sound.playMiss();
       sound.speak('놓쳤다!', 'ko-KR', 1.28, 0.95);
-      setFeed(`🤦 ${p.name}：「走甩了！(놓쳤다!)」— 剩餘老鼠隻數不變！`);
+      setFeed(t('mg.missFeed', { name: p.name }));
 
       turnIdx = nextAliveIdx(idx);
       const delay = Math.max(430, Math.round(640 / speedMult));
@@ -450,19 +450,19 @@ export function initMouseGame(app) {
       const caughtObj = [...tableMice].reverse().find((m) => m.caught);
       if (caughtObj) caughtObj.caught = false;
 
-      setPlayerBubble(idx, '👐 放生了! (풀어줬다!)', 'release', '#fb923c', 900);
+      setPlayerBubble(idx, t('mg.relBubble'), 'release', '#fb923c', 900);
       sound.playSqueak(1);
       sound.speak('풀어줬다!', 'ko-KR', 1.25, 1.15);
-      setFeed(`👐 ${p.name} 搞事：「放生了！(풀어줬다!)」— 放返 1 隻老鼠出嚟！`);
+      setFeed(t('mg.relFeed', { name: p.name }));
 
       turnIdx = nextAliveIdx(idx);
       const delay = Math.max(460, Math.round(680 / speedMult));
       phaseTimer = setTimeout(() => beginTurnBeat(), delay);
     } else if (action === 'cat') {
-      setPlayerBubble(idx, '🐱 貓呀! (고양이!)', 'manse', '#ef3b42', 950);
+      setPlayerBubble(idx, t('mg.catBubble'), 'manse', '#ef3b42', 950);
       sound.playSqueak(1);
       sound.speak('고양이!', 'ko-KR', 1.25, 1.25);
-      setFeed(`🐱 ${p.name} 突襲大喊：「貓呀！(고양이!)」→ 全場即刻撳「🐾 喵！(Space)」重置！`);
+      setFeed(t('mg.catFeed', { name: p.name }));
       beginAllMeow(idx);
     }
   }
@@ -474,8 +474,8 @@ export function initMouseGame(app) {
 
     windowMs = Math.max(1150, Math.round(1750 / speedMult));
     deadlineTs = performance.now() + windowMs;
-    centerBanner = '🙌 全場同步：萬歲！(만세!!)';
-    subBanner = '最後一隻捉到啦！即刻撳金色「🙌 萬歲！(Space)」！';
+    centerBanner = t('mg.syncManseBanner');
+    subBanner = t('mg.syncManseSub');
 
     // AI members raise hands slightly into the beat
     players.forEach((p, idx) => {
@@ -490,7 +490,7 @@ export function initMouseGame(app) {
 
     phaseTimer = setTimeout(() => {
       if (phase === 'ALL_MANSE') {
-        triggerBonk(0, '全場舉晒雙手嗌「萬歲！」，得你慢半拍冇舉手！OUT！');
+        triggerBonk(0, t('mg.manseLate'));
       }
     }, windowMs);
 
@@ -505,8 +505,8 @@ export function initMouseGame(app) {
 
     windowMs = Math.max(1200, Math.round(1800 / speedMult));
     deadlineTs = performance.now() + windowMs;
-    centerBanner = '🐾 貓出現！全場齊喊：喵！(야옹!)';
-    subBanner = '即刻撳金色「🐾 喵！(Space)」清空老鼠！';
+    centerBanner = t('mg.syncCatBanner');
+    subBanner = t('mg.syncCatSub');
 
     players.forEach((p, idx) => {
       if (p.alive && idx !== 0) {
@@ -520,7 +520,7 @@ export function initMouseGame(app) {
 
     phaseTimer = setTimeout(() => {
       if (phase === 'ALL_MEOW') {
-        triggerBonk(0, '貓出嚟啦！全場嗌晒「喵 (야옹)」，你反應唔切 OUT！');
+        triggerBonk(0, t('mg.catLate'));
       }
     }, windowMs);
 
@@ -530,7 +530,7 @@ export function initMouseGame(app) {
   function handlePlayerGroupShout(type) {
     clearPhaseTimer();
     const lastActor = Number(canvas.dataset.lastActor || 0);
-    setPlayerBubble(0, type === 'manse' ? '🙌 萬歲! (만세!)' : '🐾 喵! (야옹!)', 'manse', '#ffd026', 1000);
+    setPlayerBubble(0, type === 'manse' ? t('mg.manseOkBubble') : t('mg.meowOkBubble'), 'manse', '#ffd026', 1000);
     comboStreak += 1;
     sound.playManse();
     if (comboStreak >= 2) sound.playMouseCombo(comboStreak);
@@ -544,7 +544,7 @@ export function initMouseGame(app) {
       setTimeout(() => {
         triggerBonk(
           unluckyAi.seatIdx,
-          `笑死！全場齊嗌「${type === 'manse' ? '萬歲' : '喵'}」，${unluckyAi.name} 慢半拍呆咗食氣錘！`
+          t('mg.aiLateBonk', { act: type === 'manse' ? t('mg.actManse') : t('mg.actMeow'), name: unluckyAi.name })
         );
       }, 420);
       return;
@@ -555,8 +555,8 @@ export function initMouseGame(app) {
     speedMult = Math.min(1.75, 1.0 + (roundNum - 1) * 0.08);
     callerIdx = nextAliveIdx(lastActor);
     updateHud();
-    app.showVarietyCaption(type === 'manse' ? '🙌 全員同步萬歲！節奏加速！' : '🐾 全員喵喵重置！', 'win');
-    setFeed(`🙌 完美同步！緊接住由 ${players[callerIdx].name} 直接喊下一輪隻數！`);
+    app.showVarietyCaption(type === 'manse' ? t('mg.syncManseCap') : t('mg.syncCatCap'), 'win');
+    setFeed(t('mg.syncNextFeed', { name: players[callerIdx].name }));
 
     phaseTimer = setTimeout(() => beginCallNumber(), 750);
   }
@@ -583,16 +583,16 @@ export function initMouseGame(app) {
         gameId: 'mouse',
         outcome: 'loss',
         tier,
-        detail: `淘汰 ${eliminatedAis} 人・第 ${roundNum} 回合`
+        detail: t('mg.outDetail', { n: eliminatedAis, r: roundNum })
       });
-      const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : '0 R幣 (保底)';
+      const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} ${t('p1.rcoin')}` : t('p1.rcoinFloor');
       app.showVarietyCaption(t('cap.mouse.elim', { coin: coinTxt }), 'danger');
-      setFeed(`🔨 뿅！${reason}（結算：${coinTxt}）`);
+      setFeed(t('mg.bonkFeed', { reason, coin: coinTxt }));
       updateHud();
       phaseTimer = setTimeout(() => {
         running = false;
         phase = 'IDLE';
-        centerBanner = '💥 你被大型氣錘淘汰咗！';
+        centerBanner = t('mg.bonkBanner');
         subBanner = `${reason}（${coinTxt}）`;
         btnStart.textContent = t('mouse.retryBtn');
         syncActionButtons();
@@ -615,14 +615,14 @@ export function initMouseGame(app) {
             gameId: 'mouse',
             outcome: 'win',
             tier,
-            detail: `生還冠軍・${roundNum} 回合`
+            detail: t('mg.winDetail', { r: roundNum })
           });
           sound.playManse();
           spawnConfetti(viewW / 2, viewH / 2);
           app.showVarietyCaption(t('cap.mouse.win', { n: res.appliedDelta }), 'win');
-          centerBanner = '🏆 恭喜！你淘汰晒全部 RM 成員奪冠！';
-          subBanner = `連金鍾國同宋智孝都敗喺你嘅節奏之下！（+${res.appliedDelta} R幣・連勝 ${res.streakAfter}）`;
-          setFeed(`🏆 恭喜奪冠！結算贏取 +${res.appliedDelta} R幣！`);
+          centerBanner = t('mg.winBanner');
+          subBanner = t('mg.winSub', { d: res.appliedDelta, s: res.streakAfter });
+          setFeed(t('mg.winFeed', { d: res.appliedDelta }));
           btnStart.textContent = t('mouse.playAgainBtn');
           syncActionButtons();
         }, 1600);
@@ -672,7 +672,7 @@ export function initMouseGame(app) {
       if (gesture === 'manse') {
         handlePlayerGroupShout('manse');
       } else {
-        triggerBonk(0, `已經捉齊 ${targetMice} 隻老鼠啦！呢一拍全場要嗌「萬歲」，你竟然嗌錯！`);
+        triggerBonk(0, t('mg.wrongAtManse', { t: targetMice }));
       }
       return;
     }
@@ -681,7 +681,7 @@ export function initMouseGame(app) {
       if (gesture === 'manse') {
         handlePlayerGroupShout('meow');
       } else {
-        triggerBonk(0, '有人喊咗「貓呀」！呢拍全場要嗌「喵 (야옹)」，你做錯動作 OUT！');
+        triggerBonk(0, t('mg.wrongAtCat'));
       }
       return;
     }
@@ -689,12 +689,12 @@ export function initMouseGame(app) {
     if (phase === 'TURN') {
       if (gesture === 'manse') {
         // Early Manse blunder!
-        setPlayerBubble(0, '🙌 萬歲?!', 'manse', '#ef3b42', 1100);
-        triggerBonk(0, `劉在錫式失誤！仲爭 ${targetMice - caughtMice} 隻老鼠未捉你就早咗嗌「萬歲」！`);
+        setPlayerBubble(0, t('mg.manseEarlyBubble'), 'manse', '#ef3b42', 1100);
+        triggerBonk(0, t('mg.earlyManse', { rem: targetMice - caughtMice }));
         return;
       }
       if (turnIdx !== 0) {
-        triggerBonk(0, `未輪到你呀！依家係 ${players[turnIdx].name} 嘅拍子，搶拍 OUT！`);
+        triggerBonk(0, t('mg.stealBeat', { name: players[turnIdx].name }));
         return;
       }
       performAction(0, gesture);
@@ -1228,11 +1228,11 @@ export function initMouseGame(app) {
     },
     onModeChange(mode) {
       if (mode === 'self-play') {
-        setFeed('🙋 單人練習模式：專注節奏同反應速度！');
+        setFeed(t('mg.modeSelf'));
       } else if (mode === 'multiplayer-preview') {
-        setFeed('🌐 多人預覽模式 [PREVIEW]：P1-P4 座位已就緒（本機模擬）！');
+        setFeed(t('mg.modeMulti'));
       } else {
-        setFeed('🤖 AI 對戰模式：同 7 位 RM 成員比拼捉老鼠節奏！');
+        setFeed(t('mg.modeAi'));
       }
     }
   };

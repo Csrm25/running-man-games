@@ -1,6 +1,6 @@
 // Running Man Games — Yoo Jae-suk's Nunchi Game (눈치게임)
-import { sound } from './audio.js?v=20261224b';
-import { t, onLangChange } from './i18n.js?v=20261224b';
+import { sound } from './audio.js?v=20261224c';
+import { t, onLangChange } from './i18n.js?v=20261224c';
 
 const AI_ROSTER = [
   { key: 'member.jaesuk', avatar: '🦗', style: 'strategic' },
@@ -52,7 +52,7 @@ export function initNunchiGame(app = {}) {
     const count = Math.max(3, Math.min(8, Number(playersSel?.value) || 5));
     const mode = modeSel?.value || 'ai-battle';
     const rawProf = app.getProfile?.() || {};
-    const profile = { name: (!rawProf.name || rawProf.name === 'RM 挑戰者') ? t('member.challenger') : rawProf.name, avatar: rawProf.avatar || '🏃' };
+    const profile = { name: (!rawProf.name || rawProf.name === t('p1.name')) ? t('member.challenger') : rawProf.name, avatar: rawProf.avatar || '🏃' };
     const list = [{
       id: 'p0',
       name: mode === 'multiplayer-preview' ? `P1 (${profile.name})` : (profile.name || t('member.you')),

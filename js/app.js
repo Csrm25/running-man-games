@@ -1,24 +1,24 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261224b';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261224b';
-import { getLadderState } from './rm-ladder.js?v=20261224b';
-import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261224b';
-import { initHubUI } from './hub-ui.js?v=20261224b';
-import { initMouseGame } from './mouse-game.js?v=20261224b';
-import { initPirate3D } from './pirate3d.js?v=20261224b';
-import { initNametagArena } from './nametag-arena.js?v=20261224b';
-import { initDdakji3D } from './ddakji3d.js?v=20261224b';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261224b';
-import { initTugOfWar } from './tugofwar.js?v=20261224b';
-import { initWaterGun } from './watergun.js?v=20261224b';
-import { initDart3D } from './dart3d.js?v=20261224b';
-import { initNunchiGame } from './nunchi.js?v=20261224b';
-import { initChamChamCham } from './chamchamcham.js?v=20261224b';
-import { initFlyingChair } from './flying-chair.js?v=20261224b';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261224b';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261224b';
-import { initLiquidGlass } from './liquid-glass.js?v=20261224b';
+import { sound } from './audio.js?v=20261224c';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261224c';
+import { getLadderState } from './rm-ladder.js?v=20261224c';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261224c';
+import { initHubUI } from './hub-ui.js?v=20261224c';
+import { initMouseGame } from './mouse-game.js?v=20261224c';
+import { initPirate3D } from './pirate3d.js?v=20261224c';
+import { initNametagArena } from './nametag-arena.js?v=20261224c';
+import { initDdakji3D } from './ddakji3d.js?v=20261224c';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261224c';
+import { initTugOfWar } from './tugofwar.js?v=20261224c';
+import { initWaterGun } from './watergun.js?v=20261224c';
+import { initDart3D } from './dart3d.js?v=20261224c';
+import { initNunchiGame } from './nunchi.js?v=20261224c';
+import { initChamChamCham } from './chamchamcham.js?v=20261224c';
+import { initFlyingChair } from './flying-chair.js?v=20261224c';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261224c';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261224c';
+import { initLiquidGlass } from './liquid-glass.js?v=20261224c';
 
 // Progressive Apple Liquid Glass (zero-dependency, Chromium SDF rim refraction)
 if (typeof document !== 'undefined') {
@@ -218,29 +218,29 @@ const hubBackBarEl = document.getElementById('hub-back-bar');
 const backToHubBtn = document.getElementById('btn-back-to-hub');
 
 const HUB_SHORT_TITLES = {
-  pirate: '3D 桶大叔',
-  bokbulbok: '3D 拍雞蛋',
-  ddakji: '3D 拍畫片',
-  nametag: '撕名牌',
-  mouse: '捉老鼠',
-  tugofwar: '熱血拔河',
-  watergun: '水槍大戰',
-  dart: '3D 飛鏢',
-  nunchi: '眼色遊戲',
+  pirate: 'pirate',
+  bokbulbok: 'bokbulbok',
+  ddakji: 'ddakji',
+  nametag: 'nametag',
+  mouse: 'mouse',
+  tugofwar: 'tugofwar',
+  watergun: 'watergun',
+  dart: 'dart',
+  nunchi: 'nunchi',
   chamchamcham: 'Cham Cham Cham',
   flyingchair: 'Flying Chair'
 };
 
 const HUB_TAGLINES = {
-  pirate: '臭手危機一髮・拔劍心跳對決',
-  bokbulbok: '生熟蛋福不福・一拍定勝負',
-  ddakji: '物理蓄力翻轉・重擊拍飛畫片',
-  nametag: '潛行背後撕牌・極速追擊戰',
-  mouse: '經典圍圈節拍・數錯即食氣錘',
-  tugofwar: '節奏爆發拉鋸・熱血團隊對抗',
-  watergun: '閃避精準射擊・濕身淘汰賽',
-  dart: '旋轉大轉盤・鎖定高分靶心',
-  nunchi: '韓綜心理博弈・讀懂全場眼色',
+  pirate: '',
+  bokbulbok: '',
+  ddakji: '',
+  nametag: '',
+  mouse: '',
+  tugofwar: '',
+  watergun: '',
+  dart: '',
+  nunchi: '',
   chamchamcham: '참참참',
   flyingchair: '플라잉 체어'
 };

@@ -1,7 +1,7 @@
 // Running Man Games — Universal Game Result Sharing System (9:16 Vertical Poster Default + 1:1 + 16:9)
-import { GAME_META, store } from './store.js?v=20261224b';
-import { t, onLangChange } from './i18n.js?v=20261224b';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261224b';
+import { GAME_META, store } from './store.js?v=20261224c';
+import { t, onLangChange } from './i18n.js?v=20261224c';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261224c';
 
 let lastSharedPayload = null;
 let currentBlob = null;
@@ -21,7 +21,7 @@ function getLogoImg() {
     const im = new Image();
     im.onload = () => { cachedLogoImg = im; res(im); };
     im.onerror = () => res(null);
-    im.src = './assets/apple-touch-icon.png?v=20261224b';
+    im.src = './assets/apple-touch-icon.png?v=20261224c';
   });
 }
 
@@ -344,7 +344,7 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
     const hideBal = document.getElementById('rm-share-hide-bal')?.checked;
     const parts = [];
     if (!hideName) {
-      const rawName = (!data.playerName || data.playerName === 'RM 挑戰者') ? t('member.challenger') : data.playerName;
+      const rawName = (!data.playerName || data.playerName === t('p1.name')) ? t('member.challenger') : data.playerName;
       parts.push(`${data.avatar || '🏃'} ${rawName}`);
     }
     if (!hideBal) {
@@ -489,7 +489,7 @@ function renderResultCanvas(data, snapImg, logoImg) {
     const hideBal = document.getElementById('rm-share-hide-bal')?.checked;
 
     if (!hideName) {
-      const rawName = (!data.playerName || data.playerName === 'RM 挑戰者') ? t('member.challenger') : data.playerName;
+      const rawName = (!data.playerName || data.playerName === t('p1.name')) ? t('member.challenger') : data.playerName;
       ctx.fillStyle = '#e2e8f0';
       ctx.font = `bold ${isStory ? 36 : 28}px system-ui, -apple-system, sans-serif`;
       ctx.fillText(`${data.avatar || '🏃'} ${rawName}`, infoX, curY, infoMaxW);

@@ -2,10 +2,10 @@
 // Large central 3D spinning target wheel, 4 difficulty levels (Easy/Normal/Hard/Expert),
 // physical dart flight & sticking to the rotating wheel, and R Coin integration.
 
-import * as THREE from '../vendor/three.module.js?v=20261224b';
-import { sound } from './audio.js?v=20261224b';
-import { t, onLangChange } from './i18n.js?v=20261224b';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261224b';
+import * as THREE from '../vendor/three.module.js?v=20261224c';
+import { sound } from './audio.js?v=20261224c';
+import { t, onLangChange } from './i18n.js?v=20261224c';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261224c';
 
 const DIFF_SETTINGS = {
   easy: { get label() { return t('dart.diffEasy'); }, spinSpeed: 1.1, bullR: 0.42, targetScore: 120, tierWin: 'normalWin', tierLoss: 'normalLoss' },
@@ -289,13 +289,13 @@ export function initDart3D(app) {
       gameId: 'dart',
       outcome: won ? 'win' : 'loss',
       tier: won ? cfg.tierWin : cfg.tierLoss,
-      detail: `${cfg.label}難度・總分 ${totalScore} / ${cfg.targetScore}`
+      detail: t('dart.detail', { label: cfg.label, score: totalScore, target: cfg.targetScore })
     });
-    const coinTxt = res?.applied ? ` (${res.delta >= 0 ? `+${res.delta}` : res.delta} R幣)` : '';
+    const coinTxt = res?.applied ? ` (${res.delta >= 0 ? `+${res.delta}` : res.delta} ${t('p1.rcoin')})` : '';
     if (statusEl) {
       statusEl.textContent = won
-        ? `🎉 飛鏢挑戰成功！總分 ${totalScore} 分！${coinTxt}`
-        : `😅 差少少！總分 ${totalScore} / ${cfg.targetScore} 分${coinTxt}`;
+        ? t('dart.winMsg', { score: totalScore, coin: coinTxt })
+        : t('dart.loseMsg', { score: totalScore, target: cfg.targetScore, coin: coinTxt });
     }
     app?.showVarietyCaption?.(won ? t('cap.dart.win', { n: res?.delta ?? 50 }) : t('cap.dart.loss'), won ? 'win' : 'danger');
     updateHud();
@@ -389,10 +389,10 @@ export function initDart3D(app) {
           }
           totalScore += pts;
           sound.playDartHit(pts);
-          if (statusEl) statusEl.textContent = pts === 100 ? '🎯 正中紅心 +100 分！' : `🎯 擊中 ${pts} 分區！`;
+          if (statusEl) statusEl.textContent = pts === 100 ? t('dart.bullseye') : t('dart.hitPts', { pts });
         } else {
           sound.playDartHit(0);
-          if (statusEl) statusEl.textContent = '😅 射出界外 0 分！';
+          if (statusEl) statusEl.textContent = t('dart.missOut');
         }
 
         flyingDart = null;
@@ -413,8 +413,8 @@ export function initDart3D(app) {
     onPause() { paused = true; },
     onResume() { paused = false; lastTs = performance.now(); resizeSub.syncSize(); },
     onModeChange(mode) {
-      const label = mode === 'self-play' ? '單人練習' : mode === 'multiplayer-preview' ? '多人預覽 [PREVIEW]' : 'AI 對戰';
-      if (statusEl) statusEl.textContent = `🎯 飛鏢挑戰已切換至【${label}】！`;
+      const label = mode === 'self-play' ? t('p1.modeSelf') : mode === 'multiplayer-preview' ? t('p1.modeMulti') : t('p1.modeAi');
+      if (statusEl) statusEl.textContent = t('dart.modeSwitched', { label });
     },
     destroy() { cancelAnimationFrame(rafId); resizeSub.disconnect(); }
   };

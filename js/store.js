@@ -1,7 +1,7 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
-import { t } from './i18n.js?v=20261224b';
+import { t } from './i18n.js?v=20261224c';
 
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
@@ -214,12 +214,12 @@ export function validateRewardsConfigInput(input, allowMissingNewGames = false) 
     const g = input.games[gameId];
     const label = GAME_META[gameId]?.name || gameId;
     if (!isPlainObject(g)) {
-      errors.push(`${label} 設定無效`);
+      errors.push(t('st.errInvalidCfg', { label }));
       continue;
     }
     const extraKeys = Object.keys(g).filter((k) => !REWARD_TIERS.includes(k));
     if (extraKeys.length > 0) {
-      errors.push(`${label} 包含不支援的欄位：${extraKeys.join(', ')}`);
+      errors.push(t('st.errExtraKeys', { label, keys: extraKeys.join(', ') }));
       continue;
     }
 
@@ -227,13 +227,13 @@ export function validateRewardsConfigInput(input, allowMissingNewGames = false) 
     for (const tier of REWARD_TIERS) {
       const val = Number(g[tier]);
       if (!isSafeInt(val)) {
-        errors.push(`${label}「${TIER_LABELS[tier]}」必須為整數`);
+        errors.push(t('st.errMustInt', { label, tier: TIER_LABELS[tier] }));
         continue;
       }
       if (WIN_TIERS.has(tier) && (val < 0 || val > 100000)) {
-        errors.push(`${label}「${TIER_LABELS[tier]}」必須介乎 0 至 100,000`);
+        errors.push(t('st.errRangePos', { label, tier: TIER_LABELS[tier] }));
       } else if (LOSS_TIERS.has(tier) && (val > 0 || val < -100000)) {
-        errors.push(`${label}「${TIER_LABELS[tier]}」必須介乎 -100,000 至 0`);
+        errors.push(t('st.errRangeNeg', { label, tier: TIER_LABELS[tier] }));
       } else {
         row[tier] = val;
       }
@@ -252,22 +252,22 @@ export function validateImportPayload(raw) {
     return { ok: false, error: t('store.errJsonObj') };
   }
   if (hasForbiddenKeys(raw)) {
-    return { ok: false, error: '偵測到不安全的物件鍵值（__proto__/constructor/prototype）' };
+    return { ok: false, error: t('st.errUnsafeKey') };
   }
 
   let candidate = raw;
   if ('data' in raw) {
     if (raw.app !== undefined && raw.app !== 'running-man-games') {
-      return { ok: false, error: '檔案來源標籤並非 Running Man Games' };
+      return { ok: false, error: t('st.errBadSource') };
     }
     if (!isPlainObject(raw.data)) {
-      return { ok: false, error: '匯入檔案內嘅 data 欄位格式無效' };
+      return { ok: false, error: t('st.errBadData') };
     }
     candidate = raw.data;
   }
 
   if (candidate.schemaVersion !== SCHEMA_VERSION) {
-    return { ok: false, error: `不支援的存檔版本：${String(candidate.schemaVersion)}` };
+    return { ok: false, error: t('st.errBadVer', { ver: String(candidate.schemaVersion) }) };
   }
 
   // 1. Wallet
@@ -294,13 +294,13 @@ export function validateImportPayload(raw) {
     !isValidIsoTimestamp(p.createdAt) ||
     !isValidIsoTimestamp(p.updatedAt)
   ) {
-    return { ok: false, error: '玩家檔案格式無效（名稱須為 1–24 字）' };
+    return { ok: false, error: t('st.errBadProfile') };
   }
 
   // 3. Rewards Config
   const rwCheck = validateRewardsConfigInput(candidate.rewards, true);
   if (!rwCheck.ok) {
-    return { ok: false, error: `獎懲規則驗證失敗：${rwCheck.errors[0]}` };
+    return { ok: false, error: t('st.errBadRewards', { err: rwCheck.errors[0] }) };
   }
 
   // 4. Daily Login
@@ -312,7 +312,7 @@ export function validateImportPayload(raw) {
     !isSafeInt(dl.totalClaims) || dl.totalClaims < 0 ||
     (dl.lastClaimDate === null && dl.consecutiveDays > 0)
   ) {
-    return { ok: false, error: '每日簽到記錄格式無效' };
+    return { ok: false, error: t('st.errBadDaily') };
   }
 
   // 5. Streaks
@@ -322,7 +322,7 @@ export function validateImportPayload(raw) {
     !isSafeInt(st.currentWinStreak) || st.currentWinStreak < 0 ||
     !isSafeInt(st.bestWinStreak) || st.bestWinStreak < st.currentWinStreak
   ) {
-    return { ok: false, error: '連勝紀錄數值無效' };
+    return { ok: false, error: t('st.errBadStreak') };
   }
 
   // 6. Stats
@@ -335,12 +335,12 @@ export function validateImportPayload(raw) {
     stats.totalPlayed < stats.totalWins + stats.totalLosses ||
     !isPlainObject(stats.byGame)
   ) {
-    return { ok: false, error: '統計數據格式無效' };
+    return { ok: false, error: t('st.errBadStats') };
   }
 
   for (const key of Object.keys(stats.byGame)) {
     if (!GAME_IDS.includes(key)) {
-      return { ok: false, error: `統計包含未知遊戲：${key}` };
+      return { ok: false, error: t('st.errUnknownGame', { key }) };
     }
   }
   const cleanByGame = {};
@@ -360,7 +360,7 @@ export function validateImportPayload(raw) {
       !isSafeInt(g.bestStreak) || g.bestStreak < g.currentStreak ||
       !isSafeInt(g.netCoins)
     ) {
-      return { ok: false, error: `遊戲「${GAME_META[id].name}」統計資料無效` };
+      return { ok: false, error: t('st.errGameStats', { name: GAME_META[id].name }) };
     }
     cleanByGame[id] = {
       played: g.played,
@@ -374,7 +374,7 @@ export function validateImportPayload(raw) {
 
   // 7. Transactions
   if (!Array.isArray(candidate.transactions)) {
-    return { ok: false, error: '交易紀錄必須為陣列' };
+    return { ok: false, error: t('st.errTxArray') };
   }
   const cleanTransactions = [];
   for (const tx of candidate.transactions.slice(0, MAX_TRANSACTIONS)) {
@@ -393,7 +393,7 @@ export function validateImportPayload(raw) {
       typeof tx.reason !== 'string' ||
       !isValidIsoTimestamp(tx.timestamp)
     ) {
-      return { ok: false, error: '交易紀錄包含無效或被竄改的項目' };
+      return { ok: false, error: t('st.errTxItem') };
     }
     cleanTransactions.push({
       id: tx.id,
@@ -414,11 +414,11 @@ export function validateImportPayload(raw) {
   const keyList = [];
   if (candidate.processedTxKeys !== undefined) {
     if (!Array.isArray(candidate.processedTxKeys)) {
-      return { ok: false, error: '防重複交易鍵清單格式無效' };
+      return { ok: false, error: t('st.errDedupeFmt') };
     }
     for (const k of candidate.processedTxKeys) {
       if (typeof k !== 'string' || !k) {
-        return { ok: false, error: '防重複交易鍵包含無效字元' };
+        return { ok: false, error: t('st.errDedupeChar') };
       }
       keyList.push(k);
     }
@@ -431,7 +431,7 @@ export function validateImportPayload(raw) {
 
   // 9. Game Records (keep latest 50)
   if (!Array.isArray(candidate.records)) {
-    return { ok: false, error: '對戰紀錄必須為陣列' };
+    return { ok: false, error: t('st.errRecArray') };
   }
   const cleanRecords = [];
   for (const rec of candidate.records.slice(0, MAX_GAME_RECORDS)) {
@@ -451,7 +451,7 @@ export function validateImportPayload(raw) {
       typeof rec.detail !== 'string' ||
       !isValidIsoTimestamp(rec.timestamp)
     ) {
-      return { ok: false, error: '對戰紀錄包含無效項目' };
+      return { ok: false, error: t('st.errRecItem') };
     }
     cleanRecords.push({
       id: rec.id,
@@ -593,7 +593,7 @@ export function createStore(storage) {
             gameId: null,
             tier: null,
             delta: Math.min(legacyCoins, 1000000),
-            reason: '匯入舊版累積 R 幣'
+            reason: t('st.legacyMigrate')
           });
           return;
         }
@@ -653,7 +653,7 @@ export function createStore(storage) {
         appliedDelta: -autoRepay,
         balanceBefore: balanceBefore + reqDelta,
         balanceAfter,
-        reason: `自動償還 PD 借款 -${autoRepay} R幣（剩餘欠款 ${state.wallet.pdDebt}）`,
+        reason: t('st.pdAutoRepay', { n: autoRepay, debt: state.wallet.pdDebt }),
         timestamp: nowIso
       });
     }
@@ -706,10 +706,10 @@ export function createStore(storage) {
 
   function recordGameOutcome({ matchKey, gameId, outcome, tier, detail = '', skipCoinDelta = false }) {
     if (!GAME_IDS.includes(gameId)) {
-      return { ok: false, error: `無效遊戲 ID: ${String(gameId)}` };
+      return { ok: false, error: t('st.errBadGameId', { id: String(gameId) }) };
     }
     if (outcome !== 'win' && outcome !== 'loss') {
-      return { ok: false, error: `無效勝負結果: ${String(outcome)}` };
+      return { ok: false, error: t('st.errBadOutcome', { o: String(outcome) }) };
     }
     const resolvedTier = REWARD_TIERS.includes(tier)
       ? tier
@@ -718,10 +718,10 @@ export function createStore(storage) {
         : 'normalLoss';
 
     if (outcome === 'win' && !WIN_TIERS.has(resolvedTier)) {
-      return { ok: false, error: `勝利不可配對懲罰檔位: ${resolvedTier}` };
+      return { ok: false, error: t('st.errWinTier', { tier: resolvedTier }) };
     }
     if (outcome === 'loss' && !LOSS_TIERS.has(resolvedTier)) {
-      return { ok: false, error: `失敗不可配對獎勵檔位: ${resolvedTier}` };
+      return { ok: false, error: t('st.errLossTier', { tier: resolvedTier }) };
     }
 
     const cleanMatchKey =
@@ -854,7 +854,7 @@ export function createStore(storage) {
       gameId: null,
       tier: null,
       delta: amount,
-      reason: `每日簽到獎勵 (${today}・連續第 ${nextConsecutive} 日)`
+      reason: t('st.dailyReason', { today, n: nextConsecutive })
     });
 
     if (!txRes.ok) {
@@ -912,10 +912,10 @@ export function createStore(storage) {
     const cleanAvatar = typeof avatar === 'string' ? avatar.trim() : state.profile.avatar;
 
     if (cleanName.length < 1 || cleanName.length > 24) {
-      return { ok: false, error: '玩家名稱須為 1 至 24 個字元' };
+      return { ok: false, error: t('st.errNameLen') };
     }
     if (cleanAvatar.length < 1 || cleanAvatar.length > 8) {
-      return { ok: false, error: '頭像無效' };
+      return { ok: false, error: t('st.errAvatar') };
     }
 
     const normNew = normalizeName(cleanName);
@@ -974,17 +974,17 @@ export function createStore(storage) {
 
   function importStateJson(jsonString) {
     if (typeof jsonString !== 'string' || !jsonString.trim()) {
-      return { ok: false, error: '請先貼上或揀選 JSON 存檔內容' };
+      return { ok: false, error: t('st.errEmptyJson') };
     }
     if (jsonString.length > MAX_IMPORT_BYTES) {
-      return { ok: false, error: 'JSON 檔案過大（上限 2 MB）' };
+      return { ok: false, error: t('st.errBigJson') };
     }
 
     let parsed;
     try {
       parsed = JSON.parse(jsonString);
     } catch {
-      return { ok: false, error: 'JSON 語法錯誤，無法解析' };
+      return { ok: false, error: t('st.errSyntaxJson') };
     }
 
     const validation = validateImportPayload(parsed);
@@ -1024,8 +1024,10 @@ export function createStore(storage) {
     }
     let parsed = null;
     try { parsed = raw ? JSON.parse(raw) : null; } catch { parsed = null; }
-    const streak = Math.max(0, Number(parsed?.streak) || 0);
+    const rawStreak = Math.max(0, Number(parsed?.streak) || 0);
     const lastClaimDate = typeof parsed?.lastClaimDate === 'string' ? parsed.lastClaimDate : '';
+    const yesterday = getYesterdayDateKey();
+    const streak = (lastClaimDate === today || lastClaimDate === yesterday) ? rawStreak : 0;
     if (!parsed || parsed.date !== today) {
       return {
         date: today,
@@ -1062,11 +1064,11 @@ export function createStore(storage) {
     const today = getLocalDateKey(now);
     const d = loadMissionsData(today);
     const missions = [
-      { id: 'pirate_win', label: '贏 1 局桶大叔', done: d.pirateWin },
-      { id: 'action_play', label: '玩 1 局拍畫片/捉老鼠/水槍', done: d.actionPlay },
+      { id: 'pirate_win', get label() { return t('st.mPirate'); }, done: d.pirateWin },
+      { id: 'action_play', get label() { return t('st.mAction'); }, done: d.actionPlay },
       {
         id: 'bet_or_distinct',
-        label: '下注 1 局或玩 2 款遊戲',
+        get label() { return t('st.mBetOr2'); },
         done: d.betPlayed || d.distinctGames.length >= 2
       }
     ];
@@ -1134,7 +1136,7 @@ export function createStore(storage) {
       delta: 100,
       source: 'daily-missions',
       gameId: 'hub',
-      detail: `每日 RM 三重任務獎勵（連續 ${d.streak} 天）`,
+      detail: t('st.mClaimDetail', { n: d.streak }),
       dedupeKey: `daily-missions:${today}`
     });
     return { ok: true, delta: tx?.appliedDelta ?? 100, streak: d.streak };

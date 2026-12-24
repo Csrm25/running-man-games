@@ -1,7 +1,7 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
-import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261224b';
-import { t, onLangChange } from './i18n.js?v=20261224b';
-import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261224b';
+import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261224c';
+import { t, onLangChange } from './i18n.js?v=20261224c';
+import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261224c';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -553,10 +553,10 @@ export function createBettingManager(store) {
   }
 
   const AI_BETTORS = [
-    { name: '池錫辰', min: 10, max: 20 },
-    { name: '金鍾國', min: 40, max: 80 },
-    { name: '哈哈', min: 40, max: 80 },
-    { name: '李光洙', min: 20, max: 100 }
+    { get name() { return t('member.sukjin'); }, min: 10, max: 20 },
+    { get name() { return t('member.jongkook'); }, min: 40, max: 80 },
+    { get name() { return t('member.haha'); }, min: 40, max: 80 },
+    { get name() { return t('member.kwangsoo'); }, min: 20, max: 100 }
   ];
 
   function generateAiBets() {
@@ -572,8 +572,8 @@ export function createBettingManager(store) {
     if (!bet || !Array.isArray(bet.aiBets) || !bet.aiBets.length) return '';
     const totalPot = (Number(bet.stake) || 0) + (Number(bet.aiPot) || 0);
     const parts = bet.aiBets.map((b) => `${b.name} ${b.stake}`);
-    parts.push(`你 ${bet.stake}`);
-    return `總彩池 ${totalPot} R幣 · ${parts.join(' / ')}`;
+    parts.push(`${t('p1.you')} ${bet.stake}`);
+    return t('bet.aiPotLine', { total: totalPot, parts: parts.join(' / ') });
   }
 
   function showSharePopout(payload) {
@@ -610,12 +610,12 @@ export function createBettingManager(store) {
           type: 'bet_payout',
           gameId,
           delta: payout,
-          reason: t('bx.reasonPay',{game:gameName,type:getBetTypeLabel(bet.betType),m:bet.multiplier}) + (aiPot > 0 ? ` + RM 彩池 +${aiPot}` : '')
+          reason: t('bx.reasonPay',{game:gameName,type:getBetTypeLabel(bet.betType),m:bet.multiplier}) + (aiPot > 0 ? t('bet.aiPotPay', { n: aiPot }) : '')
         });
         const finalBal = payRes.ok ? payRes.balanceAfter : store.getState().wallet.balance;
         const net = payout - bet.stake;
         showEconomyToast(
-          t('bx.win',{name:escapeHtml(playerName),payout,net,bal:finalBal}) + (aiPot > 0 ? `（含 RM 彩池 +${aiPot}）` : ''),
+          t('bx.win',{name:escapeHtml(playerName),payout,net,bal:finalBal}) + (aiPot > 0 ? t('bet.aiPotWin', { n: aiPot }) : ''),
           'win'
         );
       } else {
@@ -630,8 +630,8 @@ export function createBettingManager(store) {
             gameId,
             delta: -extraPenalty,
             reason: gameId === 'pirate'
-              ? `桶大叔引爆 2x 懲罰 -${extraPenalty} R幣`
-              : `敗場 1.5x 加罰 -${extraPenalty} R幣`
+              ? t('bet.pirateExtraLoss', { n: extraPenalty })
+              : t('bet.stdExtraLoss', { n: extraPenalty })
           });
         }
         let taxNote = '';
@@ -641,7 +641,7 @@ export function createBettingManager(store) {
             type: 'adjustment',
             gameId,
             delta: -10,
-            reason: `臭手懲罰稅（連敗 ${st.lossStreak} 場） -10 R幣`
+            reason: t('bet.unluckyTax', { n: st.lossStreak })
           });
           taxNote = t('bet.taxNote', { n: 10 });
         }
@@ -675,7 +675,7 @@ export function createBettingManager(store) {
               type: 'adjustment',
               gameId,
               delta: -10,
-              reason: `臭手懲罰稅（連敗 ${st.lossStreak} 場） -10 R幣`
+              reason: t('bet.unluckyTax', { n: st.lossStreak })
             });
             extraTax = 10;
           }

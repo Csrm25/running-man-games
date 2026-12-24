@@ -3,15 +3,15 @@
 // articulated 3D Pirate Uncle inside, 18 raycasted 3D keyhole slots, hover 3D dagger preview,
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
-import * as THREE from '../vendor/three.module.js?v=20261224b';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261224b';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261224b';
-import { sound } from './audio.js?v=20261224b';
-import { t, onLangChange } from './i18n.js?v=20261224b';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261224b';
-import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261224b';
-import { shakeEl, hitstop, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261224b';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261224b';
+import * as THREE from '../vendor/three.module.js?v=20261224c';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261224c';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261224c';
+import { sound } from './audio.js?v=20261224c';
+import { t, onLangChange } from './i18n.js?v=20261224c';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261224c';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261224c';
+import { shakeEl, hitstop, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261224c';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261224c';
 
 const PIRATE_BOUNDS = {
   centerY: 0.85,
@@ -468,10 +468,10 @@ export function initPirate3D(app) {
       ];
     } else if (mode === 'multiplayer-preview') {
       roster = [
-        { name: 'P1 (你・預覽)', isHuman: true, colorKey: 'red' },
-        { name: 'P2 (預覽)', isHuman: true, colorKey: 'blue' },
-        { name: 'P3 (預覽)', isHuman: true, colorKey: 'yellow' },
-        { name: 'P4 (預覽)', isHuman: true, colorKey: 'green' }
+        { name: t('pir.p1'), isHuman: true, colorKey: 'red' },
+        { name: t('pir.p2'), isHuman: true, colorKey: 'blue' },
+        { name: t('pir.p3'), isHuman: true, colorKey: 'yellow' },
+        { name: t('pir.p4'), isHuman: true, colorKey: 'green' }
       ];
     } else {
       roster = [{ name: t('pirate.youSelf'), isHuman: true, colorKey: selectedColorKey }];
@@ -635,13 +635,13 @@ export function initPirate3D(app) {
             tier,
             detail: firstShot ? t('pirate.detailFirst') : t('pirate.detailNth', { n: usedCount + 1 })
           });
-          const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} R幣` : `${res.requestedDelta || 0} R幣`;
+          const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} ${t('p1.rcoin')}` : `${res.requestedDelta || 0} ${t('p1.rcoin')}`;
           const msg = firstShot
             ? t('pirate.firstShotLose', { name: actor.name, coins: coinTxt })
             : t('pirate.normalLose', { name: actor.name, n: usedCount + 1, coins: coinTxt });
           if (statusEl) statusEl.textContent = msg;
           app.showVarietyCaption(
-            firstShot ? `💀 第一劍即彈！${coinTxt}` : `💥 ${actor.name} 引爆 OUT！${coinTxt}`,
+            firstShot ? t('pir.firstPop', { coin: coinTxt }) : t('pir.actorPop', { name: actor.name, coin: coinTxt }),
             'danger'
           );
         } else {
@@ -651,7 +651,7 @@ export function initPirate3D(app) {
             gameId: 'pirate',
             outcome: 'win',
             tier,
-            detail: `${actor.name} 引爆・撐過 ${usedCount} 劍`
+            detail: t('pir.popDetail', { name: actor.name, n: usedCount })
           });
           const msg = t('pirate.aiLoseWin', { name: actor.name, n: res.appliedDelta });
           if (statusEl) statusEl.textContent = msg;
@@ -689,7 +689,7 @@ export function initPirate3D(app) {
         gameId: 'pirate',
         outcome: 'win',
         tier: 'specialWin',
-        detail: '插滿 17 劍完美通關'
+        detail: t('pir.perfectDetail')
       });
       sound.playPirateSurprise(true);
       sound.setPirateTension(0.1);
