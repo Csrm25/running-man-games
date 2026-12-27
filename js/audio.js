@@ -688,6 +688,18 @@ class SoundEngine {
     this._playTone(this.sfxGain, { type: 'triangle', freq: 520, endFreq: 1240, startTime: now + 0.09, duration: 0.12, gain: 0.22 });
   }
 
+  playFail() {
+    this.playMiss();
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this._playTone(this.sfxGain, { type: 'sawtooth', freq: 190, endFreq: 95, startTime: now + 0.06, duration: 0.22, gain: 0.12 });
+  }
+
+  playVictory() {
+    this.playMouseCombo(4);
+  }
+
   // ==================== 2. PIRATE BARREL SOUND SUITE ====================
   playSwordHover() {
     const ctx = this.ensure();

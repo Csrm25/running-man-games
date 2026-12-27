@@ -3845,6 +3845,71 @@ const AUDIT_I18N = {
 };
 Object.keys(AUDIT_I18N).forEach((k) => { if (DICT[k]) Object.assign(DICT[k], AUDIT_I18N[k]); });
 
+
+const A11Y_I18N = {
+  'yue-HK': {
+    'a11y.backHub': '返回遊戲大廳',
+    'a11y.hubHome': 'Running Man 遊戲大廳',
+    'a11y.missions': '每日 RM 三重任務',
+    'a11y.store': 'R幣外觀與稱號商店',
+    'a11y.closeStore': '關閉商店',
+    'a11y.pirMode': '桶大叔對戰模式',
+    'a11y.pirDiff': '難度設定',
+    'a11y.pirHoles': '木桶孔數',
+    'a11y.swordColor': '選擇短劍顏色',
+    'a11y.wgDiff': '選擇水槍大戰難度',
+    'a11y.dartDiff': '選擇飛鏢難度',
+    'a11y.dartPower': '力度',
+    'dart.powerLabel': '💪 力度',
+  },
+  'zh-TW': {
+    'a11y.backHub': '返回遊戲大廳',
+    'a11y.hubHome': 'Running Man 遊戲大廳',
+    'a11y.missions': '每日 RM 三重任務',
+    'a11y.store': 'R幣外觀與稱號商店',
+    'a11y.closeStore': '關閉商店',
+    'a11y.pirMode': '桶大叔對戰模式',
+    'a11y.pirDiff': '難度設定',
+    'a11y.pirHoles': '木桶孔數',
+    'a11y.swordColor': '選擇短劍顏色',
+    'a11y.wgDiff': '選擇水槍大戰難度',
+    'a11y.dartDiff': '選擇飛鏢難度',
+    'a11y.dartPower': '力度',
+    'dart.powerLabel': '💪 力度',
+  },
+  en: {
+    'a11y.backHub': 'Back to Game Hub',
+    'a11y.hubHome': 'Running Man Game Hub',
+    'a11y.missions': 'Daily RM Triple Missions',
+    'a11y.store': 'R-Coin Skins & Titles Store',
+    'a11y.closeStore': 'Close Store',
+    'a11y.pirMode': 'Pirate Barrel Mode',
+    'a11y.pirDiff': 'Difficulty',
+    'a11y.pirHoles': 'Barrel Holes',
+    'a11y.swordColor': 'Choose Sword Color',
+    'a11y.wgDiff': 'Water Gun Difficulty',
+    'a11y.dartDiff': 'Dart Difficulty',
+    'a11y.dartPower': 'Power',
+    'dart.powerLabel': '💪 Power',
+  },
+  ko: {
+    'a11y.backHub': '게임 허브로 돌아가기',
+    'a11y.hubHome': '런닝맨 게임 허브',
+    'a11y.missions': '일일 RM 3중 미션',
+    'a11y.store': 'R코인 스킨 및 칭호 상점',
+    'a11y.closeStore': '상점 닫기',
+    'a11y.pirMode': '해적통 모드',
+    'a11y.pirDiff': '난이도',
+    'a11y.pirHoles': '통 구멍 수',
+    'a11y.swordColor': '검 색상 선택',
+    'a11y.wgDiff': '물총 난이도',
+    'a11y.dartDiff': '다트 난이도',
+    'a11y.dartPower': '힘',
+    'dart.powerLabel': '💪 힘',
+  },
+};
+Object.keys(A11Y_I18N).forEach((k) => { if (DICT[k]) Object.assign(DICT[k], A11Y_I18N[k]); });
+
 const listeners = new Set();
 
 function loadInitialLang() {
@@ -3914,6 +3979,10 @@ export function onLangChange(cb) {
 }
 
 export function applyTranslations(root = document) {
+  if (root === document && typeof document !== 'undefined') {
+    const titleStr = t('app.title');
+    if (titleStr && titleStr !== 'app.title') document.title = titleStr;
+  }
   root.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
     if (key) el.textContent = t(key);

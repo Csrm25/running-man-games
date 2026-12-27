@@ -30,14 +30,14 @@
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
   <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲樂園：桶大叔、拍雞蛋、拍畫片、撕名牌、捉老鼠、拔河、水槍、飛鏢大轉盤、眼色遊戲、參參參、彈射飛椅，十一大遊戲支援 R 幣錢包與四語切換！" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261224c" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261224c" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261224c" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261224c" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261227a" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261227a" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261227a" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261227a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="RM 3D 遊戲樂園" />
   <meta name="theme-color" content="#0f1523" />
-  <link rel="stylesheet" href="./styles.css?v=20261224c" />
+  <link rel="stylesheet" href="./styles.css?v=20261227a" />
 </head>
 <body>
   <div id="variety-caption-layer" aria-live="polite"></div>
@@ -46,7 +46,7 @@
     <!-- Broadcast Studio Header -->
     <header class="studio-header">
       <div class="brand-group">
-        <img src="./assets/rm-logo-r-circle.png?v=20261224c" alt="Running Man R" class="rm-nametag-logo" width="36" height="36" />
+        <img src="./assets/rm-logo-r-circle.png?v=20261227a" alt="Running Man R" class="rm-nametag-logo" width="36" height="36" />
         <div class="brand-titles">
           <h1 data-i18n="app.title">Running Man 3D 互動綜藝遊戲樂園</h1>
         </div>
@@ -148,11 +148,11 @@
 
     <!-- Minimal single-row back bar shown while inside a game -->
     <div id="hub-back-bar" class="hub-back-bar" hidden>
-      <button type="button" id="btn-back-to-hub" class="hub-back-btn rm-liquid-glass" aria-label="返回遊戲大廳" data-i18n="hub.backBtn">← 大廳</button>
+      <button type="button" id="btn-back-to-hub" class="hub-back-btn rm-liquid-glass" aria-label="Back to Game Hub" data-i18n-aria-label="a11y.backHub" data-i18n="hub.backBtn">← 大廳</button>
     </div>
 
     <!-- Visual Game Hub Grid (initial landing view) -->
-    <section id="hub-home" class="hub-home" aria-label="Running Man 遊戲大廳">
+    <section id="hub-home" class="hub-home" aria-label="Running Man Game Hub" data-i18n-aria-label="a11y.hubHome">
       <div class="hub-ambient-bg" aria-hidden="true">
         <span class="hub-orb hub-orb-1"></span>
         <span class="hub-orb hub-orb-2"></span>
@@ -164,11 +164,11 @@
             <h2 class="hub-hero-title" data-i18n="hub.heroTitle">Running Man 3D 綜藝遊戲大廳</h2>
             <p class="hub-hero-sub" data-i18n="hub.heroSub">一鍵進入九大經典綜藝對決，解鎖稱號與外觀塗裝</p>
           </div>
-          <span id="hub-total-cleared" class="hub-total-cleared">已通關 0/9</span>
+          <span id="hub-total-cleared" class="hub-total-cleared">已通關 0/11</span>
         </div>
-        <div id="hub-missions-card" class="hub-missions-card rm-liquid-glass" aria-label="每日 RM 三重任務"></div>
+        <div id="hub-missions-card" class="hub-missions-card rm-liquid-glass" aria-label="Daily RM Triple Missions" data-i18n-aria-label="a11y.missions"></div>
         <div class="hub-store-bar">
-          <button type="button" id="btn-open-cosmetics" class="hub-store-btn rm-liquid-glass" aria-label="R幣外觀與稱號商店">
+          <button type="button" id="btn-open-cosmetics" class="hub-store-btn rm-liquid-glass" aria-label="R-Coin Skins &amp; Titles Store" data-i18n-aria-label="a11y.store">
             <span aria-hidden="true">🛍️</span><span data-i18n="store.btn">外觀與稱號商店</span>
           </button>
         </div>
@@ -181,7 +181,7 @@
       <div class="cosmetics-modal rm-liquid-glass">
         <div class="cosmetics-modal-head">
           <h2 id="cosmetics-modal-title" data-i18n="store.title">🛍️ R幣外觀與稱號商店</h2>
-          <button type="button" id="btn-close-cosmetics" class="cosmetics-close-btn" aria-label="關閉商店">✕</button>
+          <button type="button" id="btn-close-cosmetics" class="cosmetics-close-btn" aria-label="Close Store" data-i18n-aria-label="a11y.closeStore">✕</button>
         </div>
         <div id="cosmetics-balance-bar" class="cosmetics-balance-bar"></div>
         <div id="cosmetics-list" class="cosmetics-list"></div>
@@ -270,26 +270,26 @@
         </div>
 
         <div class="toolbar-group">
-          <select id="pirate-mode-select" class="studio-select" aria-label="桶大叔對戰模式">
+          <select id="pirate-mode-select" class="studio-select" aria-label="Pirate Barrel Mode" data-i18n-aria-label="a11y.pirMode">
             <option value="ai-battle" selected data-i18n="pirate.modeAi">AI 對戰 (vs RM 成員)</option>
             <option value="self-play" data-i18n="pirate.modeSelf">單人自玩 (Self Play)</option>
             <option value="multiplayer-preview" data-i18n="pirate.modeMulti">多人連線預覽 [PREVIEW]</option>
           </select>
 
-          <select id="pirate-difficulty-select" class="studio-select" style="display:none" hidden aria-label="難度設定">
+          <select id="pirate-difficulty-select" class="studio-select" style="display:none" hidden aria-label="Difficulty" data-i18n-aria-label="a11y.pirDiff">
             <option value="easy" data-i18n="pirate.diffEasy">簡單 (Easy)</option>
             <option value="normal" selected data-i18n="pirate.diffNormal">普通 (Normal)</option>
             <option value="hard" data-i18n="pirate.diffHard">困難 (Hard)</option>
           </select>
 
-          <select id="pirate-holes-select" class="studio-select" aria-label="木桶孔數">
+          <select id="pirate-holes-select" class="studio-select" aria-label="Barrel Holes" data-i18n-aria-label="a11y.pirHoles">
             <option value="8" data-i18n="pirate.holes8">8 孔</option>
             <option value="12" data-i18n="pirate.holes12">12 孔</option>
             <option value="18" selected data-i18n="pirate.holes18">18 孔</option>
             <option value="24" data-i18n="pirate.holes24">24 孔</option>
           </select>
 
-          <div class="sword-picker" role="radiogroup" aria-label="選擇短劍顏色">
+          <div class="sword-picker" role="radiogroup" aria-label="Choose Sword Color" data-i18n-aria-label="a11y.swordColor">
             <span style="font-size:0.75rem; color:var(--text-secondary); font-weight:700;" data-i18n="pirate.swordColor">劍色</span>
             <button type="button" class="sword-color-btn" data-color="red" aria-checked="true" style="background:#ef3b42;" data-i18n-title="pirate.colorRed" title="紅色短劍"></button>
             <button type="button" class="sword-color-btn" data-color="blue" aria-checked="false" style="background:#1e78f0;" data-i18n-title="pirate.colorBlue" title="藍色短劍"></button>
@@ -555,7 +555,7 @@
         </div>
 
         <div class="toolbar-group">
-          <select id="wg-diff-select" class="studio-select" aria-label="選擇水槍大戰難度">
+          <select id="wg-diff-select" class="studio-select" aria-label="Water Gun Difficulty" data-i18n-aria-label="a11y.wgDiff">
             <option value="easy" data-i18n="ui.wEasy">簡單：池錫辰</option>
             <option value="normal" selected data-i18n="ui.wNorm">普通：劉在錫</option>
             <option value="hard" data-i18n="ui.wHard">困難：金鍾國</option>
@@ -603,7 +603,7 @@
         </div>
 
         <div class="toolbar-group">
-          <select id="dart-diff-select" class="studio-select" aria-label="選擇飛鏢難度">
+          <select id="dart-diff-select" class="studio-select" aria-label="Dart Difficulty" data-i18n-aria-label="a11y.dartDiff">
             <option value="easy" data-i18n="ui.daEasy">簡單 (目標 120 分)</option>
             <option value="normal" selected data-i18n="ui.daNorm">普通 (目標 150 分)</option>
             <option value="hard" data-i18n="ui.daHard">困難 (目標 180 分)</option>
@@ -625,7 +625,7 @@
 
       <div class="toolbar-group" style="justify-content: space-between; align-items: center;">
         <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; font-weight:800;">
-          <span>💪 力度</span>
+          <span data-i18n="dart.powerLabel">💪 Power</span>
           <input id="dart-power-slider" type="range" class="studio-range" min="40" max="100" value="80" style="width:110px;" />
           <span id="dart-power-val" class="mono-num">80%</span>
         </label>
@@ -967,6 +967,6 @@
   <!-- Post-Game R Coin & Betting Result Toast -->
   <div id="rm-economy-toast" class="rm-economy-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/app.js?v=20261224c"></script>
+  <script type="module" src="./js/app.js?v=20261227a"></script>
 </body>
 </html>

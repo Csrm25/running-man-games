@@ -1,24 +1,24 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261224c';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261224c';
-import { getLadderState } from './rm-ladder.js?v=20261224c';
-import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261224c';
-import { initHubUI } from './hub-ui.js?v=20261224c';
-import { initMouseGame } from './mouse-game.js?v=20261224c';
-import { initPirate3D } from './pirate3d.js?v=20261224c';
-import { initNametagArena } from './nametag-arena.js?v=20261224c';
-import { initDdakji3D } from './ddakji3d.js?v=20261224c';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261224c';
-import { initTugOfWar } from './tugofwar.js?v=20261224c';
-import { initWaterGun } from './watergun.js?v=20261224c';
-import { initDart3D } from './dart3d.js?v=20261224c';
-import { initNunchiGame } from './nunchi.js?v=20261224c';
-import { initChamChamCham } from './chamchamcham.js?v=20261224c';
-import { initFlyingChair } from './flying-chair.js?v=20261224c';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261224c';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261224c';
-import { initLiquidGlass } from './liquid-glass.js?v=20261224c';
+import { sound } from './audio.js?v=20261227a';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261227a';
+import { getLadderState } from './rm-ladder.js?v=20261227a';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261227a';
+import { initHubUI } from './hub-ui.js?v=20261227a';
+import { initMouseGame } from './mouse-game.js?v=20261227a';
+import { initPirate3D } from './pirate3d.js?v=20261227a';
+import { initNametagArena } from './nametag-arena.js?v=20261227a';
+import { initDdakji3D } from './ddakji3d.js?v=20261227a';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261227a';
+import { initTugOfWar } from './tugofwar.js?v=20261227a';
+import { initWaterGun } from './watergun.js?v=20261227a';
+import { initDart3D } from './dart3d.js?v=20261227a';
+import { initNunchiGame } from './nunchi.js?v=20261227a';
+import { initChamChamCham } from './chamchamcham.js?v=20261227a';
+import { initFlyingChair } from './flying-chair.js?v=20261227a';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261227a';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261227a';
+import { initLiquidGlass } from './liquid-glass.js?v=20261227a';
 
 // Progressive Apple Liquid Glass (zero-dependency, Chromium SDF rim refraction)
 if (typeof document !== 'undefined') {
@@ -523,13 +523,13 @@ function goHomeToHub() {
   showHubChrome(true);
   renderDailyMissionsCard();
   renderHubGrid();
-  if (window.innerWidth <= 768) window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function openGameFromHub(nextTab) {
   showHubChrome(false);
   switchTab(nextTab, true);
-  if (window.innerWidth <= 768) window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 backToHubBtn?.addEventListener('click', () => {

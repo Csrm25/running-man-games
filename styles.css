@@ -4912,6 +4912,11 @@ body::before {
   color: #0f172a;
 }
 
+.fc-np-pill.is-player .fc-np-dot {
+  border-color: rgba(15, 23, 42, 0.72);
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25);
+}
+
 .fc-np-dot,
 .fc-bubble-dot {
   flex: 0 0 auto;
@@ -5105,5 +5110,36 @@ body::before {
     font-size: 0.78rem;
   }
 }
+
+/* Laptop / short desktop fit (e.g. 1280x800): keep action buttons completely visible */
+@media (max-height: 860px) and (min-width: 769px) {
+  #tab-chamchamcham .cham-3d-container,
+  #tab-flyingchair .fc-3d-container {
+    height: clamp(195px, 28dvh, 240px);
+    min-height: 190px;
+    max-height: 240px;
+  }
+  #tab-flyingchair .fc-stage-frame,
+  #tab-chamchamcham .cham-stage-frame {
+    padding: 8px 12px 10px;
+    gap: 5px;
+  }
+  #tab-flyingchair .fc-choices {
+    margin-top: 6px;
+    gap: 6px;
+  }
+  #tab-flyingchair .fc-choice-btn {
+    min-height: 42px;
+    padding: 6px 10px;
+  }
+  #tab-chamchamcham .cham-dpad {
+    margin-top: 6px;
+  }
+  #tab-chamchamcham .cham-dir-btn {
+    min-height: 46px;
+    padding: 6px 10px;
+  }
+}
+
 
 

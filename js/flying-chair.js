@@ -2,11 +2,11 @@
 // Bright poolside wooden deck with 4 spring-loaded lawn chairs (player + 3 AI RM opponents),
 // PD Sudden Quiz & Betrayal Trap, explosive upward launch arcs, 3D water splash particles,
 // floating rubber duck, streak cash-out multiplier, and 9:16 Share Card snapshot support.
-import * as THREE from '../vendor/three.module.js?v=20261224c';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261224c';
-import { sound } from './audio.js?v=20261224c';
-import { shakeEl, hitstop, haptic } from './juice.js?v=20261224c';
-import { t, onLangChange } from './i18n.js?v=20261224c';
+import * as THREE from '../vendor/three.module.js?v=20261227a';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261227a';
+import { sound } from './audio.js?v=20261227a';
+import { shakeEl, hitstop, haptic } from './juice.js?v=20261227a';
+import { t, onLangChange } from './i18n.js?v=20261227a';
 
 const AI_ROSTER = [
   { id: 'jaesuk',   key: 'member.jaesuk',   avatar: '🦗', color: 0x22c55e, style: 'smart',      bubbleKey: 'fc.aiBubble.jaesuk' },
