@@ -1,8 +1,8 @@
 // Shared WebGL Context-Loss Resilience, Safe Teardown, Arena Lighting & 120Hz+ ProMotion Perf Controller
 // Complements js/textures3d.js (cached PBR maps & outdoor lighting).
 
-import * as THREE from '../vendor/three.module.js?v=20261229a';
-import { getPBRSet, getShadowMapSize } from './textures3d.js?v=20261229a';
+import * as THREE from '../vendor/three.module.js?v=20261229b';
+import { getPBRSet, getShadowMapSize } from './textures3d.js?v=20261229b';
 
 /**
  * Adds a balanced studio PBR light rig (hemi + warm key + cool rim + soft fill)

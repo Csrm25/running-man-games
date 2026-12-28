@@ -30,14 +30,14 @@
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
   <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲樂園：桶大叔、拍雞蛋、拍畫片、撕名牌、捉老鼠、拔河、水槍、飛鏢大轉盤、眼色遊戲、參參參、彈射飛椅、水炸彈，十二大遊戲支援 R 幣錢包與四語切換！" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261229a" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261229a" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261229a" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261229a" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261229b" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261229b" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261229b" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261229b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="RM 3D 遊戲樂園" />
   <meta name="theme-color" content="#0f1523" />
-  <link rel="stylesheet" href="./styles.css?v=20261229a" />
+  <link rel="stylesheet" href="./styles.css?v=20261229b" />
 </head>
 <body>
   <div id="variety-caption-layer" aria-live="polite"></div>
@@ -46,7 +46,7 @@
     <!-- Broadcast Studio Header -->
     <header class="studio-header">
       <div class="brand-group">
-        <img src="./assets/rm-logo-r-circle.png?v=20261229a" alt="Running Man R" class="rm-nametag-logo" width="36" height="36" />
+        <img src="./assets/rm-logo-r-circle.png?v=20261229b" alt="Running Man R" class="rm-nametag-logo" width="36" height="36" />
         <div class="brand-titles">
           <h1 data-i18n="app.title">Running Man 3D 互動綜藝遊戲樂園</h1>
         </div>
@@ -1028,6 +1028,15 @@
   <!-- First-Time Player Name Setup Modal -->
   <div id="welcome-name-modal" class="hub-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-name-title" hidden>
     <div class="hub-modal" style="max-width:440px;">
+      <div class="welcome-lang-bar" role="group" aria-label="Language" data-i18n-aria-label="header.langLabel">
+        <span class="welcome-lang-globe" aria-hidden="true">🌐</span>
+        <div id="welcome-lang-segmented" class="welcome-lang-segmented">
+          <button type="button" class="welcome-lang-pill" data-lang="yue-HK" aria-pressed="false">廣東話</button>
+          <button type="button" class="welcome-lang-pill" data-lang="zh-TW" aria-pressed="false">繁體中文</button>
+          <button type="button" class="welcome-lang-pill" data-lang="en" aria-pressed="false">English</button>
+          <button type="button" class="welcome-lang-pill" data-lang="ko" aria-pressed="false">한국어</button>
+        </div>
+      </div>
       <div class="hub-modal-head">
         <div>
           <h2 id="welcome-name-title" data-i18n="onboard.title">🏃 歡迎來到 Running Man Games 2.0</h2>
@@ -1060,6 +1069,6 @@
   <!-- Post-Game R Coin & Betting Result Toast -->
   <div id="rm-economy-toast" class="rm-economy-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/app.js?v=20261229a"></script>
+  <script type="module" src="./js/app.js?v=20261229b"></script>
 </body>
 </html>

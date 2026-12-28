@@ -2,10 +2,10 @@
 // Large central 3D spinning target wheel, 4 difficulty levels (Easy/Normal/Hard/Expert),
 // physical dart flight & sticking to the rotating wheel, and R Coin integration.
 
-import * as THREE from '../vendor/three.module.js?v=20261229a';
-import { sound } from './audio.js?v=20261229a';
-import { t, onLangChange } from './i18n.js?v=20261229a';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261229a';
+import * as THREE from '../vendor/three.module.js?v=20261229b';
+import { sound } from './audio.js?v=20261229b';
+import { t, onLangChange } from './i18n.js?v=20261229b';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261229b';
 import {
   getCorkFeltPBR,
   getBrushedMetalPBR,
@@ -13,7 +13,7 @@ import {
   attachWebGLContextHandlers,
   disposeSceneResources,
   createPerfController
-} from './resilience3d.js?v=20261229a';
+} from './resilience3d.js?v=20261229b';
 
 const DIFF_SETTINGS = {
   easy: { get label() { return t('dart.diffEasy'); }, spinSpeed: 1.1, bullR: 0.42, targetScore: 120, tierWin: 'normalWin', tierLoss: 'normalLoss' },

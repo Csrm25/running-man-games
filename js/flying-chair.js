@@ -2,12 +2,12 @@
 // Bright poolside wooden deck with 4 spring-loaded lawn chairs (player + 3 AI RM opponents),
 // PD Sudden Quiz & Betrayal Trap, explosive upward launch arcs, 3D water splash particles,
 // floating rubber duck, streak cash-out multiplier, and 9:16 Share Card snapshot support.
-import * as THREE from '../vendor/three.module.js?v=20261229a';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229a';
-import { sound } from './audio.js?v=20261229a';
-import { shakeEl, hitstop, haptic } from './juice.js?v=20261229a';
-import { t, onLangChange } from './i18n.js?v=20261229a';
-import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229a';
+import * as THREE from '../vendor/three.module.js?v=20261229b';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229b';
+import { sound } from './audio.js?v=20261229b';
+import { shakeEl, hitstop, haptic } from './juice.js?v=20261229b';
+import { t, onLangChange } from './i18n.js?v=20261229b';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229b';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -18,7 +18,7 @@ import {
   getMaxAnisotropy,
   onQualityChange,
   disposeSceneOnly
-} from './textures3d.js?v=20261229a';
+} from './textures3d.js?v=20261229b';
 
 const AI_ROSTER = [
   { id: 'jaesuk',   key: 'member.jaesuk',   avatar: '🦗', color: 0x22c55e, style: 'smart',      bubbleKey: 'fc.aiBubble.jaesuk' },

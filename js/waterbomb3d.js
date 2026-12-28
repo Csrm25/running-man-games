@@ -3,13 +3,13 @@
 // Includes 5 authentic Running Man twists: Running Ball Lottery, Water Cup Catch & Cup-Break Reset,
 // Secret Rule / Hidden Bluff, Penalty Transfer Card, and PD Debt-Escalated Bomb Tiers.
 
-import * as THREE from '../vendor/three.module.js?v=20261229a';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229a';
-import { sound } from './audio.js?v=20261229a';
-import { store } from './store.js?v=20261229a';
-import { shakeEl, haptic } from './juice.js?v=20261229a';
-import { t, onLangChange } from './i18n.js?v=20261229a';
-import { attachWebGLContextHandlers, createPerfController } from './resilience3d.js?v=20261229a';
+import * as THREE from '../vendor/three.module.js?v=20261229b';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229b';
+import { sound } from './audio.js?v=20261229b';
+import { store } from './store.js?v=20261229b';
+import { shakeEl, haptic } from './juice.js?v=20261229b';
+import { t, onLangChange } from './i18n.js?v=20261229b';
+import { attachWebGLContextHandlers, createPerfController } from './resilience3d.js?v=20261229b';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -20,7 +20,7 @@ import {
   getMaxAnisotropy,
   onQualityChange,
   disposeSceneOnly
-} from './textures3d.js?v=20261229a';
+} from './textures3d.js?v=20261229b';
 
 const AI_POOL = [
   { id: 'jaesuk', key: 'member.jaesuk', color: 0x22c55e, hex: '#22c55e' },

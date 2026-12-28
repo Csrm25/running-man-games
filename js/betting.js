@@ -1,7 +1,7 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
-import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261229a';
-import { t, onLangChange } from './i18n.js?v=20261229a';
-import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261229a';
+import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261229b';
+import { t, getLang, setLang, applyTranslations, onLangChange } from './i18n.js?v=20261229b';
+import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261229b';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -12,6 +12,43 @@ export function initFirstTimeNameSetup(store) {
   const input = document.getElementById('welcome-name-input');
   const errEl = document.getElementById('welcome-name-error');
   if (!modal || !form || !input) return;
+
+  const langPills = Array.from(modal.querySelectorAll('.welcome-lang-pill[data-lang]'));
+  let activeErrKey = '';
+
+  const syncWelcomeLangPills = (activeLang) => {
+    const cur = activeLang || getLang();
+    langPills.forEach((btn) => {
+      const isSelected = btn.dataset.lang === cur;
+      btn.setAttribute('aria-pressed', String(isSelected));
+      btn.classList.toggle('is-active', isSelected);
+    });
+  };
+
+  langPills.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextLang = btn.dataset.lang;
+      if (!nextLang) return;
+      if (nextLang !== getLang()) {
+        setLang(nextLang);
+      } else {
+        syncWelcomeLangPills(nextLang);
+      }
+    });
+  });
+
+  onLangChange((lang) => {
+    syncWelcomeLangPills(lang);
+    applyTranslations(modal);
+    if (errEl && !errEl.hidden && activeErrKey) {
+      errEl.textContent = activeErrKey === 'bx.nameEmpty'
+        ? t('bx.nameEmpty')
+        : `⚠️ ${t(activeErrKey)}`;
+    }
+  });
+
+  syncWelcomeLangPills(getLang());
+  applyTranslations(modal);
 
   const currentName = (store.getState()?.profile?.name || '').trim();
   const isDone = (() => {
@@ -42,6 +79,7 @@ export function initFirstTimeNameSetup(store) {
     e.preventDefault();
     const raw = (input.value || '').trim();
     if (!raw) {
+      activeErrKey = 'bx.nameEmpty';
       if (errEl) {
         errEl.textContent = t('bx.nameEmpty');
         errEl.hidden = false;
@@ -52,6 +90,7 @@ export function initFirstTimeNameSetup(store) {
 
     const res = store.updateProfile({ name: raw });
     if (!res.ok) {
+      activeErrKey = res.code === 'NAME_TAKEN' ? 'name.taken' : 'bx.nameInvalid';
       if (errEl) {
         errEl.textContent = `⚠️ ${res.error || t('bx.nameInvalid')}`;
         errEl.hidden = false;
@@ -59,6 +98,7 @@ export function initFirstTimeNameSetup(store) {
       return;
     }
 
+    activeErrKey = '';
     try {
       localStorage.setItem(NAME_SETUP_KEY, '1');
     } catch {

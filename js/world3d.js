@@ -5,12 +5,12 @@
 // smooth 3D-to-2D projected nameplates with overlap avoidance, walk-up Liquid Glass action pill,
 // clean pause/resume render loop so mini-games never compete for GPU, and full 4-language i18n.
 
-import * as THREE from '../vendor/three.module.js?v=20261229a';
-import { t, onLangChange } from './i18n.js?v=20261229a';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261229a';
-import { getLadderState } from './rm-ladder.js?v=20261229a';
-import { sound } from './audio.js?v=20261229a';
-import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229a';
+import * as THREE from '../vendor/three.module.js?v=20261229b';
+import { t, onLangChange } from './i18n.js?v=20261229b';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261229b';
+import { getLadderState } from './rm-ladder.js?v=20261229b';
+import { sound } from './audio.js?v=20261229b';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229b';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -20,7 +20,7 @@ import {
   getMaxAnisotropy,
   onQualityChange,
   disposeSceneOnly
-} from './textures3d.js?v=20261229a';
+} from './textures3d.js?v=20261229b';
 
 const ISLAND_RADIUS = 25.5;
 const DEFAULT_SPAWN = { x: 0, z: 5.2, yaw: Math.PI };
