@@ -5,11 +5,11 @@
 // smooth 3D-to-2D projected nameplates with overlap avoidance, walk-up Liquid Glass action pill,
 // clean pause/resume render loop so mini-games never compete for GPU, and full 4-language i18n.
 
-import * as THREE from '../vendor/three.module.js?v=20261228a';
-import { t, onLangChange } from './i18n.js?v=20261228a';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261228a';
-import { getLadderState } from './rm-ladder.js?v=20261228a';
-import { sound } from './audio.js?v=20261228a';
+import * as THREE from '../vendor/three.module.js?v=20261228b';
+import { t, onLangChange } from './i18n.js?v=20261228b';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261228b';
+import { getLadderState } from './rm-ladder.js?v=20261228b';
+import { sound } from './audio.js?v=20261228b';
 
 const ISLAND_RADIUS = 25.5;
 const DEFAULT_SPAWN = { x: 0, z: 5.2, yaw: Math.PI };
@@ -1650,22 +1650,24 @@ export function initWorld3D({
     renderer.dispose();
   }
 
-  // Expose debug helper safely for QA verification
-  window.__rmWorld3D = {
-    isRunning: () => running,
-    getPlayerPos: () => ({ x: player.x, z: player.z, yaw: player.yaw }),
-    getActiveLandmark: () => activeLandmark ? activeLandmark.id : null,
-    teleportToLandmark: (id) => {
-      const lm = LANDMARKS.find((l) => l.id === id);
-      if (!lm) return false;
-      player.x = lm.triggerX;
-      player.z = lm.triggerZ;
-      player.targetX = null;
-      player.targetZ = null;
-      return true;
-    },
-    getLandmarkIds: () => LANDMARKS.map((l) => l.id)
-  };
+  // Expose debug helper only when ?debug=1 is present (matching index.html guard)
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === '1') {
+    window.__rmWorld3D = {
+      isRunning: () => running,
+      getPlayerPos: () => ({ x: player.x, z: player.z, yaw: player.yaw }),
+      getActiveLandmark: () => activeLandmark ? activeLandmark.id : null,
+      teleportToLandmark: (id) => {
+        const lm = LANDMARKS.find((l) => l.id === id);
+        if (!lm) return false;
+        player.x = lm.triggerX;
+        player.z = lm.triggerZ;
+        player.targetX = null;
+        player.targetZ = null;
+        return true;
+      },
+      getLandmarkIds: () => LANDMARKS.map((l) => l.id)
+    };
+  }
 
   buildLabels();
   onLangChange(refreshLabelTexts);

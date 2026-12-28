@@ -1,25 +1,25 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261228a';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261228a';
-import { getLadderState } from './rm-ladder.js?v=20261228a';
-import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261228a';
-import { initHubUI } from './hub-ui.js?v=20261228a';
-import { initMouseGame } from './mouse-game.js?v=20261228a';
-import { initPirate3D } from './pirate3d.js?v=20261228a';
-import { initNametagArena } from './nametag-arena.js?v=20261228a';
-import { initDdakji3D } from './ddakji3d.js?v=20261228a';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261228a';
-import { initTugOfWar } from './tugofwar.js?v=20261228a';
-import { initWaterGun } from './watergun.js?v=20261228a';
-import { initDart3D } from './dart3d.js?v=20261228a';
-import { initNunchiGame } from './nunchi.js?v=20261228a';
-import { initChamChamCham } from './chamchamcham.js?v=20261228a';
-import { initFlyingChair } from './flying-chair.js?v=20261228a';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261228a';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261228a';
-import { initLiquidGlass } from './liquid-glass.js?v=20261228a';
-import { initWorld3D } from './world3d.js?v=20261228a';
+import { sound } from './audio.js?v=20261228b';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261228b';
+import { getLadderState } from './rm-ladder.js?v=20261228b';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261228b';
+import { initHubUI } from './hub-ui.js?v=20261228b';
+import { initMouseGame } from './mouse-game.js?v=20261228b';
+import { initPirate3D } from './pirate3d.js?v=20261228b';
+import { initNametagArena } from './nametag-arena.js?v=20261228b';
+import { initDdakji3D } from './ddakji3d.js?v=20261228b';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261228b';
+import { initTugOfWar } from './tugofwar.js?v=20261228b';
+import { initWaterGun } from './watergun.js?v=20261228b';
+import { initDart3D } from './dart3d.js?v=20261228b';
+import { initNunchiGame } from './nunchi.js?v=20261228b';
+import { initChamChamCham } from './chamchamcham.js?v=20261228b';
+import { initFlyingChair } from './flying-chair.js?v=20261228b';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261228b';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261228b';
+import { initLiquidGlass } from './liquid-glass.js?v=20261228b';
+import { initWorld3D } from './world3d.js?v=20261228b';
 
 // Progressive Apple Liquid Glass (zero-dependency, Chromium SDF rim refraction)
 if (typeof document !== 'undefined') {

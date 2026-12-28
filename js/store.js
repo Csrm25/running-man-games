@@ -1,7 +1,7 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
-import { t } from './i18n.js?v=20261228a';
+import { t } from './i18n.js?v=20261228b';
 
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
@@ -1015,7 +1015,7 @@ export function createStore(storage) {
 
   const MISSIONS_KEY = 'rm_daily_missions_v1';
 
-  function loadMissionsData(today) {
+  function loadMissionsData(today, now = new Date()) {
     let raw = null;
     try {
       raw = storage?.getItem?.(MISSIONS_KEY) || null;
@@ -1026,7 +1026,7 @@ export function createStore(storage) {
     try { parsed = raw ? JSON.parse(raw) : null; } catch { parsed = null; }
     const rawStreak = Math.max(0, Number(parsed?.streak) || 0);
     const lastClaimDate = typeof parsed?.lastClaimDate === 'string' ? parsed.lastClaimDate : '';
-    const yesterday = getYesterdayDateKey();
+    const yesterday = getYesterdayDateKey(now);
     const streak = (lastClaimDate === today || lastClaimDate === yesterday) ? rawStreak : 0;
     if (!parsed || parsed.date !== today) {
       return {
@@ -1062,7 +1062,7 @@ export function createStore(storage) {
 
   function getDailyMissions(now = new Date()) {
     const today = getLocalDateKey(now);
-    const d = loadMissionsData(today);
+    const d = loadMissionsData(today, now);
     const missions = [
       { id: 'pirate_win', get label() { return t('st.mPirate'); }, done: d.pirateWin },
       { id: 'action_play', get label() { return t('st.mAction'); }, done: d.actionPlay },
@@ -1086,7 +1086,7 @@ export function createStore(storage) {
 
   function recordMissionEvent(type, meta = {}, now = new Date()) {
     const today = getLocalDateKey(now);
-    const d = loadMissionsData(today);
+    const d = loadMissionsData(today, now);
     let changed = false;
 
     const gId = meta?.gameId || '';
@@ -1122,7 +1122,7 @@ export function createStore(storage) {
   function claimDailyMissionsReward(now = new Date()) {
     const today = getLocalDateKey(now);
     const yesterday = getYesterdayDateKey(now);
-    const d = loadMissionsData(today);
+    const d = loadMissionsData(today, now);
     const status = getDailyMissions(now);
     if (d.claimed || status.completedCount < 3) {
       return { ok: false, delta: 0, streak: d.streak };
