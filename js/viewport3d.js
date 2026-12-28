@@ -112,12 +112,29 @@ export function observeViewport3D(container, renderer, camera, onResizeFrame) {
   const ro = new ResizeObserver(() => {
     syncSize();
   });
+  let orientTimer = null;
+  let initTimer = null;
+  const onOrientation = () => {
+    if (orientTimer) clearTimeout(orientTimer);
+    orientTimer = setTimeout(syncSize, 60);
+  };
   ro.observe(container);
   window.addEventListener('resize', syncSize);
-  window.addEventListener('orientationchange', () => setTimeout(syncSize, 60));
+  window.addEventListener('orientationchange', onOrientation);
   window.visualViewport?.addEventListener('resize', syncSize);
-  requestAnimationFrame(() => { syncSize(); requestAnimationFrame(syncSize); });
-  setTimeout(syncSize, 300);
+  const initRaf = requestAnimationFrame(() => { syncSize(); requestAnimationFrame(syncSize); });
+  initTimer = setTimeout(syncSize, 300);
 
-  return { syncSize, disconnect: () => ro.disconnect() };
+  return {
+    syncSize,
+    disconnect: () => {
+      ro.disconnect();
+      cancelAnimationFrame(initRaf);
+      if (orientTimer) { clearTimeout(orientTimer); orientTimer = null; }
+      if (initTimer) { clearTimeout(initTimer); initTimer = null; }
+      window.removeEventListener('resize', syncSize);
+      window.removeEventListener('orientationchange', onOrientation);
+      window.visualViewport?.removeEventListener('resize', syncSize);
+    }
+  };
 }

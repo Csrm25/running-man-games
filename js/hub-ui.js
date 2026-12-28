@@ -111,7 +111,7 @@ export function initHubUI(store, { showVarietyCaption }) {
 
   function renderHeader(state) {
     if (coinEl) {
-      coinEl.textContent = String(state.wallet.balance);
+      coinEl.textContent = (Number(state.wallet.balance) || 0).toLocaleString();
       if (state.wallet.balance !== lastBalance) {
         animateCoinPulse();
         lastBalance = state.wallet.balance;
@@ -186,9 +186,9 @@ export function initHubUI(store, { showVarietyCaption }) {
       }
       const cards = [
         {
-          label: isDebtSlave ? t('pd.slave', { n: pdDebt }) : t('hx.kpiBal'),
-          value: t('hx.coins',{n:bal}),
-          sub: pdDebt > 0 ? t('pd.debt', { n: pdDebt }) : (bal < 0 ? t('pd.title') : t('hx.floor')),
+          label: isDebtSlave ? t('pd.slave', { n: (Number(pdDebt) || 0).toLocaleString() }) : t('hx.kpiBal'),
+          value: t('hx.coins',{n:(Number(bal) || 0).toLocaleString()}),
+          sub: pdDebt > 0 ? t('pd.debt', { n: (Number(pdDebt) || 0).toLocaleString() }) : (bal < 0 ? t('pd.title') : t('hx.floor')),
           neg: bal < 0
         },
         {
@@ -203,7 +203,7 @@ export function initHubUI(store, { showVarietyCaption }) {
         },
         {
           label: t('hx.kpiNet'),
-          value: `+${state.wallet.totalEarned} / -${state.wallet.totalSpent}`,
+          value: `+${(Number(state.wallet.totalEarned) || 0).toLocaleString()} / -${(Number(state.wallet.totalSpent) || 0).toLocaleString()}`,
           sub: t('hx.dailyStat',{n:state.dailyLogin.totalClaims,d:state.dailyLogin.consecutiveDays})
         }
       ];
@@ -576,6 +576,7 @@ export function initHubUI(store, { showVarietyCaption }) {
     window.__rmPauseActiveGame?.();
     if (!modal) return;
     modal.hidden = false;
+    document.body.classList.add('rm-modal-open');
     document.body.style.overflow = 'hidden';
     setBannerMsg(profileMsg, '');
     setBannerMsg(rewardsMsg, '');
@@ -587,6 +588,7 @@ export function initHubUI(store, { showVarietyCaption }) {
     if (!modal) return;
     modal.hidden = true;
     document.body.style.overflow = '';
+    if (!document.querySelector('.cosmetics-modal-backdrop:not([hidden]), .hub-modal-backdrop:not([hidden])')) document.body.classList.remove('rm-modal-open');
   }
 
   function handleDailyClaim() {

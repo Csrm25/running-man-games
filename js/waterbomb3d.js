@@ -9,6 +9,7 @@ import { sound } from './audio.js?v=20261229a';
 import { store } from './store.js?v=20261229a';
 import { shakeEl, haptic } from './juice.js?v=20261229a';
 import { t, onLangChange } from './i18n.js?v=20261229a';
+import { attachWebGLContextHandlers, createPerfController } from './resilience3d.js?v=20261229a';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -405,6 +406,9 @@ export function initWaterBomb3D(app = {}) {
   let camera = null;
   let lightRig = null;
   let stopResizeObserver = null;
+  let contextLost = false;
+  let detachContext = null;
+  let perfCtrl = null;
   let unsubscribeQuality = null;
   let useWebGL = true;
 
@@ -594,6 +598,13 @@ export function initWaterBomb3D(app = {}) {
       renderer.setPixelRatio(getEffectiveDPR());
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
+      perfCtrl = createPerfController(renderer, { label: 'Bomb' });
+      detachContext = attachWebGLContextHandlers(renderer, {
+        container,
+        lostMessage: t('webgl.restoring'),
+        onLost: () => { contextLost = true; stopLoop(); },
+        onRestored: () => { contextLost = false; stopResizeObserver?.syncSize?.(); try { renderer.render(scene, camera); } catch {} if (app.isActive?.()) startLoop(); }
+      });
 
       lightRig = applyOutdoorLighting(scene, renderer, {
         skyRadius: 95,
@@ -1363,7 +1374,7 @@ export function initWaterBomb3D(app = {}) {
 
   // ==================== Animation Loop ====================
   function renderLoop(ts) {
-    if (!state.active) {
+    if (!state.active || contextLost) {
       state.rafId = null;
       return;
     }
@@ -1699,6 +1710,8 @@ export function initWaterBomb3D(app = {}) {
     window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
+    detachContext?.();
+    detachContext = null;
     stopResizeObserver?.disconnect?.();
     if (typeof stopResizeObserver === 'function') stopResizeObserver();
     unsubscribeQuality?.();

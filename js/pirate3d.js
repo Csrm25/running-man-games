@@ -12,6 +12,15 @@ import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261229a';
 import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261229a';
 import { shakeEl, hitstop, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261229a';
 import { getEquippedCosmetics } from './cosmetics.js?v=20261229a';
+import {
+  getWoodPBR,
+  getBrushedMetalPBR,
+  getStudioPedestalPBR,
+  applyStudioLighting,
+  attachWebGLContextHandlers,
+  disposeSceneResources,
+  createPerfController
+} from './resilience3d.js?v=20261229a';
 
 const PIRATE_BOUNDS = {
   centerY: 0.85,
@@ -55,15 +64,29 @@ export function initPirate3D(app) {
   const isMobileCam = (window.innerWidth || 1024) <= 768;
   camera.position.set(0, isMobileCam ? 2.25 : 2.05, isMobileCam ? 5.85 : 4.95);
 
-  const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   container.appendChild(renderer.domElement);
-  renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
-  renderer.domElement.addEventListener('webglcontextrestored', () => { try { renderer.render(scene, camera); } catch {} });
+  const perfCtrl = createPerfController(renderer, { label: 'Pirate' });
+  let contextLost = false;
+  const detachContext = attachWebGLContextHandlers(renderer, {
+    container,
+    lostMessage: t('webgl.restoring'),
+    onLost: () => {
+      contextLost = true;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    },
+    onRestored: () => {
+      contextLost = false;
+      vpObserver?.syncSize?.();
+      try { renderer.render(scene, camera); } catch {}
+      if (!paused && !rafId) rafId = requestAnimationFrame(animate);
+    }
+  });
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(0, 0.55, 0);
@@ -75,26 +98,25 @@ export function initPirate3D(app) {
   controls.minPolarAngle = 0.42;
   controls.maxPolarAngle = 1.52;
 
-  // Lighting
-  const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e1b18, 0.95);
-  scene.add(hemiLight);
+  // Shared PBR Lighting Rig
+  applyStudioLighting(scene, 'pirate');
 
-  const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.1);
-  keyLight.position.set(4.5, 7.5, 5.0);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
-  scene.add(keyLight);
-
-  const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.9);
-  rimLight.position.set(-5, 3, -4);
-  scene.add(rimLight);
+  // Shared PBR Texture Sets
+  const pedestalPBR = getStudioPedestalPBR({ key: 'pirate-pedestal', base: '#162033', ring: '#2b446e', seed: 311 });
+  const woodAPBR = getWoodPBR({ key: 'pirate-stave-a', base: '#8d4f25', dark: '#542a10', highlight: '#b86f3b', planks: 3, repeatX: 1, repeatY: 1, seed: 111 });
+  const woodBPBR = getWoodPBR({ key: 'pirate-stave-b', base: '#733d1a', dark: '#45200b', highlight: '#9c5a2d', planks: 3, repeatX: 1, repeatY: 1, seed: 112 });
+  const ironPBR = getBrushedMetalPBR({ key: 'pirate-iron', base: '#272a30', streak: '#6b7280', roughBase: 92, repeatX: 6, repeatY: 1, seed: 211 });
+  const brassPBR = getBrushedMetalPBR({ key: 'pirate-brass', base: '#d4a359', streak: '#fef08a', roughBase: 68, repeatX: 2, repeatY: 1, seed: 212 });
 
   // Studio Stage Pedestal
   const stageGeo = new THREE.CylinderGeometry(2.15, 2.36, 0.28, 48);
   const stageMat = new THREE.MeshStandardMaterial({
-    color: 0x162033,
-    roughness: 0.45,
-    metalness: 0.25
+    map: pedestalPBR.map,
+    bumpMap: pedestalPBR.bumpMap,
+    bumpScale: 0.015,
+    roughnessMap: pedestalPBR.roughnessMap,
+    roughness: 0.62,
+    metalness: 0.28
   });
   const stageMesh = new THREE.Mesh(stageGeo, stageMat);
   stageMesh.position.y = -1.36;
@@ -102,7 +124,14 @@ export function initPirate3D(app) {
   scene.add(stageMesh);
 
   const goldRingGeo = new THREE.TorusGeometry(2.14, 0.045, 16, 64);
-  const goldRingMat = new THREE.MeshStandardMaterial({ color: 0xfcc419, metalness: 0.7, roughness: 0.25 });
+  const goldRingMat = new THREE.MeshStandardMaterial({
+    color: 0xfcc419,
+    bumpMap: brassPBR.bumpMap,
+    bumpScale: 0.012,
+    roughnessMap: brassPBR.roughnessMap,
+    metalness: 0.78,
+    roughness: 0.28
+  });
   const goldRing = new THREE.Mesh(goldRingGeo, goldRingMat);
   goldRing.rotation.x = Math.PI / 2;
   goldRing.position.y = -1.22;
@@ -120,8 +149,22 @@ export function initPirate3D(app) {
 
   // 2. Sculpted 3D Wooden Staves around barrel
   const STAVE_COUNT = 18;
-  const staveMatA = new THREE.MeshStandardMaterial({ color: 0x8d4f25, roughness: 0.65, metalness: 0.05 });
-  const staveMatB = new THREE.MeshStandardMaterial({ color: 0x733d1a, roughness: 0.7, metalness: 0.05 });
+  const staveMatA = new THREE.MeshStandardMaterial({
+    map: woodAPBR.map,
+    bumpMap: woodAPBR.bumpMap,
+    bumpScale: 0.025,
+    roughnessMap: woodAPBR.roughnessMap,
+    roughness: 0.76,
+    metalness: 0.04
+  });
+  const staveMatB = new THREE.MeshStandardMaterial({
+    map: woodBPBR.map,
+    bumpMap: woodBPBR.bumpMap,
+    bumpScale: 0.025,
+    roughnessMap: woodBPBR.roughnessMap,
+    roughness: 0.8,
+    metalness: 0.04
+  });
 
   for (let i = 0; i < STAVE_COUNT; i++) {
     const angle = (i / STAVE_COUNT) * Math.PI * 2;
@@ -156,8 +199,22 @@ export function initPirate3D(app) {
   barrelRig.add(lipMesh);
 
   // 3. Iron Barrel Hoops & Brass Rivets
-  const ironMat = new THREE.MeshStandardMaterial({ color: 0x272a30, metalness: 0.82, roughness: 0.3 });
-  const rivetMat = new THREE.MeshStandardMaterial({ color: 0xd4a359, metalness: 0.85, roughness: 0.25 });
+  const ironMat = new THREE.MeshStandardMaterial({
+    map: ironPBR.map,
+    bumpMap: ironPBR.bumpMap,
+    bumpScale: 0.018,
+    roughnessMap: ironPBR.roughnessMap,
+    metalness: 0.84,
+    roughness: 0.36
+  });
+  const rivetMat = new THREE.MeshStandardMaterial({
+    map: brassPBR.map,
+    bumpMap: brassPBR.bumpMap,
+    bumpScale: 0.012,
+    roughnessMap: brassPBR.roughnessMap,
+    metalness: 0.86,
+    roughness: 0.28
+  });
 
   [
     { y: 0.92, r: 1.21 },
@@ -786,7 +843,7 @@ export function initPirate3D(app) {
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   }
 
-  renderer.domElement.addEventListener('pointermove', (e) => {
+  const onPointerMove = (e) => {
     const cur = roster[turnPtr];
     if (gameOver || busyAnimating || (cur && !cur.isHuman)) {
       ghostSword.visible = false;
@@ -818,13 +875,11 @@ export function initPirate3D(app) {
       ghostSword.visible = false;
       renderer.domElement.style.cursor = 'grab';
     }
-  });
-
-  renderer.domElement.addEventListener('pointerdown', (e) => {
+  };
+  const onPointerDown = (e) => {
     downPos = { x: e.clientX, y: e.clientY };
-  });
-
-  renderer.domElement.addEventListener('pointerup', (e) => {
+  };
+  const onPointerUp = (e) => {
     const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
     if (dist > 9) return; // Was an OrbitControls camera drag, not a stab click!
 
@@ -838,11 +893,15 @@ export function initPirate3D(app) {
     if (valid) {
       stabSlot(valid.object.userData.slotIdx);
     }
-  });
+  };
+  renderer.domElement.addEventListener('pointermove', onPointerMove);
+  renderer.domElement.addEventListener('pointerdown', onPointerDown);
+  renderer.domElement.addEventListener('pointerup', onPointerUp);
 
   // ==================== UI Controls ====================
+  const colorBtnHandlers = [];
   colorBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
+    const handler = () => {
       selectedColorKey = btn.dataset.color;
       colorBtns.forEach((b) => b.setAttribute('aria-checked', String(b === btn)));
       if (roster[turnPtr]?.isHuman) {
@@ -850,11 +909,15 @@ export function initPirate3D(app) {
       }
       refreshGhostColor();
       sound.playTick();
-    });
+    };
+    colorBtnHandlers.push([btn, handler]);
+    btn.addEventListener('click', handler);
   });
 
-  modeSelect.addEventListener('change', () => resetPirateGame());
-  diffSelect?.addEventListener('change', () => resetPirateGame());
+  const onModeChangeSelect = () => resetPirateGame();
+  const onDiffChangeSelect = () => resetPirateGame();
+  modeSelect.addEventListener('change', onModeChangeSelect);
+  diffSelect?.addEventListener('change', onDiffChangeSelect);
   if (holesSelect) {
     try {
       const savedH = localStorage.getItem('rm_pirate_holes_v1');
@@ -866,7 +929,11 @@ export function initPirate3D(app) {
     } catch {}
   }
   updatePirateHud();
-  holesSelect?.addEventListener('change', () => {
+  const unsubLang = onLangChange(() => {
+    updatePirateHud();
+    if (statusEl && usedCount === 0 && !roundEnded) statusEl.textContent = t('pirate.statusIdle');
+  });
+  const onHolesChange = () => {
     const usedNow = slots.filter((s) => s.used).length;
     if (usedNow > 0 && !roundEnded) {
       if (!window.confirm('Changing hole count will restart the current round. Continue?')) {
@@ -876,16 +943,14 @@ export function initPirate3D(app) {
     }
     try { localStorage.setItem('rm_pirate_holes_v1', holesSelect.value); } catch {}
     rebuildSlots();
-    onLangChange(() => {
-    updatePirateHud();
-    if (statusEl && usedCount === 0 && !roundEnded) statusEl.textContent = t('pirate.statusIdle');
-  });
-  resetPirateGame();
-  });
-  btnNew.addEventListener('click', () => {
+    resetPirateGame();
+  };
+  holesSelect?.addEventListener('change', onHolesChange);
+  const onNewClick = () => {
     sound.playClap(true);
     resetPirateGame();
-  });
+  };
+  btnNew.addEventListener('click', onNewClick);
   const pirateToolbar = document.querySelector('#tab-pirate .toolbar-group');
   renderLadderControls({
     containerEl: pirateToolbar,
@@ -908,48 +973,58 @@ export function initPirate3D(app) {
     hasFramedOnce = true;
   });
 
-  btnCamLeft.addEventListener('click', () => rotateOrbitBy(-0.58));
-  btnCamRight.addEventListener('click', () => rotateOrbitBy(0.58));
-  btnCamReset.addEventListener('click', () => {
+  const onCamLeft = () => rotateOrbitBy(-0.58);
+  const onCamRight = () => rotateOrbitBy(0.58);
+  const onCamReset = () => {
     fitOrbitCamera(camera, controls, camera.aspect || 1, PIRATE_BOUNDS, true);
-  });
+  };
+  btnCamLeft.addEventListener('click', onCamLeft);
+  btnCamRight.addEventListener('click', onCamRight);
+  btnCamReset.addEventListener('click', onCamReset);
 
-  // ==================== 60fps 3D Animation Loop ====================
+  // ==================== Uncapped 120Hz+ Delta-Time 3D Animation Loop ====================
+  const _camOffset = new THREE.Vector3();
+  const _camSph = new THREE.Spherical();
   function animate(now) {
-    if (paused) return;
+    if (paused || contextLost) {
+      rafId = null;
+      return;
+    }
+    const dt = perfCtrl.tick(now);
+    const frameScale = dt * 60;
 
-    // Smooth camera pan toward AI chosen slot
+    // Smooth camera pan toward AI chosen slot (zero-GC, refresh-rate independent)
     if (cameraTargetAzimuth !== null) {
-      const offset = camera.position.clone().sub(controls.target);
-      const sph = new THREE.Spherical().setFromVector3(offset);
-      let diff = cameraTargetAzimuth - sph.theta;
+      _camOffset.copy(camera.position).sub(controls.target);
+      _camSph.setFromVector3(_camOffset);
+      let diff = cameraTargetAzimuth - _camSph.theta;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      sph.theta += diff * 0.14;
-      offset.setFromSpherical(sph);
-      camera.position.copy(controls.target).add(offset);
+      _camSph.theta += diff * (1 - Math.exp(-9 * dt));
+      _camOffset.setFromSpherical(_camSph);
+      camera.position.copy(controls.target).add(_camOffset);
     }
 
     controls.update();
 
-    // Sword thrust animations
-    activeStabAnims = activeStabAnims.filter((anim) => {
-      const t = Math.min(1, (now - anim.startTs) / anim.duration);
-      const ease = 1 - Math.pow(1 - t, 3);
+    // Sword thrust animations (in-place splice to avoid per-frame filter allocation)
+    for (let i = activeStabAnims.length - 1; i >= 0; i--) {
+      const anim = activeStabAnims[i];
+      const p = Math.min(1, (now - anim.startTs) / anim.duration);
+      const ease = 1 - Math.pow(1 - p, 3);
       anim.mesh.position.z = anim.fromZ + (anim.toZ - anim.fromZ) * ease;
-      if (t >= 1) {
+      if (p >= 1) {
+        activeStabAnims.splice(i, 1);
         anim.onDone?.();
-        return false;
       }
-      return true;
-    });
+    }
 
-    // Barrel shake recoil
+    // Barrel shake recoil (exponential decay, identical across 60/120/144/240Hz)
     if (barrelShake > 0.001) {
       barrelRig.position.x = (Math.random() - 0.5) * barrelShake;
       barrelRig.position.z = (Math.random() - 0.5) * barrelShake;
       barrelRig.rotation.z = (Math.random() - 0.5) * barrelShake * 0.6;
-      barrelShake *= 0.88;
+      barrelShake *= Math.exp(-7.7 * dt);
     } else {
       barrelRig.position.set(0, 0, 0);
       barrelRig.rotation.z = 0;
@@ -957,9 +1032,9 @@ export function initPirate3D(app) {
 
     // Uncle Barrel idle nervous breathing vs explosive 3D launch!
     if (pirateLaunched) {
-      pirateGroup.position.y += pirateVelY;
-      pirateVelY -= 0.0095; // gravity
-      pirateGroup.rotation.y += pirateSpinVel;
+      pirateGroup.position.y += pirateVelY * frameScale;
+      pirateVelY -= 0.0095 * frameScale; // gravity
+      pirateGroup.rotation.y += pirateSpinVel * frameScale;
       pirateGroup.rotation.x = Math.sin(now * 0.015) * 0.35;
       leftArm.rotation.z = 2.4 + Math.sin(now * 0.04) * 0.35;
       rightArm.rotation.z = -2.4 - Math.sin(now * 0.04) * 0.35;
@@ -982,12 +1057,12 @@ export function initPirate3D(app) {
     // 3D confetti particles
     for (let i = burstParticles.length - 1; i >= 0; i--) {
       const p = burstParticles[i];
-      p.mesh.position.x += p.vx;
-      p.mesh.position.y += p.vy;
-      p.mesh.position.z += p.vz;
-      p.vy -= 0.006;
-      p.mesh.rotation.x += p.rx;
-      p.mesh.rotation.y += p.ry;
+      p.mesh.position.x += p.vx * frameScale;
+      p.mesh.position.y += p.vy * frameScale;
+      p.mesh.position.z += p.vz * frameScale;
+      p.vy -= 0.006 * frameScale;
+      p.mesh.rotation.x += p.rx * frameScale;
+      p.mesh.rotation.y += p.ry * frameScale;
       if (p.mesh.position.y < -1.3) {
         scene.remove(p.mesh);
         burstParticles.splice(i, 1);
@@ -1002,15 +1077,35 @@ export function initPirate3D(app) {
 
   return {
     onPause() {
-      if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+      if (trapTimer) { clearTimeout(trapTimer); trapTimer = null; }
       paused = true;
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     },
     onResume() {
       paused = false;
       vpObserver.syncSize();
       if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(animate);
+      rafId = contextLost ? null : requestAnimationFrame(animate);
+    },
+    destroy() {
+      paused = true;
+      if (trapTimer) { clearTimeout(trapTimer); trapTimer = null; }
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      renderer.domElement.removeEventListener('pointerup', onPointerUp);
+      colorBtnHandlers.forEach(([b, h]) => b.removeEventListener('click', h));
+      modeSelect.removeEventListener('change', onModeChangeSelect);
+      diffSelect?.removeEventListener('change', onDiffChangeSelect);
+      holesSelect?.removeEventListener('change', onHolesChange);
+      btnNew.removeEventListener('click', onNewClick);
+      btnCamLeft.removeEventListener('click', onCamLeft);
+      btnCamRight.removeEventListener('click', onCamRight);
+      btnCamReset.removeEventListener('click', onCamReset);
+      unsubLang?.();
+      detachContext?.();
+      vpObserver.disconnect();
+      disposeSceneResources(scene, renderer, controls);
     }
   };
 }

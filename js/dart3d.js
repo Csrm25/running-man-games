@@ -6,6 +6,14 @@ import * as THREE from '../vendor/three.module.js?v=20261229a';
 import { sound } from './audio.js?v=20261229a';
 import { t, onLangChange } from './i18n.js?v=20261229a';
 import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261229a';
+import {
+  getCorkFeltPBR,
+  getBrushedMetalPBR,
+  applyStudioLighting,
+  attachWebGLContextHandlers,
+  disposeSceneResources,
+  createPerfController
+} from './resilience3d.js?v=20261229a';
 
 const DIFF_SETTINGS = {
   easy: { get label() { return t('dart.diffEasy'); }, spinSpeed: 1.1, bullR: 0.42, targetScore: 120, tierWin: 'normalWin', tierLoss: 'normalLoss' },
@@ -139,31 +147,51 @@ export function initDart3D(app) {
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   container.replaceChildren();
   container.appendChild(renderer.domElement);
-  renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
-  renderer.domElement.addEventListener('webglcontextrestored', () => { try { renderer.render(scene, camera); } catch {} });
+  const perfCtrl = createPerfController(renderer, { label: 'Dart' });
+  let contextLost = false;
+  const detachContext = attachWebGLContextHandlers(renderer, {
+    container,
+    lostMessage: t('webgl.restoring'),
+    onLost: () => {
+      contextLost = true;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    },
+    onRestored: () => {
+      contextLost = false;
+      lastTs = performance.now();
+      resizeSub?.syncSize?.();
+      try { renderer.render(scene, camera); } catch {}
+      if (!paused && !rafId) rafId = requestAnimationFrame(animate);
+    }
+  });
 
-  scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e1b18, 1.0));
-  const dirLight = new THREE.DirectionalLight(0xfffbeb, 2.0);
-  dirLight.position.set(3, 5, 6);
-  dirLight.castShadow = true;
-  scene.add(dirLight);
+  applyStudioLighting(scene, 'dart');
 
   // Large Spinning 3D Wheel
   const wheelGroup = new THREE.Group();
   wheelGroup.position.set(0, 0.25, 0);
   scene.add(wheelGroup);
 
+  const corkPBR = getCorkFeltPBR();
+  const goldPBR = getBrushedMetalPBR({ key: 'dart-gold', base: '#eab308', streak: '#fef08a', roughBase: 68, repeatX: 4, repeatY: 1, seed: 511 });
+  const sideMetalPBR = getBrushedMetalPBR({ key: 'dart-slate', base: '#334155', streak: '#64748b', roughBase: 120, repeatX: 6, repeatY: 1, seed: 512 });
+
   const wheelMat = new THREE.MeshStandardMaterial({
     map: createWheelTexture(0.30),
-    roughness: 0.42,
-    metalness: 0.08
+    bumpMap: corkPBR.bumpMap,
+    bumpScale: 0.018,
+    roughnessMap: corkPBR.roughnessMap,
+    roughness: 0.78,
+    metalness: 0.06
   });
   const wheelMesh = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.15, 0.22, 48), [
-    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 }),
+    new THREE.MeshStandardMaterial({ map: sideMetalPBR.map, bumpMap: sideMetalPBR.bumpMap, bumpScale: 0.012, roughnessMap: sideMetalPBR.roughnessMap, roughness: 0.55, metalness: 0.45 }),
     wheelMat,
-    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, bumpMap: sideMetalPBR.bumpMap, bumpScale: 0.01, roughness: 0.62, metalness: 0.25 })
   ]);
   wheelMesh.rotation.x = Math.PI / 2;
   wheelMesh.castShadow = true;
@@ -172,7 +200,14 @@ export function initDart3D(app) {
 
   const rim = new THREE.Mesh(
     new THREE.TorusGeometry(2.18, 0.08, 14, 48),
-    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.72, roughness: 0.25 })
+    new THREE.MeshStandardMaterial({
+      map: goldPBR.map,
+      bumpMap: goldPBR.bumpMap,
+      bumpScale: 0.015,
+      roughnessMap: goldPBR.roughnessMap,
+      metalness: 0.82,
+      roughness: 0.28
+    })
   );
   rim.position.z = 0.05;
   wheelGroup.add(rim);
@@ -232,8 +267,7 @@ export function initDart3D(app) {
     dartsLeft = MAX_DARTS;
     flyingDart = null;
     phase = 'COUNTDOWN';
-    onLangChange(() => updateHud());
-  updateHud();
+    updateHud();
 
     let count = 3;
     sound.playWaterCountdown(3);
@@ -320,34 +354,43 @@ export function initDart3D(app) {
     }
   }
 
-  renderer.domElement.addEventListener('pointermove', (e) => updateAim(e.clientX, e.clientY));
-  renderer.domElement.addEventListener('pointerdown', (e) => {
+  const onPointerMove = (e) => updateAim(e.clientX, e.clientY);
+  const onPointerDown = (e) => {
     sound.unlockAudio();
     updateAim(e.clientX, e.clientY);
     throwDart();
-  });
-
-  powerSlider?.addEventListener('input', () => {
+  };
+  const onPowerInput = () => {
     if (powerValEl) powerValEl.textContent = `${powerSlider.value}%`;
-  });
-  diffSelect?.addEventListener('change', () => {
-    updateHud();
-  });
-  startBtn?.addEventListener('click', () => {
+  };
+  const onDiffChange = () => updateHud();
+  const onStartClick = () => {
     sound.unlockAudio();
     startMatch();
-  });
-  throwBtn?.addEventListener('click', () => {
+  };
+  const onThrowClick = () => {
     sound.unlockAudio();
     throwDart();
-  });
+  };
+
+  renderer.domElement.addEventListener('pointermove', onPointerMove);
+  renderer.domElement.addEventListener('pointerdown', onPointerDown);
+  powerSlider?.addEventListener('input', onPowerInput);
+  diffSelect?.addEventListener('change', onDiffChange);
+  startBtn?.addEventListener('click', onStartClick);
+  throwBtn?.addEventListener('click', onThrowClick);
+  const unsubLang = onLangChange(() => updateHud());
 
   let lastTs = performance.now();
   function animate(now) {
+    if (contextLost || paused) {
+      rafId = null;
+      return;
+    }
     rafId = requestAnimationFrame(animate);
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+    const dt = perfCtrl.tick(now);
     lastTs = now;
-    if (paused || (app?.isActive && !app.isActive())) return;
+    if (app?.isActive && !app.isActive()) return;
 
     const cfg = getDiff();
     wheelAngle += cfg.spinSpeed * dt;
@@ -410,12 +453,35 @@ export function initDart3D(app) {
   rafId = requestAnimationFrame(animate);
 
   return {
-    onPause() { paused = true; },
-    onResume() { paused = false; lastTs = performance.now(); resizeSub.syncSize(); },
+    onPause() {
+      paused = true;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+    },
+    onResume() {
+      paused = false;
+      lastTs = performance.now();
+      resizeSub.syncSize();
+      if (!contextLost && !rafId) rafId = requestAnimationFrame(animate);
+    },
     onModeChange(mode) {
       const label = mode === 'self-play' ? t('p1.modeSelf') : mode === 'multiplayer-preview' ? t('p1.modeMulti') : t('p1.modeAi');
       if (statusEl) statusEl.textContent = t('dart.modeSwitched', { label });
     },
-    destroy() { cancelAnimationFrame(rafId); resizeSub.disconnect(); }
+    destroy() {
+      paused = true;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      powerSlider?.removeEventListener('input', onPowerInput);
+      diffSelect?.removeEventListener('change', onDiffChange);
+      startBtn?.removeEventListener('click', onStartClick);
+      throwBtn?.removeEventListener('click', onThrowClick);
+      unsubLang?.();
+      detachContext?.();
+      resizeSub.disconnect();
+      disposeSceneResources(scene, renderer);
+    }
   };
 }

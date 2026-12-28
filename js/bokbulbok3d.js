@@ -8,6 +8,14 @@ import { OrbitControls } from '../vendor/OrbitControls.js?v=20261229a';
 import { sound } from './audio.js?v=20261229a';
 import { t, onLangChange } from './i18n.js?v=20261229a';
 import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261229a';
+import {
+  getWoodPBR,
+  getEggshellPBR,
+  applyStudioLighting,
+  attachWebGLContextHandlers,
+  disposeSceneResources,
+  createPerfController
+} from './resilience3d.js?v=20261229a';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -55,14 +63,28 @@ export function initBokbulbok3D(app) {
   camera.position.set(0, 2.35, 4.45);
   camera.lookAt(0, 0.35, 0);
 
-  const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   container.appendChild(renderer.domElement);
-  renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
-  renderer.domElement.addEventListener('webglcontextrestored', () => { try { renderer.render(scene, camera); } catch {} });
+  const perfCtrl = createPerfController(renderer, { label: 'Egg' });
+  let contextLost = false;
+  const detachContext = attachWebGLContextHandlers(renderer, {
+    container,
+    lostMessage: t('webgl.restoring'),
+    onLost: () => {
+      contextLost = true;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    },
+    onRestored: () => {
+      contextLost = false;
+      vpObserver?.syncSize?.();
+      try { renderer.render(scene, camera); } catch {}
+      if (!paused && !rafId) rafId = requestAnimationFrame(animate);
+    }
+  });
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -84,15 +106,17 @@ export function initBokbulbok3D(app) {
     camPresetBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.cam === preset));
   }
 
+  const camBtnHandlers = [];
   camPresetBtns.forEach((btn) => {
-    btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+    const h = () => setCameraPreset(btn.dataset.cam);
+    camBtnHandlers.push([btn, h]);
+    btn.addEventListener('click', h);
   });
 
-  scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1c1917, 1.0));
-  const spot = new THREE.DirectionalLight(0xfff7ed, 2.2);
-  spot.position.set(3, 7, 5);
-  spot.castShadow = true;
-  scene.add(spot);
+  applyStudioLighting(scene, 'bokbulbok');
+
+  const trayWoodPBR = getWoodPBR({ key: 'bbb-tray-oak', base: '#854d27', dark: '#4f2b12', highlight: '#b06d3c', planks: 4, repeatX: 2, repeatY: 1, seed: 121 });
+  const eggshellPBR = getEggshellPBR();
 
   // ==================== Group A: 3D Raw vs Boiled Egg Roulette ====================
   const eggsStage = new THREE.Group();
@@ -100,7 +124,14 @@ export function initBokbulbok3D(app) {
 
   const trayMesh = new THREE.Mesh(
     new RoundedBoxGeometry(4.2, 0.34, 2.5, 4, 0.08),
-    new THREE.MeshStandardMaterial({ color: 0x854d27, roughness: 0.65 })
+    new THREE.MeshStandardMaterial({
+      map: trayWoodPBR.map,
+      bumpMap: trayWoodPBR.bumpMap,
+      bumpScale: 0.022,
+      roughnessMap: trayWoodPBR.roughnessMap,
+      roughness: 0.78,
+      metalness: 0.04
+    })
   );
   trayMesh.position.y = -0.35;
   trayMesh.receiveShadow = true;
@@ -434,8 +465,11 @@ export function initBokbulbok3D(app) {
 
       const shellMat = new THREE.MeshStandardMaterial({
         color: idx % 2 === 0 ? 0xf6dec5 : 0xf2cfa9,
-        roughness: 0.32,
-        metalness: 0.04
+        bumpMap: eggshellPBR.bumpMap,
+        bumpScale: 0.012,
+        roughnessMap: eggshellPBR.roughnessMap,
+        roughness: 0.56,
+        metalness: 0.03
       });
       const eggMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 20), shellMat);
       eggMesh.scale.set(1, 1.34, 1);
@@ -739,7 +773,7 @@ export function initBokbulbok3D(app) {
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   }
 
-  renderer.domElement.addEventListener('pointermove', (e) => {
+  const onPointerMove = (e) => {
     updatePtr(e);
     if (subMode === 'eggs') {
       raycaster.setFromCamera(pointer, camera);
@@ -764,9 +798,8 @@ export function initBokbulbok3D(app) {
       wheelDrag.x = e.clientX;
       wheelDrag.y = e.clientY;
     }
-  });
-
-  renderer.domElement.addEventListener('pointerdown', (e) => {
+  };
+  const onPointerDown = (e) => {
     updatePtr(e);
     if (subMode === 'eggs') {
       raycaster.setFromCamera(pointer, camera);
@@ -778,16 +811,19 @@ export function initBokbulbok3D(app) {
     } else if (!wheelSpinning) {
       wheelDrag = { x: e.clientX, y: e.clientY, vel: 0 };
     }
-  });
-
-  window.addEventListener('pointerup', () => {
+  };
+  const onWindowPointerUp = () => {
     if (wheelDrag) {
       if (Math.abs(wheelDrag.vel) > 0.03) {
         triggerWheelSpin(Math.min(0.55, Math.max(0.22, Math.abs(wheelDrag.vel) * 3.5)));
       }
       wheelDrag = null;
     }
-  });
+  };
+
+  renderer.domElement.addEventListener('pointermove', onPointerMove);
+  renderer.domElement.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointerup', onWindowPointerUp);
 
   function syncBokbulbokCamera(aspect) {
     const a = aspect || camera.aspect || 1;
@@ -819,45 +855,56 @@ export function initBokbulbok3D(app) {
     }
   }
 
-  btnModeEggs.addEventListener('click', () => { sound.playTick(); setSubMode('eggs'); });
-  btnModeWheel.addEventListener('click', () => { sound.playTick(); setSubMode('wheel'); });
-  btnResetEggs.addEventListener('click', () => { sound.playEggSelect(); setupEggs(); });
-  btnSpin.addEventListener('click', () => { if (!wheelSpinning) triggerWheelSpin(); });
-
-  itemForm.addEventListener('submit', (e) => {
+  const onModeEggs = () => { sound.playTick(); setSubMode('eggs'); };
+  const onModeWheel = () => { sound.playTick(); setSubMode('wheel'); };
+  const onResetEggs = () => { sound.playEggSelect(); setupEggs(); };
+  const onSpinClick = () => { if (!wheelSpinning) triggerWheelSpin(); };
+  const onItemSubmit = (e) => {
     e.preventDefault();
     const v = itemInput.value.trim();
     if (!v || wheelItems.length >= 10) return;
     wheelItems.push(v);
     itemInput.value = '';
     rebuild3DWheel();
-  });
+  };
+
+  btnModeEggs.addEventListener('click', onModeEggs);
+  btnModeWheel.addEventListener('click', onModeWheel);
+  btnResetEggs.addEventListener('click', onResetEggs);
+  btnSpin.addEventListener('click', onSpinClick);
+  itemForm.addEventListener('submit', onItemSubmit);
 
   const vpObserver = observeViewport3D(container, renderer, camera, (_w, _h, aspect) => {
     syncBokbulbokCamera(aspect);
   });
 
-  // ==================== 60fps Animation Loop ====================
+  // ==================== Uncapped 120Hz+ Delta-Time Animation Loop ====================
   function animate(now) {
-    if (paused) return;
+    if (paused || contextLost) {
+      rafId = null;
+      return;
+    }
+    const dt = perfCtrl.tick(now);
+    const frameScale = dt * 60;
 
     if (subMode === 'eggs') {
-      eggs.forEach((e) => {
+      for (let i = 0; i < eggs.length; i++) {
+        const e = eggs[i];
         if (e.anim) {
-          const t = Math.min(1, (now - e.anim.startTs) / 210);
-          e.group.position.x = THREE.MathUtils.lerp(e.anim.startX, 0.08, t);
-          e.group.position.y = 0.28 + Math.sin(t * Math.PI * 0.65) * 1.18;
-          e.group.position.z = THREE.MathUtils.lerp(e.anim.startZ, -1.24, t);
-          e.group.rotation.x = t * 0.9;
-          armPivot.rotation.x = -t * 1.35;
+          const p = Math.min(1, (now - e.anim.startTs) / 210);
+          e.group.position.x = THREE.MathUtils.lerp(e.anim.startX, 0.08, p);
+          e.group.position.y = 0.28 + Math.sin(p * Math.PI * 0.65) * 1.18;
+          e.group.position.z = THREE.MathUtils.lerp(e.anim.startZ, -1.24, p);
+          e.group.rotation.x = p * 0.9;
+          armPivot.rotation.x = -p * 1.35;
         } else if (!e.cracked) {
           e.group.rotation.z = Math.sin(now * 0.003 + e.idx) * 0.04;
         }
-      });
+      }
     } else {
       if (wheelSpinning) {
-        wheelAngle += wheelVel;
-        wheelVel *= 0.986;
+        wheelAngle += wheelVel * frameScale;
+        wheelVel *= Math.exp(-0.846 * dt);
 
         const n = wheelItems.length;
         const sector = Math.floor((((wheelAngle % (Math.PI * 2)) + Math.PI * 2) / (Math.PI * 2)) * n);
@@ -900,11 +947,10 @@ export function initBokbulbok3D(app) {
       }
 
       wheelDiscGroup.rotation.z = wheelAngle;
-      clapperPivot.rotation.z *= 0.82; // Spring return of clapper
+      clapperPivot.rotation.z *= Math.exp(-11.9 * dt); // Spring return of clapper (refresh-rate independent)
     }
 
     controls.update();
-    const dt = 0.016;
     const maxX = Math.max(0.8, currentTrayDims.w / 2 - 0.25);
     const maxZ = Math.max(0.6, currentTrayDims.d / 2 - 0.25);
     for (const p of brokenShellPieces) {
@@ -954,17 +1000,33 @@ export function initBokbulbok3D(app) {
   return {
     onPause() {
       paused = true;
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     },
     onResume() {
       paused = false;
       vpObserver.syncSize();
       if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(animate);
+      rafId = contextLost ? null : requestAnimationFrame(animate);
     },
     onModeChange(mode) {
       const label = mode === 'self-play' ? t('p1.modeSelf') : mode === 'multiplayer-preview' ? t('p1.modeMulti') : t('p1.modeAi');
       app?.showVarietyCaption?.(t('bb.modeSwitched', { label }), 'info');
+    },
+    destroy() {
+      paused = true;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onWindowPointerUp);
+      camBtnHandlers.forEach(([b, h]) => b.removeEventListener('click', h));
+      btnModeEggs.removeEventListener('click', onModeEggs);
+      btnModeWheel.removeEventListener('click', onModeWheel);
+      btnResetEggs.removeEventListener('click', onResetEggs);
+      btnSpin.removeEventListener('click', onSpinClick);
+      itemForm.removeEventListener('submit', onItemSubmit);
+      detachContext?.();
+      vpObserver.disconnect();
+      disposeSceneResources(scene, renderer, controls);
     }
   };
 }

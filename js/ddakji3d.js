@@ -6,6 +6,14 @@ import { OrbitControls } from '../vendor/OrbitControls.js?v=20261229a';
 import { sound } from './audio.js?v=20261229a';
 import { t, onLangChange } from './i18n.js?v=20261229a';
 import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261229a';
+import {
+  getWoodPBR,
+  getPaperFiberPBR,
+  applyStudioLighting,
+  attachWebGLContextHandlers,
+  disposeSceneResources,
+  createPerfController
+} from './resilience3d.js?v=20261229a';
 import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261229a';
 import { shakeEl, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261229a';
 import { getEquippedCosmetics } from './cosmetics.js?v=20261229a';
@@ -104,10 +112,14 @@ function createDeformableDdakjiTile(primaryColor, trimColor, showFlippedBadge = 
   const posAttr = baseGeo.attributes.position;
   const restPositions = Float32Array.from(posAttr.array);
 
+  const paperPBR = getPaperFiberPBR();
   const baseMat = new THREE.MeshStandardMaterial({
     color: primaryColor,
-    roughness: 0.62,
-    metalness: 0.04
+    bumpMap: paperPBR.bumpMap,
+    bumpScale: 0.014,
+    roughnessMap: paperPBR.roughnessMap,
+    roughness: 0.78,
+    metalness: 0.03
   });
   const baseMesh = new THREE.Mesh(baseGeo, baseMat);
   baseMesh.castShadow = true;
@@ -118,8 +130,11 @@ function createDeformableDdakjiTile(primaryColor, trimColor, showFlippedBadge = 
   const flapGeo = new THREE.BoxGeometry(TILE_W * 0.42, 0.018, TILE_D * 0.42);
   const flapMat = new THREE.MeshStandardMaterial({
     color: trimColor,
-    roughness: 0.56,
-    metalness: 0.05,
+    bumpMap: paperPBR.bumpMap,
+    bumpScale: 0.012,
+    roughnessMap: paperPBR.roughnessMap,
+    roughness: 0.72,
+    metalness: 0.04,
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1
@@ -256,8 +271,23 @@ export function initDdakji3D(app) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   container.replaceChildren();
   container.appendChild(renderer.domElement);
-  renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
-  renderer.domElement.addEventListener('webglcontextrestored', () => { try { renderer.render(scene, camera); } catch {} });
+  const perfCtrl = createPerfController(renderer, { label: 'Ddakji' });
+  let contextLost = false;
+  const detachContext = attachWebGLContextHandlers(renderer, {
+    container,
+    lostMessage: t('webgl.restoring'),
+    onLost: () => {
+      contextLost = true;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    },
+    onRestored: () => {
+      contextLost = false;
+      lastTs = performance.now();
+      resizeSub?.syncSize?.();
+      try { renderer.render(scene, camera); } catch {}
+      if (running && !rafId) rafId = requestAnimationFrame(animate);
+    }
+  });
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -266,33 +296,27 @@ export function initDdakji3D(app) {
   controls.maxPolarAngle = Math.PI * 0.44;
   controls.target.set(0, 0.25, 0);
 
-  // Studio Lighting with tightened shadow frustum matching floor bounds
-  scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e1b18, 0.95));
-  const dirLight = new THREE.DirectionalLight(0xfffbeb, 2.2);
-  dirLight.position.set(3.5, 7, 4);
-  dirLight.castShadow = true;
-  const shadowRes = isMobileScreen ? 512 : 1024;
-  dirLight.shadow.mapSize.set(2048, 2048);
-  dirLight.shadow.bias = -0.0005;
-  dirLight.shadow.normalBias = 0.035;
+  // Shared Studio PBR Lighting Rig with tightened shadow frustum matching floor bounds
+  const { key: dirLight } = applyStudioLighting(scene, 'ddakji');
   dirLight.shadow.camera.left = -4.5;
   dirLight.shadow.camera.right = 4.5;
   dirLight.shadow.camera.top = 4.5;
   dirLight.shadow.camera.bottom = -4.5;
   dirLight.shadow.camera.near = 1;
   dirLight.shadow.camera.far = 16;
-  dirLight.shadow.bias = -0.0005;
-  dirLight.shadow.normalBias = 0.02;
-  scene.add(dirLight);
-
-  const rimLight = new THREE.PointLight(0x60a5fa, 1.0, 14);
-  rimLight.position.set(-4, 3, -3);
-  scene.add(rimLight);
 
   // Hardwood Gym Arena Stage — cylinder top surface sits strictly at y = 0.000
+  const floorWoodPBR = getWoodPBR({ key: 'ddakji-gym-oak', base: '#a67442', dark: '#6d4520', highlight: '#c9935a', planks: 8, repeatX: 2, repeatY: 2, seed: 131 });
   const floorMesh = new THREE.Mesh(
     new THREE.CylinderGeometry(4.2, 4.35, 0.24, 48),
-    new THREE.MeshStandardMaterial({ map: createWoodFloorTexture(), roughness: 0.56 })
+    new THREE.MeshStandardMaterial({
+      map: createWoodFloorTexture(),
+      bumpMap: floorWoodPBR.bumpMap,
+      bumpScale: 0.018,
+      roughnessMap: floorWoodPBR.roughnessMap,
+      roughness: 0.68,
+      metalness: 0.04
+    })
   );
   floorMesh.position.y = -0.12;
   floorMesh.receiveShadow = true;
@@ -666,7 +690,7 @@ export function initDdakji3D(app) {
     updateAimVisuals();
   }
 
-  renderer.domElement.addEventListener('pointerdown', (e) => {
+  const onCanvasPointerDown = (e) => {
     if (world.isThrowActive()) return;
     if (!projectToFloor(e.clientX, e.clientY)) return;
     const distToReticle = Math.hypot(hitVec.x - aimPos.x, hitVec.z - aimPos.z);
@@ -675,34 +699,36 @@ export function initDdakji3D(app) {
       controls.enabled = false;
       applyAimFromHit();
     }
-  });
-
-  window.addEventListener('pointermove', (e) => {
+  };
+  const onWindowPointerMove = (e) => {
     if (!draggingAim) return;
     if (projectToFloor(e.clientX, e.clientY)) {
       applyAimFromHit();
     }
-  });
+  };
 
   function stopAimDrag() {
     if (!draggingAim) return;
     draggingAim = false;
     controls.enabled = true;
   }
+  renderer.domElement.addEventListener('pointerdown', onCanvasPointerDown);
+  window.addEventListener('pointermove', onWindowPointerMove);
   window.addEventListener('pointerup', stopAimDrag);
   window.addEventListener('pointercancel', stopAimDrag);
 
   // Power & Angle Sliders
-  forceSlider?.addEventListener('input', () => {
+  const onForceInput = () => {
     throwPower = Math.max(0.4, Math.min(1.0, (Number(forceSlider.value) || 85) / 100));
     if (forceValEl) forceValEl.textContent = `${Math.round(throwPower * 100)}%`;
-  });
-
-  angleSlider?.addEventListener('input', () => {
+  };
+  const onAngleInput = () => {
     throwAngleDeg = Math.max(-20, Math.min(25, Number(angleSlider.value) || 0));
     if (angleValEl) angleValEl.textContent = `${throwAngleDeg > 0 ? '+' : ''}${throwAngleDeg}°`;
     updateAimVisuals();
-  });
+  };
+  forceSlider?.addEventListener('input', onForceInput);
+  angleSlider?.addEventListener('input', onAngleInput);
 
   // Charge & Throw Controls
   function beginCharge() {
@@ -743,38 +769,42 @@ export function initDdakji3D(app) {
     updateHud();
   }
 
-  strikeBtn?.addEventListener('pointerdown', (e) => {
+  const onStrikeDown = (e) => {
     e.preventDefault();
     beginCharge();
-  });
-  strikeBtn?.addEventListener('pointerup', releaseThrow);
-  strikeBtn?.addEventListener('pointerleave', releaseThrow);
-  strikeBtn?.addEventListener('pointercancel', releaseThrow);
-
-  window.addEventListener('keydown', (e) => {
+  };
+  const onWindowKeyDown = (e) => {
     if (e.code !== 'Space' || !app?.isActive?.()) return;
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
     e.preventDefault();
     if (!e.repeat) beginCharge();
-  });
-  window.addEventListener('keyup', (e) => {
+  };
+  const onWindowKeyUp = (e) => {
     if (e.code === 'Space' && isCharging) {
       e.preventDefault();
       releaseThrow();
     }
-  });
+  };
+  const onOppChange = () => {
+    sound.unlockAudio();
+    sound.playTick();
+    startNewRound(false);
+  };
+  const onResetClick = () => {
+    sound.unlockAudio();
+    sound.playTick();
+    startNewRound(false);
+  };
 
-  oppSelect?.addEventListener('change', () => {
-    sound.unlockAudio();
-    sound.playTick();
-    startNewRound(false);
-  });
-  resetBtn?.addEventListener('click', () => {
-    sound.unlockAudio();
-    sound.playTick();
-    startNewRound(false);
-  });
+  strikeBtn?.addEventListener('pointerdown', onStrikeDown);
+  strikeBtn?.addEventListener('pointerup', releaseThrow);
+  strikeBtn?.addEventListener('pointerleave', releaseThrow);
+  strikeBtn?.addEventListener('pointercancel', releaseThrow);
+  window.addEventListener('keydown', onWindowKeyDown);
+  window.addEventListener('keyup', onWindowKeyUp);
+  oppSelect?.addEventListener('change', onOppChange);
+  resetBtn?.addEventListener('click', onResetClick);
 
   // Main Animation & Fixed-Substep Physics Loop
   let lastTs = performance.now();
@@ -782,8 +812,12 @@ export function initDdakji3D(app) {
   let rafId = 0;
 
   function animate(now) {
+    if (contextLost || !running) {
+      rafId = 0;
+      return;
+    }
     rafId = requestAnimationFrame(animate);
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+    const dt = perfCtrl.tick(now);
     lastTs = now;
 
     if (!running || (app?.isActive && !app.isActive())) return;
@@ -883,6 +917,7 @@ export function initDdakji3D(app) {
     onPause() {
       running = false;
       isCharging = false;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       clearAiTurnTimer();
       stopAimDrag();
     },
@@ -890,15 +925,34 @@ export function initDdakji3D(app) {
       running = true;
       lastTs = performance.now();
       resizeSub.syncSize();
+      if (!contextLost && !rafId) rafId = requestAnimationFrame(animate);
     },
     onModeChange(mode) {
       platformMode = mode || 'ai-battle';
       updateHud();
     },
     destroy() {
+      running = false;
+      isCharging = false;
       clearAiTurnTimer();
-      cancelAnimationFrame(rafId);
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      renderer.domElement.removeEventListener('pointerdown', onCanvasPointerDown);
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('pointerup', stopAimDrag);
+      window.removeEventListener('pointercancel', stopAimDrag);
+      forceSlider?.removeEventListener('input', onForceInput);
+      angleSlider?.removeEventListener('input', onAngleInput);
+      strikeBtn?.removeEventListener('pointerdown', onStrikeDown);
+      strikeBtn?.removeEventListener('pointerup', releaseThrow);
+      strikeBtn?.removeEventListener('pointerleave', releaseThrow);
+      strikeBtn?.removeEventListener('pointercancel', releaseThrow);
+      window.removeEventListener('keydown', onWindowKeyDown);
+      window.removeEventListener('keyup', onWindowKeyUp);
+      oppSelect?.removeEventListener('change', onOppChange);
+      resetBtn?.removeEventListener('click', onResetClick);
+      detachContext?.();
       resizeSub.disconnect();
+      disposeSceneResources(scene, renderer, controls);
     }
   };
 }

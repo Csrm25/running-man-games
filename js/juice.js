@@ -37,11 +37,20 @@ function isMuted() {
   try {
     const prefs = sound?.getPrefs?.();
     if (!prefs) return false;
-    return Boolean(prefs.muted || prefs.sfxOn === false);
+    return Boolean(prefs.muted || prefs.sfxOn === false || Number(prefs.sfxVolume) <= 0);
   } catch {
     return false;
   }
 }
+
+sound?.subscribe?.((prefs) => {
+  if (!audioCtx) return;
+  try {
+    if (prefs.muted || prefs.sfxOn === false || Number(prefs.sfxVolume) <= 0) {
+      if (audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+    }
+  } catch {}
+});
 
 /**
  * CSS transform spring shake that cleans up cleanly.
@@ -171,7 +180,7 @@ export function burstParticles(containerOrCanvas, x, y, color = '#ffd166', count
 function getSfxGainValue() {
   try {
     const v = Number(sound?.getPrefs?.()?.sfxVolume);
-    return Number.isFinite(v) ? Math.max(0.05, Math.min(1, v / 100)) * 0.28 : 0.2;
+    return Number.isFinite(v) ? Math.max(0, Math.min(1, v / 100)) * 0.28 : 0.2;
   } catch {
     return 0.2;
   }

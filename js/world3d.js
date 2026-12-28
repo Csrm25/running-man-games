@@ -10,6 +10,7 @@ import { t, onLangChange } from './i18n.js?v=20261229a';
 import { getEquippedCosmetics } from './cosmetics.js?v=20261229a';
 import { getLadderState } from './rm-ladder.js?v=20261229a';
 import { sound } from './audio.js?v=20261229a';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229a';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -810,6 +811,14 @@ export function initWorld3D({
   }
   renderer.setPixelRatio(getEffectiveDPR());
   canvasHost.appendChild(renderer.domElement);
+  const perfCtrl = createPerfController(renderer, { label: 'Hub' });
+  let contextLost = false;
+  const detachContext = attachWebGLContextHandlers(renderer, {
+    container: canvasHost,
+    lostMessage: t('webgl.restoring'),
+    onLost: () => { contextLost = true; pause(); },
+    onRestored: () => { contextLost = false; syncSize(); try { renderer.render(scene, camera); } catch {} start(); }
+  });
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(46, 1.6, 0.5, 180);
@@ -1471,7 +1480,7 @@ export function initWorld3D({
   function stepFrame(now) {
     if (!running) return;
     rafId = requestAnimationFrame(stepFrame);
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000 || 0.016));
+    const dt = perfCtrl.tick(now);
     lastTime = now;
     elapsed += dt;
 
@@ -1513,7 +1522,7 @@ export function initWorld3D({
       let diff = desiredYaw - player.yaw;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      player.yaw += diff * Math.min(1, dt * 11);
+      player.yaw += diff * (1 - Math.exp(-11 * dt));
       player.moving = true;
       player.walkCycle += dt * (reducedMotion ? 5 : 13) * clampedMag;
 
@@ -1537,10 +1546,11 @@ export function initWorld3D({
       playerAvatar.rightArm.rotation.x = swing * 0.85;
       playerAvatar.bodyGroup.position.y = reducedMotion ? 0 : Math.abs(Math.sin(player.walkCycle)) * 0.12;
     } else {
-      playerAvatar.leftLeg.rotation.x *= 0.82;
-      playerAvatar.rightLeg.rotation.x *= 0.82;
-      playerAvatar.leftArm.rotation.x *= 0.82;
-      playerAvatar.rightArm.rotation.x *= 0.82;
+      const limbDecay = Math.exp(-12 * dt);
+      playerAvatar.leftLeg.rotation.x *= limbDecay;
+      playerAvatar.rightLeg.rotation.x *= limbDecay;
+      playerAvatar.leftArm.rotation.x *= limbDecay;
+      playerAvatar.rightArm.rotation.x *= limbDecay;
       playerAvatar.bodyGroup.position.y = reducedMotion ? 0 : Math.sin(elapsed * 2.6) * 0.03;
     }
     if (playerAvatar.crownMesh) {
@@ -1641,7 +1651,7 @@ export function initWorld3D({
     const camHeight = isPortrait ? 13.5 : 11.4;
     const camBack = isPortrait ? 14.8 : 13.0;
     camDesired.set(player.x * 0.92, camHeight, player.z + camBack);
-    camTarget.lerp(camDesired, Math.min(1, dt * 4.5));
+    camTarget.lerp(camDesired, 1 - Math.exp(-4.5 * dt));
     camera.position.copy(camTarget);
     camLookAt.set(player.x * 0.96, 1.15, player.z - 2.2);
     camera.lookAt(camLookAt);
@@ -1652,8 +1662,9 @@ export function initWorld3D({
   }
 
   function start() {
-    if (running) return;
+    if (running || contextLost) return;
     running = true;
+    perfCtrl.reset();
     syncSize();
     lastTime = performance.now();
     rafId = requestAnimationFrame(stepFrame);
@@ -1706,7 +1717,8 @@ export function initWorld3D({
     if (ro) ro.disconnect();
     unsubQuality?.();
     disposeSceneOnly(scene);
-    renderer.dispose();
+    detachContext?.();
+    disposeSceneResources(scene, renderer);
   }
 
   // Expose debug helper only when ?debug=1 is present (matching index.html guard)

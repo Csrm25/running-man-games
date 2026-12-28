@@ -204,14 +204,16 @@
     <div id="fast-travel-modal" class="cosmetics-modal-backdrop fast-travel-backdrop" role="dialog" aria-modal="true" aria-labelledby="fast-travel-modal-title" hidden>
       <div class="cosmetics-modal fast-travel-modal rm-liquid-glass">
         <div class="cosmetics-modal-head">
-          <div>
+          <div class="cosmetics-modal-title-wrap">
             <h2 id="fast-travel-modal-title" data-i18n="world.fastTravelTitle">⚡ 樂園傳送門</h2>
             <p class="fast-travel-sub" data-i18n="world.fastTravelSub">直接跳轉到任何一個經典遊戲</p>
           </div>
           <button type="button" id="btn-close-fast-travel" class="cosmetics-close-btn" aria-label="Close Fast-Travel" data-i18n-aria-label="world.closeFastTravel">✕</button>
         </div>
-        <div id="hub-missions-card" class="hub-missions-card rm-liquid-glass" aria-label="Daily RM Triple Missions" data-i18n-aria-label="a11y.missions"></div>
-        <div id="hub-grid" class="hub-grid fast-travel-grid" role="list"></div>
+        <div class="cosmetics-modal-body">
+          <div id="hub-missions-card" class="hub-missions-card rm-liquid-glass" aria-label="Daily RM Triple Missions" data-i18n-aria-label="a11y.missions"></div>
+          <div id="hub-grid" class="hub-grid fast-travel-grid" role="list"></div>
+        </div>
       </div>
     </div>
 
@@ -222,8 +224,10 @@
           <h2 id="cosmetics-modal-title" data-i18n="store.title">🛍️ R幣外觀與稱號商店</h2>
           <button type="button" id="btn-close-cosmetics" class="cosmetics-close-btn" aria-label="Close Store" data-i18n-aria-label="a11y.closeStore">✕</button>
         </div>
-        <div id="cosmetics-balance-bar" class="cosmetics-balance-bar"></div>
-        <div id="cosmetics-list" class="cosmetics-list"></div>
+        <div class="cosmetics-modal-body">
+          <div id="cosmetics-balance-bar" class="cosmetics-balance-bar"></div>
+          <div id="cosmetics-list" class="cosmetics-list"></div>
+        </div>
       </div>
     </div>
 

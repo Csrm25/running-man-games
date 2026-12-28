@@ -5,19 +5,6 @@ import { store, GAME_IDS, GAME_META } from './store.js?v=20261229a';
 import { getLadderState } from './rm-ladder.js?v=20261229a';
 import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261229a';
 import { initHubUI } from './hub-ui.js?v=20261229a';
-import { initMouseGame } from './mouse-game.js?v=20261229a';
-import { initPirate3D } from './pirate3d.js?v=20261229a';
-import { initNametagArena } from './nametag-arena.js?v=20261229a';
-import { initDdakji3D } from './ddakji3d.js?v=20261229a';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261229a';
-import { initTugOfWar } from './tugofwar.js?v=20261229a';
-import { initWaterGun } from './watergun.js?v=20261229a';
-import { initDart3D } from './dart3d.js?v=20261229a';
-import { initNunchiGame } from './nunchi.js?v=20261229a';
-import { initChamChamCham } from './chamchamcham.js?v=20261229a';
-import { initFlyingChair } from './flying-chair.js?v=20261229a';
-import { initWaterBomb3D } from './waterbomb3d.js?v=20261229a';
-import { getQualityMode, setQualityMode } from './textures3d.js?v=20261229a';
 import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261229a';
 import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261229a';
 import { initLiquidGlass } from './liquid-glass.js?v=20261229a';
@@ -124,24 +111,6 @@ sfxSlider?.addEventListener('input', () => {
   sound.setSfxVolume(sfxSlider.value);
 });
 
-// Adaptive 3D Graphics Quality / DPR Guardrail Toggle (saved safely in try/catch localStorage)
-const gfxQualityBtn = document.getElementById('btn-gfx-quality');
-function syncQualityBtn() {
-  if (!gfxQualityBtn) return;
-  const q = getQualityMode();
-  gfxQualityBtn.setAttribute('aria-pressed', String(q === 'high'));
-  gfxQualityBtn.textContent = q === 'high' ? t('gfx.high') : t('gfx.balanced');
-}
-syncQualityBtn();
-onLangChange(syncQualityBtn);
-gfxQualityBtn?.addEventListener('click', () => {
-  sound.unlockAudio();
-  const next = getQualityMode() === 'high' ? 'balanced' : 'high';
-  setQualityMode(next);
-  sound.playTick();
-  syncQualityBtn();
-});
-
 // Lazy-init & lifecycle management for all 8 interactive game tabs + Platform-Wide Mode
 const controllers = {};
 let activeTab = 'pirate';
@@ -187,8 +156,67 @@ document.querySelectorAll('.platform-mode-btn').forEach((btn) => {
   });
 });
 
-function ensureTabInitialized(tabName) {
+const GAME_LOADERS = {
+  mouse: () => import('./mouse-game.js?v=20261229a').then((m) => m.initMouseGame),
+  pirate: () => import('./pirate3d.js?v=20261229a').then((m) => m.initPirate3D),
+  nametag: () => import('./nametag-arena.js?v=20261229a').then((m) => m.initNametagArena),
+  ddakji: () => import('./ddakji3d.js?v=20261229a').then((m) => m.initDdakji3D),
+  bokbulbok: () => import('./bokbulbok3d.js?v=20261229a').then((m) => m.initBokbulbok3D),
+  tugofwar: () => import('./tugofwar.js?v=20261229a').then((m) => m.initTugOfWar),
+  watergun: () => import('./watergun.js?v=20261229a').then((m) => m.initWaterGun),
+  dart: () => import('./dart3d.js?v=20261229a').then((m) => m.initDart3D),
+  nunchi: () => import('./nunchi.js?v=20261229a').then((m) => m.initNunchiGame),
+  chamchamcham: () => import('./chamchamcham.js?v=20261229a').then((m) => m.initChamChamCham),
+  flyingchair: () => import('./flying-chair.js?v=20261229a').then((m) => m.initFlyingChair),
+  waterbomb: () => import('./waterbomb3d.js?v=20261229a').then((m) => m.initWaterBomb3D)
+};
+
+const loadingTabs = new Map();
+let activeLoadToast = null;
+
+function showLoadErrorToast(tabName, onRetry) {
+  if (activeLoadToast) {
+    activeLoadToast.remove();
+    activeLoadToast = null;
+  }
+  const toast = document.createElement('div');
+  toast.className = 'rm-load-toast';
+  toast.setAttribute('role', 'alert');
+
+  const msg = document.createElement('span');
+  msg.textContent = t('load.failed');
+  toast.appendChild(msg);
+
+  if (typeof onRetry === 'function') {
+    const retryBtn = document.createElement('button');
+    retryBtn.type = 'button';
+    retryBtn.className = 'rm-load-toast-retry';
+    retryBtn.textContent = t('load.retry');
+    retryBtn.addEventListener('click', () => {
+      toast.remove();
+      if (activeLoadToast === toast) activeLoadToast = null;
+      onRetry();
+    });
+    toast.appendChild(retryBtn);
+  }
+
+  document.body.appendChild(toast);
+  activeLoadToast = toast;
+  setTimeout(() => {
+    if (activeLoadToast === toast) {
+      toast.remove();
+      activeLoadToast = null;
+    }
+  }, 8000);
+  console.error(`[load] Failed to initialize game module: ${tabName}`);
+}
+
+async function ensureTabInitialized(tabName) {
   if (controllers[tabName]) return controllers[tabName];
+  if (loadingTabs.has(tabName)) return loadingTabs.get(tabName);
+  const loader = GAME_LOADERS[tabName];
+  if (!loader) return null;
+
   const api = {
     recordGameOutcome: (opts) => {
       if (activeTab !== tabName) {
@@ -218,19 +246,27 @@ function ensureTabInitialized(tabName) {
     },
     isActive: () => activeTab === tabName && !document.hidden
   };
-  if (tabName === 'mouse') controllers.mouse = initMouseGame(api);
-  else if (tabName === 'pirate') controllers.pirate = initPirate3D(api);
-  else if (tabName === 'nametag') controllers.nametag = initNametagArena(api);
-  else if (tabName === 'ddakji') controllers.ddakji = initDdakji3D(api);
-  else if (tabName === 'bokbulbok') controllers.bokbulbok = initBokbulbok3D(api);
-  else if (tabName === 'tugofwar') controllers.tugofwar = initTugOfWar(api);
-  else if (tabName === 'watergun') controllers.watergun = initWaterGun(api);
-  else if (tabName === 'dart') controllers.dart = initDart3D(api);
-  else if (tabName === 'nunchi') controllers.nunchi = initNunchiGame(api);
-  else if (tabName === 'chamchamcham') controllers.chamchamcham = initChamChamCham(api);
-  else if (tabName === 'flyingchair') controllers.flyingchair = initFlyingChair(api);
-  else if (tabName === 'waterbomb') controllers.waterbomb = initWaterBomb3D(api);
-  return controllers[tabName];
+
+  const promise = (async () => {
+    try {
+      const initFn = await loader();
+      if (typeof initFn !== 'function') throw new Error(`Missing initializer for ${tabName}`);
+      controllers[tabName] = initFn(api);
+      return controllers[tabName];
+    } catch (err) {
+      console.error(`[load] ${tabName}:`, err);
+      if (activeTab === tabName && !inHub) {
+        showLoadErrorToast(tabName, () => switchTab(tabName, true));
+        goHomeToHub();
+      }
+      return null;
+    } finally {
+      loadingTabs.delete(tabName);
+    }
+  })();
+
+  loadingTabs.set(tabName, promise);
+  return promise;
 }
 
 let inHub = true;
@@ -415,7 +451,17 @@ function renderDailyMissionsCard() {
   info.missions.forEach((m) => {
     const row = document.createElement('div');
     row.className = `hub-mission-row${m.done ? ' is-done' : ''}`;
-    row.textContent = `${m.done ? '✅' : '⬜'} ${t(`mission.${m.id}`) || m.label}`;
+    const check = document.createElement('span');
+    check.className = 'hub-mission-check';
+    check.setAttribute('aria-hidden', 'true');
+    if (m.done) {
+      check.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.2 6.3L4.8 8.9L9.8 3.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+    const text = document.createElement('span');
+    text.className = 'hub-mission-text';
+    text.textContent = t(`mission.${m.id}`) || m.label;
+    row.appendChild(check);
+    row.appendChild(text);
     list.appendChild(row);
   });
 
@@ -452,7 +498,7 @@ function renderCosmeticsModal() {
   const st = getCosmeticsState();
   const coins = Number(store.getState()?.wallet?.balance) || 0;
   if (cosmeticsBalanceEl) {
-    cosmeticsBalanceEl.textContent = `💰 ${t('share.balanceLabel')}: ${coins} R`;
+    cosmeticsBalanceEl.textContent = `💰 ${t('share.balanceLabel')}: ${coins.toLocaleString()} R`;
   }
   cosmeticsListEl.innerHTML = '';
   COSMETIC_SLOTS.forEach((slot) => {
@@ -530,14 +576,38 @@ const openFastTravelBtn = document.getElementById('btn-open-fast-travel');
 const closeFastTravelBtn = document.getElementById('btn-close-fast-travel');
 const recenterWorldBtn = document.getElementById('btn-world-recenter');
 
+function updateHeaderOffset() {
+  const header = document.querySelector('.studio-header');
+  if (!header) return;
+  const rect = header.getBoundingClientRect();
+  const offset = Math.max(56, Math.ceil(rect.bottom + 8));
+  document.documentElement.style.setProperty('--rm-header-offset', `${offset}px`);
+}
+
+function syncModalOpenState() {
+  const anyOpen = Boolean(
+    (fastTravelModalEl && !fastTravelModalEl.hidden) ||
+    (cosmeticsModalEl && !cosmeticsModalEl.hidden) ||
+    document.querySelector('.hub-modal-backdrop:not([hidden])')
+  );
+  document.body.classList.toggle('rm-modal-open', anyOpen);
+  if (anyOpen) updateHeaderOffset();
+}
+window.addEventListener('resize', () => {
+  if (document.body.classList.contains('rm-modal-open')) updateHeaderOffset();
+});
+
 function openFastTravelModal() {
   renderDailyMissionsCard();
   renderHubGrid();
+  updateHeaderOffset();
   if (fastTravelModalEl) fastTravelModalEl.hidden = false;
+  syncModalOpenState();
 }
 
 function closeFastTravelModal() {
   if (fastTravelModalEl) fastTravelModalEl.hidden = true;
+  syncModalOpenState();
 }
 
 openFastTravelBtn?.addEventListener('click', () => {
@@ -557,7 +627,9 @@ recenterWorldBtn?.addEventListener('click', () => {
 
 function openCosmeticsStoreModal() {
   renderCosmeticsModal();
+  updateHeaderOffset();
   if (cosmeticsModalEl) cosmeticsModalEl.hidden = false;
+  syncModalOpenState();
 }
 
 function openPdLoanModal() {
@@ -581,12 +653,14 @@ openCosmeticsBtn?.addEventListener('click', () => {
 
 closeCosmeticsBtn?.addEventListener('click', () => {
   if (cosmeticsModalEl) cosmeticsModalEl.hidden = true;
+  syncModalOpenState();
   world3d?.syncAvatarCosmetics?.();
 });
 
 cosmeticsModalEl?.addEventListener('click', (e) => {
   if (e.target === cosmeticsModalEl) {
     cosmeticsModalEl.hidden = true;
+    syncModalOpenState();
     world3d?.syncAvatarCosmetics?.();
   }
 });
@@ -649,10 +723,16 @@ function switchTab(nextTab, force = false) {
     if (panel) panel.hidden = name !== nextTab;
   });
 
-  const ctrl = ensureTabInitialized(nextTab);
-  requestAnimationFrame(() => {
-    ctrl?.onResume?.();
-    window.dispatchEvent(new Event('resize'));
+  Promise.resolve(ensureTabInitialized(nextTab)).then((ctrl) => {
+    if (!ctrl) return;
+    if (inHub || activeTab !== nextTab) {
+      ctrl?.onPause?.();
+      return;
+    }
+    requestAnimationFrame(() => {
+      ctrl?.onResume?.();
+      window.dispatchEvent(new Event('resize'));
+    });
   });
 }
 

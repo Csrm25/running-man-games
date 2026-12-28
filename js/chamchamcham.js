@@ -6,6 +6,7 @@ import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229a';
 import { sound } from './audio.js?v=20261229a';
 import { shakeEl, hitstop, haptic } from './juice.js?v=20261229a';
 import { t, onLangChange } from './i18n.js?v=20261229a';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229a';
 
 const DIRS = ['left', 'up', 'down', 'right'];
 const DIR_ARROWS = { left: '←', up: '↑', down: '↓', right: '→' };
@@ -150,6 +151,9 @@ export function initChamChamCham(app = {}) {
   let scene = null;
   let camera = null;
   let stopResizeObserver = null;
+  let contextLost = false;
+  let detachContext = null;
+  let perfCtrl = null;
   let opponentGroup = null;
   let headGroup = null;
   let torsoMesh = null;
@@ -191,13 +195,29 @@ export function initChamChamCham(app = {}) {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: true,
-        preserveDrawingBuffer: true
+        preserveDrawingBuffer: true,
+        powerPreference: 'high-performance'
       });
       renderer.setClearColor(0x000000, 0);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.12;
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
+      perfCtrl = createPerfController(renderer, { label: 'Cham' });
+      detachContext = attachWebGLContextHandlers(renderer, {
+        container,
+        lostMessage: t('webgl.restoring'),
+        onLost: () => {
+          contextLost = true;
+          stopLoop();
+        },
+        onRestored: () => {
+          contextLost = false;
+          stopResizeObserver?.syncSize?.();
+          try { renderer.render(scene, camera); } catch {}
+          if (app.isActive?.()) startLoop();
+        }
+      });
 
       // Studio lighting (royal blue broadcast spotlight)
       const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f2554, 1.35);
@@ -832,7 +852,7 @@ export function initChamChamCham(app = {}) {
       state.rafId = null;
       return;
     }
-    const dt = state.lastTs ? Math.min(0.05, (ts - state.lastTs) / 1000) : 0.016;
+    const dt = perfCtrl ? perfCtrl.tick(ts) : (state.lastTs ? Math.min(0.05, (ts - state.lastTs) / 1000) : 0.016);
     state.lastTs = ts;
 
     // Timer bar
@@ -911,30 +931,33 @@ export function initChamChamCham(app = {}) {
     resolveRound(dir);
   }
 
+  const dpadHandlers = [];
   dpadBtns.forEach((btn) => {
-    btn.addEventListener('click', () => handleDirection(btn.dataset.dir));
+    const h = () => handleDirection(btn.dataset.dir);
+    dpadHandlers.push([btn, h]);
+    btn.addEventListener('click', h);
   });
 
   startBtn.addEventListener('click', startMatch);
 
-  modeSel?.addEventListener('change', () => {
+  const onModeSelChange = () => {
     state.mode = modeSel.value === 'streak' ? 'streak' : 'match';
     updateHud();
-  });
-
-  oppSel?.addEventListener('change', () => {
+  };
+  const onOppSelChange = () => {
     state.opponent = pickOpponent();
     syncOpponentAppearance();
     updateHud();
-  });
+  };
+  modeSel?.addEventListener('change', onModeSelChange);
+  oppSel?.addEventListener('change', onOppSelChange);
 
   // Swipe gestures on stage
-  container.addEventListener('pointerdown', (e) => {
+  const onContainerPointerDown = (e) => {
     if (state.phase !== 'input' || state.inputLocked) return;
     state.pointerStart = { x: e.clientX, y: e.clientY };
-  });
-
-  container.addEventListener('pointerup', (e) => {
+  };
+  const onContainerPointerUp = (e) => {
     if (!state.pointerStart) return;
     const dx = e.clientX - state.pointerStart.x;
     const dy = e.clientY - state.pointerStart.y;
@@ -945,11 +968,13 @@ export function initChamChamCham(app = {}) {
     } else {
       handleDirection(dy > 0 ? 'down' : 'up');
     }
-  });
-
-  container.addEventListener('pointercancel', () => {
+  };
+  const onContainerPointerCancel = () => {
     state.pointerStart = null;
-  });
+  };
+  container.addEventListener('pointerdown', onContainerPointerDown);
+  container.addEventListener('pointerup', onContainerPointerUp);
+  container.addEventListener('pointercancel', onContainerPointerCancel);
 
   function onKeyDown(e) {
     if (!app.isActive?.()) return;
@@ -968,7 +993,7 @@ export function initChamChamCham(app = {}) {
   }
   window.addEventListener('keydown', onKeyDown);
 
-  onLangChange(() => {
+  const unsubLang = onLangChange(() => {
     startBtn.textContent = state.phase === 'ended' ? t('cham.playAgainBtn') : (state.phase === 'idle' ? t('cham.startBtn') : t('cham.restartBtn'));
     if (state.phase === 'idle') {
       setStatus(t('cham.readyHint'), 'normal');
@@ -986,7 +1011,7 @@ export function initChamChamCham(app = {}) {
 
   return {
     onResume() {
-      startLoop();
+      if (!contextLost) startLoop();
       updateHud();
     },
     onPause() {
@@ -1007,9 +1032,20 @@ export function initChamChamCham(app = {}) {
     destroy() {
       stopLoop();
       clearTimers();
+      dpadHandlers.forEach(([b, h]) => b.removeEventListener('click', h));
+      startBtn.removeEventListener('click', startMatch);
+      modeSel?.removeEventListener('change', onModeSelChange);
+      oppSel?.removeEventListener('change', onOppSelChange);
+      container.removeEventListener('pointerdown', onContainerPointerDown);
+      container.removeEventListener('pointerup', onContainerPointerUp);
+      container.removeEventListener('pointercancel', onContainerPointerCancel);
       window.removeEventListener('keydown', onKeyDown);
-      stopResizeObserver?.();
-      renderer?.dispose?.();
+      unsubLang?.();
+      detachContext?.();
+      detachContext = null;
+      stopResizeObserver?.disconnect?.();
+      stopResizeObserver = null;
+      disposeSceneResources(scene, renderer);
     }
   };
 }

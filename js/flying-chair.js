@@ -7,6 +7,7 @@ import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229a';
 import { sound } from './audio.js?v=20261229a';
 import { shakeEl, hitstop, haptic } from './juice.js?v=20261229a';
 import { t, onLangChange } from './i18n.js?v=20261229a';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229a';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -186,6 +187,9 @@ export function initFlyingChair(app = {}) {
   let scene = null;
   let camera = null;
   let stopResizeObserver = null;
+  let contextLost = false;
+  let detachContext = null;
+  let perfCtrl = null;
   let useWebGL = true;
   let poolMesh = null;
   let duckGroup = null;
@@ -402,11 +406,19 @@ export function initFlyingChair(app = {}) {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: false,
-        preserveDrawingBuffer: true
+        preserveDrawingBuffer: true,
+        powerPreference: 'high-performance'
       });
       renderer.setPixelRatio(getEffectiveDPR());
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
+      perfCtrl = createPerfController(renderer, { label: 'Chair' });
+      detachContext = attachWebGLContextHandlers(renderer, {
+        container,
+        lostMessage: t('webgl.restoring'),
+        onLost: () => { contextLost = true; stopLoop(); },
+        onRestored: () => { contextLost = false; stopResizeObserver?.syncSize?.(); try { renderer.render(scene, camera); } catch {} if (app.isActive?.()) startLoop(); }
+      });
 
       // Bright sunny outdoor poolside lighting + PMREM sky reflections + PCFShadowMap (no black sky!)
       lightRig = applyOutdoorLighting(scene, renderer, {
@@ -994,7 +1006,7 @@ export function initFlyingChair(app = {}) {
       state.rafId = null;
       return;
     }
-    const dt = state.lastTs ? Math.min(0.05, (ts - state.lastTs) / 1000) : 0.016;
+    const dt = perfCtrl ? perfCtrl.tick(ts) : (state.lastTs ? Math.min(0.05, (ts - state.lastTs) / 1000) : 0.016);
     state.lastTs = ts;
     state.poolWavePhase += dt;
 
@@ -1097,7 +1109,7 @@ export function initFlyingChair(app = {}) {
   }
 
   function startLoop() {
-    if (state.rafId) return;
+    if (state.rafId || contextLost) return;
     state.active = true;
     state.lastTs = 0;
     state.rafId = requestAnimationFrame(renderLoop);
@@ -1165,7 +1177,9 @@ export function initFlyingChair(app = {}) {
       if (typeof stopResizeObserver === 'function') stopResizeObserver();
       unsubscribeQuality?.();
       disposeSceneOnly(scene);
-      renderer?.dispose?.();
+      detachContext?.();
+      detachContext = null;
+      disposeSceneResources(scene, renderer);
     }
   };
 }
