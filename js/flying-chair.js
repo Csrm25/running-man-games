@@ -2,11 +2,22 @@
 // Bright poolside wooden deck with 4 spring-loaded lawn chairs (player + 3 AI RM opponents),
 // PD Sudden Quiz & Betrayal Trap, explosive upward launch arcs, 3D water splash particles,
 // floating rubber duck, streak cash-out multiplier, and 9:16 Share Card snapshot support.
-import * as THREE from '../vendor/three.module.js?v=20261228b';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261228b';
-import { sound } from './audio.js?v=20261228b';
-import { shakeEl, hitstop, haptic } from './juice.js?v=20261228b';
-import { t, onLangChange } from './i18n.js?v=20261228b';
+import * as THREE from '../vendor/three.module.js?v=20261229a';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229a';
+import { sound } from './audio.js?v=20261229a';
+import { shakeEl, hitstop, haptic } from './juice.js?v=20261229a';
+import { t, onLangChange } from './i18n.js?v=20261229a';
+import {
+  applyOutdoorLighting,
+  createPBRMaterial,
+  getCausticsTexture,
+  createNametagTexture,
+  getEffectiveDPR,
+  getShadowMapSize,
+  getMaxAnisotropy,
+  onQualityChange,
+  disposeSceneOnly
+} from './textures3d.js?v=20261229a';
 
 const AI_ROSTER = [
   { id: 'jaesuk',   key: 'member.jaesuk',   avatar: '🦗', color: 0x22c55e, style: 'smart',      bubbleKey: 'fc.aiBubble.jaesuk' },
@@ -233,10 +244,10 @@ export function initFlyingChair(app = {}) {
     const root = new THREE.Group();
     root.position.set(xPos, 0, 0.25);
 
-    // Metallic coiled spring pad underneath the chair
+    // Metallic coiled spring pad underneath the chair (brushed metal PBR!)
     const springGroup = new THREE.Group();
     springGroup.position.set(0, -0.52, 0);
-    const coilMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.22 });
+    const coilMat = createPBRMaterial('brushedMetal', { color: 0xe2e8f0, metalness: 0.85, roughness: 0.24 }, { renderer });
     for (let c = 0; c < 3; c++) {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.045, 8, 24), coilMat);
       ring.rotation.x = Math.PI / 2;
@@ -245,7 +256,7 @@ export function initFlyingChair(app = {}) {
     }
     const basePlate = new THREE.Mesh(
       new THREE.CylinderGeometry(0.48, 0.52, 0.08, 20),
-      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.35 })
+      createPBRMaterial('brushedMetal', { color: 0x334155, metalness: 0.65, roughness: 0.35 }, { renderer })
     );
     basePlate.position.y = -0.04;
     springGroup.add(basePlate);
@@ -257,16 +268,18 @@ export function initFlyingChair(app = {}) {
     root.add(rider);
 
     // Colorful lawn chair seat & backrest
-    const chairMat = new THREE.MeshStandardMaterial({ color: chairColor, roughness: 0.35, metalness: 0.12 });
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3, metalness: 0.65 });
+    const chairMat = new THREE.MeshStandardMaterial({ color: chairColor, roughness: 0.3, metalness: 0.16 });
+    const frameMat = createPBRMaterial('brushedMetal', { color: 0xf8fafc, roughness: 0.26, metalness: 0.78 }, { renderer });
 
     const seat = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.16, 0.94), chairMat);
     seat.position.set(0, 0.02, 0);
+    seat.castShadow = true;
     rider.add(seat);
 
     const backrest = new THREE.Mesh(new THREE.BoxGeometry(1.06, 1.05, 0.14), chairMat);
     backrest.position.set(0, 0.56, -0.44);
     backrest.rotation.x = -0.14;
+    backrest.castShadow = true;
     rider.add(backrest);
 
     const armL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.85), frameMat);
@@ -276,22 +289,23 @@ export function initFlyingChair(app = {}) {
     armR.position.set(0.56, 0.34, -0.02);
     rider.add(armR);
 
-    // Seated RM Avatar
+    // Seated RM Avatar with jersey fabric weave
     const avatarGroup = new THREE.Group();
     avatarGroup.position.set(0, 0.12, 0.04);
     rider.add(avatarGroup);
 
-    const torsoMat = new THREE.MeshStandardMaterial({ color: torsoColor, roughness: 0.42, metalness: 0.1 });
+    const torsoMat = createPBRMaterial('jerseyFabric', { color: torsoColor, roughness: 0.62, metalness: 0.06 }, { renderer, repeatX: 2, repeatY: 2 });
     const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.38, 10, 18), torsoMat);
     torso.position.set(0, 0.38, 0);
+    torso.castShadow = true;
     avatarGroup.add(torso);
 
-    const badgeTex = makeBadgeTexture(badgeLetter, '#0f172a');
+    const badgeTex = createNametagTexture(badgeLetter, '#' + chairColor.toString(16).padStart(6, '0'), renderer);
     const badge = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.32, 0.32),
-      new THREE.MeshStandardMaterial({ map: badgeTex, roughness: 0.4 })
+      new THREE.PlaneGeometry(0.36, 0.24),
+      new THREE.MeshStandardMaterial({ map: badgeTex, roughness: 0.72 })
     );
-    badge.position.set(0, 0.42, 0.365);
+    badge.position.set(0, 0.42, 0.37);
     avatarGroup.add(badge);
 
     // Arms (raised in panic when flying!)
@@ -376,41 +390,42 @@ export function initFlyingChair(app = {}) {
     };
   }
 
+  let causticsTex = null;
+  let lightRig = null;
+  let unsubscribeQuality = null;
+
   function init3DStage() {
     try {
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 80);
+      camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 130);
 
       renderer = new THREE.WebGLRenderer({
         antialias: true,
-        alpha: true,
+        alpha: false,
         preserveDrawingBuffer: true
       });
-      renderer.setClearColor(0x000000, 0);
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.16;
+      renderer.setPixelRatio(getEffectiveDPR());
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
 
-      // Bright sunny outdoor poolside lighting
-      const hemi = new THREE.HemisphereLight(0xf0f9ff, 0x0ea5e9, 1.75);
-      scene.add(hemi);
+      // Bright sunny outdoor poolside lighting + PMREM sky reflections + PCFShadowMap (no black sky!)
+      lightRig = applyOutdoorLighting(scene, renderer, {
+        skyRadius: 95,
+        fogColor: 0xdbeafe,
+        fogNear: 20,
+        fogFar: 68,
+        sunPos: [6, 12, 8],
+        shadowBounds: 10,
+        sunIntensity: 1.85,
+        hemiIntensity: 1.25,
+        rimIntensity: 0.9
+      });
 
-      const sun = new THREE.DirectionalLight(0xfffbeb, 2.1);
-      sun.position.set(4.5, 8.2, 6.0);
-      scene.add(sun);
-
-      const poolBounce = new THREE.DirectionalLight(0x7dd3fc, 1.1);
-      poolBounce.position.set(-4.0, 2.4, -4.2);
-      scene.add(poolBounce);
-
-      // Wooden poolside deck
-      const deckTex = makeDeckTexture();
-      const deck = new THREE.Mesh(
-        new THREE.BoxGeometry(9.6, 0.52, 3.2),
-        new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.7, metalness: 0.04 })
-      );
+      // Wooden poolside deck (weathered painted wood planks PBR!)
+      const deckMat = createPBRMaterial('woodDeck', { roughness: 0.72, metalness: 0.04 }, { renderer, repeatX: 2, repeatY: 1 });
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.52, 3.2), deckMat);
       deck.position.set(0, -0.84, 0.42);
+      deck.receiveShadow = true;
       scene.add(deck);
 
       // Numbered deck plaques (1 / 2 / 3 / 4) clearly visible under each chair
@@ -425,56 +440,69 @@ export function initFlyingChair(app = {}) {
         scene.add(plaque);
       }
 
-      // Glossy wet puddle decal next to chair #2 (visual clue for wet-chair prompts)
+      // Glossy wet puddle decal next to chair #2 (high-texture visual clue for wet-chair prompts)
       const puddle = new THREE.Mesh(
-        new THREE.CircleGeometry(0.68, 28),
+        new THREE.CircleGeometry(0.72, 28),
         new THREE.MeshStandardMaterial({
           color: 0x38bdf8,
           emissive: 0x0284c7,
-          emissiveIntensity: 0.25,
-          roughness: 0.06,
-          metalness: 0.4,
+          emissiveIntensity: 0.22,
+          roughness: 0.04,
+          metalness: 0.55,
           transparent: true,
-          opacity: 0.78
+          opacity: 0.82
         })
       );
       puddle.rotation.x = -Math.PI / 2;
-      puddle.scale.set(1.25, 0.72, 1);
+      puddle.scale.set(1.28, 0.75, 1);
       puddle.position.set(CHAIR_XS[1], -0.568, 0.85);
       scene.add(puddle);
 
-      // Crisp white poolside coping edge
+      // Ceramic mosaic poolside coping edge
       const coping = new THREE.Mesh(
-        new THREE.BoxGeometry(9.8, 0.14, 0.34),
-        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.32 })
+        new THREE.BoxGeometry(9.8, 0.16, 0.46),
+        createPBRMaterial('poolTile', { roughness: 0.22, metalness: 0.12 }, { renderer, repeatX: 6, repeatY: 1 })
       );
       coping.position.set(0, -0.56, -1.12);
+      coping.receiveShadow = true;
       scene.add(coping);
 
+      // Pool floor with scrolling animated caustics
+      causticsTex = getCausticsTexture(renderer);
+      const poolFloor = new THREE.Mesh(
+        new THREE.PlaneGeometry(18, 12),
+        new THREE.MeshBasicMaterial({ map: causticsTex })
+      );
+      poolFloor.rotation.x = -Math.PI / 2;
+      poolFloor.position.set(0, -1.25, -6.1);
+      scene.add(poolFloor);
+
       // Sparkling blue swimming pool behind the chairs
-      const poolGeo = new THREE.PlaneGeometry(16, 10, 16, 10);
+      const poolGeo = new THREE.PlaneGeometry(18, 12, 16, 10);
       const poolMat = new THREE.MeshStandardMaterial({
         color: 0x0ea5e9,
         emissive: 0x0284c7,
-        emissiveIntensity: 0.38,
-        roughness: 0.1,
-        metalness: 0.22,
+        emissiveIntensity: 0.28,
+        roughness: 0.08,
+        metalness: 0.26,
         transparent: true,
-        opacity: 0.94
+        opacity: 0.76
       });
       poolMesh = new THREE.Mesh(poolGeo, poolMat);
       poolMesh.rotation.x = -Math.PI / 2;
       poolMesh.position.set(0, -0.62, -6.1);
       scene.add(poolMesh);
 
-      // Prominent yellow rubber duck next to chair #4 (clear visual clue!)
+      // Prominent glossy yellow rubber duck next to chair #4 (high-texture visual clue!)
       duckGroup = new THREE.Group();
-      const duckMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.24 });
-      const dBody = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 12), duckMat);
+      const duckMat = createPBRMaterial('rubberDuck', { roughness: 0.2, metalness: 0.08 }, { renderer });
+      const dBody = new THREE.Mesh(new THREE.SphereGeometry(0.38, 18, 14), duckMat);
       dBody.scale.set(1.15, 0.85, 1.35);
+      dBody.castShadow = true;
       duckGroup.add(dBody);
-      const dHead = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 12), duckMat);
+      const dHead = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), duckMat);
       dHead.position.set(0, 0.3, 0.28);
+      dHead.castShadow = true;
       duckGroup.add(dHead);
       const beak = new THREE.Mesh(
         new THREE.ConeGeometry(0.095, 0.21, 10),
@@ -500,6 +528,7 @@ export function initFlyingChair(app = {}) {
       container.appendChild(plateLayer);
 
       stopResizeObserver = observeViewport3D(container, renderer, camera, (w, h) => {
+        renderer.setPixelRatio(getEffectiveDPR());
         const dist = fitFixedCamera(camera, w / h, {
           centerY: 0.5,
           worldWidth: 7.2,
@@ -508,6 +537,21 @@ export function initFlyingChair(app = {}) {
         });
         baseCamPos.set(0, 0.5 + Math.sin(0.22) * dist, Math.cos(0.22) * dist);
         renderer.render(scene, camera);
+      });
+
+      unsubscribeQuality = onQualityChange(() => {
+        if (!renderer) return;
+        renderer.setPixelRatio(getEffectiveDPR());
+        if (lightRig?.sun) {
+          const s = getShadowMapSize();
+          lightRig.sun.shadow.mapSize.set(s, s);
+          lightRig.sun.shadow.map?.dispose?.();
+          lightRig.sun.shadow.map = null;
+        }
+        const aniso = getMaxAnisotropy(renderer);
+        scene.traverse((obj) => {
+          if (obj.material?.map) obj.material.map.anisotropy = aniso;
+        });
       });
     } catch (err) {
       console.warn('[flying-chair] WebGL unavailable, using DOM fallback:', err);
@@ -669,10 +713,19 @@ export function initFlyingChair(app = {}) {
       const pill = document.createElement('span');
       pill.className = `fc-ai-bubble${item.tone ? ` is-${item.tone}` : ''}`;
       if (item.dotColor) {
-        const dot = document.createElement('span');
-        dot.className = 'fc-bubble-dot';
-        dot.style.background = item.dotColor;
-        pill.appendChild(dot);
+        pill.style.borderColor = item.dotColor;
+        const nameTag = item.name ? document.createElement('strong') : null;
+        if (nameTag) {
+          nameTag.className = 'fc-bubble-name';
+          nameTag.style.background = item.dotColor;
+          nameTag.textContent = item.name;
+          pill.appendChild(nameTag);
+        } else {
+          const dot = document.createElement('span');
+          dot.className = 'fc-bubble-dot';
+          dot.style.background = item.dotColor;
+          pill.appendChild(dot);
+        }
       }
       const txt = document.createElement('span');
       txt.textContent = item.text;
@@ -758,7 +811,8 @@ export function initFlyingChair(app = {}) {
     // AI bluff / reaction bubbles appear quickly so the round feels alive!
     const aiPreview = state.seats.slice(1).filter((s) => s.alive).map((s) => ({
       dotColor: colorHex(s.color),
-      text: `${t(s.key)}: ${t(s.bubbleKey)}`
+      name: t(s.key),
+      text: t(s.bubbleKey)
     }));
     renderAiBubbles(aiPreview);
     updateHud();
@@ -811,6 +865,7 @@ export function initFlyingChair(app = {}) {
       launchList.push(0);
       bubbleResults.push({
         dotColor: colorHex(state.seats[0]?.color || 0xfacc15),
+        name: t('fc.youLabel'),
         text: isBetrayalTrap ? t('fc.betrayedTag') : choiceIdx < 0 ? t('fc.timeoutTag') : t('fc.splashedTag'),
         tone: 'danger'
       });
@@ -822,6 +877,7 @@ export function initFlyingChair(app = {}) {
       }
       bubbleResults.push({
         dotColor: colorHex(state.seats[0]?.color || 0xfacc15),
+        name: t('fc.youLabel'),
         text: t('fc.safeTag'),
         tone: 'win'
       });
@@ -836,6 +892,7 @@ export function initFlyingChair(app = {}) {
         launchList.push(seatIdx);
         bubbleResults.push({
           dotColor: colorHex(seat.color),
+          name: t(seat.key),
           text: t('fc.aiSplashed', { name: t(seat.key) }),
           tone: 'danger'
         });
@@ -948,7 +1005,11 @@ export function initFlyingChair(app = {}) {
     }
 
     if (useWebGL && renderer && scene && camera) {
-      // Gentle water shimmer & bobbing rubber duck
+      // Gentle water caustics shimmer & bobbing rubber duck
+      if (causticsTex) {
+        causticsTex.offset.x = (state.poolWavePhase * 0.05) % 1;
+        causticsTex.offset.y = (state.poolWavePhase * 0.035) % 1;
+      }
       if (duckGroup) {
         duckGroup.position.y = -0.46 + Math.sin(state.poolWavePhase * 2.1) * 0.045;
         duckGroup.rotation.z = Math.sin(state.poolWavePhase * 1.6) * 0.08;
@@ -1100,7 +1161,10 @@ export function initFlyingChair(app = {}) {
     destroy() {
       stopLoop();
       clearTimers();
-      stopResizeObserver?.();
+      stopResizeObserver?.disconnect?.();
+      if (typeof stopResizeObserver === 'function') stopResizeObserver();
+      unsubscribeQuality?.();
+      disposeSceneOnly(scene);
       renderer?.dispose?.();
     }
   };

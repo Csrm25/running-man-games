@@ -1,7 +1,7 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
-import { t } from './i18n.js?v=20261228b';
+import { t } from './i18n.js?v=20261229a';
 
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
@@ -13,7 +13,7 @@ export const MAX_TRANSACTIONS = 200;
 export const MAX_DEDUPE_KEYS = 500;
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
-export const GAME_IDS = ['pirate', 'bokbulbok', 'ddakji', 'nametag', 'mouse', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham', 'flyingchair'];
+export const GAME_IDS = ['pirate', 'bokbulbok', 'ddakji', 'nametag', 'mouse', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham', 'flyingchair', 'waterbomb'];
 
 export const GAME_META = {
   mouse: { id: 'mouse', get name() { return t('gopt.mouse').replace(/^\S+\s/, ''); }, emoji: '🐭' },
@@ -26,7 +26,8 @@ export const GAME_META = {
   dart: { id: 'dart', get name() { return t('gopt.dart').replace(/^\S+\s/, ''); }, emoji: '🎯' },
   nunchi: { id: 'nunchi', get name() { return t('gopt.nunchi').replace(/^\S+\s/, ''); }, emoji: '👀' },
   chamchamcham: { id: 'chamchamcham', get name() { return t('gopt.chamchamcham').replace(/^\S+\s/, ''); }, emoji: '🔨' },
-  flyingchair: { id: 'flyingchair', get name() { return t('gopt.flyingchair').replace(/^\S+\s/, ''); }, emoji: '🪑' }
+  flyingchair: { id: 'flyingchair', get name() { return t('gopt.flyingchair').replace(/^\S+\s/, ''); }, emoji: '🪑' },
+  waterbomb: { id: 'waterbomb', get name() { return t('gopt.waterbomb').replace(/^\S+\s/, ''); }, emoji: '💣' }
 };
 
 export const REWARD_TIERS = [
@@ -64,7 +65,8 @@ export const BET_MULTIPLIERS = {
   dart: { normal: 1.5, hard: 2.1 },
   nunchi: { normal: 1.5, hard: 2.2 },
   chamchamcham: { normal: 1.6, hard: 2.3 },
-  flyingchair: { normal: 1.8, hard: 2.8 }
+  flyingchair: { normal: 1.8, hard: 2.8 },
+  waterbomb: { normal: 1.8, hard: 3.0 }
 };
 
 export const DEFAULT_DAILY_LOGIN_REWARD = 20;
@@ -179,7 +181,10 @@ export function createDefaultState(now = new Date()) {
     },
     transactions: [],
     processedTxKeys: [],
-    records: []
+    records: [],
+    inventory: {
+      transferCards: 1
+    }
   };
 }
 
@@ -207,7 +212,7 @@ export function validateRewardsConfigInput(input, allowMissingNewGames = false) 
   }
 
   for (const gameId of GAME_IDS) {
-    if (allowMissingNewGames && gameId === 'tugofwar' && !(gameId in input.games)) {
+    if (allowMissingNewGames && (gameId === 'tugofwar' || gameId === 'chamchamcham' || gameId === 'flyingchair' || gameId === 'waterbomb') && !(gameId in input.games)) {
       normalizedGames[gameId] = { ...DEFAULT_GAME_REWARDS };
       continue;
     }
@@ -345,7 +350,7 @@ export function validateImportPayload(raw) {
   }
   const cleanByGame = {};
   for (const id of GAME_IDS) {
-    if (id === 'tugofwar' && !(id in stats.byGame)) {
+    if ((id === 'tugofwar' || id === 'chamchamcham' || id === 'flyingchair' || id === 'waterbomb') && !(id in stats.byGame)) {
       cleanByGame[id] = createEmptyGameStats();
       continue;
     }
@@ -387,8 +392,8 @@ export function validateImportPayload(raw) {
       (tx.tier !== null && typeof tx.tier !== 'string') ||
       !isSafeInt(tx.requestedDelta) ||
       !isSafeInt(tx.appliedDelta) ||
-      !isSafeInt(tx.balanceBefore) || tx.balanceBefore < 0 ||
-      !isSafeInt(tx.balanceAfter) || tx.balanceAfter < 0 ||
+      !isSafeInt(tx.balanceBefore) ||
+      !isSafeInt(tx.balanceAfter) ||
       tx.appliedDelta !== tx.balanceAfter - tx.balanceBefore ||
       typeof tx.reason !== 'string' ||
       !isValidIsoTimestamp(tx.timestamp)
@@ -446,7 +451,7 @@ export function validateImportPayload(raw) {
       (rec.outcome === 'loss' && !LOSS_TIERS.has(rec.tier)) ||
       !isSafeInt(rec.delta) ||
       !isSafeInt(rec.requestedDelta) ||
-      !isSafeInt(rec.balanceAfter) || rec.balanceAfter < 0 ||
+      !isSafeInt(rec.balanceAfter) ||
       !isSafeInt(rec.streakAfter) || rec.streakAfter < 0 ||
       typeof rec.detail !== 'string' ||
       !isValidIsoTimestamp(rec.timestamp)
@@ -468,6 +473,11 @@ export function validateImportPayload(raw) {
     });
   }
 
+  const rawInv = isPlainObject(candidate.inventory) ? candidate.inventory : {};
+  const cleanTransferCards = Number.isInteger(rawInv.transferCards) && rawInv.transferCards >= 0
+    ? Math.min(999, rawInv.transferCards)
+    : 1;
+
   return {
     ok: true,
     state: {
@@ -475,7 +485,11 @@ export function validateImportPayload(raw) {
       wallet: {
         balance: w.balance,
         totalEarned: w.totalEarned,
-        totalSpent: w.totalSpent
+        totalSpent: w.totalSpent,
+        pdDebt: Math.max(0, Number(w.pdDebt) || 0),
+        pdLoanCount: Math.max(0, Number(w.pdLoanCount) || 0),
+        pdTotalBorrowed: Math.max(0, Number(w.pdTotalBorrowed) || 0),
+        pdTotalRepaid: Math.max(0, Number(w.pdTotalRepaid) || 0)
       },
       profile: {
         name: p.name.trim(),
@@ -501,7 +515,10 @@ export function validateImportPayload(raw) {
       },
       transactions: cleanTransactions,
       processedTxKeys: cleanDedupeKeys,
-      records: cleanRecords
+      records: cleanRecords,
+      inventory: {
+        transferCards: cleanTransferCards
+      }
     }
   };
 }
@@ -1190,6 +1207,55 @@ export function createStore(storage) {
     notify('pd_rate');
   }
 
+  function ensureInventory() {
+    if (!isPlainObject(state.inventory)) {
+      state.inventory = { transferCards: 1 };
+    }
+    if (!Number.isInteger(state.inventory.transferCards) || state.inventory.transferCards < 0) {
+      state.inventory.transferCards = 0;
+    }
+    return state.inventory;
+  }
+
+  function getTransferCards() {
+    return ensureInventory().transferCards;
+  }
+
+  function addTransferCards(count = 1) {
+    const inv = ensureInventory();
+    const n = Math.max(0, Math.floor(Number(count) || 0));
+    inv.transferCards = Math.min(999, inv.transferCards + n);
+    save();
+    notify('inventory');
+    return inv.transferCards;
+  }
+
+  function useTransferCard() {
+    const inv = ensureInventory();
+    if (inv.transferCards <= 0) return { ok: false, transferCards: 0 };
+    inv.transferCards -= 1;
+    save();
+    notify('inventory');
+    return { ok: true, transferCards: inv.transferCards };
+  }
+
+  function buyTransferCard(cost = 60) {
+    const price = Math.max(1, Math.floor(Number(cost) || 60));
+    const tx = commitTransaction({
+      txKey: makeId('wb_card'),
+      type: 'adjustment',
+      gameId: 'waterbomb',
+      delta: -price,
+      reason: `Water Bomb Transfer Card -${price} R`
+    });
+    if (!tx.ok) return { ok: false, transferCards: getTransferCards() };
+    const inv = ensureInventory();
+    inv.transferCards = Math.min(999, inv.transferCards + 1);
+    save();
+    notify('inventory');
+    return { ok: true, transferCards: inv.transferCards, balanceAfter: tx.balanceAfter };
+  }
+
   loadInitialState();
 
   return {
@@ -1211,6 +1277,10 @@ export function createStore(storage) {
     borrowFromPD,
     repayPDDebt,
     setPDAutoRepayRate,
+    getTransferCards,
+    addTransferCards,
+    useTransferCard,
+    buyTransferCard,
     subscribe
   };
 }

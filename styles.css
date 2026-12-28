@@ -4272,8 +4272,6 @@ body.is-in-game .game-tabs {
   font-weight: 700;
   background: var(--rm-glass-bg);
   border: 1px solid var(--rm-glass-border);
-  backdrop-filter: var(--rm-glass-blur);
-  -webkit-backdrop-filter: var(--rm-glass-blur);
   box-shadow: var(--rm-glass-shadow);
   color: rgba(255, 255, 255, 0.96);
 }
@@ -4874,6 +4872,7 @@ body::before {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  max-width: 118px;
   padding: 2px 8px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.76);
@@ -4882,6 +4881,13 @@ body::before {
   font-size: 0.72rem;
   font-weight: 800;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.fc-np-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .fc-np-pill.is-player {
@@ -5551,6 +5557,213 @@ body::before {
   .world3d-npc-bubble,
   .world3d-chip-btn {
     transition: none !important;
+  }
+}
+
+/* Speaker name tag badge inside color-matched AI bubbles (Flying Chair & Water Bomb) */
+.fc-bubble-name,
+.wb-bubble-name {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: 0.01em;
+}
+
+/* ==================== TAB 12: Water Bomb (水炸彈 / 물폭탄) ==================== */
+#tab-waterbomb .wb-stage-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px 12px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(14, 165, 233, 0.86) 0%, rgba(3, 105, 161, 0.9) 58%, rgba(12, 36, 84, 0.94) 100%);
+  border: 0.5px solid rgba(255, 255, 255, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 14px 36px rgba(3, 12, 34, 0.4);
+  overflow: hidden;
+}
+
+.wb-hud-bar {
+  position: static !important;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.wb-tier-badge {
+  background: rgba(15, 23, 42, 0.62);
+  border-color: rgba(56, 189, 248, 0.85);
+  color: #bae6fd;
+  font-weight: 900;
+}
+
+.wb-3d-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.wb-3d-container {
+  position: relative;
+  width: 100%;
+  height: clamp(230px, 39dvh, 360px);
+  min-height: 220px;
+  max-height: 360px;
+  border-radius: 16px;
+  overflow: hidden;
+  touch-action: none;
+  background: linear-gradient(180deg, #0284c7 0%, #7dd3fc 55%, #bae6fd 100%);
+}
+
+/* Wet screen-edge droplet pulse overlay on player splash */
+.wb-wet-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 0 46px rgba(14, 165, 233, 0.92),
+    inset 0 0 92px rgba(186, 230, 253, 0.72);
+  background:
+    radial-gradient(circle at 12% 18%, rgba(224, 242, 254, 0.65) 0 14px, transparent 15px),
+    radial-gradient(circle at 88% 24%, rgba(186, 230, 253, 0.6) 0 18px, transparent 19px),
+    radial-gradient(circle at 22% 84%, rgba(186, 230, 253, 0.58) 0 22px, transparent 23px),
+    radial-gradient(circle at 82% 78%, rgba(224, 242, 254, 0.62) 0 16px, transparent 17px);
+}
+
+.wb-wet-overlay.is-splashing {
+  animation: wbWetPulse 1.35s ease-out forwards;
+}
+
+@keyframes wbWetPulse {
+  0% { opacity: 0.98; transform: scale(1.03); }
+  25% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* Running Ball Lottery animated drum reveal overlay */
+.wb-lottery-overlay {
+  position: absolute;
+  inset: 14px;
+  margin: auto;
+  max-width: 340px;
+  height: fit-content;
+  z-index: 7;
+  padding: 14px 16px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: rgba(11, 36, 84, 0.86);
+  border: 1px solid rgba(186, 230, 253, 0.55);
+  color: #ffffff;
+  text-align: center;
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.48);
+}
+
+.wb-lottery-overlay[hidden] {
+  display: none !important;
+}
+
+.wb-lottery-title {
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: #fde047;
+}
+
+.wb-lottery-balls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.wb-lottery-ball {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: #0f172a;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 -3px 6px rgba(15, 23, 42, 0.25), 0 4px 10px rgba(0, 0, 0, 0.25);
+  animation: wbBallBounce 0.52s ease-in-out infinite alternate;
+}
+
+@keyframes wbBallBounce {
+  0% { transform: translateY(0) scale(0.95); }
+  100% { transform: translateY(-9px) scale(1.06); }
+}
+
+.wb-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 760px;
+  margin: 8px auto 0;
+}
+
+.wb-action-bar .btn-3d {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.84rem;
+}
+
+#wb-transfer-btn.is-urgent {
+  animation: wbUrgentPulse 0.48s ease-in-out infinite alternate;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.7), 0 6px 16px rgba(22, 163, 74, 0.45);
+}
+
+@keyframes wbUrgentPulse {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.05); }
+}
+
+.wb-buy-btn {
+  min-height: 44px;
+}
+
+.wb-fallback-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 3.2rem;
+}
+
+@media (max-width: 640px) {
+  .wb-3d-container {
+    height: clamp(195px, 32dvh, 260px);
+    min-height: 195px;
+    max-height: 260px;
+  }
+  .wb-action-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .wb-action-bar .btn-3d,
+  .wb-buy-btn {
+    padding: 8px 10px;
+    font-size: 0.78rem;
   }
 }
 

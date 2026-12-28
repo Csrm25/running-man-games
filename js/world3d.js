@@ -5,11 +5,21 @@
 // smooth 3D-to-2D projected nameplates with overlap avoidance, walk-up Liquid Glass action pill,
 // clean pause/resume render loop so mini-games never compete for GPU, and full 4-language i18n.
 
-import * as THREE from '../vendor/three.module.js?v=20261228b';
-import { t, onLangChange } from './i18n.js?v=20261228b';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261228b';
-import { getLadderState } from './rm-ladder.js?v=20261228b';
-import { sound } from './audio.js?v=20261228b';
+import * as THREE from '../vendor/three.module.js?v=20261229a';
+import { t, onLangChange } from './i18n.js?v=20261229a';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261229a';
+import { getLadderState } from './rm-ladder.js?v=20261229a';
+import { sound } from './audio.js?v=20261229a';
+import {
+  applyOutdoorLighting,
+  createPBRMaterial,
+  getCausticsTexture,
+  getEffectiveDPR,
+  getShadowMapSize,
+  getMaxAnisotropy,
+  onQualityChange,
+  disposeSceneOnly
+} from './textures3d.js?v=20261229a';
 
 const ISLAND_RADIUS = 25.5;
 const DEFAULT_SPAWN = { x: 0, z: 5.2, yaw: Math.PI };
@@ -34,22 +44,34 @@ const LANDMARKS = [
     id: 'flyingchair',
     kind: 'game',
     zoneKey: 'world.zone.poolside',
-    x: -14.2, z: -12.6,
-    triggerX: -12.2, triggerZ: -10.8, triggerR: 3.3,
-    collider: { x: -14.2, z: -12.6, r: 2.2 },
-    spawnOffset: { x: 2.8, z: 2.8 },
+    x: -16.2, z: -10.8,
+    triggerX: -13.4, triggerZ: -9.4, triggerR: 3.1,
+    collider: { x: -16.2, z: -10.8, r: 2.1 },
+    spawnOffset: { x: 2.8, z: 2.2 },
     labelY: 3.4,
     emoji: '🪑',
     accent: '#0ea5e9'
   },
   {
+    id: 'waterbomb',
+    kind: 'game',
+    zoneKey: 'world.zone.poolside',
+    x: -11.4, z: -15.6,
+    triggerX: -10.6, triggerZ: -12.6, triggerR: 3.2,
+    collider: { x: -11.4, z: -15.6, r: 2.1 },
+    spawnOffset: { x: 0.9, z: 3.2 },
+    labelY: 3.7,
+    emoji: '💣',
+    accent: '#06b6d4'
+  },
+  {
     id: 'watergun',
     kind: 'game',
     zoneKey: 'world.zone.poolside',
-    x: -8.6, z: -14.8,
-    triggerX: -8.2, triggerZ: -11.9, triggerR: 3.1,
-    collider: { x: -8.6, z: -14.8, r: 1.9 },
-    spawnOffset: { x: 0.6, z: 3.4 },
+    x: -6.2, z: -14.8,
+    triggerX: -6.0, triggerZ: -11.9, triggerR: 3.0,
+    collider: { x: -6.2, z: -14.8, r: 1.9 },
+    spawnOffset: { x: 0.5, z: 3.2 },
     labelY: 3.2,
     emoji: '🔫',
     accent: '#38bdf8'
@@ -310,9 +332,9 @@ function createRManAvatar({ bodyColor = 0x3b82f6, accentColor = 0xfacc15, frameC
   root.add(bodyGroup);
 
   const skinMat = makeToonMat(0xfde6c4, { roughness: 0.7 });
-  const shirtMat = makeToonMat(bodyColor, { roughness: 0.55 });
+  const shirtMat = createPBRMaterial('jerseyFabric', { color: bodyColor, roughness: 0.65, metalness: 0.04 }, { repeatX: 2, repeatY: 2 });
   const shortsMat = makeToonMat(0x1e293b, { roughness: 0.7 });
-  const shoeMat = makeToonMat(accentColor, { roughness: 0.5 });
+  const shoeMat = makeToonMat(accentColor, { roughness: 0.48 });
 
   // Legs
   const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.22), shortsMat);
@@ -335,10 +357,10 @@ function createRManAvatar({ bodyColor = 0x3b82f6, accentColor = 0xfacc15, frameC
   torso.castShadow = true;
   bodyGroup.add(torso);
 
-  // Iconic back Name Tag!
+  // Iconic back Name Tag with Velcro weave texture!
   const tagBack = new THREE.Mesh(
-    new THREE.BoxGeometry(0.46, 0.26, 0.04),
-    makeToonMat(0xffffff, { roughness: 0.4, emissive: frameColor, emissiveIntensity: 0.12 })
+    new THREE.BoxGeometry(0.48, 0.28, 0.04),
+    createPBRMaterial('velcroNametag', { roughness: 0.78, emissive: frameColor, emissiveIntensity: 0.1 })
   );
   tagBack.position.set(0, 0.78, -0.2);
   bodyGroup.add(tagBack);
@@ -535,34 +557,33 @@ function createLandmarkProp(lm) {
   g.position.set(lm.x, 0, lm.z);
 
   if (lm.id === 'kiosk') {
-    const base = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.1, 1.8), makeToonMat(0xfef3c7));
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.1, 1.8), createPBRMaterial('woodDeck', { color: 0xfef3c7, roughness: 0.78 }, { repeatX: 2, repeatY: 1 }));
     base.position.y = 0.55;
     base.castShadow = true;
     base.receiveShadow = true;
     g.add(base);
-    const counter = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.16, 2.0), makeToonMat(0xf59e0b));
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.16, 2.0), createPBRMaterial('woodDeck', { color: 0xf59e0b, roughness: 0.62 }));
     counter.position.y = 1.12;
     g.add(counter);
     [-1.25, 1.25].forEach((px) => {
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.5, 6), makeToonMat(0x78350f));
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.5, 8), createPBRMaterial('brushedMetal', { color: 0xe2e8f0, metalness: 0.75, roughness: 0.3 }));
       p.position.set(px, 1.85, 0.72);
       g.add(p);
     });
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.42, 2.3), makeToonMat(0xef4444));
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.42, 2.3), createPBRMaterial('umbrellaCanvas', { color: 0xfca5a5, roughness: 0.85 }, { repeatX: 2, repeatY: 1 }));
     roof.position.y = 2.62;
     roof.castShadow = true;
     g.add(roof);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.34, 0.16, 2.34), makeToonMat(0xffffff));
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.34, 0.16, 2.34), createPBRMaterial('hazardStripe', { roughness: 0.55 }, { repeatX: 3, repeatY: 1 }));
     stripe.position.y = 2.52;
     g.add(stripe);
   } else if (lm.id === 'flyingchair') {
-    const pool = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.3, 2.5), makeToonMat(0x0ea5e9, { roughness: 0.18, emissive: 0x0284c7, emissiveIntensity: 0.25 }));
+    const pool = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.3, 2.5), createPBRMaterial('poolTile', { roughness: 0.16, metalness: 0.15, emissive: 0x0284c7, emissiveIntensity: 0.22 }, { repeatX: 2, repeatY: 2 }));
     pool.position.set(0, 0.16, -0.4);
     g.add(pool);
-    const rim = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.26, 2.8), makeToonMat(0xf8fafc));
+    const rim = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.26, 2.8), createPBRMaterial('stonePlaza', { color: 0xf8fafc, roughness: 0.65 }, { repeatX: 2, repeatY: 2 }));
     rim.position.set(0, 0.12, -0.4);
     g.add(rim);
-    // Two spring chairs
     [-0.9, 0.9].forEach((cx, i) => {
       const seat = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.16, 0.7), makeToonMat(i === 0 ? 0xf43f5e : 0x22c55e));
       seat.position.set(cx, 0.65, 1.05);
@@ -571,11 +592,40 @@ function createLandmarkProp(lm) {
       back.position.set(cx, 1.0, 1.33);
       g.add(seat, back);
     });
-    // Tiny rubber duck
-    const duck = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), makeToonMat(0xfacc15));
+    const duck = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), createPBRMaterial('rubberDuck', { roughness: 0.22 }));
     duck.position.set(0, 0.42, -0.4);
     duck.name = 'anim-bob';
     g.add(duck);
+  } else if (lm.id === 'waterbomb') {
+    const basin = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.26, 3.0), createPBRMaterial('poolTile', { roughness: 0.14, metalness: 0.18, emissive: 0x0284c7, emissiveIntensity: 0.2 }, { repeatX: 2, repeatY: 2 }));
+    basin.position.set(0, 0.13, 0);
+    basin.receiveShadow = true;
+    g.add(basin);
+    const waterTop = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.6), new THREE.MeshStandardMaterial({ map: getCausticsTexture(), transparent: true, opacity: 0.85, roughness: 0.08, metalness: 0.22 }));
+    waterTop.rotation.x = -Math.PI / 2;
+    waterTop.position.set(0, 0.275, 0);
+    g.add(waterTop);
+    const metalMat = createPBRMaterial('brushedMetal', { color: 0xe2e8f0, metalness: 0.8, roughness: 0.26 });
+    const hazMat = createPBRMaterial('hazardStripe', { roughness: 0.45 }, { repeatX: 3, repeatY: 1 });
+    [-1.4, 1.4].forEach((px) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.1, 0.24), metalMat);
+      post.position.set(px, 1.55, -0.1);
+      post.castShadow = true;
+      g.add(post);
+    });
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(3.15, 0.26, 0.34), hazMat);
+    beam.position.set(0, 3.0, -0.1);
+    beam.castShadow = true;
+    g.add(beam);
+    const bomb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.68, 20, 16),
+      createPBRMaterial('waterBombLatex', { color: 0x38bdf8, roughness: 0.14, metalness: 0.12, emissive: 0x0ea5e9, emissiveIntensity: 0.22, transparent: true, opacity: 0.94 })
+    );
+    bomb.position.set(0, 1.95, 0.15);
+    bomb.scale.set(1, 1.12, 1);
+    bomb.castShadow = true;
+    bomb.name = 'anim-bob';
+    g.add(bomb);
   } else if (lm.id === 'watergun') {
     const archL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.4, 0.45), makeToonMat(0x0284c7));
     archL.position.set(-1.1, 1.2, 0);
@@ -758,54 +808,50 @@ export function initWorld3D({
     console.error('[world3d] WebGL init failed:', err);
     return null;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.setPixelRatio(getEffectiveDPR());
   canvasHost.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xbae6fd);
-  scene.fog = new THREE.Fog(0xdbeafe, 36, 92);
-
   const camera = new THREE.PerspectiveCamera(46, 1.6, 0.5, 180);
   camera.position.set(0, 12, 18);
 
-  // Sky & warm sunlit lighting
-  scene.add(createSkyDome());
-
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x86efac, 0.92);
-  hemi.position.set(0, 40, 0);
-  scene.add(hemi);
-
-  const sun = new THREE.DirectionalLight(0xfff7ed, 1.25);
-  sun.position.set(18, 28, 16);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  // Bright sunlit outdoor lighting + PMREM sky reflections + PCFShadowMap (no black sky or deprecation warnings)
+  const lightRig = applyOutdoorLighting(scene, renderer, {
+    skyRadius: 120,
+    fogColor: 0xdbeafe,
+    fogNear: 36,
+    fogFar: 92,
+    sunPos: [18, 28, 16],
+    shadowBounds: 26,
+    sunIntensity: 1.55,
+    hemiIntensity: 1.15,
+    rimIntensity: 0.65
+  });
+  const sun = lightRig.sun;
   sun.shadow.camera.near = 5;
   sun.shadow.camera.far = 75;
-  const sc = 26;
-  sun.shadow.camera.left = -sc;
-  sun.shadow.camera.right = sc;
-  sun.shadow.camera.top = sc;
-  sun.shadow.camera.bottom = -sc;
   sun.shadow.bias = -0.0008;
-  scene.add(sun);
 
   // Surrounding bright turquoise ocean
   const ocean = new THREE.Mesh(
     new THREE.CircleGeometry(110, 40),
-    makeToonMat(0x0ea5e9, { roughness: 0.28, metalness: 0.08, emissive: 0x0369a1, emissiveIntensity: 0.14 })
+    new THREE.MeshStandardMaterial({
+      color: 0x0ea5e9,
+      roughness: 0.22,
+      metalness: 0.14,
+      emissive: 0x0369a1,
+      emissiveIntensity: 0.14,
+      map: getCausticsTexture(renderer)
+    })
   );
   ocean.rotation.x = -Math.PI / 2;
   ocean.position.y = -0.55;
   scene.add(ocean);
 
-  // Main island base + sandy beach rim
+  // Main island base + sandy beach rim (PBR textures!)
   const beach = new THREE.Mesh(
     new THREE.CylinderGeometry(ISLAND_RADIUS + 2.2, ISLAND_RADIUS + 3.2, 1.0, 36),
-    makeToonMat(0xfde68a, { roughness: 0.9 })
+    createPBRMaterial('sandBeach', { roughness: 0.9, metalness: 0.02 }, { renderer, repeatX: 6, repeatY: 6 })
   );
   beach.position.y = -0.6;
   beach.receiveShadow = true;
@@ -813,17 +859,17 @@ export function initWorld3D({
 
   const islandGround = new THREE.Mesh(
     new THREE.CylinderGeometry(ISLAND_RADIUS + 0.6, ISLAND_RADIUS + 1.0, 0.5, 36),
-    makeToonMat(0x4ade80, { roughness: 0.85 })
+    createPBRMaterial('grassPark', { roughness: 0.88, metalness: 0.02 }, { renderer, repeatX: 7, repeatY: 7 })
   );
   islandGround.position.y = -0.25;
   islandGround.receiveShadow = true;
   islandGround.name = 'ground';
   scene.add(islandGround);
 
-  // Central R-Plaza stone disc
+  // Central R-Plaza stone disc (PBR pavers!)
   const plaza = new THREE.Mesh(
     new THREE.CylinderGeometry(6.0, 6.2, 0.08, 32),
-    makeToonMat(0xf1f5f9, { roughness: 0.8 })
+    createPBRMaterial('stonePlaza', { roughness: 0.72, metalness: 0.04 }, { renderer, repeatX: 4, repeatY: 4 })
   );
   plaza.position.y = 0.02;
   plaza.receiveShadow = true;
@@ -837,17 +883,17 @@ export function initWorld3D({
   plazaBorder.position.y = 0.065;
   scene.add(plazaBorder);
 
-  // Zone decorative floor slabs
+  // Zone decorative floor slabs (high-texture per zone theme!)
   const zonePads = [
-    { x: -11.8, z: -12.6, rx: 6.4, rz: 4.8, color: 0xbae6fd }, // Poolside
-    { x: 12.2, z: -12.0, rx: 6.6, rz: 4.6, color: 0xfecaca },  // Battle Arena
-    { x: -12.5, z: 11.4, rx: 6.8, rz: 6.2, color: 0xe9d5ff },  // Variety Stage
-    { x: 13.0, z: 10.6, rx: 6.4, rz: 5.8, color: 0xfde68a }    // Carnival Pier
+    { x: -11.4, z: -13.2, rx: 7.4, rz: 5.4, tex: 'poolTile', color: 0xe0f2fe, rough: 0.28 }, // Poolside
+    { x: 12.2, z: -12.0, rx: 6.6, rz: 4.6, tex: 'wetConcrete', color: 0xfecaca, rough: 0.65 },  // Battle Arena
+    { x: -12.5, z: 11.4, rx: 6.8, rz: 6.2, tex: 'woodDeck', color: 0xede9fe, rough: 0.75 },  // Variety Stage
+    { x: 13.0, z: 10.6, rx: 6.4, rz: 5.8, tex: 'woodDeck', color: 0xfef3c7, rough: 0.72 }    // Carnival Pier
   ];
   zonePads.forEach((zp) => {
     const pad = new THREE.Mesh(
       new THREE.CylinderGeometry(1, 1.04, 0.06, 20),
-      makeToonMat(zp.color, { roughness: 0.78 })
+      createPBRMaterial(zp.tex, { color: zp.color, roughness: zp.rough }, { renderer, repeatX: 3, repeatY: 3 })
     );
     pad.scale.set(zp.rx, 1, zp.rz);
     pad.position.set(zp.x, 0.02, zp.z);
@@ -857,14 +903,14 @@ export function initWorld3D({
 
   // Radiating stone paths from Central Plaza to the 4 zones
   const pathTargets = [
-    [-11.8, -12.6], [12.2, -12.0], [-12.5, 11.4], [13.0, 10.6]
+    [-11.4, -13.2], [12.2, -12.0], [-12.5, 11.4], [13.0, 10.6]
   ];
   pathTargets.forEach(([tx, tz]) => {
     const len = Math.hypot(tx, tz) - 3.0;
     const ang = Math.atan2(tx, tz);
     const path = new THREE.Mesh(
       new THREE.BoxGeometry(2.1, 0.05, len),
-      makeToonMat(0xe2e8f0, { roughness: 0.85 })
+      createPBRMaterial('stonePlaza', { color: 0xf1f5f9, roughness: 0.75 }, { renderer, repeatX: 1, repeatY: 4 })
     );
     path.position.set(tx * 0.45, 0.025, tz * 0.45);
     path.rotation.y = ang;
@@ -1386,7 +1432,7 @@ export function initWorld3D({
     if (w <= 2 || h <= 2) return;
     viewW = w;
     viewH = h;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getEffectiveDPR());
     renderer.setSize(w, h, true);
     renderer.domElement.style.position = 'absolute';
     renderer.domElement.style.left = '0';
@@ -1399,6 +1445,17 @@ export function initWorld3D({
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncSize) : null;
   if (ro) ro.observe(canvasHost);
   window.addEventListener('resize', syncSize);
+  const unsubQuality = onQualityChange(() => {
+    renderer.setPixelRatio(getEffectiveDPR());
+    const s = getShadowMapSize();
+    sun.shadow.mapSize.set(s, s);
+    sun.shadow.map?.dispose?.();
+    sun.shadow.map = null;
+    const aniso = getMaxAnisotropy(renderer);
+    scene.traverse((obj) => {
+      if (obj.material?.map) obj.material.map.anisotropy = aniso;
+    });
+  });
 
   // Camera follow helpers
   const camTarget = new THREE.Vector3(player.x, 1.0, player.z);
@@ -1647,6 +1704,8 @@ export function initWorld3D({
     window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('resize', syncSize);
     if (ro) ro.disconnect();
+    unsubQuality?.();
+    disposeSceneOnly(scene);
     renderer.dispose();
   }
 
