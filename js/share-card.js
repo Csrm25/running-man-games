@@ -1,7 +1,7 @@
 // Running Man Games — Universal Game Result Sharing System (9:16 Vertical Poster Default + 1:1 + 16:9)
-import { GAME_META, store } from './store.js?v=20261227a';
-import { t, onLangChange } from './i18n.js?v=20261227a';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261227a';
+import { GAME_META, store } from './store.js?v=20261228a';
+import { t, onLangChange } from './i18n.js?v=20261228a';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261228a';
 
 let lastSharedPayload = null;
 let currentBlob = null;
@@ -21,7 +21,7 @@ function getLogoImg() {
     const im = new Image();
     im.onload = () => { cachedLogoImg = im; res(im); };
     im.onerror = () => res(null);
-    im.src = './assets/apple-touch-icon.png?v=20261227a';
+    im.src = './assets/apple-touch-icon.png?v=20261228a';
   });
 }
 

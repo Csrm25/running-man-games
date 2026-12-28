@@ -5141,5 +5141,441 @@ body::before {
   }
 }
 
+/* ==================== 3D Running Man Theme Park World (#world3d-stage) ==================== */
+.hub-home.hub-world-mode {
+  padding: 0 0 calc(8px + env(safe-area-inset-bottom, 0px));
+  overflow: visible;
+}
+
+.world3d-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(500px, calc(100dvh - 88px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 820px);
+  min-height: 460px;
+  border-radius: 26px;
+  overflow: hidden;
+  border: 0.5px solid rgba(255, 255, 255, 0.48);
+  box-shadow:
+    0 20px 48px rgba(2, 132, 199, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 55%, #fef3c7 100%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.world3d-canvas-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.world3d-canvas-host canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  cursor: pointer;
+}
+
+.world3d-label-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Floating 3D-to-2D projected landmark pills */
+.world3d-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  min-height: 30px;
+  border-radius: 999px;
+  border: 1.5px solid var(--pill-accent, rgba(255, 255, 255, 0.72));
+  background: rgba(15, 23, 42, 0.68);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+  transition: opacity 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.world3d-pill.is-kiosk {
+  background: rgba(217, 119, 6, 0.88);
+  border-color: #fde68a;
+}
+
+.world3d-pill.is-active {
+  background: var(--pill-accent, #0ea5e9);
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 8px 22px rgba(15, 23, 42, 0.35);
+}
+
+.w3d-pill-ico {
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+.w3d-pill-lv {
+  font-size: 0.64rem;
+  font-weight: 900;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.95);
+  color: #0f172a;
+}
+
+/* Tiny AI NPC speech bubbles */
+.world3d-npc-bubble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 158px;
+  padding: 4px 9px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  will-change: transform, opacity;
+}
+
+/* Top-left HUD badge */
+.world3d-hud-tl {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top, 0px) * 0.15);
+  left: 12px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 13px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.44);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 0.5px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  pointer-events: none;
+  max-width: calc(100% - 220px);
+}
+
+.world3d-hud-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.world3d-hud-title {
+  font-size: 0.9rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.35);
+}
+
+.world3d-cleared-pill {
+  font-size: 0.7rem !important;
+  padding: 2px 8px !important;
+  min-height: 0 !important;
+  background: rgba(250, 204, 21, 0.92) !important;
+  color: #0f172a !important;
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+}
+
+.world3d-hint {
+  font-size: 0.69rem;
+  color: rgba(241, 245, 249, 0.92);
+  font-weight: 600;
+}
+
+/* Top-right quick action chips */
+.world3d-hud-tr {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top, 0px) * 0.15);
+  right: 12px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.world3d-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 0.5px solid rgba(255, 255, 255, 0.58);
+  background: rgba(15, 23, 42, 0.48);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+  transition: transform 0.14s ease, filter 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.world3d-chip-btn.is-accent {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  border-color: rgba(255, 255, 255, 0.78);
+  color: #0f172a;
+}
+
+.world3d-chip-btn:active {
+  transform: scale(0.95);
+}
+
+/* Bottom-left Liquid Glass virtual thumbstick */
+.world3d-joystick {
+  position: absolute;
+  left: calc(14px + env(safe-area-inset-left, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px) * 0.4);
+  width: 96px;
+  height: 96px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: grab;
+}
+
+.world3d-joystick-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.28);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+}
+
+.world3d-joystick-knob {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.96), rgba(226, 232, 240, 0.78));
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.28);
+  pointer-events: none;
+}
+
+/* Bottom-center walk-up Liquid Glass action pill */
+.world3d-action-pill {
+  position: absolute;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px) * 0.4);
+  transform: translateX(-50%);
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 22px;
+  background: rgba(15, 23, 42, 0.74);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  color: #ffffff;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.36);
+  max-width: calc(100% - 24px);
+}
+
+.world3d-action-pill[hidden] {
+  display: none !important;
+}
+
+.world3d-action-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.world3d-action-title {
+  font-size: 0.92rem;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.world3d-action-sub {
+  font-size: 0.72rem;
+  color: rgba(226, 232, 240, 0.86);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.world3d-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.world3d-action-btn {
+  min-height: 44px;
+  min-width: 84px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  font-size: 0.85rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.world3d-action-btn.is-primary {
+  background: linear-gradient(135deg, #facc15, #f59e0b);
+  color: #0f172a;
+}
+
+.world3d-action-btn.is-secondary {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+/* Fast-Travel Modal */
+.fast-travel-modal {
+  max-width: 900px;
+  width: min(94vw, 900px);
+  max-height: 88dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fast-travel-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: rgba(226, 232, 240, 0.82);
+}
+
+.fast-travel-grid {
+  padding-bottom: 6px;
+}
+
+/* Mobile portrait polish (390x680) */
+@media (max-width: 640px) {
+  .world3d-stage {
+    height: clamp(460px, calc(100dvh - 118px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 640px);
+    min-height: 440px;
+    border-radius: 20px;
+  }
+  .world3d-hud-tl {
+    top: 8px;
+    left: 8px;
+    padding: 6px 10px;
+    max-width: calc(100% - 196px);
+  }
+  .world3d-hud-title {
+    font-size: 0.76rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .world3d-cleared-pill {
+    font-size: 0.64rem !important;
+    padding: 2px 6px !important;
+  }
+  .world3d-hint {
+    display: none;
+  }
+  .world3d-hud-tr {
+    top: 8px;
+    right: 8px;
+    gap: 5px;
+  }
+  .world3d-chip-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+    font-size: 0.74rem;
+  }
+  #btn-world-recenter span:last-child,
+  #btn-open-cosmetics span:last-child {
+    display: none;
+  }
+  #btn-world-recenter,
+  #btn-open-cosmetics {
+    width: 44px;
+    padding: 0;
+  }
+  .world3d-joystick {
+    width: 82px;
+    height: 82px;
+    left: 10px;
+    bottom: 12px;
+  }
+  .world3d-joystick-knob {
+    width: 36px;
+    height: 36px;
+  }
+  .world3d-action-pill {
+    left: auto;
+    right: 10px;
+    bottom: 12px;
+    transform: none;
+    max-width: calc(100% - 112px);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    padding: 9px 11px;
+  }
+  .world3d-action-buttons {
+    justify-content: flex-end;
+  }
+  .world3d-action-btn {
+    flex: 1 1 auto;
+    min-width: 68px;
+    padding: 0 11px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world3d-pill,
+  .world3d-npc-bubble,
+  .world3d-chip-btn {
+    transition: none !important;
+  }
+}
+
+
 
 

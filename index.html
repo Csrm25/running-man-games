@@ -30,14 +30,14 @@
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
   <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲樂園：桶大叔、拍雞蛋、拍畫片、撕名牌、捉老鼠、拔河、水槍、飛鏢大轉盤、眼色遊戲、參參參、彈射飛椅，十一大遊戲支援 R 幣錢包與四語切換！" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261227a" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261227a" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261227a" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261227a" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261228a" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261228a" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261228a" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261228a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="RM 3D 遊戲樂園" />
   <meta name="theme-color" content="#0f1523" />
-  <link rel="stylesheet" href="./styles.css?v=20261227a" />
+  <link rel="stylesheet" href="./styles.css?v=20261228a" />
 </head>
 <body>
   <div id="variety-caption-layer" aria-live="polite"></div>
@@ -46,7 +46,7 @@
     <!-- Broadcast Studio Header -->
     <header class="studio-header">
       <div class="brand-group">
-        <img src="./assets/rm-logo-r-circle.png?v=20261227a" alt="Running Man R" class="rm-nametag-logo" width="36" height="36" />
+        <img src="./assets/rm-logo-r-circle.png?v=20261228a" alt="Running Man R" class="rm-nametag-logo" width="36" height="36" />
         <div class="brand-titles">
           <h1 data-i18n="app.title">Running Man 3D 互動綜藝遊戲樂園</h1>
         </div>
@@ -151,30 +151,65 @@
       <button type="button" id="btn-back-to-hub" class="hub-back-btn rm-liquid-glass" aria-label="Back to Game Hub" data-i18n-aria-label="a11y.backHub" data-i18n="hub.backBtn">← 大廳</button>
     </div>
 
-    <!-- Visual Game Hub Grid (initial landing view) -->
-    <section id="hub-home" class="hub-home" aria-label="Running Man Game Hub" data-i18n-aria-label="a11y.hubHome">
-      <div class="hub-ambient-bg" aria-hidden="true">
-        <span class="hub-orb hub-orb-1"></span>
-        <span class="hub-orb hub-orb-2"></span>
-        <span class="hub-orb hub-orb-3"></span>
-      </div>
-      <div class="hub-inner">
-        <div class="hub-hero">
-          <div class="hub-hero-copy">
-            <h2 class="hub-hero-title" data-i18n="hub.heroTitle">Running Man 3D 綜藝遊戲大廳</h2>
-            <p class="hub-hero-sub" data-i18n="hub.heroSub">一鍵進入九大經典綜藝對決，解鎖稱號與外觀塗裝</p>
+    <!-- 3D Running Man Theme Park World (initial landing view) -->
+    <section id="hub-home" class="hub-home hub-world-mode" aria-label="Running Man 3D Theme Park" data-i18n-aria-label="world.arenaAria">
+      <div id="world3d-stage" class="world3d-stage">
+        <div class="world3d-canvas-host"></div>
+        <div class="world3d-label-layer" aria-live="off"></div>
+
+        <!-- Top-left compact park badge & control hint -->
+        <div class="world3d-hud-tl rm-liquid-glass">
+          <div class="world3d-hud-title-row">
+            <span class="world3d-hud-title" data-i18n="world.title">RM 3D 主題樂園</span>
+            <span id="hub-total-cleared" class="hub-total-cleared world3d-cleared-pill">已通關 0/11</span>
           </div>
-          <span id="hub-total-cleared" class="hub-total-cleared">已通關 0/11</span>
+          <div class="world3d-hint" data-i18n="world.hintDesktop">WASD / 方向鍵 或 點擊地面行路</div>
         </div>
-        <div id="hub-missions-card" class="hub-missions-card rm-liquid-glass" aria-label="Daily RM Triple Missions" data-i18n-aria-label="a11y.missions"></div>
-        <div class="hub-store-bar">
-          <button type="button" id="btn-open-cosmetics" class="hub-store-btn rm-liquid-glass" aria-label="R-Coin Skins &amp; Titles Store" data-i18n-aria-label="a11y.store">
-            <span aria-hidden="true">🛍️</span><span data-i18n="store.btn">外觀與稱號商店</span>
+
+        <!-- Top-right quick actions: Store, Recenter, Fast-Travel -->
+        <div class="world3d-hud-tr">
+          <button type="button" id="btn-world-recenter" class="world3d-chip-btn rm-liquid-glass" aria-label="Central R-Plaza" data-i18n-aria-label="world.zone.plaza">
+            <span aria-hidden="true">🎯</span><span data-i18n="world.recenterBtn">回廣場</span>
+          </button>
+          <button type="button" id="btn-open-cosmetics" class="world3d-chip-btn rm-liquid-glass" aria-label="R-Coin Skins &amp; Titles Store" data-i18n-aria-label="a11y.store">
+            <span aria-hidden="true">🛍️</span><span data-i18n="world.storeBtn">商店</span>
+          </button>
+          <button type="button" id="btn-open-fast-travel" class="world3d-chip-btn is-accent rm-liquid-glass" aria-label="Park Fast-Travel" data-i18n-aria-label="world.fastTravelTitle">
+            <span aria-hidden="true">⚡</span><span data-i18n="world.fastTravelBtn">傳送</span>
           </button>
         </div>
-        <div id="hub-grid" class="hub-grid" role="list"></div>
+
+        <!-- Bottom-left translucent virtual thumbstick -->
+        <div class="world3d-joystick" role="application" aria-label="Movement thumbstick" data-i18n-aria-label="world.joystickAria">
+          <div class="world3d-joystick-ring"></div>
+          <div class="world3d-joystick-knob"></div>
+        </div>
+
+        <!-- Bottom-center walk-up Liquid Glass action pill -->
+        <div class="world3d-action-pill rm-liquid-glass" role="region" aria-live="polite" hidden>
+          <div class="world3d-action-copy">
+            <span class="world3d-action-title"></span>
+            <span class="world3d-action-sub"></span>
+          </div>
+          <div class="world3d-action-buttons"></div>
+        </div>
       </div>
     </section>
+
+    <!-- Fast-Travel & Daily Missions Directory Modal (preserves existing #hub-grid & #hub-missions-card) -->
+    <div id="fast-travel-modal" class="cosmetics-modal-backdrop fast-travel-backdrop" role="dialog" aria-modal="true" aria-labelledby="fast-travel-modal-title" hidden>
+      <div class="cosmetics-modal fast-travel-modal rm-liquid-glass">
+        <div class="cosmetics-modal-head">
+          <div>
+            <h2 id="fast-travel-modal-title" data-i18n="world.fastTravelTitle">⚡ 樂園傳送門</h2>
+            <p class="fast-travel-sub" data-i18n="world.fastTravelSub">直接跳轉到任何一個經典遊戲</p>
+          </div>
+          <button type="button" id="btn-close-fast-travel" class="cosmetics-close-btn" aria-label="Close Fast-Travel" data-i18n-aria-label="world.closeFastTravel">✕</button>
+        </div>
+        <div id="hub-missions-card" class="hub-missions-card rm-liquid-glass" aria-label="Daily RM Triple Missions" data-i18n-aria-label="a11y.missions"></div>
+        <div id="hub-grid" class="hub-grid fast-travel-grid" role="list"></div>
+      </div>
+    </div>
 
     <!-- R-Coin Skin & Title Store Modal (zero nested backdrop-filter) -->
     <div id="cosmetics-modal" class="cosmetics-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cosmetics-modal-title" hidden>
@@ -967,6 +1002,6 @@
   <!-- Post-Game R Coin & Betting Result Toast -->
   <div id="rm-economy-toast" class="rm-economy-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/app.js?v=20261227a"></script>
+  <script type="module" src="./js/app.js?v=20261228a"></script>
 </body>
 </html>

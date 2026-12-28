@@ -1,24 +1,25 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261227a';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261227a';
-import { getLadderState } from './rm-ladder.js?v=20261227a';
-import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261227a';
-import { initHubUI } from './hub-ui.js?v=20261227a';
-import { initMouseGame } from './mouse-game.js?v=20261227a';
-import { initPirate3D } from './pirate3d.js?v=20261227a';
-import { initNametagArena } from './nametag-arena.js?v=20261227a';
-import { initDdakji3D } from './ddakji3d.js?v=20261227a';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261227a';
-import { initTugOfWar } from './tugofwar.js?v=20261227a';
-import { initWaterGun } from './watergun.js?v=20261227a';
-import { initDart3D } from './dart3d.js?v=20261227a';
-import { initNunchiGame } from './nunchi.js?v=20261227a';
-import { initChamChamCham } from './chamchamcham.js?v=20261227a';
-import { initFlyingChair } from './flying-chair.js?v=20261227a';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261227a';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261227a';
-import { initLiquidGlass } from './liquid-glass.js?v=20261227a';
+import { sound } from './audio.js?v=20261228a';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261228a';
+import { getLadderState } from './rm-ladder.js?v=20261228a';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261228a';
+import { initHubUI } from './hub-ui.js?v=20261228a';
+import { initMouseGame } from './mouse-game.js?v=20261228a';
+import { initPirate3D } from './pirate3d.js?v=20261228a';
+import { initNametagArena } from './nametag-arena.js?v=20261228a';
+import { initDdakji3D } from './ddakji3d.js?v=20261228a';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261228a';
+import { initTugOfWar } from './tugofwar.js?v=20261228a';
+import { initWaterGun } from './watergun.js?v=20261228a';
+import { initDart3D } from './dart3d.js?v=20261228a';
+import { initNunchiGame } from './nunchi.js?v=20261228a';
+import { initChamChamCham } from './chamchamcham.js?v=20261228a';
+import { initFlyingChair } from './flying-chair.js?v=20261228a';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261228a';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261228a';
+import { initLiquidGlass } from './liquid-glass.js?v=20261228a';
+import { initWorld3D } from './world3d.js?v=20261228a';
 
 // Progressive Apple Liquid Glass (zero-dependency, Chromium SDF rim refraction)
 if (typeof document !== 'undefined') {
@@ -472,6 +473,7 @@ function renderCosmeticsModal() {
           sound.unlockAudio();
           sound.playTick();
           equipCosmetic(item.id);
+          world3d?.syncAvatarCosmetics?.();
           renderCosmeticsModal();
         });
       } else {
@@ -482,6 +484,7 @@ function renderCosmeticsModal() {
           const res = buyCosmetic(store, item.id);
           if (res.ok) {
             sound.playTick();
+            world3d?.syncAvatarCosmetics?.();
             showVarietyCaption(`✨ ${item.name}`, 'win');
           } else if (res.reason === 'insufficient_coins') {
             showVarietyCaption(t('store.insufficient'), 'danger');
@@ -497,25 +500,79 @@ function renderCosmeticsModal() {
   });
 }
 
+let world3d = null;
+let lastPlayedGameId = null;
+const fastTravelModalEl = document.getElementById('fast-travel-modal');
+const openFastTravelBtn = document.getElementById('btn-open-fast-travel');
+const closeFastTravelBtn = document.getElementById('btn-close-fast-travel');
+const recenterWorldBtn = document.getElementById('btn-world-recenter');
+
+function openFastTravelModal() {
+  renderDailyMissionsCard();
+  renderHubGrid();
+  if (fastTravelModalEl) fastTravelModalEl.hidden = false;
+}
+
+function closeFastTravelModal() {
+  if (fastTravelModalEl) fastTravelModalEl.hidden = true;
+}
+
+openFastTravelBtn?.addEventListener('click', () => {
+  sound.unlockAudio();
+  sound.playTick();
+  openFastTravelModal();
+});
+closeFastTravelBtn?.addEventListener('click', closeFastTravelModal);
+fastTravelModalEl?.addEventListener('click', (e) => {
+  if (e.target === fastTravelModalEl) closeFastTravelModal();
+});
+recenterWorldBtn?.addEventListener('click', () => {
+  sound.unlockAudio();
+  sound.playTick();
+  world3d?.recenter?.();
+});
+
+function openCosmeticsStoreModal() {
+  renderCosmeticsModal();
+  if (cosmeticsModalEl) cosmeticsModalEl.hidden = false;
+}
+
+function openPdLoanModal() {
+  const hubOpenBtn = document.getElementById('btn-open-hub');
+  if (hubOpenBtn) hubOpenBtn.click();
+  setTimeout(() => {
+    const overviewBtn = document.querySelector('[data-hub-tab="overview"]');
+    if (overviewBtn) overviewBtn.click();
+    const pdCard = document.getElementById('hub-pd-loan-card');
+    if (pdCard && pdCard.scrollIntoView) {
+      pdCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, 80);
+}
+
 openCosmeticsBtn?.addEventListener('click', () => {
   sound.unlockAudio();
   sound.playTick();
-  renderCosmeticsModal();
-  if (cosmeticsModalEl) cosmeticsModalEl.hidden = false;
+  openCosmeticsStoreModal();
 });
 
 closeCosmeticsBtn?.addEventListener('click', () => {
   if (cosmeticsModalEl) cosmeticsModalEl.hidden = true;
+  world3d?.syncAvatarCosmetics?.();
 });
 
 cosmeticsModalEl?.addEventListener('click', (e) => {
-  if (e.target === cosmeticsModalEl) cosmeticsModalEl.hidden = true;
+  if (e.target === cosmeticsModalEl) {
+    cosmeticsModalEl.hidden = true;
+    world3d?.syncAvatarCosmetics?.();
+  }
 });
 
 function goHomeToHub() {
   if (activeTab) controllers[activeTab]?.onPause?.();
   const modeModal = document.getElementById('rm-bet-mode-modal');
   if (modeModal) { modeModal.hidden = true; modeModal.style.display = 'none'; }
+  closeFastTravelModal();
   ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham', 'flyingchair'].forEach((name) => {
     const panel = document.getElementById(`tab-${name}`);
     if (panel) panel.hidden = true;
@@ -523,10 +580,14 @@ function goHomeToHub() {
   showHubChrome(true);
   renderDailyMissionsCard();
   renderHubGrid();
+  world3d?.resume?.(lastPlayedGameId);
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function openGameFromHub(nextTab) {
+  lastPlayedGameId = nextTab;
+  closeFastTravelModal();
+  world3d?.pause?.();
   showHubChrome(false);
   switchTab(nextTab, true);
   window.scrollTo({ top: 0, behavior: 'auto' });
@@ -540,11 +601,14 @@ backToHubBtn?.addEventListener('click', () => {
 
 onLangChange(() => {
   if (hubGridEl) renderHubGrid();
+  world3d?.refreshLabelTexts?.();
 });
 
 function switchTab(nextTab, force = false) {
   if (!force && activeTab === nextTab && !inHub) return;
   if (activeTab && activeTab !== nextTab) controllers[activeTab]?.onPause?.();
+  world3d?.pause?.();
+  lastPlayedGameId = nextTab;
   activeTab = nextTab;
   showHubChrome(false);
   sound.setBgmTheme(nextTab);
@@ -578,11 +642,16 @@ document.querySelectorAll('.game-tab-btn').forEach((btn) => {
   });
 });
 
-window.__rmPauseActiveGame = () => controllers[activeTab]?.onPause?.();
+window.__rmPauseActiveGame = () => {
+  controllers[activeTab]?.onPause?.();
+  world3d?.pause?.();
+};
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     controllers[activeTab]?.onPause?.();
+    world3d?.pause?.();
   } else {
+    if (inHub) world3d?.resume?.(null);
     try { renderDailyMissionsCard(); } catch { /* ignore */ }
   }
 });
@@ -679,6 +748,18 @@ function bootApp() {
   try { showHubChrome(true); } catch (err) { console.error('[boot] showHubChrome:', err); }
   try { renderDailyMissionsCard(); } catch (err) { console.error('[boot] renderDailyMissionsCard:', err); }
   try { renderHubGrid(); } catch (err) { console.error('[boot] renderHubGrid:', err); }
+  try {
+    const worldStageEl = document.getElementById('world3d-stage');
+    if (worldStageEl) {
+      world3d = initWorld3D({
+        mountEl: worldStageEl,
+        onEnterGame: (gameId) => openGameFromHub(gameId),
+        onOpenStore: () => openCosmeticsStoreModal(),
+        onOpenLoan: () => openPdLoanModal(),
+        onOpenFastTravel: () => openFastTravelModal()
+      });
+    }
+  } catch (err) { console.error('[boot] initWorld3D:', err); }
   try {
     onLangChange(() => {
       renderHubGrid();
