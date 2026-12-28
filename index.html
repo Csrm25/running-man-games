@@ -28,16 +28,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Running Man 3D 互動遊戲樂園 | 捉老鼠・立體桶大叔・撕名牌・拍畫片</title>
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
-  <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲樂園：桶大叔、拍雞蛋、拍畫片、撕名牌、捉老鼠、拔河、水槍、飛鏢大轉盤、眼色遊戲、參參參、彈射飛椅，十一大遊戲支援 R 幣錢包與四語切換！" />
+  <meta name="description" content="Running Man (RM) 互動式 3D 綜藝遊戲樂園：桶大叔、拍雞蛋、拍畫片、撕名牌、捉老鼠、拔河、水槍、飛鏢大轉盤、眼色遊戲、參參參、彈射飛椅、水炸彈，十二大遊戲支援 R 幣錢包與四語切換！" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261228b" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261228b" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261228b" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261228b" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png?v=20261229a" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png?v=20261229a" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=20261229a" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261229a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="RM 3D 遊戲樂園" />
   <meta name="theme-color" content="#0f1523" />
-  <link rel="stylesheet" href="./styles.css?v=20261228b" />
+  <link rel="stylesheet" href="./styles.css?v=20261229a" />
 </head>
 <body>
   <div id="variety-caption-layer" aria-live="polite"></div>
@@ -46,7 +46,7 @@
     <!-- Broadcast Studio Header -->
     <header class="studio-header">
       <div class="brand-group">
-        <img src="./assets/rm-logo-r-circle.png?v=20261228b" alt="Running Man R" class="rm-nametag-logo" width="36" height="36" />
+        <img src="./assets/rm-logo-r-circle.png?v=20261229a" alt="Running Man R" class="rm-nametag-logo" width="36" height="36" />
         <div class="brand-titles">
           <h1 data-i18n="app.title">Running Man 3D 互動綜藝遊戲樂園</h1>
         </div>
@@ -144,6 +144,9 @@
       <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="flyingchair" id="tabbtn-flyingchair">
         <span data-i18n="tab.flyingchair">🪑 Flying Chair</span> <span class="tab-tag" data-i18n="tab.flyingchairTag">Pool Launch</span>
       </button>
+      <button type="button" role="tab" class="game-tab-btn" aria-selected="false" data-tab="waterbomb" id="tabbtn-waterbomb">
+        <span data-i18n="tab.waterbomb">💣 水炸彈</span> <span class="tab-tag" data-i18n="tab.waterbombTag">런닝볼・轉移卡</span>
+      </button>
     </nav>
 
     <!-- Minimal single-row back bar shown while inside a game -->
@@ -161,7 +164,7 @@
         <div class="world3d-hud-tl rm-liquid-glass">
           <div class="world3d-hud-title-row">
             <span class="world3d-hud-title" data-i18n="world.title">RM 3D 主題樂園</span>
-            <span id="hub-total-cleared" class="hub-total-cleared world3d-cleared-pill">已通關 0/11</span>
+            <span id="hub-total-cleared" class="hub-total-cleared world3d-cleared-pill">已通關 0/12</span>
           </div>
           <div class="world3d-hint" data-i18n="world.hintDesktop">WASD / 方向鍵 或 點擊地面行路</div>
         </div>
@@ -806,6 +809,73 @@
         <button type="button" class="fc-choice-btn" data-idx="3" disabled><span class="fc-choice-num">D</span><span class="fc-choice-text">-</span></button>
       </div>
     </section>
+
+    <!-- ==================== TAB 12: Water Bomb (水炸彈 / 물폭탄) ==================== -->
+    <section id="tab-waterbomb" role="tabpanel" aria-labelledby="tabbtn-waterbomb" class="game-panel" hidden>
+      <div class="panel-topbar">
+        <div class="panel-title-box">
+          <h2 data-i18n="game.waterbomb.title">💣 水炸彈 (Water Bomb / 물폭탄)</h2>
+          <p data-i18n="game.waterbomb.desc">RM 夏日狂歡水炸彈！接藍水滴儲倍數、拆穿 AI 隱藏劇本、逃過 Running Ball 抽籤，最後 1.5 秒出罰則轉移卡逆轉！</p>
+        </div>
+
+        <div class="toolbar-group">
+          <button id="wb-risk-btn" type="button" class="chip-toggle" aria-pressed="false" data-i18n="wb.riskOffBtn">⚖️ 高風險：關</button>
+          <button id="wb-start-btn" type="button" class="btn-3d btn-gold" data-i18n="wb.startBtn">💣 啟動水炸彈</button>
+        </div>
+      </div>
+
+      <div class="viewport-frame wb-stage-frame">
+        <div class="stage-hud-bar wb-hud-bar">
+          <div id="wb-round-badge" class="hud-badge mono-num">1/3</div>
+          <div id="wb-cup-badge" class="hud-badge wb-cup-badge mono-num">🥤 0/5</div>
+          <div id="wb-mult-badge" class="hud-badge wb-mult-badge mono-num">x1.0</div>
+          <div id="wb-tier-badge" class="hud-badge wb-tier-badge" data-tier="0">🎈</div>
+          <div id="wb-card-badge" class="hud-badge wb-card-badge mono-num">🎴 ×1</div>
+        </div>
+
+        <div class="wb-3d-wrap">
+          <div id="wb-3d-container" class="viewport-3d wb-3d-container" aria-label="Water Bomb 3D outdoor festival arena" data-i18n-aria-label="a11y.wbStage"></div>
+          <div id="wb-lottery-overlay" class="wb-lottery-overlay" aria-live="polite" hidden>
+            <div id="wb-lottery-label" class="wb-lottery-label"></div>
+            <div id="wb-lottery-drum" class="wb-lottery-drum"></div>
+          </div>
+        </div>
+
+        <div id="wb-ai-bubbles" class="wb-ai-bubbles" aria-live="polite"></div>
+
+        <div class="wb-timer-track" aria-hidden="true">
+          <div id="wb-timer-fill" class="wb-timer-fill"></div>
+        </div>
+
+        <div id="wb-status-pill" class="wb-status-pill" aria-live="polite" data-i18n="wb.readyHint">Drag the stage or use A/D / Arrows to catch droplets!</div>
+      </div>
+
+      <!-- Twist 2: Tactile Cup Movement Controls (also supports touch-drag & A/D/Arrows) -->
+      <div id="wb-cup-controls" class="wb-action-bar wb-cup-controls" role="group" aria-label="Water cup movement controls" data-i18n-aria-label="a11y.wbCupControls" hidden>
+        <button id="wb-move-left" type="button" class="wb-action-btn wb-move-btn" data-i18n="wb.moveLeft">⬅️ 左移水杯</button>
+        <span class="wb-controls-hint" data-i18n="wb.cupControlsHint">拖曳舞台 / A・D / 方向鍵接水滴</span>
+        <button id="wb-move-right" type="button" class="wb-action-btn wb-move-btn" data-i18n="wb.moveRight">右移水杯 ➡️</button>
+      </div>
+
+      <!-- Twist 3: One-Tap Call Bluff Bar -->
+      <div id="wb-bluff-bar" class="wb-action-bar wb-bluff-bar" role="group" aria-label="Call Bluff controls" data-i18n-aria-label="a11y.wbBluff" hidden>
+        <div class="wb-bar-head">
+          <span class="wb-bar-title" data-i18n="wb.bluffTitle">🔍 拆穿劇本 (Call Bluff)</span>
+          <button id="wb-bluff-skip" type="button" class="wb-skip-btn" data-i18n="wb.bluffSkipBtn">⏭️ 跳過直接抽球</button>
+        </div>
+        <div id="wb-bluff-targets" class="wb-btn-row"></div>
+      </div>
+
+      <!-- Twist 4: Penalty Transfer Card + Double-or-Nothing (Final 1.5s Window) -->
+      <div id="wb-transfer-bar" class="wb-action-bar wb-transfer-bar" role="group" aria-label="Penalty Transfer Card controls" data-i18n-aria-label="a11y.wbTransfer" hidden>
+        <div class="wb-bar-head">
+          <span class="wb-bar-title" data-i18n="wb.transferTitle">🎴 罰則轉移卡 (벌칙 양도권)</span>
+          <span id="wb-transfer-timer" class="wb-transfer-timer mono-num">1.50s</span>
+        </div>
+        <div id="wb-transfer-targets" class="wb-btn-row"></div>
+        <button id="wb-double-btn" type="button" class="wb-action-btn wb-double-btn" data-i18n="wb.doubleBtn">⚡ Double-or-Nothing</button>
+      </div>
+    </section>
   </div>
 
   <!-- ==================== Player Hub Modal (Wallet, Profile, Rewards, Records, Transactions, JSON Backup) ==================== -->
@@ -851,7 +921,7 @@
           <div id="hub-pd-loan-card" class="hub-pd-loan-card"></div>
 
           <div class="hub-card">
-            <h3 class="hub-section-title"><span data-i18n="hh.statsTitle">📊 九大遊戲持久統計</span></h3>
+            <h3 class="hub-section-title"><span data-i18n="hh.statsTitle">📊 十二大遊戲持久統計</span></h3>
             <div class="hub-table-wrap">
               <table class="hub-table">
                 <thead>
@@ -911,7 +981,7 @@
             <div class="hub-list-toolbar">
               <span id="hub-records-count" class="hub-count-label"></span>
               <select id="hub-records-filter" class="studio-select" aria-label="篩選遊戲紀錄" data-i18n-aria-label="hh.aFilter">
-                <option value="all" data-i18n="hh.fAll">全部九大遊戲</option>
+                <option value="all" data-i18n="hh.fAll">全部十二大遊戲</option>
                 <option value="mouse" data-i18n="gopt.mouse">🐭 捉老鼠 (쥐를 잡자)</option>
                 <option value="pirate" data-i18n="gopt.pirate">🏴‍☠️ 3D 立體桶大叔</option>
                 <option value="nametag" data-i18n="gopt.nametag">🏷️ 潛行撕名牌追擊</option>
@@ -923,6 +993,7 @@
                 <option value="nunchi" data-i18n="gopt.nunchi">👀 劉在錫眼色遊戲 (눈치게임)</option>
                 <option value="chamchamcham" data-i18n="gopt.chamchamcham">🔨 Cham Cham Cham (참참참)</option>
                 <option value="flyingchair" data-i18n="gopt.flyingchair">🪑 Flying Chair (플라잉 체어)</option>
+                <option value="waterbomb" data-i18n="gopt.waterbomb">💣 水炸彈 (물폭탄)</option>
               </select>
             </div>
             <div id="hub-records-list" class="hub-log-list"></div>
@@ -1002,6 +1073,6 @@
   <!-- Post-Game R Coin & Betting Result Toast -->
   <div id="rm-economy-toast" class="rm-economy-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/app.js?v=20261228b"></script>
+  <script type="module" src="./js/app.js?v=20261229a"></script>
 </body>
 </html>

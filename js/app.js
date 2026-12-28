@@ -1,25 +1,26 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261228b';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261228b';
-import { getLadderState } from './rm-ladder.js?v=20261228b';
-import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261228b';
-import { initHubUI } from './hub-ui.js?v=20261228b';
-import { initMouseGame } from './mouse-game.js?v=20261228b';
-import { initPirate3D } from './pirate3d.js?v=20261228b';
-import { initNametagArena } from './nametag-arena.js?v=20261228b';
-import { initDdakji3D } from './ddakji3d.js?v=20261228b';
-import { initBokbulbok3D } from './bokbulbok3d.js?v=20261228b';
-import { initTugOfWar } from './tugofwar.js?v=20261228b';
-import { initWaterGun } from './watergun.js?v=20261228b';
-import { initDart3D } from './dart3d.js?v=20261228b';
-import { initNunchiGame } from './nunchi.js?v=20261228b';
-import { initChamChamCham } from './chamchamcham.js?v=20261228b';
-import { initFlyingChair } from './flying-chair.js?v=20261228b';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261228b';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261228b';
-import { initLiquidGlass } from './liquid-glass.js?v=20261228b';
-import { initWorld3D } from './world3d.js?v=20261228b';
+import { sound } from './audio.js?v=20261229a';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261229a';
+import { getLadderState } from './rm-ladder.js?v=20261229a';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261229a';
+import { initHubUI } from './hub-ui.js?v=20261229a';
+import { initMouseGame } from './mouse-game.js?v=20261229a';
+import { initPirate3D } from './pirate3d.js?v=20261229a';
+import { initNametagArena } from './nametag-arena.js?v=20261229a';
+import { initDdakji3D } from './ddakji3d.js?v=20261229a';
+import { initBokbulbok3D } from './bokbulbok3d.js?v=20261229a';
+import { initTugOfWar } from './tugofwar.js?v=20261229a';
+import { initWaterGun } from './watergun.js?v=20261229a';
+import { initDart3D } from './dart3d.js?v=20261229a';
+import { initNunchiGame } from './nunchi.js?v=20261229a';
+import { initChamChamCham } from './chamchamcham.js?v=20261229a';
+import { initFlyingChair } from './flying-chair.js?v=20261229a';
+import { initWaterBomb3D } from './waterbomb3d.js?v=20261229a';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261229a';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261229a';
+import { initLiquidGlass } from './liquid-glass.js?v=20261229a';
+import { initWorld3D } from './world3d.js?v=20261229a';
 
 // Progressive Apple Liquid Glass (zero-dependency, Chromium SDF rim refraction)
 if (typeof document !== 'undefined') {
@@ -209,6 +210,7 @@ function ensureTabInitialized(tabName) {
   else if (tabName === 'nunchi') controllers.nunchi = initNunchiGame(api);
   else if (tabName === 'chamchamcham') controllers.chamchamcham = initChamChamCham(api);
   else if (tabName === 'flyingchair') controllers.flyingchair = initFlyingChair(api);
+  else if (tabName === 'waterbomb') controllers.waterbomb = initWaterBomb3D(api);
   return controllers[tabName];
 }
 
@@ -229,7 +231,8 @@ const HUB_SHORT_TITLES = {
   dart: 'dart',
   nunchi: 'nunchi',
   chamchamcham: 'Cham Cham Cham',
-  flyingchair: 'Flying Chair'
+  flyingchair: 'Flying Chair',
+  waterbomb: 'Water Bomb'
 };
 
 const HUB_TAGLINES = {
@@ -243,7 +246,8 @@ const HUB_TAGLINES = {
   dart: '',
   nunchi: '',
   chamchamcham: '참참참',
-  flyingchair: '플라잉 체어'
+  flyingchair: '플라잉 체어',
+  waterbomb: '물폭탄'
 };
 
 const HUB_ICON_SVGS = {
@@ -573,7 +577,7 @@ function goHomeToHub() {
   const modeModal = document.getElementById('rm-bet-mode-modal');
   if (modeModal) { modeModal.hidden = true; modeModal.style.display = 'none'; }
   closeFastTravelModal();
-  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham', 'flyingchair'].forEach((name) => {
+  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham', 'flyingchair', 'waterbomb'].forEach((name) => {
     const panel = document.getElementById(`tab-${name}`);
     if (panel) panel.hidden = true;
   });
@@ -621,7 +625,7 @@ function switchTab(nextTab, force = false) {
     }
   });
 
-  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham', 'flyingchair'].forEach((name) => {
+  ['mouse', 'pirate', 'nametag', 'ddakji', 'bokbulbok', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham', 'flyingchair', 'waterbomb'].forEach((name) => {
     const panel = document.getElementById(`tab-${name}`);
     if (panel) panel.hidden = name !== nextTab;
   });

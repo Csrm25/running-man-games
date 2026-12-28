@@ -5,11 +5,11 @@
 // smooth 3D-to-2D projected nameplates with overlap avoidance, walk-up Liquid Glass action pill,
 // clean pause/resume render loop so mini-games never compete for GPU, and full 4-language i18n.
 
-import * as THREE from '../vendor/three.module.js?v=20261228b';
-import { t, onLangChange } from './i18n.js?v=20261228b';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261228b';
-import { getLadderState } from './rm-ladder.js?v=20261228b';
-import { sound } from './audio.js?v=20261228b';
+import * as THREE from '../vendor/three.module.js?v=20261229a';
+import { t, onLangChange } from './i18n.js?v=20261229a';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261229a';
+import { getLadderState } from './rm-ladder.js?v=20261229a';
+import { sound } from './audio.js?v=20261229a';
 
 const ISLAND_RADIUS = 25.5;
 const DEFAULT_SPAWN = { x: 0, z: 5.2, yaw: Math.PI };
@@ -53,6 +53,18 @@ const LANDMARKS = [
     labelY: 3.2,
     emoji: '🔫',
     accent: '#38bdf8'
+  },
+  {
+    id: 'waterbomb',
+    kind: 'game',
+    zoneKey: 'world.zone.poolside',
+    x: -17.0, z: -7.4,
+    triggerX: -14.2, triggerZ: -6.8, triggerR: 3.1,
+    collider: { x: -17.0, z: -7.4, r: 2.0 },
+    spawnOffset: { x: 3.0, z: 1.0 },
+    labelY: 3.6,
+    emoji: '💣',
+    accent: '#06b6d4'
   },
   // Battle Arena (North-East)
   {
@@ -588,6 +600,38 @@ function createLandmarkProp(lm) {
     gun.rotation.z = 0.28;
     gun.name = 'anim-bob';
     g.add(archL, archR, archTop, gun);
+  } else if (lm.id === 'waterbomb') {
+    const puddle = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.65, 1.75, 0.12, 16),
+      makeToonMat(0x06b6d4, { roughness: 0.14, emissive: 0x0891b2, emissiveIntensity: 0.25 })
+    );
+    puddle.position.y = 0.06;
+    g.add(puddle);
+    const frameMat = makeToonMat(0xe2e8f0, { metalness: 0.55, roughness: 0.3 });
+    [-1.2, 1.2].forEach((px) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.0, 0.24), frameMat);
+      post.position.set(px, 1.5, 0);
+      post.castShadow = true;
+      g.add(post);
+    });
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.24, 0.28), frameMat);
+    beam.position.set(0, 3.0, 0);
+    g.add(beam);
+    const bomb = new THREE.Group();
+    bomb.position.set(0, 1.92, 0);
+    bomb.name = 'anim-bob';
+    const bulb = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.62, 1),
+      makeToonMat(0x38bdf8, { roughness: 0.18, emissive: 0x0284c7, emissiveIntensity: 0.3 })
+    );
+    bulb.scale.set(1, 1.12, 1);
+    bulb.castShadow = true;
+    const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.60, 0.08, 8, 18), makeToonMat(0xfacc15));
+    stripe.rotation.x = Math.PI / 2;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.26, 8), makeToonMat(0x1e293b));
+    cap.position.y = 0.72;
+    bomb.add(bulb, stripe, cap);
+    g.add(bomb);
   } else if (lm.id === 'nametag') {
     const floor = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 1.95, 0.25, 8), makeToonMat(0x1e293b));
     floor.position.y = 0.12;
@@ -839,7 +883,7 @@ export function initWorld3D({
 
   // Zone decorative floor slabs
   const zonePads = [
-    { x: -11.8, z: -12.6, rx: 6.4, rz: 4.8, color: 0xbae6fd }, // Poolside
+    { x: -12.8, z: -11.6, rx: 7.4, rz: 5.8, color: 0xbae6fd }, // Poolside
     { x: 12.2, z: -12.0, rx: 6.6, rz: 4.6, color: 0xfecaca },  // Battle Arena
     { x: -12.5, z: 11.4, rx: 6.8, rz: 6.2, color: 0xe9d5ff },  // Variety Stage
     { x: 13.0, z: 10.6, rx: 6.4, rz: 5.8, color: 0xfde68a }    // Carnival Pier

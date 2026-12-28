@@ -1,7 +1,7 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
-import { t } from './i18n.js?v=20261228b';
+import { t } from './i18n.js?v=20261229a';
 
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
@@ -13,7 +13,7 @@ export const MAX_TRANSACTIONS = 200;
 export const MAX_DEDUPE_KEYS = 500;
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
-export const GAME_IDS = ['pirate', 'bokbulbok', 'ddakji', 'nametag', 'mouse', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham', 'flyingchair'];
+export const GAME_IDS = ['pirate', 'bokbulbok', 'ddakji', 'nametag', 'mouse', 'tugofwar', 'watergun', 'dart', 'nunchi', 'chamchamcham', 'flyingchair', 'waterbomb'];
 
 export const GAME_META = {
   mouse: { id: 'mouse', get name() { return t('gopt.mouse').replace(/^\S+\s/, ''); }, emoji: '🐭' },
@@ -26,7 +26,8 @@ export const GAME_META = {
   dart: { id: 'dart', get name() { return t('gopt.dart').replace(/^\S+\s/, ''); }, emoji: '🎯' },
   nunchi: { id: 'nunchi', get name() { return t('gopt.nunchi').replace(/^\S+\s/, ''); }, emoji: '👀' },
   chamchamcham: { id: 'chamchamcham', get name() { return t('gopt.chamchamcham').replace(/^\S+\s/, ''); }, emoji: '🔨' },
-  flyingchair: { id: 'flyingchair', get name() { return t('gopt.flyingchair').replace(/^\S+\s/, ''); }, emoji: '🪑' }
+  flyingchair: { id: 'flyingchair', get name() { return t('gopt.flyingchair').replace(/^\S+\s/, ''); }, emoji: '🪑' },
+  waterbomb: { id: 'waterbomb', get name() { return t('gopt.waterbomb').replace(/^\S+\s/, ''); }, emoji: '💣' }
 };
 
 export const REWARD_TIERS = [
@@ -64,7 +65,8 @@ export const BET_MULTIPLIERS = {
   dart: { normal: 1.5, hard: 2.1 },
   nunchi: { normal: 1.5, hard: 2.2 },
   chamchamcham: { normal: 1.6, hard: 2.3 },
-  flyingchair: { normal: 1.8, hard: 2.8 }
+  flyingchair: { normal: 1.8, hard: 2.8 },
+  waterbomb: { normal: 1.8, hard: 2.9 }
 };
 
 export const DEFAULT_DAILY_LOGIN_REWARD = 20;
@@ -1100,7 +1102,7 @@ export function createStore(storage) {
     }
     if (
       (type === 'game_play' || type === 'ddakji_play' || type === 'pirate_win') &&
-      ['ddakji', 'mouse', 'watergun'].includes(gId) &&
+      ['ddakji', 'mouse', 'watergun', 'waterbomb'].includes(gId) &&
       !d.actionPlay
     ) {
       d.actionPlay = true;
