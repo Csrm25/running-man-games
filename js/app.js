@@ -1,16 +1,17 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261230f';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261230f';
-import { getLadderState } from './rm-ladder.js?v=20261230f';
-import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261230f';
-import { initHubUI } from './hub-ui.js?v=20261230f';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261230f';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261230f';
-import { initLiquidGlass } from './liquid-glass.js?v=20261230f';
-import { initWorld3D } from './world3d.js?v=20261230f';
-import { createLiveFpsSampler } from './resilience3d.js?v=20261230f';
-import { getQualityMode, setQualityMode } from './textures3d.js?v=20261230f';
+import { sound } from './audio.js?v=20261230g';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261230g';
+import { getLadderState } from './rm-ladder.js?v=20261230g';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261230g';
+import { initHubUI } from './hub-ui.js?v=20261230g';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261230g';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261230g';
+import { initLiquidGlass } from './liquid-glass.js?v=20261230g';
+import { initWorld3D } from './world3d.js?v=20261230g';
+import { createLiveFpsSampler } from './resilience3d.js?v=20261230g';
+import { getQualityMode, setQualityMode } from './textures3d.js?v=20261230g';
+import { hideResultModal } from './result-modal.js?v=20261230g';
 
 // Progressive Apple Liquid Glass (zero-dependency, Chromium SDF rim refraction)
 if (typeof document !== 'undefined') {
@@ -162,18 +163,18 @@ document.querySelectorAll('.platform-mode-btn').forEach((btn) => {
 });
 
 const GAME_LOADERS = {
-  mouse: () => import('./mouse-game.js?v=20261230f').then((m) => m.initMouseGame),
-  pirate: () => import('./pirate3d.js?v=20261230f').then((m) => m.initPirate3D),
-  nametag: () => import('./nametag-arena.js?v=20261230f').then((m) => m.initNametagArena),
-  ddakji: () => import('./ddakji3d.js?v=20261230f').then((m) => m.initDdakji3D),
-  bokbulbok: () => import('./bokbulbok3d.js?v=20261230f').then((m) => m.initBokbulbok3D),
-  tugofwar: () => import('./tugofwar.js?v=20261230f').then((m) => m.initTugOfWar),
-  watergun: () => import('./watergun.js?v=20261230f').then((m) => m.initWaterGun),
-  dart: () => import('./dart3d.js?v=20261230f').then((m) => m.initDart3D),
-  nunchi: () => import('./nunchi.js?v=20261230f').then((m) => m.initNunchiGame),
-  chamchamcham: () => import('./chamchamcham.js?v=20261230f').then((m) => m.initChamChamCham),
-  flyingchair: () => import('./flying-chair.js?v=20261230f').then((m) => m.initFlyingChair),
-  waterbomb: () => import('./waterbomb3d.js?v=20261230f').then((m) => m.initWaterBomb3D)
+  mouse: () => import('./mouse-game.js?v=20261230g').then((m) => m.initMouseGame),
+  pirate: () => import('./pirate3d.js?v=20261230g').then((m) => m.initPirate3D),
+  nametag: () => import('./nametag-arena.js?v=20261230g').then((m) => m.initNametagArena),
+  ddakji: () => import('./ddakji3d.js?v=20261230g').then((m) => m.initDdakji3D),
+  bokbulbok: () => import('./bokbulbok3d.js?v=20261230g').then((m) => m.initBokbulbok3D),
+  tugofwar: () => import('./tugofwar.js?v=20261230g').then((m) => m.initTugOfWar),
+  watergun: () => import('./watergun.js?v=20261230g').then((m) => m.initWaterGun),
+  dart: () => import('./dart3d.js?v=20261230g').then((m) => m.initDart3D),
+  nunchi: () => import('./nunchi.js?v=20261230g').then((m) => m.initNunchiGame),
+  chamchamcham: () => import('./chamchamcham.js?v=20261230g').then((m) => m.initChamChamCham),
+  flyingchair: () => import('./flying-chair.js?v=20261230g').then((m) => m.initFlyingChair),
+  waterbomb: () => import('./waterbomb3d.js?v=20261230g').then((m) => m.initWaterBomb3D)
 };
 
 const loadingTabs = new Map();
@@ -691,6 +692,7 @@ cosmeticsModalEl?.addEventListener('click', (e) => {
 });
 
 function goHomeToHub() {
+  hideResultModal();
   if (activeTab) controllers[activeTab]?.onPause?.();
   const modeModal = document.getElementById('rm-bet-mode-modal');
   if (modeModal) { modeModal.hidden = true; modeModal.style.display = 'none'; }
@@ -705,8 +707,10 @@ function goHomeToHub() {
   world3d?.resume?.(lastPlayedGameId);
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
+window.__rmGoHomeToHub = goHomeToHub;
 
 function openGameFromHub(nextTab) {
+  hideResultModal();
   lastPlayedGameId = nextTab;
   closeFastTravelModal();
   world3d?.pause?.();
@@ -721,8 +725,8 @@ backToHubBtn?.addEventListener('click', () => {
   goHomeToHub();
 });
 
-const nextGameBtn = document.getElementById('btn-next-game');
 function goNextGame(fromGameId = null) {
+  hideResultModal();
   const curId = fromGameId || activeTab;
   const idx = GAME_IDS.indexOf(curId);
   const nextId = GAME_IDS[(idx + 1 + GAME_IDS.length) % GAME_IDS.length];
@@ -733,7 +737,6 @@ function goNextGame(fromGameId = null) {
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 window.__rmGoNextGame = goNextGame;
-nextGameBtn?.addEventListener('click', () => goNextGame());
 
 // Optional live FPS / ms telemetry pill strictly gated behind ?debug=1 (covers Hub + 2D games)
 (() => {
@@ -788,6 +791,7 @@ function switchTab(nextTab, force = false) {
   lastPlayedGameId = nextTab;
   activeTab = nextTab;
   closeGameDrawer();
+  hideResultModal();
   showHubChrome(false);
   sound.setBgmTheme(nextTab);
 

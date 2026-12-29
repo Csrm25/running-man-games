@@ -1,7 +1,8 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
-import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261230f';
-import { t, getLang, setLang, applyTranslations, onLangChange } from './i18n.js?v=20261230f';
-import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261230f';
+import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261230g';
+import { t, getLang, setLang, applyTranslations, onLangChange } from './i18n.js?v=20261230g';
+import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261230g';
+import { scheduleResultModal } from './result-modal.js?v=20261230g';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -654,20 +655,18 @@ export function createBettingManager(store) {
   function showSharePopout(payload) {
     if (!payload) return;
     document.getElementById('rm-share-popout')?.remove();
-    const wrap = document.createElement('div');
-    wrap.id = 'rm-share-popout';
-    wrap.style.cssText = 'position:fixed; bottom:max(20px, env(safe-area-inset-bottom, 20px)); right:max(20px, env(safe-area-inset-right, 20px)); z-index:1150; display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:8px; max-width:calc(100vw - 24px); background:rgba(18, 66, 148, 0.80); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.28); border-radius:16px; padding:10px 12px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(4,18,52,0.45);';
-    wrap.innerHTML = `<button type="button" class="btn-3d btn-green" data-popout="rematch" style="padding:7px 12px; font-size:0.86rem; font-weight:800;">${t('nav.rematch')}</button><button type="button" class="btn-3d" data-popout="next" style="padding:7px 12px; font-size:0.86rem; font-weight:800;">${t('nav.nextGame')}</button><button type="button" class="btn-3d btn-gold" data-popout="share" style="padding:7px 12px; font-size:0.86rem; font-weight:800;">${t('share.btn')}</button><button type="button" data-popout="close" aria-label="${t('bx.close')}" style="background:transparent; border:none; color:#cbd5e1; font-size:1rem; cursor:pointer; padding:2px 6px;">✕</button>`;
-    const rematchBtn = wrap.querySelector('[data-popout="rematch"]');
-    const nextBtn = wrap.querySelector('[data-popout="next"]');
-    const shareBtn = wrap.querySelector('[data-popout="share"]');
-    const closeBtn = wrap.querySelector('[data-popout="close"]');
-    if (rematchBtn) rematchBtn.onclick = () => { wrap.remove(); triggerGameStart(payload.gameId); };
-    if (nextBtn) nextBtn.onclick = () => { wrap.remove(); window.__rmGoNextGame?.(payload.gameId); };
-    if (shareBtn) shareBtn.onclick = () => { wrap.remove(); openShareModal(payload); };
-    if (closeBtn) closeBtn.onclick = () => wrap.remove();
-    document.body.appendChild(wrap);
-    setTimeout(() => wrap.remove(), 11000);
+    const gState = store.getState()?.games?.[payload.gameId];
+    const streak = Number(gState?.currentStreak) || 0;
+    scheduleResultModal(
+      { ...payload, streak },
+      {
+        onRematch: () => triggerGameStart(payload.gameId),
+        onShare: () => openShareModal(payload),
+        onNextGame: () => window.__rmGoNextGame?.(payload.gameId),
+        onBackHub: () => window.__rmGoHomeToHub?.()
+      },
+      950
+    );
   }
 
   function settleGameOutcome(gameId, outcome, normalRes) {

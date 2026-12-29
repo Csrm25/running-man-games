@@ -4149,7 +4149,17 @@ const WATERBOMB_I18N = {
     'nav.rematch': '🔄 再玩一局',
     'stage.menuAria': '遊戲規則與設定',
     'stage.expandAria': '全螢幕專注模式',
-    'stage.collapseAria': '離開專注模式'
+    'stage.collapseAria': '離開專注模式',
+    'res.winBadge': '🏆 勝利！',
+    'res.loseBadge': '💦 淘汰！',
+    'res.drawBadge': '🤝 平手！',
+    'res.winLine': '勁呀！你係全場最閃耀嘅王牌！',
+    'res.loseLine': '好可惜！下舖一定反敗為勝！',
+    'res.drawLine': '勢均力敵！再決高下啦！',
+    'res.statCoins': 'R 幣結算',
+    'res.statBal': '目前餘額',
+    'res.statStreak': '當前連勝',
+    'res.backHub': '返回大廳'
   },
   'zh-TW': {
     'hh.statsTitle': '📊 十二大遊戲持久統計',
@@ -4224,7 +4234,17 @@ const WATERBOMB_I18N = {
     'nav.rematch': '🔄 再玩一局',
     'stage.menuAria': '遊戲規則與設定',
     'stage.expandAria': '全螢幕專注模式',
-    'stage.collapseAria': '離開專注模式'
+    'stage.collapseAria': '離開專注模式',
+    'res.winBadge': '🏆 勝利！',
+    'res.loseBadge': '💦 淘汰！',
+    'res.drawBadge': '🤝 平手！',
+    'res.winLine': '太強了！你就是全場最強王牌！',
+    'res.loseLine': '真可惜！下一局一定逆轉勝！',
+    'res.drawLine': '勢均力敵！再分高下吧！',
+    'res.statCoins': 'R 幣結算',
+    'res.statBal': '目前餘額',
+    'res.statStreak': '當前連勝',
+    'res.backHub': '返回大廳'
   },
   en: {
     'hh.statsTitle': '📊 Persistent Stats for All 12 Games',
@@ -4299,7 +4319,17 @@ const WATERBOMB_I18N = {
     'nav.rematch': '🔄 Play Again',
     'stage.menuAria': 'Rules & Settings',
     'stage.expandAria': 'Focus Mode',
-    'stage.collapseAria': 'Exit Focus Mode'
+    'stage.collapseAria': 'Exit Focus Mode',
+    'res.winBadge': '🏆 Victory!',
+    'res.loseBadge': '💦 Eliminated!',
+    'res.drawBadge': '🤝 Draw!',
+    'res.winLine': 'Amazing! You are the Ace of the show!',
+    'res.loseLine': 'So close! Strike back next round!',
+    'res.drawLine': 'Neck and neck! Rematch to settle it!',
+    'res.statCoins': 'R-Coins',
+    'res.statBal': 'Balance',
+    'res.statStreak': 'Streak',
+    'res.backHub': 'Back to Hub'
   },
   ko: {
     'hh.statsTitle': '📊 12개 게임 누적 통계',
@@ -4374,7 +4404,17 @@ const WATERBOMB_I18N = {
     'nav.rematch': '🔄 다시 하기',
     'stage.menuAria': '규칙 및 설정',
     'stage.expandAria': '집중 모드',
-    'stage.collapseAria': '집중 모드 종료'
+    'stage.collapseAria': '집중 모드 종료',
+    'res.winBadge': '🏆 승리!',
+    'res.loseBadge': '💦 탈락!',
+    'res.drawBadge': '🤝 무승부!',
+    'res.winLine': '대박! 오늘의 에이스는 바로 당신!',
+    'res.loseLine': '아쉽네요! 다음 판에 꼭 역전하세요!',
+    'res.drawLine': '막상막하! 다시 승부해 보세요!',
+    'res.statCoins': 'R코인 정산',
+    'res.statBal': '현재 잔액',
+    'res.statStreak': '연승',
+    'res.backHub': '허브로 돌아가기'
   }
 };
 Object.keys(WATERBOMB_I18N).forEach((k) => { if (DICT[k]) Object.assign(DICT[k], WATERBOMB_I18N[k]); });

@@ -2,13 +2,13 @@
 // Bright poolside wooden deck with 4 spring-loaded lawn chairs (player + 3 AI RM opponents),
 // PD Sudden Quiz & Betrayal Trap, explosive upward launch arcs, 3D water splash particles,
 // floating rubber duck, streak cash-out multiplier, and 9:16 Share Card snapshot support.
-import * as THREE from '../vendor/three.module.js?v=20261230f';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230f';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230f';
-import { sound } from './audio.js?v=20261230f';
-import { shakeEl, hitstop, haptic } from './juice.js?v=20261230f';
-import { t, onLangChange } from './i18n.js?v=20261230f';
-import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230f';
+import * as THREE from '../vendor/three.module.js?v=20261230g';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230g';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230g';
+import { sound } from './audio.js?v=20261230g';
+import { shakeEl, hitstop, haptic } from './juice.js?v=20261230g';
+import { t, onLangChange } from './i18n.js?v=20261230g';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230g';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -18,8 +18,8 @@ import {
   getMaxAnisotropy,
   onQualityChange,
   disposeSceneOnly
-} from './textures3d.js?v=20261230f';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230f';
+} from './textures3d.js?v=20261230g';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230g';
 
 const AI_ROSTER = [
   { id: 'jaesuk',   key: 'member.jaesuk',   avatar: '🦗', color: 0x22c55e, style: 'smart',      bubbleKey: 'fc.aiBubble.jaesuk' },
