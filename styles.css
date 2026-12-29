@@ -6338,3 +6338,636 @@ body.rm-onboarding-locked .world3d-label-layer {
   }
 }
 
+/* ==================== PART 11: Immersion-First Edge-to-Edge Stage Layout ==================== */
+/* Full-bleed 100dvh canvas for all 12 games across phone, iPad, and desktop.
+   Zero nested backdrop-filter; compositor-only transform/opacity transitions for 120Hz. */
+
+body.is-in-game,
+html.is-in-game {
+  overflow: hidden !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  overscroll-behavior: none;
+}
+
+body.is-in-game .app-shell {
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Collapse tall studio header & hide bottom game tabs while playing a mini-game */
+body.is-in-game .studio-header,
+body.is-in-game .game-tabs {
+  display: none !important;
+}
+
+/* Slim floating top overlay bar: left (Back + Next), right (Settings/Rules + Focus Expand) */
+body.is-in-game #hub-back-bar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 950 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding:
+    max(8px, env(safe-area-inset-top, 0px))
+    max(10px, env(safe-area-inset-right, 0px))
+    6px
+    max(10px, env(safe-area-inset-left, 0px)) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+
+#hub-back-bar .hub-back-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+body.is-in-game #hub-back-bar .hub-back-btn {
+  pointer-events: auto !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 12px !important;
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  border-radius: 999px !important;
+  background: rgba(8, 16, 36, 0.68) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: transform 0.14s ease, opacity 0.14s ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+}
+
+body.is-in-game #hub-back-bar .hub-icon-btn {
+  width: 36px !important;
+  min-width: 36px !important;
+  padding: 0 !important;
+  font-size: 1rem !important;
+  line-height: 1 !important;
+}
+
+body.is-in-game #hub-back-bar .hub-back-btn:active {
+  transform: scale(0.94);
+}
+
+body.is-in-game #hub-back-bar .hub-back-btn[aria-expanded="true"],
+body.is-in-game #hub-back-bar .hub-back-btn[aria-pressed="true"] {
+  background: rgba(250, 204, 21, 0.28) !important;
+  border-color: rgba(250, 204, 21, 0.65) !important;
+  color: #fef08a !important;
+}
+
+/* Edge-to-edge active game panel */
+body.is-in-game .game-panel:not([hidden]) {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #070d1c !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  gap: 0 !important;
+  z-index: 10 !important;
+}
+
+/* Tuck rules, title, mode selectors, and bet details behind the top-right ⚙ popover drawer */
+body.is-in-game .game-panel > .panel-topbar {
+  position: fixed !important;
+  top: calc(max(8px, env(safe-area-inset-top, 0px)) + 44px) !important;
+  right: max(10px, env(safe-area-inset-right, 0px)) !important;
+  left: auto !important;
+  width: min(92vw, 390px) !important;
+  max-height: calc(100dvh - max(8px, env(safe-area-inset-top, 0px)) - env(safe-area-inset-bottom, 0px) - 72px) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  z-index: 960 !important;
+  margin: 0 !important;
+  padding: 14px !important;
+  gap: 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  background: rgba(10, 19, 40, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.62) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translate3d(0, -10px, 0) scale(0.97) !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, visibility 0.16s ease !important;
+}
+
+body.is-in-game.is-game-drawer-open .game-panel:not([hidden]) > .panel-topbar {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+}
+
+body.is-in-game .game-panel > .panel-topbar .panel-title-box h2 {
+  font-size: 0.98rem !important;
+  margin: 0 0 6px !important;
+  color: #f8fafc !important;
+}
+
+body.is-in-game .game-panel > .panel-topbar .panel-title-box p {
+  display: block !important;
+  position: static !important;
+  font-size: 0.78rem !important;
+  line-height: 1.45 !important;
+  color: rgba(226, 232, 240, 0.88) !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+body.is-in-game .game-panel > .panel-topbar .rm-info-btn {
+  display: none !important;
+}
+
+body.is-in-game .game-panel > .panel-topbar .panel-right-col,
+body.is-in-game .game-panel > .panel-topbar .toolbar-group {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+body.is-in-game .game-panel > .panel-topbar .rm-bet-host {
+  width: 100% !important;
+  margin-top: 4px !important;
+}
+
+/* Full-bleed viewport frame & all 3D/2D canvas containers */
+body.is-in-game .game-panel > .viewport-frame {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+body.is-in-game .game-panel .viewport-3d,
+body.is-in-game .game-panel .viewport-studio-2d,
+body.is-in-game .game-panel .viewport-arena-2d,
+body.is-in-game #ddakji-3d-container,
+body.is-in-game #pirate-3d-container,
+body.is-in-game #bokbulbok-3d-container,
+body.is-in-game #dart-3d-container,
+body.is-in-game #cham-3d-container,
+body.is-in-game #fc-3d-container,
+body.is-in-game #wb-3d-container,
+body.is-in-game .wb-3d-wrap,
+body.is-in-game #mouse-stage-wrap,
+body.is-in-game #tug-stage-wrap,
+body.is-in-game #wg-stage-wrap,
+body.is-in-game #nametag-stage-wrap {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+}
+
+body.is-in-game .game-panel .viewport-3d canvas,
+body.is-in-game .game-panel .viewport-studio-2d canvas {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  display: block !important;
+}
+
+/* Nametag Arena keeps 2:1 logical aspect ratio maximized & centered without distortion */
+body.is-in-game #nametag-stage-wrap {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: radial-gradient(circle at 50% 45%, #16223e 0%, #070d1c 100%) !important;
+}
+
+body.is-in-game #nametag-arena-canvas {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  aspect-ratio: 2 / 1 !important;
+  object-fit: contain !important;
+}
+
+/* Floating top single-row HUD pills (score, timer, streak, mult, coins) */
+body.is-in-game .game-panel .stage-hud-bar {
+  position: fixed !important;
+  top: calc(max(8px, env(safe-area-inset-top, 0px)) + 44px) !important;
+  left: max(10px, env(safe-area-inset-left, 0px)) !important;
+  right: max(10px, env(safe-area-inset-right, 0px)) !important;
+  bottom: auto !important;
+  z-index: 40 !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+
+body.is-in-game .game-panel .stage-hud-bar::-webkit-scrollbar {
+  display: none !important;
+}
+
+body.is-in-game .game-panel .stage-hud-bar > .hud-badge,
+body.is-in-game .rm-stage-badge-slot .stat-pill {
+  pointer-events: auto !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 4px 10px !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  color: #f8fafc !important;
+  background: rgba(8, 16, 36, 0.66) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28) !important;
+  white-space: nowrap !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* On wider screens (iPad landscape & desktop), tuck HUD pills into the same top row between Left & Right buttons */
+@media (min-width: 760px) {
+  body.is-in-game .game-panel .stage-hud-bar {
+    top: max(8px, env(safe-area-inset-top, 0px)) !important;
+    left: 220px !important;
+    right: 112px !important;
+    min-height: 36px !important;
+  }
+}
+
+/* Slim floating bottom control decks (NO opaque slab shrinking the canvas!) */
+body.is-in-game .rm-stage-bottom-dock {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 60 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding:
+    0
+    max(10px, env(safe-area-inset-right, 0px))
+    max(10px, env(safe-area-inset-bottom, 0px))
+    max(10px, env(safe-area-inset-left, 0px)) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+
+body.is-in-game .rm-stage-bottom-dock > * {
+  pointer-events: auto !important;
+  max-width: min(96vw, 760px) !important;
+}
+
+/* Translucent floating feed / status pill */
+body.is-in-game .game-panel .feed-bar,
+body.is-in-game .game-panel .cham-status-pill,
+body.is-in-game .game-panel .fc-status-pill,
+body.is-in-game .game-panel .wb-status-pill {
+  margin: 0 !important;
+  padding: 5px 12px !important;
+  font-size: 0.74rem !important;
+  line-height: 1.25 !important;
+  color: #f1f5f9 !important;
+  background: rgba(8, 16, 36, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32) !important;
+  text-align: center !important;
+  max-width: min(92vw, 600px) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Floating action bars inside bottom dock */
+body.is-in-game .rm-stage-bottom-dock .stage-ctrl-bar,
+body.is-in-game .rm-stage-bottom-dock .mouse-deck,
+body.is-in-game .rm-stage-bottom-dock .cham-dpad,
+body.is-in-game .rm-stage-bottom-dock .fc-choices,
+body.is-in-game .rm-stage-bottom-dock .wb-action-bar,
+body.is-in-game .rm-stage-bottom-dock .toolbar-group,
+body.is-in-game .rm-stage-bottom-dock .ddakji-tune-bar {
+  position: static !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 6px 8px !important;
+  background: rgba(8, 16, 36, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38) !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Compact Cham Cham Cham 4-dir D-pad floating pill */
+body.is-in-game .rm-stage-bottom-dock .cham-dpad {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(60px, 84px)) !important;
+  gap: 6px !important;
+  padding: 6px !important;
+}
+
+body.is-in-game .rm-stage-bottom-dock .cham-dir-btn {
+  min-height: 46px !important;
+  padding: 4px 6px !important;
+}
+
+/* Compact Flying Chair choices grid */
+body.is-in-game .rm-stage-bottom-dock .fc-choices {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(136px, 240px)) !important;
+  gap: 6px !important;
+  padding: 6px !important;
+  width: min(94vw, 520px) !important;
+}
+
+@media (min-width: 900px) {
+  body.is-in-game .rm-stage-bottom-dock .fc-choices {
+    grid-template-columns: repeat(4, minmax(140px, 1fr)) !important;
+    width: min(94vw, 740px) !important;
+  }
+}
+
+body.is-in-game .rm-stage-bottom-dock .fc-choice-btn {
+  min-height: 42px !important;
+  padding: 6px 10px !important;
+  font-size: 0.78rem !important;
+}
+
+/* Compact Water Bomb action buttons */
+body.is-in-game .rm-stage-bottom-dock .wb-action-bar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+body.is-in-game .rm-stage-bottom-dock .wb-action-bar .btn-3d,
+body.is-in-game .rm-stage-bottom-dock .wb-action-bar .chip-toggle {
+  min-height: 36px !important;
+  padding: 6px 10px !important;
+  font-size: 0.76rem !important;
+}
+
+/* Compact Ddakji sliders inside bottom dock */
+body.is-in-game .rm-stage-bottom-dock .ddakji-tune-bar {
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+  padding: 5px 10px !important;
+}
+
+body.is-in-game .rm-stage-bottom-dock .ddakji-tune-group {
+  gap: 6px !important;
+  font-size: 0.72rem !important;
+}
+
+body.is-in-game .rm-stage-bottom-dock .ddakji-slider {
+  width: clamp(68px, 18vw, 130px) !important;
+}
+
+/* Floating start / rematch row */
+body.is-in-game .rm-stage-start-slot {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  flex-wrap: wrap !important;
+}
+
+body.is-in-game .rm-stage-start-slot:empty {
+  display: none !important;
+}
+
+body.is-in-game .rm-stage-start-slot .btn-3d,
+body.is-in-game .rm-stage-start-slot .chip-toggle {
+  min-height: 38px !important;
+  padding: 6px 14px !important;
+  font-size: 0.8rem !important;
+}
+
+/* Floating banners for Cham / Flying Chair / Water Bomb inside full-bleed stage */
+body.is-in-game #cham-chant-text {
+  position: fixed !important;
+  top: calc(max(8px, env(safe-area-inset-top, 0px)) + 84px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 38 !important;
+  margin: 0 !important;
+}
+
+body.is-in-game #fc-question-text {
+  position: fixed !important;
+  top: calc(max(8px, env(safe-area-inset-top, 0px)) + 82px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 38 !important;
+  width: min(92vw, 640px) !important;
+  margin: 0 !important;
+  background: rgba(8, 16, 36, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+}
+
+body.is-in-game #tab-chamchamcham .cham-timer-track,
+body.is-in-game #tab-flyingchair .fc-timer-track,
+body.is-in-game #tab-waterbomb .fc-timer-track {
+  position: fixed !important;
+  top: calc(max(8px, env(safe-area-inset-top, 0px)) + 76px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: min(86vw, 480px) !important;
+  z-index: 37 !important;
+  margin: 0 !important;
+}
+
+/* Bokbulbok wheel customizer floats compactly above bottom dock when shown */
+body.is-in-game #bbb-custom-panel:not([hidden]) {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 96px) !important;
+  transform: translateX(-50%) !important;
+  width: min(92vw, 480px) !important;
+  max-height: 30dvh !important;
+  overflow-y: auto !important;
+  z-index: 70 !important;
+  background: rgba(10, 19, 40, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Mouse call overlay floats dead center over stage */
+body.is-in-game #mouse-call-panel:not([hidden]) {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 80 !important;
+  width: min(92vw, 560px) !important;
+  background: rgba(10, 19, 40, 0.92) !important;
+  border: 1px solid rgba(250, 204, 21, 0.5) !important;
+  border-radius: 16px !important;
+  padding: 12px !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Nunchi full-bleed centered arena */
+body.is-in-game #tab-nunchi > .viewport-frame {
+  padding:
+    calc(max(8px, env(safe-area-inset-top, 0px)) + 78px)
+    max(12px, env(safe-area-inset-right, 0px))
+    calc(max(10px, env(safe-area-inset-bottom, 0px)) + 92px)
+    max(12px, env(safe-area-inset-left, 0px)) !important;
+  justify-content: center !important;
+  background: radial-gradient(circle at 50% 42%, #182b52 0%, #070d1c 100%) !important;
+}
+
+/* Ultra-clean Focus Mode (⤢ toggle) */
+body.is-in-game.is-focus-mode #btn-next-game,
+body.is-in-game.is-focus-mode .feed-bar,
+body.is-in-game.is-focus-mode .cham-status-pill,
+body.is-in-game.is-focus-mode .fc-status-pill,
+body.is-in-game.is-focus-mode .wb-status-pill {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 6px, 0) !important;
+}
+
+body.is-in-game.is-focus-mode .stage-hud-bar > .hud-badge {
+  opacity: 0.78 !important;
+}
+
+/* Portrait phone micro-tuning (<= 430px) */
+@media (max-width: 480px) {
+  body.is-in-game #hub-back-bar .hub-back-btn {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 10px !important;
+    font-size: 0.74rem !important;
+  }
+  body.is-in-game #hub-back-bar .hub-icon-btn {
+    width: 34px !important;
+    min-width: 34px !important;
+  }
+  body.is-in-game .game-panel .stage-hud-bar > .hud-badge {
+    font-size: 0.68rem !important;
+    padding: 3px 8px !important;
+  }
+  body.is-in-game .rm-stage-bottom-dock .stage-ctrl-bar,
+  body.is-in-game .rm-stage-bottom-dock .mouse-deck,
+  body.is-in-game .rm-stage-bottom-dock .cham-dpad,
+  body.is-in-game .rm-stage-bottom-dock .fc-choices,
+  body.is-in-game .rm-stage-bottom-dock .wb-action-bar,
+  body.is-in-game .rm-stage-bottom-dock .toolbar-group,
+  body.is-in-game .rm-stage-bottom-dock .ddakji-tune-bar {
+    padding: 5px 6px !important;
+    gap: 5px !important;
+    border-radius: 14px !important;
+  }
+}
+
+/* Short landscape phones/tablets (height <= 640px) */
+@media (max-height: 640px) {
+  body.is-in-game .game-panel .stage-hud-bar {
+    top: max(8px, env(safe-area-inset-top, 0px)) !important;
+    left: 204px !important;
+    right: 98px !important;
+  }
+  body.is-in-game #cham-chant-text,
+  body.is-in-game #fc-question-text {
+    top: calc(max(8px, env(safe-area-inset-top, 0px)) + 44px) !important;
+  }
+  body.is-in-game #tab-chamchamcham .cham-timer-track,
+  body.is-in-game #tab-flyingchair .fc-timer-track,
+  body.is-in-game #tab-waterbomb .fc-timer-track {
+    top: calc(max(8px, env(safe-area-inset-top, 0px)) + 40px) !important;
+  }
+}
+
+

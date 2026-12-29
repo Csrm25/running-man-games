@@ -2,10 +2,10 @@
 // Large central 3D spinning target wheel, 4 difficulty levels (Easy/Normal/Hard/Expert),
 // physical dart flight & sticking to the rotating wheel, and R Coin integration.
 
-import * as THREE from '../vendor/three.module.js?v=20261229e';
-import { sound } from './audio.js?v=20261229e';
-import { t, onLangChange } from './i18n.js?v=20261229e';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261229e';
+import * as THREE from '../vendor/three.module.js?v=20261230a';
+import { sound } from './audio.js?v=20261230a';
+import { t, onLangChange } from './i18n.js?v=20261230a';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261230a';
 import {
   getCorkFeltPBR,
   getBrushedMetalPBR,
@@ -13,14 +13,14 @@ import {
   attachWebGLContextHandlers,
   disposeSceneResources,
   createPerfController
-} from './resilience3d.js?v=20261229e';
+} from './resilience3d.js?v=20261230a';
 import {
   createStudioEnvironment,
   getEffectiveDPR,
   getShadowMapSize,
   getMaxAnisotropy,
   onQualityChange
-} from './textures3d.js?v=20261229e';
+} from './textures3d.js?v=20261230a';
 
 const DIFF_SETTINGS = {
   easy: { get label() { return t('dart.diffEasy'); }, spinSpeed: 1.1, bullR: 0.42, targetScore: 120, tierWin: 'normalWin', tierLoss: 'normalLoss' },

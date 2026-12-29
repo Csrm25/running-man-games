@@ -1,14 +1,14 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261229e';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261229e';
-import { getLadderState } from './rm-ladder.js?v=20261229e';
-import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261229e';
-import { initHubUI } from './hub-ui.js?v=20261229e';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261229e';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261229e';
-import { initLiquidGlass } from './liquid-glass.js?v=20261229e';
-import { initWorld3D } from './world3d.js?v=20261229e';
+import { sound } from './audio.js?v=20261230a';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261230a';
+import { getLadderState } from './rm-ladder.js?v=20261230a';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261230a';
+import { initHubUI } from './hub-ui.js?v=20261230a';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261230a';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261230a';
+import { initLiquidGlass } from './liquid-glass.js?v=20261230a';
+import { initWorld3D } from './world3d.js?v=20261230a';
 
 // Progressive Apple Liquid Glass (zero-dependency, Chromium SDF rim refraction)
 if (typeof document !== 'undefined') {
@@ -160,18 +160,18 @@ document.querySelectorAll('.platform-mode-btn').forEach((btn) => {
 });
 
 const GAME_LOADERS = {
-  mouse: () => import('./mouse-game.js?v=20261229e').then((m) => m.initMouseGame),
-  pirate: () => import('./pirate3d.js?v=20261229e').then((m) => m.initPirate3D),
-  nametag: () => import('./nametag-arena.js?v=20261229e').then((m) => m.initNametagArena),
-  ddakji: () => import('./ddakji3d.js?v=20261229e').then((m) => m.initDdakji3D),
-  bokbulbok: () => import('./bokbulbok3d.js?v=20261229e').then((m) => m.initBokbulbok3D),
-  tugofwar: () => import('./tugofwar.js?v=20261229e').then((m) => m.initTugOfWar),
-  watergun: () => import('./watergun.js?v=20261229e').then((m) => m.initWaterGun),
-  dart: () => import('./dart3d.js?v=20261229e').then((m) => m.initDart3D),
-  nunchi: () => import('./nunchi.js?v=20261229e').then((m) => m.initNunchiGame),
-  chamchamcham: () => import('./chamchamcham.js?v=20261229e').then((m) => m.initChamChamCham),
-  flyingchair: () => import('./flying-chair.js?v=20261229e').then((m) => m.initFlyingChair),
-  waterbomb: () => import('./waterbomb3d.js?v=20261229e').then((m) => m.initWaterBomb3D)
+  mouse: () => import('./mouse-game.js?v=20261230a').then((m) => m.initMouseGame),
+  pirate: () => import('./pirate3d.js?v=20261230a').then((m) => m.initPirate3D),
+  nametag: () => import('./nametag-arena.js?v=20261230a').then((m) => m.initNametagArena),
+  ddakji: () => import('./ddakji3d.js?v=20261230a').then((m) => m.initDdakji3D),
+  bokbulbok: () => import('./bokbulbok3d.js?v=20261230a').then((m) => m.initBokbulbok3D),
+  tugofwar: () => import('./tugofwar.js?v=20261230a').then((m) => m.initTugOfWar),
+  watergun: () => import('./watergun.js?v=20261230a').then((m) => m.initWaterGun),
+  dart: () => import('./dart3d.js?v=20261230a').then((m) => m.initDart3D),
+  nunchi: () => import('./nunchi.js?v=20261230a').then((m) => m.initNunchiGame),
+  chamchamcham: () => import('./chamchamcham.js?v=20261230a').then((m) => m.initChamChamCham),
+  flyingchair: () => import('./flying-chair.js?v=20261230a').then((m) => m.initFlyingChair),
+  waterbomb: () => import('./waterbomb3d.js?v=20261230a').then((m) => m.initWaterBomb3D)
 };
 
 const loadingTabs = new Map();
@@ -406,10 +406,28 @@ function renderHubGrid() {
   }
 }
 
+function closeGameDrawer() {
+  document.body.classList.remove('is-game-drawer-open');
+  const btn = document.getElementById('btn-game-drawer');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
 function showHubChrome(isHub) {
   inHub = isHub;
+  document.documentElement.classList.toggle('is-in-game', !isHub);
   document.body.classList.toggle('is-in-hub', isHub);
   document.body.classList.toggle('is-in-game', !isHub);
+  if (isHub) {
+    closeGameDrawer();
+    document.body.classList.remove('is-focus-mode');
+    const focusBtn = document.getElementById('btn-focus-toggle');
+    if (focusBtn) {
+      focusBtn.setAttribute('aria-pressed', 'false');
+      focusBtn.textContent = '⤢';
+      focusBtn.setAttribute('aria-label', t('stage.expandAria'));
+      focusBtn.setAttribute('title', t('stage.expandAria'));
+    }
+  }
   if (hubHomeEl) hubHomeEl.hidden = !isHub;
   if (hubBackBarEl) hubBackBarEl.hidden = isHub;
 }
@@ -767,6 +785,7 @@ function switchTab(nextTab, force = false) {
   world3d?.pause?.();
   lastPlayedGameId = nextTab;
   activeTab = nextTab;
+  closeGameDrawer();
   showHubChrome(false);
   sound.setBgmTheme(nextTab);
 
@@ -898,9 +917,146 @@ function initInfoPopovers() {
   });
 }
 
+function initStageChromeControls() {
+  const drawerBtn = document.getElementById('btn-game-drawer');
+  const focusBtn = document.getElementById('btn-focus-toggle');
+
+  if (drawerBtn) {
+    drawerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sound.unlockAudio();
+      sound.playTick();
+      const open = !document.body.classList.contains('is-game-drawer-open');
+      document.body.classList.toggle('is-game-drawer-open', open);
+      drawerBtn.setAttribute('aria-expanded', String(open));
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!document.body.classList.contains('is-game-drawer-open')) return;
+    if (drawerBtn?.contains(e.target)) return;
+    const activePanel = document.querySelector('.game-panel:not([hidden])');
+    const topbar = activePanel?.querySelector(':scope > .panel-topbar');
+    if (topbar && topbar.contains(e.target)) return;
+    closeGameDrawer();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.body.classList.contains('is-game-drawer-open')) {
+      closeGameDrawer();
+    }
+  });
+
+  if (focusBtn) {
+    focusBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sound.unlockAudio();
+      sound.playTick();
+      const on = document.body.classList.toggle('is-focus-mode');
+      focusBtn.setAttribute('aria-pressed', String(on));
+      focusBtn.textContent = on ? '⤡' : '⤢';
+      const label = on ? t('stage.collapseAria') : t('stage.expandAria');
+      focusBtn.setAttribute('aria-label', label);
+      focusBtn.setAttribute('title', label);
+      window.dispatchEvent(new Event('resize'));
+    });
+  }
+}
+
+function initImmersionStages() {
+  // Primary start / quick-action buttons kept floating on stage for instant play & rematch
+  const FLOATING_START_IDS = {
+    mouse: ['mouse-start-btn'],
+    nametag: ['nt-start-btn'],
+    tugofwar: ['tug-start-btn'],
+    watergun: ['wg-start-btn'],
+    dart: ['dart-start-btn'],
+    nunchi: ['nunchi-start-btn', 'nunchi-skip-btn'],
+    chamchamcham: ['cham-start-btn'],
+    flyingchair: ['fc-cashout-btn', 'fc-start-btn'],
+    waterbomb: ['wb-start-btn'],
+    bokbulbok: ['bbb-reset-eggs-btn', 'bbb-spin-btn']
+  };
+
+  GAME_IDS.forEach((gameId) => {
+    const panel = document.getElementById(`tab-${gameId}`);
+    if (!panel || panel.querySelector('.rm-stage-bottom-dock')) return;
+
+    const frame = panel.querySelector(':scope > .viewport-frame');
+    const dock = document.createElement('div');
+    dock.className = 'rm-stage-bottom-dock';
+
+    // Nametag: promote level/left badges into a floating top .stage-hud-bar
+    if (gameId === 'nametag' && frame && !frame.querySelector('.stage-hud-bar')) {
+      const topbar = panel.querySelector(':scope > .panel-topbar');
+      const pills = topbar ? Array.from(topbar.querySelectorAll('.stat-pill')) : [];
+      if (pills.length) {
+        const hud = document.createElement('div');
+        hud.className = 'stage-hud-bar rm-stage-badge-slot';
+        pills.forEach((pill) => hud.appendChild(pill));
+        frame.prepend(hud);
+      }
+    }
+
+    // Move compact status/feed pill above the action deck inside the floating dock
+    const feed = panel.querySelector('.feed-bar, #cham-status-pill, #fc-status-pill, #wb-status-pill');
+    if (feed) {
+      dock.appendChild(feed);
+    }
+
+    // Move bottom action bars out of .viewport-frame / panel flow into floating translucent dock
+    const bottomSelectors = [
+      '.ddakji-tune-bar',
+      '.stage-ctrl-bar',
+      '.mouse-deck',
+      '.cham-dpad',
+      '.fc-choices',
+      '.wb-action-bar'
+    ];
+    bottomSelectors.forEach((sel) => {
+      const el = panel.querySelector(sel);
+      if (el && !el.closest('.panel-topbar')) {
+        dock.appendChild(el);
+      }
+    });
+
+    // Move any direct-child .toolbar-group below .viewport-frame (e.g. Ddakji power meter, Tug rhythm, Watergun/Dart bars)
+    Array.from(panel.querySelectorAll(':scope > .toolbar-group')).forEach((tg) => {
+      // Skip if it only wrapped the feed bar we already moved
+      if (tg.children.length === 0) {
+        tg.remove();
+      } else {
+        dock.appendChild(tg);
+      }
+    });
+
+    // Nunchi main call button floats inside bottom dock
+    if (gameId === 'nunchi') {
+      const callBtn = document.getElementById('nunchi-call-btn');
+      if (callBtn) dock.appendChild(callBtn);
+    }
+
+    // Place primary start/rematch buttons in a compact floating slot
+    const startIds = FLOATING_START_IDS[gameId] || [];
+    if (startIds.length) {
+      const slot = document.createElement('div');
+      slot.className = 'rm-stage-start-slot';
+      startIds.forEach((id) => {
+        const btn = document.getElementById(id);
+        if (btn) slot.appendChild(btn);
+      });
+      if (slot.children.length) dock.appendChild(slot);
+    }
+
+    panel.appendChild(dock);
+  });
+}
+
 function bootApp() {
   try { initSettingsSheet(); } catch (err) { console.error('[boot] initSettingsSheet:', err); }
   try { initInfoPopovers(); } catch (err) { console.error('[boot] initInfoPopovers:', err); }
+  try { initStageChromeControls(); } catch (err) { console.error('[boot] initStageChromeControls:', err); }
+  try { initImmersionStages(); } catch (err) { console.error('[boot] initImmersionStages:', err); }
   try { syncPlatformModeUI(platformMode); } catch (err) { console.error('[boot] syncPlatformModeUI:', err); }
   try { initHubUI(store, { showVarietyCaption }); } catch (err) { console.error('[boot] initHubUI:', err); }
   try { initFirstTimeNameSetup(store); } catch (err) { console.error('[boot] initFirstTimeNameSetup:', err); }

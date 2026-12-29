@@ -4146,7 +4146,10 @@ const WATERBOMB_I18N = {
     'cos.title_duck_king': '黃色小鴨霸主',
     'cos.frame_splash_cyan': '水花青藍框',
     'nav.nextGame': '▶ 下一隻',
-    'nav.rematch': '🔄 再玩一局'
+    'nav.rematch': '🔄 再玩一局',
+    'stage.menuAria': '遊戲規則與設定',
+    'stage.expandAria': '全螢幕專注模式',
+    'stage.collapseAria': '離開專注模式'
   },
   'zh-TW': {
     'hh.statsTitle': '📊 十二大遊戲持久統計',
@@ -4218,7 +4221,10 @@ const WATERBOMB_I18N = {
     'cos.title_duck_king': '黃色小鴨霸主',
     'cos.frame_splash_cyan': '水花青藍框',
     'nav.nextGame': '▶ 下一局',
-    'nav.rematch': '🔄 再玩一局'
+    'nav.rematch': '🔄 再玩一局',
+    'stage.menuAria': '遊戲規則與設定',
+    'stage.expandAria': '全螢幕專注模式',
+    'stage.collapseAria': '離開專注模式'
   },
   en: {
     'hh.statsTitle': '📊 Persistent Stats for All 12 Games',
@@ -4290,7 +4296,10 @@ const WATERBOMB_I18N = {
     'cos.title_duck_king': 'Rubber Duck Sovereign',
     'cos.frame_splash_cyan': 'Splash Cyan Frame',
     'nav.nextGame': '▶ Next Game',
-    'nav.rematch': '🔄 Play Again'
+    'nav.rematch': '🔄 Play Again',
+    'stage.menuAria': 'Rules & Settings',
+    'stage.expandAria': 'Focus Mode',
+    'stage.collapseAria': 'Exit Focus Mode'
   },
   ko: {
     'hh.statsTitle': '📊 12개 게임 누적 통계',
@@ -4362,7 +4371,10 @@ const WATERBOMB_I18N = {
     'cos.title_duck_king': '러버덕 제왕',
     'cos.frame_splash_cyan': '스플래시 시안 프레임',
     'nav.nextGame': '▶ 다음 게임',
-    'nav.rematch': '🔄 다시 하기'
+    'nav.rematch': '🔄 다시 하기',
+    'stage.menuAria': '규칙 및 설정',
+    'stage.expandAria': '집중 모드',
+    'stage.collapseAria': '집중 모드 종료'
   }
 };
 Object.keys(WATERBOMB_I18N).forEach((k) => { if (DICT[k]) Object.assign(DICT[k], WATERBOMB_I18N[k]); });
