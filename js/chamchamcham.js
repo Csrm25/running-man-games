@@ -1,13 +1,13 @@
 // Running Man Games — 10th Mini-Game: Cham Cham Cham (참참참 / 參參參)
 // Fast Korean variety-show reaction & psychology duel with 3D Three.js stage,
 // spring head-turn / toy foam hammer physics, RM AI personalities, swipe + D-pad controls.
-import * as THREE from '../vendor/three.module.js?v=20261230d';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230d';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230d';
-import { sound } from './audio.js?v=20261230d';
-import { shakeEl, hitstop, haptic } from './juice.js?v=20261230d';
-import { t, onLangChange } from './i18n.js?v=20261230d';
-import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230d';
+import * as THREE from '../vendor/three.module.js?v=20261230e';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230e';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230e';
+import { sound } from './audio.js?v=20261230e';
+import { shakeEl, hitstop, haptic } from './juice.js?v=20261230e';
+import { t, onLangChange } from './i18n.js?v=20261230e';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230e';
 import {
   getPBRSet,
   createStudioEnvironment,
@@ -16,8 +16,8 @@ import {
   getShadowMapSize,
   getMaxAnisotropy,
   onQualityChange
-} from './textures3d.js?v=20261230d';
-import { createRManCharacter } from './rman3d.js?v=20261230d';
+} from './textures3d.js?v=20261230e';
+import { createRManCharacter } from './rman3d.js?v=20261230e';
 
 const DIRS = ['left', 'up', 'down', 'right'];
 const DIR_ARROWS = { left: '←', up: '↑', down: '↓', right: '→' };

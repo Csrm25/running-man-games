@@ -3,16 +3,16 @@
 // central water penalty pool, bright sky dome, PBR decks, 360° free-look camera,
 // 3-2-1-GO countdown, rhythmic pull timing meter, team synergy burst, and 120Hz delta-time clamping.
 
-import * as THREE from '../vendor/three.module.js?v=20261230d';
-import { sound } from './audio.js?v=20261230d';
-import { t, onLangChange } from './i18n.js?v=20261230d';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230d';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230d';
+import * as THREE from '../vendor/three.module.js?v=20261230e';
+import { sound } from './audio.js?v=20261230e';
+import { t, onLangChange } from './i18n.js?v=20261230e';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230e';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230e';
 import {
   attachWebGLContextHandlers,
   disposeSceneResources,
   createPerfController
-} from './resilience3d.js?v=20261230d';
+} from './resilience3d.js?v=20261230e';
 import {
   applyOutdoorLighting,
   createSkyDome,
@@ -20,8 +20,8 @@ import {
   getEffectiveDPR,
   getShadowMapSize,
   onQualityChange
-} from './textures3d.js?v=20261230d';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230d';
+} from './textures3d.js?v=20261230e';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230e';
 
 const OPPONENTS = {
   sukjin: { get name() { return t('tug.team.sukjin'); }, power: 0.22, surge: 0.10, tierWin: 'normalWin', tierLoss: 'normalLoss', color: 0xf59e0b },
@@ -244,10 +244,6 @@ export function initTugOfWar(app) {
   }
 
   const TUG_BOUNDS = { centerY: 1.0, worldWidth: 13.8, worldHeight: 5.2, elevationRad: 0.26 };
-  const vpObserver = observeViewport3D(stageWrap, renderer, camera, (_w, _h, aspect) => {
-    fitFixedCamera(camera, aspect, TUG_BOUNDS);
-    camOrbit.setBasePose(0, 1.0, 0);
-  });
   const camOrbit = createCameraOrbit({
     container: stageWrap,
     camera,
@@ -255,6 +251,10 @@ export function initTugOfWar(app) {
     position: 'bottom-right',
     minPolar: 0.28,
     maxPolar: 1.44
+  });
+  const vpObserver = observeViewport3D(stageWrap, renderer, camera, (_w, _h, aspect) => {
+    fitFixedCamera(camera, aspect, TUG_BOUNDS);
+    camOrbit.setBasePose(0, 1.0, 0);
   });
   camOrbit.setBasePose(0, 1.0, 0, true);
 

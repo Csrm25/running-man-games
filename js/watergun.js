@@ -3,16 +3,16 @@
 // sparkling swimming pool, 3D raycast aim reticle, water projectile arcs & splash bursts,
 // 360° free-look camera toggle, and 120Hz delta-time clamping.
 
-import * as THREE from '../vendor/three.module.js?v=20261230d';
-import { sound } from './audio.js?v=20261230d';
-import { t, onLangChange } from './i18n.js?v=20261230d';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230d';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230d';
+import * as THREE from '../vendor/three.module.js?v=20261230e';
+import { sound } from './audio.js?v=20261230e';
+import { t, onLangChange } from './i18n.js?v=20261230e';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230e';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230e';
 import {
   attachWebGLContextHandlers,
   disposeSceneResources,
   createPerfController
-} from './resilience3d.js?v=20261230d';
+} from './resilience3d.js?v=20261230e';
 import {
   applyOutdoorLighting,
   createSkyDome,
@@ -20,8 +20,8 @@ import {
   getEffectiveDPR,
   getShadowMapSize,
   onQualityChange
-} from './textures3d.js?v=20261230d';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230d';
+} from './textures3d.js?v=20261230e';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230e';
 
 const DIFF_CONFIG = {
   easy: { get name() { return t('wg.diffEasy'); }, aiSpeed: 2.8, fireMs: 1650, projSpeed: 6.8, damage: 8, color: 0xf59e0b, tierWin: 'normalWin', tierLoss: 'normalLoss' },
@@ -212,10 +212,6 @@ export function initWaterGun(app) {
   const aProjMat = new THREE.MeshPhysicalMaterial({ color: 0xfb7185, emissive: 0xe11d48, emissiveIntensity: 0.4, roughness: 0.08, clearcoat: 1.0 });
 
   const WG_BOUNDS = { centerY: 0.85, worldWidth: 11.4, worldHeight: 7.4, elevationRad: 0.56 };
-  const vpObserver = observeViewport3D(stageWrap, renderer, camera, (_w, _h, aspect) => {
-    fitFixedCamera(camera, aspect, WG_BOUNDS);
-    camOrbit.setBasePose(0, 0.6, 0);
-  });
   const camOrbit = createCameraOrbit({
     container: stageWrap,
     camera,
@@ -223,6 +219,10 @@ export function initWaterGun(app) {
     position: 'bottom-right',
     minPolar: 0.28,
     maxPolar: 1.4
+  });
+  const vpObserver = observeViewport3D(stageWrap, renderer, camera, (_w, _h, aspect) => {
+    fitFixedCamera(camera, aspect, WG_BOUNDS);
+    camOrbit.setBasePose(0, 0.6, 0);
   });
   camOrbit.setBasePose(0, 0.6, 0, true);
 
