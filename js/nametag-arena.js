@@ -1,7 +1,7 @@
 // Running Man 2.5D SBS Studio Stealth Name-Tag Chase + Physical Drag-to-Peel Velcro Minigame ("이름표 뜯기")
 
-import { sound } from './audio.js?v=20261229c';
-import { t, onLangChange } from './i18n.js?v=20261229c';
+import { sound } from './audio.js?v=20261229d';
+import { t, onLangChange } from './i18n.js?v=20261229d';
 
 const PILLARS = [
   { x: 210, y: 120, w: 74, h: 74 },
@@ -828,7 +828,7 @@ export function initNametagArena(app) {
     if (peelState) peelState.dragging = false;
   });
 
-  window.addEventListener('keydown', (e) => {
+  const onKeyDown = (e) => {
     const tag = (e.target?.tagName || document.activeElement?.tagName || '').toUpperCase();
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable || document.activeElement?.isContentEditable) return;
     
@@ -839,16 +839,17 @@ export function initNametagArena(app) {
     if (k === 'a' || e.key === 'ArrowLeft') { keys.left = true; e.preventDefault(); }
     if (k === 'd' || e.key === 'ArrowRight') { keys.right = true; e.preventDefault(); }
     if (e.key === 'Shift') keys.sprint = true;
-  });
-
-  window.addEventListener('keyup', (e) => {
+  };
+  const onKeyUp = (e) => {
     const k = e.key.toLowerCase();
     if (k === 'w' || e.key === 'ArrowUp') keys.up = false;
     if (k === 's' || e.key === 'ArrowDown') keys.down = false;
     if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
     if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
     if (e.key === 'Shift') keys.sprint = false;
-  });
+  };
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
 
   dpadBtns.forEach((btn) => {
     const dir = btn.dataset.dir;
@@ -867,8 +868,12 @@ export function initNametagArena(app) {
     startArenaMatch(state === 'CLEAR' ? level + 1 : 1);
   });
 
+  let lastLoopNow = performance.now();
   function loop(now) {
     if (paused) return;
+    const _dt = Math.min(0.05, Math.max(0.001, (now - lastLoopNow) / 1000));
+    lastLoopNow = now;
+    void _dt;
     updateArena();
     updatePeelMinigame();
     drawScene(now);
@@ -878,16 +883,24 @@ export function initNametagArena(app) {
   return {
     onPause() {
       paused = true;
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     },
     onResume() {
       paused = false;
+      lastLoopNow = performance.now();
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(loop);
     },
     onModeChange(mode) {
       const label = mode === 'self-play' ? t('p1.modeSelf') : mode === 'multiplayer-preview' ? t('p1.modeMulti') : t('p1.modeAi');
       app?.showVarietyCaption?.(t('nt.modeSwitched', { label }), 'info');
+    },
+    destroy() {
+      paused = true;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      window.removeEventListener('resize', syncArenaHiDPI);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
     }
   };
 }

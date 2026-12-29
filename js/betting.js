@@ -1,10 +1,11 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
-import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261229c';
-import { t, getLang, setLang, applyTranslations, onLangChange } from './i18n.js?v=20261229c';
-import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261229c';
+import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261229d';
+import { t, getLang, setLang, applyTranslations, onLangChange } from './i18n.js?v=20261229d';
+import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261229d';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
+const fmtR = (v) => (Number(v) || 0).toLocaleString();
 
 export function initFirstTimeNameSetup(store) {
   const modal = document.getElementById('welcome-name-modal');
@@ -261,8 +262,8 @@ export function createBettingManager(store) {
             </button>`
           : hasPending
           ? `<div class="rm-bet-locked rm-bet-confirmed-flash">
-              <span>🔥 <strong>${getBetTypeLabel(st.pendingBet.betType)}</strong> ${t('bet.confirmedBtn', { n: st.pendingBet.stake })} (${st.pendingBet.multiplier}x)</span>
-              <span>${t('bet.summary', { stake: st.pendingBet.stake, payout: Math.round(st.pendingBet.stake * st.pendingBet.multiplier), net: Math.round(st.pendingBet.stake * st.pendingBet.multiplier) - st.pendingBet.stake })}</span>
+              <span>🔥 <strong>${getBetTypeLabel(st.pendingBet.betType)}</strong> ${t('bet.confirmedBtn', { n: fmtR(st.pendingBet.stake) })} (${st.pendingBet.multiplier}x)</span>
+              <span>${t('bet.summary', { stake: fmtR(st.pendingBet.stake), payout: fmtR(Math.round(st.pendingBet.stake * st.pendingBet.multiplier)), net: fmtR(Math.round(st.pendingBet.stake * st.pendingBet.multiplier) - st.pendingBet.stake) })}</span>
               ${st.pendingBet.aiPot ? `<div class="rm-ai-pot-summary" style="margin-top:6px;padding:6px 10px;border-radius:10px;background:rgba(18,66,148,0.45);border:1px solid rgba(255,255,255,0.22);font-size:12px;color:rgba(255,255,255,0.92);">${formatAiPotSummary(st.pendingBet)}</div>` : ''}
               <button type="button" class="btn-3d btn-green" data-modal-action="continue-game" style="width:100%; padding:11px; margin-top:12px;">
                 ${t('bet.continueGame')}
@@ -279,9 +280,9 @@ export function createBettingManager(store) {
                 <input type="number" class="rm-bet-custom mono-num" data-modal-action="custom" min="1" step="1" value="${stakeNum}" placeholder="${t('bet.customPlaceholder')}" aria-label="${t('bet.customPlaceholder')}" />
               </div>
               <div class="rm-bet-preview" style="margin-top:10px;">
-                <span>${t('bet.summary', { stake: stakeNum, payout: potentialPayout, net: Math.max(0, potentialPayout - stakeNum) })}</span>
+                <span>${t('bet.summary', { stake: fmtR(stakeNum), payout: fmtR(potentialPayout), net: fmtR(Math.max(0, potentialPayout - stakeNum)) })}</span>
                 <button type="button" class="btn-3d btn-green rm-bet-confirm-btn" data-modal-action="confirm">
-                  ${balance < stakeNum ? t('bet.creditConfirmBtn', { n: stakeNum }) : `${t('bet.confirmBtn')} (${stakeNum})`}
+                  ${balance < stakeNum ? t('bet.creditConfirmBtn', { n: fmtR(stakeNum) }) : `${t('bet.confirmBtn')} (${fmtR(stakeNum)})`}
                 </button>
               </div>
             </div>`
@@ -330,13 +331,13 @@ export function createBettingManager(store) {
         const pv = body.querySelector('.rm-bet-preview');
         if (pv) {
           const sp = pv.querySelector('span');
-          if (sp) sp.innerHTML = t('bet.summary', { stake: sn, payout: p, net: Math.max(0, p - sn) });
+          if (sp) sp.innerHTML = t('bet.summary', { stake: fmtR(sn), payout: fmtR(p), net: fmtR(Math.max(0, p - sn)) });
           const cBtn = pv.querySelector('[data-modal-action="confirm"]');
           if (cBtn) {
             const valid = Number.isSafeInteger(sn) && sn >= 1;
             cBtn.disabled = !valid;
             cBtn.textContent = valid
-              ? (b < sn ? t('bet.creditConfirmBtn', { n: sn }) : `${t('bet.confirmBtn')} (${sn})`)
+              ? (b < sn ? t('bet.creditConfirmBtn', { n: fmtR(sn) }) : `${t('bet.confirmBtn')} (${fmtR(sn)})`)
               : t('bx.invalidAmt');
           }
         }
@@ -437,9 +438,9 @@ export function createBettingManager(store) {
 
     const summaryHtml = `
       <div class="rm-bet-hist-summary">
-        <div><span>${t('bx.totStake')}</span><strong class="mono-num">${t('bx.coins',{n:totalStaked})}</strong></div>
-        <div><span>${t('bx.totWon')}</span><strong class="mono-num" style="color:#4ade80;">+${t('bx.coins',{n:totalWon})}</strong></div>
-        <div><span>${t('bx.net')}</span><strong class="mono-num" style="color:${net >= 0 ? '#4ade80' : '#f87171'};">${net >= 0 ? '+' : ''}${t('bx.coins',{n:net})}</strong></div>
+        <div><span>${t('bx.totStake')}</span><strong class="mono-num">${t('bx.coins',{n:fmtR(totalStaked)})}</strong></div>
+        <div><span>${t('bx.totWon')}</span><strong class="mono-num" style="color:#4ade80;">+${t('bx.coins',{n:fmtR(totalWon)})}</strong></div>
+        <div><span>${t('bx.net')}</span><strong class="mono-num" style="color:${net >= 0 ? '#4ade80' : '#f87171'};">${net >= 0 ? '+' : ''}${t('bx.coins',{n:fmtR(net)})}</strong></div>
       </div>
     `;
 
@@ -456,8 +457,8 @@ export function createBettingManager(store) {
                 <div class="mono-num" style="font-size:0.72rem; color:#94a3b8;">${timeStr} · ID: ${escapeHtml(tx.id)}</div>
               </div>
               <div style="text-align:right;">
-                <div class="mono-num" style="font-weight:700; color:${isWin ? '#4ade80' : '#f87171'};">${sign}${tx.appliedDelta} ${t('bx.coinWord')}</div>
-                <div class="mono-num" style="font-size:0.72rem; color:#94a3b8;">${t('bx.bal',{n:tx.balanceAfter})}</div>
+                <div class="mono-num" style="font-weight:700; color:${isWin ? '#4ade80' : '#f87171'};">${sign}${fmtR(tx.appliedDelta)} ${t('bx.coinWord')}</div>
+                <div class="mono-num" style="font-size:0.72rem; color:#94a3b8;">${t('bx.bal',{n:fmtR(tx.balanceAfter)})}</div>
               </div>
             </div>`;
           })

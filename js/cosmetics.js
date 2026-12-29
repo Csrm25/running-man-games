@@ -1,7 +1,7 @@
-import { t } from './i18n.js?v=20261229c';
+import { t } from './i18n.js?v=20261229d';
 // Running Man 3D Games Hub — Local R-Coin Skin & Title Store (zero backend)
 
-import { getSafeLocalStorage } from './store.js?v=20261229c';
+import { getSafeLocalStorage } from './store.js?v=20261229d';
 
 const COSMETICS_KEY = 'rm_cosmetics_v1';
 
@@ -11,10 +11,14 @@ export const COSMETIC_CATALOG = [
   { id: 'title_unlucky_king', slot: 'title', get name() { return t('cos.title_unlucky_king'); }, price: 100, badge: '💀' },
   { id: 'title_sparta_killer', slot: 'title', get name() { return t('cos.title_sparta_killer'); }, price: 250, badge: '⚔️' },
   { id: 'title_gold_hand', slot: 'title', get name() { return t('cos.title_gold_hand'); }, price: 400, badge: '✨' },
+  { id: 'title_waterbomb_ace', slot: 'title', get name() { return t('cos.title_waterbomb_ace'); }, price: 320, badge: '💧' },
+  { id: 'title_flyingchair_survivor', slot: 'title', get name() { return t('cos.title_flyingchair_survivor'); }, price: 380, badge: '🪑' },
   // Name Tag / Share Card Accent Frames
   { id: 'frame_classic_blue', slot: 'frame', get name() { return t('cos.frame_classic_blue'); }, price: 0, color: '#38bdf8' },
   { id: 'frame_gold_crown', slot: 'frame', get name() { return t('cos.frame_gold_crown'); }, price: 200, color: '#facc15' },
   { id: 'frame_neon_purple', slot: 'frame', get name() { return t('cos.frame_neon_purple'); }, price: 300, color: '#c084fc' },
+  { id: 'frame_aqua_splash', slot: 'frame', get name() { return t('cos.frame_aqua_splash'); }, price: 280, color: '#22d3ee' },
+  { id: 'frame_pool_gold', slot: 'frame', get name() { return t('cos.frame_pool_gold'); }, price: 360, color: '#0ea5e9' },
   // Pirate Sword / Ddakji Accent Tint
   { id: 'tint_default', slot: 'tint', get name() { return t('cos.tint_default'); }, price: 0, hex: null, color: '#94a3b8' },
   { id: 'tint_flame_red', slot: 'tint', get name() { return t('cos.tint_flame_red'); }, price: 150, hex: 0xff4d4f, color: '#ff4d4f' },
@@ -99,12 +103,12 @@ export function buyCosmetic(store, itemId) {
   if (item.price > 0) {
     const tx = store.applyTransaction({
       delta: -item.price,
-      source: 'cosmetics-store',
+      type: 'cosmetics-store',
       gameId: 'hub',
-      detail: t('cos.buyReason', { name: item.name, price: item.price }),
-      dedupeKey: `cosmetic-buy:${item.id}`
+      reason: t('cos.buyReason', { name: item.name, price: item.price.toLocaleString() }),
+      txKey: `cosmetic-buy:${item.id}`
     });
-    if (!tx || tx.applied === false) {
+    if (!tx || tx.ok === false) {
       return { ok: false, reason: 'tx_failed' };
     }
   }

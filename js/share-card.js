@@ -1,7 +1,7 @@
 // Running Man Games — Universal Game Result Sharing System (9:16 Vertical Poster Default + 1:1 + 16:9)
-import { GAME_META, store } from './store.js?v=20261229c';
-import { t, onLangChange } from './i18n.js?v=20261229c';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261229c';
+import { GAME_META, store } from './store.js?v=20261229d';
+import { t, onLangChange } from './i18n.js?v=20261229d';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261229d';
 
 let lastSharedPayload = null;
 let currentBlob = null;
@@ -21,7 +21,7 @@ function getLogoImg() {
     const im = new Image();
     im.onload = () => { cachedLogoImg = im; res(im); };
     im.onerror = () => res(null);
-    im.src = './assets/apple-touch-icon.png?v=20261229c';
+    im.src = './assets/apple-touch-icon.png?v=20261229d';
   });
 }
 
@@ -338,7 +338,7 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
     const sign = data.delta >= 0 ? '+' : '';
     ctx.fillStyle = data.delta >= 0 ? '#4ade80' : '#f87171';
     ctx.font = '900 112px system-ui, -apple-system, sans-serif';
-    ctx.fillText(`${sign}${data.delta} R`, cx, cardY + 308);
+    ctx.fillText(`${sign}${(Number(data.delta) || 0).toLocaleString()} R`, cx, cardY + 308);
 
     const hideName = document.getElementById('rm-share-hide-name')?.checked;
     const hideBal = document.getElementById('rm-share-hide-bal')?.checked;
@@ -348,7 +348,7 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
       parts.push(`${data.avatar || '🏃'} ${rawName}`);
     }
     if (!hideBal) {
-      parts.push(`${t('share.balanceLabel')}: ${data.balance} R`);
+      parts.push(`${t('share.balanceLabel')}: ${(Number(data.balance) || 0).toLocaleString()} R`);
     }
     if (parts.length) {
       ctx.fillStyle = '#e2e8f0';
@@ -499,13 +499,13 @@ function renderResultCanvas(data, snapImg, logoImg) {
     const sign = data.delta >= 0 ? '+' : '';
     ctx.fillStyle = data.delta >= 0 ? '#4ade80' : '#f87171';
     ctx.font = `bold ${isStory ? 64 : 46}px system-ui, -apple-system, sans-serif`;
-    ctx.fillText(`${sign}${data.delta} R`, infoX, curY);
+    ctx.fillText(`${sign}${(Number(data.delta) || 0).toLocaleString()} R`, infoX, curY);
     curY += isStory ? 56 : 42;
 
     if (!hideBal) {
       ctx.fillStyle = '#cbd5e1';
       ctx.font = `${isStory ? 28 : 22}px system-ui, -apple-system, sans-serif`;
-      ctx.fillText(`${t('share.balanceLabel')}: ${data.balance} R`, infoX, curY);
+      ctx.fillText(`${t('share.balanceLabel')}: ${(Number(data.balance) || 0).toLocaleString()} R`, infoX, curY);
       curY += isStory ? 46 : 34;
     }
 
@@ -593,7 +593,7 @@ function ensureShareModal() {
     if (!lastSharedPayload || lastSharedPayload.empty) return;
     const meta = GAME_META[lastSharedPayload.gameId] || { emoji: '🎮', name: lastSharedPayload.gameId };
     const sign = lastSharedPayload.delta >= 0 ? '+' : '';
-    const txt = `${meta.emoji} ${meta.name} — ${lastSharedPayload.won ? t('share.victory') : t('share.defeat')} (${sign}${lastSharedPayload.delta} R) | https://csrm25.github.io/running-man-games/`;
+    const txt = `${meta.emoji} ${meta.name} — ${lastSharedPayload.won ? t('share.victory') : t('share.defeat')} (${sign}${(Number(lastSharedPayload.delta) || 0).toLocaleString()} R) | https://csrm25.github.io/running-man-games/`;
     await navigator.clipboard?.writeText(txt).catch(() => {});
     const fb = document.getElementById('rm-share-feedback');
     if (fb) fb.textContent = t('share.copiedText');

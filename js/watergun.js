@@ -2,8 +2,8 @@
 // Single-player poolside variety-show duel against an AI opponent with aiming,
 // water projectiles, splash particles, dodging/movement, 3-2-1-GO countdown, and R Coin rewards.
 
-import { sound } from './audio.js?v=20261229c';
-import { t, onLangChange } from './i18n.js?v=20261229c';
+import { sound } from './audio.js?v=20261229d';
+import { t, onLangChange } from './i18n.js?v=20261229d';
 
 const DIFF_CONFIG = {
   easy: { get name() { return t('wg.diffEasy'); }, aiSpeed: 120, fireMs: 1650, projSpeed: 280, damage: 8, tierWin: 'normalWin', tierLoss: 'normalLoss' },
@@ -77,6 +77,7 @@ export function initWaterGun(app) {
 
   const ro = new ResizeObserver(() => syncCanvasSize());
   if (stageWrap) ro.observe(stageWrap);
+  const unsubLang = onLangChange(() => { if (typeof draw === 'function') draw(performance.now()); });
   window.addEventListener('resize', syncCanvasSize);
 
   function updateHud() {
@@ -217,7 +218,7 @@ export function initWaterGun(app) {
   rightBtn?.addEventListener('pointerleave', () => { keys.right = false; });
   rightBtn?.addEventListener('pointercancel', () => { keys.right = false; });
 
-  window.addEventListener('keydown', (e) => {
+  const onKeyDown = (e) => {
     const tag = (e.target?.tagName || document.activeElement?.tagName || '').toUpperCase();
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable || document.activeElement?.isContentEditable) return;
     
@@ -228,11 +229,13 @@ export function initWaterGun(app) {
       e.preventDefault();
       firePlayerShot();
     }
-  });
-  window.addEventListener('keyup', (e) => {
+  };
+  const onKeyUp = (e) => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
-  });
+  };
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
 
   startBtn?.addEventListener('click', () => {
     sound.unlockAudio();
@@ -418,7 +421,6 @@ export function initWaterGun(app) {
     ctx.globalAlpha = 1;
   }
 
-  onLangChange(() => { if (typeof draw === 'function') draw(performance.now()); });
   syncCanvasSize();
   updateHud();
   rafId = requestAnimationFrame(stepAndDraw);
@@ -439,8 +441,13 @@ export function initWaterGun(app) {
       if (statusEl) statusEl.textContent = t('wg.modeSwitched', { label });
     },
     destroy() {
+      paused = true;
       cancelAnimationFrame(rafId);
       if (countdownTimer) clearInterval(countdownTimer);
+      window.removeEventListener('resize', syncCanvasSize);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      unsubLang?.();
     }
   };
 }
