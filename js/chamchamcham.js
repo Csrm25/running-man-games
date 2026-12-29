@@ -1,12 +1,12 @@
 // Running Man Games — 10th Mini-Game: Cham Cham Cham (참참참 / 參參參)
 // Fast Korean variety-show reaction & psychology duel with 3D Three.js stage,
 // spring head-turn / toy foam hammer physics, RM AI personalities, swipe + D-pad controls.
-import * as THREE from '../vendor/three.module.js?v=20261229d';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229d';
-import { sound } from './audio.js?v=20261229d';
-import { shakeEl, hitstop, haptic } from './juice.js?v=20261229d';
-import { t, onLangChange } from './i18n.js?v=20261229d';
-import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229d';
+import * as THREE from '../vendor/three.module.js?v=20261229e';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229e';
+import { sound } from './audio.js?v=20261229e';
+import { shakeEl, hitstop, haptic } from './juice.js?v=20261229e';
+import { t, onLangChange } from './i18n.js?v=20261229e';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229e';
 import {
   getPBRSet,
   createStudioEnvironment,
@@ -14,7 +14,8 @@ import {
   getShadowMapSize,
   getMaxAnisotropy,
   onQualityChange
-} from './textures3d.js?v=20261229d';
+} from './textures3d.js?v=20261229e';
+import { createRManCharacter } from './rman3d.js?v=20261229e';
 
 const DIRS = ['left', 'up', 'down', 'right'];
 const DIR_ARROWS = { left: '←', up: '↑', down: '↓', right: '→' };
@@ -164,15 +165,12 @@ export function initChamChamCham(app = {}) {
   let unsubQuality = null;
   let perfCtrl = null;
   let opponentGroup = null;
+  let opponentChar = null;
+  let opponentAnimState = 'idle';
   let headGroup = null;
-  let torsoMesh = null;
-  let headbandMesh = null;
   let hammerPivot = null;
   let pointerHand = null;
   let bonkRing = null;
-  let leftEye = null;
-  let rightEye = null;
-  let mouthMesh = null;
   let stageSpot = null;
   let useWebGL = true;
 
@@ -182,10 +180,10 @@ export function initChamChamCham(app = {}) {
     headZ: createSpring(0),
     bodyY: createSpring(0),
     bodyScaleY: createSpring(1),
-    hammerX: createSpring(0),
-    hammerY: createSpring(0),
-    hammerRotZ: createSpring(0.55),
-    hammerRotX: createSpring(0.1),
+    hammerX: createSpring(1.45),
+    hammerY: createSpring(-0.35),
+    hammerRotZ: createSpring(0.42),
+    hammerRotX: createSpring(0.08),
     handX: createSpring(0),
     handY: createSpring(-0.5),
     handZ: createSpring(1.9),
@@ -257,9 +255,8 @@ export function initChamChamCham(app = {}) {
 
       const stonePBR = getPBRSet('stonePlaza', { repeatX: 2, repeatY: 2 });
       const metalPBR = getPBRSet('brushedMetal', { repeatX: 4, repeatY: 1 });
-      const jerseyPBR = getPBRSet('jerseyFabric', { repeatX: 2, repeatY: 2 });
       const maxAniso = getMaxAnisotropy(renderer);
-      [stonePBR, metalPBR, jerseyPBR].forEach((set) => {
+      [stonePBR, metalPBR].forEach((set) => {
         if (!set) return;
         for (const k of ['map', 'roughnessMap', 'bumpMap', 'normalMap']) {
           if (set[k]) {
@@ -301,25 +298,23 @@ export function initChamChamCham(app = {}) {
       trim.position.set(0, -1.31, 0);
       scene.add(trim);
 
-      // RM Opponent character
+      // True-3D Glossy Vinyl R-Man Opponent (js/rman3d.js)
       opponentGroup = new THREE.Group();
-      opponentGroup.position.set(0, -0.08, -0.15);
+      opponentGroup.position.set(0, -1.31, -0.15);
       scene.add(opponentGroup);
 
-      // Torso (jersey)
-      const torsoGeo = new THREE.CapsuleGeometry(0.68, 0.72, 12, 24);
-      const torsoMat = new THREE.MeshStandardMaterial({
+      opponentChar = createRManCharacter({
         color: state.opponent.color,
-        roughnessMap: jerseyPBR?.roughnessMap || null,
-        bumpMap: jerseyPBR?.bumpMap || null,
-        bumpScale: 0.022,
-        roughness: 0.62,
-        metalness: 0.08
+        nametagText: t(state.opponent.key),
+        nametagColor: buildOpponentColorHex(state.opponent.color),
+        nametagSide: 'back',
+        scale: 1.46,
+        lockHead: true,
+        castShadow: true,
+        renderer
       });
-      torsoMesh = new THREE.Mesh(torsoGeo, torsoMat);
-      torsoMesh.position.set(0, -0.58, 0);
-      torsoMesh.castShadow = true;
-      opponentGroup.add(torsoMesh);
+      opponentGroup.add(opponentChar.root);
+      headGroup = opponentChar.headGroup;
 
       if (typeof unsubQuality === 'function') unsubQuality();
       unsubQuality = onQualityChange(() => {
@@ -337,109 +332,6 @@ export function initChamChamCham(app = {}) {
           if (m && m.map) { m.map.anisotropy = a; m.map.needsUpdate = true; }
         });
       });
-
-      // Front R badge chest patch
-      const badgeTex = makeBadgeTexture('R', '#0f172a');
-      const badgeGeo = new THREE.PlaneGeometry(0.56, 0.56);
-      const badgeMat = new THREE.MeshStandardMaterial({
-        map: badgeTex,
-        roughness: 0.4,
-        metalness: 0.1
-      });
-      const badgeMesh = new THREE.Mesh(badgeGeo, badgeMat);
-      badgeMesh.position.set(0, -0.45, 0.67);
-      opponentGroup.add(badgeMesh);
-
-      // Shoulders / cute stubby arms
-      const armGeo = new THREE.CapsuleGeometry(0.18, 0.36, 8, 16);
-      const armMat = new THREE.MeshStandardMaterial({ color: 0xfde2c4, roughness: 0.5 });
-      const leftArm = new THREE.Mesh(armGeo, armMat);
-      leftArm.position.set(-0.84, -0.52, 0.1);
-      leftArm.rotation.z = 0.42;
-      opponentGroup.add(leftArm);
-      const rightArm = new THREE.Mesh(armGeo, armMat);
-      rightArm.position.set(0.84, -0.52, 0.1);
-      rightArm.rotation.z = -0.42;
-      opponentGroup.add(rightArm);
-
-      // Head group (pivots cleanly at the neck)
-      headGroup = new THREE.Group();
-      headGroup.position.set(0, 0.35, 0);
-      opponentGroup.add(headGroup);
-
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xffdfc4, roughness: 0.52, metalness: 0.04 });
-      const headGeo = new THREE.SphereGeometry(0.74, 32, 24);
-      const headMesh = new THREE.Mesh(headGeo, skinMat);
-      headMesh.scale.set(1.02, 0.98, 0.95);
-      headMesh.position.set(0, 0.48, 0);
-      headGroup.add(headMesh);
-
-      // Ears (cute variety character silhouette so head turns read clearly)
-      const earGeo = new THREE.SphereGeometry(0.18, 16, 12);
-      const leftEar = new THREE.Mesh(earGeo, skinMat);
-      leftEar.position.set(-0.72, 0.46, 0);
-      headGroup.add(leftEar);
-      const rightEar = new THREE.Mesh(earGeo, skinMat);
-      rightEar.position.set(0.72, 0.46, 0);
-      headGroup.add(rightEar);
-
-      // Hair cap
-      const hairGeo = new THREE.SphereGeometry(0.755, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.48);
-      const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
-      const hair = new THREE.Mesh(hairGeo, hairMat);
-      hair.position.set(0, 0.56, -0.04);
-      headGroup.add(hair);
-
-      // Colored RM headband
-      const bandGeo = new THREE.TorusGeometry(0.71, 0.075, 12, 36);
-      const bandMat = new THREE.MeshStandardMaterial({
-        color: state.opponent.color,
-        emissive: state.opponent.color,
-        emissiveIntensity: 0.25,
-        roughness: 0.35
-      });
-      headbandMesh = new THREE.Mesh(bandGeo, bandMat);
-      headbandMesh.rotation.x = Math.PI / 2 - 0.14;
-      headbandMesh.position.set(0, 0.78, 0.01);
-      headGroup.add(headbandMesh);
-
-      // Nose (prominent so facing direction is instantly readable!)
-      const noseGeo = new THREE.SphereGeometry(0.14, 16, 12);
-      const noseMat = new THREE.MeshStandardMaterial({ color: 0xf4a988, roughness: 0.45 });
-      const nose = new THREE.Mesh(noseGeo, noseMat);
-      nose.position.set(0, 0.42, 0.71);
-      nose.scale.set(0.95, 0.85, 1.35);
-      headGroup.add(nose);
-
-      // Expressive eyes
-      const eyeGeo = new THREE.SphereGeometry(0.095, 14, 12);
-      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 });
-      leftEye = new THREE.Mesh(eyeGeo, eyeMat);
-      leftEye.position.set(-0.24, 0.58, 0.64);
-      headGroup.add(leftEye);
-      rightEye = new THREE.Mesh(eyeGeo, eyeMat);
-      rightEye.position.set(0.24, 0.58, 0.64);
-      headGroup.add(rightEye);
-
-      // Blush cheeks
-      const cheekGeo = new THREE.CircleGeometry(0.11, 16);
-      const cheekMat = new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.45 });
-      const leftCheek = new THREE.Mesh(cheekGeo, cheekMat);
-      leftCheek.position.set(-0.42, 0.38, 0.58);
-      leftCheek.rotation.y = -0.5;
-      headGroup.add(leftCheek);
-      const rightCheek = new THREE.Mesh(cheekGeo, cheekMat);
-      rightCheek.position.set(0.42, 0.38, 0.58);
-      rightCheek.rotation.y = 0.5;
-      headGroup.add(rightCheek);
-
-      // Mouth
-      const mouthGeo = new THREE.TorusGeometry(0.14, 0.032, 8, 20, Math.PI);
-      const mouthMat = new THREE.MeshBasicMaterial({ color: 0x7c2d12 });
-      mouthMesh = new THREE.Mesh(mouthGeo, mouthMat);
-      mouthMesh.position.set(0, 0.28, 0.66);
-      mouthMesh.rotation.z = Math.PI;
-      headGroup.add(mouthMesh);
 
       // Iconic Toy Foam Hammer (뿅망치)
       hammerPivot = new THREE.Group();
@@ -512,10 +404,9 @@ export function initChamChamCham(app = {}) {
 
   function syncOpponentAppearance() {
     if (!opponentGroup) return;
-    if (torsoMesh?.material) torsoMesh.material.color.setHex(state.opponent.color);
-    if (headbandMesh?.material) {
-      headbandMesh.material.color.setHex(state.opponent.color);
-      headbandMesh.material.emissive.setHex(state.opponent.color);
+    if (opponentChar) {
+      opponentChar.setColors(state.opponent.color);
+      opponentChar.setNametag(t(state.opponent.key), buildOpponentColorHex(state.opponent.color));
     }
     const fb = document.getElementById('cham-fallback-head');
     if (fb) {
@@ -572,6 +463,8 @@ export function initChamChamCham(app = {}) {
   }
 
   function resetPose() {
+    opponentAnimState = 'idle';
+    opponentChar?.setPointDirection?.('center');
     setHeadPose('center');
     springs.hammerX.target = 1.45;
     springs.hammerY.target = -0.35;
@@ -786,10 +679,13 @@ export function initChamChamCham(app = {}) {
     if (state.role === 'attack') {
       // Attacker catches AI turning the SAME direction
       setHeadPose(aiDir);
-      if (playerDir) triggerHammerSwing(playerDir, playerDir === aiDir);
       roundWon = Boolean(playerDir && playerDir === aiDir);
+      if (playerDir) triggerHammerSwing(playerDir, roundWon);
+      opponentAnimState = roundWon ? 'stun' : 'celebrate';
     } else {
-      // Defender dodges AI's pointing direction
+      // Defender dodges AI's pointing direction (R-man physically points!)
+      opponentChar?.setPointDirection?.(aiDir);
+      opponentAnimState = 'point';
       triggerHammerSwing(aiDir, !playerDir || playerDir === aiDir);
       roundWon = Boolean(playerDir && playerDir !== aiDir);
     }
@@ -938,12 +834,14 @@ export function initChamChamCham(app = {}) {
     stepSpring(springs.ringScale, dt, 180, 12);
 
     if (useWebGL && renderer && scene && camera) {
+      if (opponentChar) {
+        opponentChar.update(dt, opponentAnimState);
+      }
       if (headGroup) {
         headGroup.rotation.set(springs.headX.x, springs.headY.x, springs.headZ.x);
       }
       if (opponentGroup) {
-        const idleBob = state.phase === 'idle' ? Math.sin(ts * 0.0028) * 0.045 : 0;
-        opponentGroup.position.y = -0.08 + springs.bodyY.x + idleBob;
+        opponentGroup.position.y = -1.31 + springs.bodyY.x;
         opponentGroup.scale.set(1 / Math.sqrt(Math.max(0.65, springs.bodyScaleY.x)), springs.bodyScaleY.x, 1);
       }
       if (hammerPivot) {
@@ -1110,6 +1008,7 @@ export function initChamChamCham(app = {}) {
       detachContext = null;
       stopResizeObserver?.disconnect?.();
       stopResizeObserver = null;
+      opponentChar?.dispose?.();
       disposeSceneResources(scene, renderer);
     }
   };

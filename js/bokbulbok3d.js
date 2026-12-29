@@ -2,12 +2,12 @@
 // Mode A: 6 interactive 3D eggs in a wooden crate (4 boiled safe, 2 raw egg yolk 3D splat!)
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
-import * as THREE from '../vendor/three.module.js?v=20261229d';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261229d';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261229d';
-import { sound } from './audio.js?v=20261229d';
-import { t, onLangChange } from './i18n.js?v=20261229d';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261229d';
+import * as THREE from '../vendor/three.module.js?v=20261229e';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261229e';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261229e';
+import { sound } from './audio.js?v=20261229e';
+import { t, onLangChange } from './i18n.js?v=20261229e';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261229e';
 import {
   getWoodPBR,
   getEggshellPBR,
@@ -15,14 +15,15 @@ import {
   attachWebGLContextHandlers,
   disposeSceneResources,
   createPerfController
-} from './resilience3d.js?v=20261229d';
+} from './resilience3d.js?v=20261229e';
 import {
   createStudioEnvironment,
   getEffectiveDPR,
   getShadowMapSize,
   getMaxAnisotropy,
   onQualityChange
-} from './textures3d.js?v=20261229d';
+} from './textures3d.js?v=20261229e';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261229e';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -291,48 +292,21 @@ export function initBokbulbok3D(app) {
 
   // Seated Blue R-Man Mascot Challenger behind the table
   const challenger = new THREE.Group();
-  challenger.position.set(0, 0.08, -1.72);
+  challenger.position.set(0, -0.50, -1.72);
   eggsStage.add(challenger);
 
-  const rManBlueMat = new THREE.MeshStandardMaterial({ color: 0x1e78f0, roughness: 0.38, metalness: 0.08 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
-  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 });
-
-  const cTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.54, 0.96, 24), rManBlueMat);
-  cTorso.position.y = 0.26;
-  cTorso.castShadow = true;
-  challenger.add(cTorso);
-
-  const cHead = new THREE.Group();
-  cHead.position.set(0, 1.16, 0);
-  challenger.add(cHead);
-
-  cTorso.visible = true;
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xfcd5b5, roughness: 0.52 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
-  const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.50, 28, 24), skinMat);
-  headSphere.castShadow = true;
-  cHead.add(headSphere);
-
-  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.52, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.54), hairMat);
-  hairCap.rotation.x = -0.22;
-  hairCap.position.y = 0.04;
-  cHead.add(hairCap);
-
-  [-0.5, 0.5].forEach((ex) => {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), skinMat);
-    ear.position.set(ex, 0, 0);
-    cHead.add(ear);
+  const challengerChar = createRManCharacter({
+    color: RMAN_ROYAL_BLUE,
+    nametagText: 'RM',
+    nametagSide: 'back',
+    useCosmetics: true,
+    scale: 0.96,
+    castShadow: true,
+    renderer
   });
-
-  const armGeo = new THREE.CapsuleGeometry(0.12, 0.52, 6, 10);
-  const leftArm = new THREE.Mesh(armGeo, rManBlueMat);
-  leftArm.position.set(-0.62, 0.45, 0.18);
-  leftArm.rotation.set(-0.55, 0, 0.25);
-  const charRightArm = new THREE.Mesh(armGeo, rManBlueMat);
-  charRightArm.position.set(0.62, 0.45, 0.18);
-  charRightArm.rotation.set(-0.55, 0, -0.25);
-  challenger.add(leftArm, charRightArm);
+  challenger.add(challengerChar.root);
+  const cHead = challengerChar.headGroup;
+  const armPivot = challengerChar.rightShoulder;
 
   const tableTop = new THREE.Mesh(
     new THREE.CylinderGeometry(7.5, 7.5, 0.2, 40),
@@ -342,54 +316,12 @@ export function initBokbulbok3D(app) {
   tableTop.receiveShadow = true;
   eggsStage.add(tableTop);
 
-  // White 'R' forehead emblem on the R-Man head
-  const rCanvas = document.createElement('canvas');
-  rCanvas.width = 128;
-  rCanvas.height = 128;
-  const rCtx = rCanvas.getContext('2d');
-  rCtx.clearRect(0, 0, 128, 128);
-  rCtx.fillStyle = '#ffffff';
-  rCtx.font = '900 92px "Plus Jakarta Sans", sans-serif';
-  rCtx.textAlign = 'center';
-  rCtx.textBaseline = 'middle';
-  rCtx.fillText('R', 64, 68);
-  const rTex = new THREE.CanvasTexture(rCanvas);
-  rTex.colorSpace = THREE.SRGBColorSpace;
-  const rEmblem = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.42, 0.42),
-    new THREE.MeshBasicMaterial({ map: rTex, transparent: true })
-  );
-  rEmblem.position.set(0, 0.22, 0.49);
-  cHead.add(rEmblem);
-
-  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), whiteMat);
-  eyeL.position.set(-0.16, 0.06, 0.41);
-  const eyeR = eyeL.clone();
-  eyeR.position.x = 0.16;
-  cHead.add(eyeL, eyeR);
-
-  const pupilL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), darkMat);
-  pupilL.position.set(-0.16, 0.06, 0.46);
-  const pupilR = pupilL.clone();
-  pupilR.position.x = 0.16;
-  cHead.add(pupilL, pupilR);
-
-  const browL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.035, 0.04), darkMat);
-  browL.position.set(-0.16, 0.18, 0.43);
-  const browR = browL.clone();
-  browR.position.x = 0.16;
-  cHead.add(browL, browR);
-
-  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.04), darkMat);
-  mouth.position.set(0, -0.16, 0.43);
-  cHead.add(mouth);
-
   const foreheadYolk = new THREE.Mesh(
     new THREE.SphereGeometry(0.16, 14, 14),
     new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.15, metalness: 0.08 })
   );
   foreheadYolk.scale.set(1.2, 0.9, 0.4);
-  foreheadYolk.position.set(0.04, 0.26, 0.48);
+  foreheadYolk.position.set(0.04, 0.22, 0.45);
   foreheadYolk.visible = false;
   cHead.add(foreheadYolk);
 
@@ -398,17 +330,9 @@ export function initBokbulbok3D(app) {
     new THREE.MeshStandardMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.85, roughness: 0.15 })
   );
   foreheadWhite.scale.set(1.3, 1.1, 0.3);
-  foreheadWhite.position.set(0.02, 0.22, 0.47);
+  foreheadWhite.position.set(0.02, 0.18, 0.44);
   foreheadWhite.visible = false;
   cHead.add(foreheadWhite);
-
-  const armPivot = new THREE.Group();
-  armPivot.position.set(0.62, 0.62, 0.08);
-  challenger.add(armPivot);
-  const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.55, 8, 12), rManBlueMat);
-  rightArm.position.set(0, -0.25, 0.22);
-  rightArm.rotation.x = -0.85;
-  armPivot.add(rightArm);
 
   let challengerMood = 'idle';
   function setChallengerMood(mood) {
@@ -416,37 +340,17 @@ export function initBokbulbok3D(app) {
     if (mood === 'idle') {
       foreheadYolk.visible = false;
       foreheadWhite.visible = false;
-      eyeL.scale.set(1, 1, 1);
-      eyeR.scale.set(1, 1, 1);
-      browL.rotation.z = 0;
-      browR.rotation.z = 0;
-      mouth.scale.set(1, 1, 1);
-      cHead.rotation.set(0, 0, 0);
-      armPivot.rotation.set(0, 0, 0);
+      challengerChar.setJitter(0);
     } else if (mood === 'suspense') {
-      eyeL.scale.set(1, 0.35, 1);
-      eyeR.scale.set(1, 0.35, 1);
-      browL.rotation.z = -0.25;
-      browR.rotation.z = 0.25;
-      mouth.scale.set(0.7, 1.3, 1);
+      challengerChar.setJitter(0.85);
     } else if (mood === 'raw') {
       foreheadYolk.visible = true;
       foreheadWhite.visible = true;
-      eyeL.scale.set(1.35, 1.35, 1);
-      eyeR.scale.set(1.35, 1.35, 1);
-      browL.rotation.z = 0.3;
-      browR.rotation.z = -0.3;
-      mouth.scale.set(1.1, 2.8, 1);
-      cHead.rotation.x = -0.22;
+      challengerChar.setJitter(0.35);
     } else if (mood === 'safe') {
       foreheadYolk.visible = false;
       foreheadWhite.visible = false;
-      eyeL.scale.set(1.1, 0.65, 1);
-      eyeR.scale.set(1.1, 0.65, 1);
-      browL.rotation.z = 0.15;
-      browR.rotation.z = -0.15;
-      mouth.scale.set(1.4, 1.1, 1);
-      cHead.rotation.x = 0.1;
+      challengerChar.setJitter(0);
     }
   }
 
@@ -470,7 +374,7 @@ export function initBokbulbok3D(app) {
     const { positions, trayW, trayD } = computeEggLayout(eggCount);
     trayMesh.geometry.dispose();
     trayMesh.geometry = new RoundedBoxGeometry(trayW, 0.34, trayD, 4, 0.08);
-    challenger.position.set(0, 0.08, -(trayD / 2 + 0.55));
+    challenger.position.set(0, -0.50, -(trayD / 2 + 0.58));
 
     positions.forEach((pos) => {
       const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.32, 0.22, 22), cupMat);
@@ -914,6 +818,8 @@ export function initBokbulbok3D(app) {
     const frameScale = dt * 60;
 
     if (subMode === 'eggs') {
+      const animName = challengerMood === 'raw' ? 'splash' : (challengerMood === 'safe' ? 'celebrate' : 'idle');
+      challengerChar.update(dt, animName);
       for (let i = 0; i < eggs.length; i++) {
         const e = eggs[i];
         if (e.anim) {
@@ -922,7 +828,7 @@ export function initBokbulbok3D(app) {
           e.group.position.y = 0.28 + Math.sin(p * Math.PI * 0.65) * 1.18;
           e.group.position.z = THREE.MathUtils.lerp(e.anim.startZ, -1.24, p);
           e.group.rotation.x = p * 0.9;
-          armPivot.rotation.x = -p * 1.35;
+          armPivot.rotation.x = -p * 1.65;
         } else if (!e.cracked) {
           e.group.rotation.z = Math.sin(now * 0.003 + e.idx) * 0.04;
         }
@@ -1053,6 +959,7 @@ export function initBokbulbok3D(app) {
       unsubQuality?.();
       detachContext?.();
       vpObserver.disconnect();
+      challengerChar.dispose();
       disposeSceneResources(scene, renderer, controls);
     }
   };

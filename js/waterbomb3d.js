@@ -3,30 +3,30 @@
 // Includes 5 authentic Running Man twists: Running Ball Lottery, Water Cup Catch & Cup-Break Reset,
 // Secret Rule / Hidden Bluff, Penalty Transfer Card, and PD Debt-Escalated Bomb Tiers.
 
-import * as THREE from '../vendor/three.module.js?v=20261229d';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229d';
-import { sound } from './audio.js?v=20261229d';
-import { store } from './store.js?v=20261229d';
-import { shakeEl, haptic } from './juice.js?v=20261229d';
-import { t, onLangChange } from './i18n.js?v=20261229d';
-import { attachWebGLContextHandlers, createPerfController } from './resilience3d.js?v=20261229d';
+import * as THREE from '../vendor/three.module.js?v=20261229e';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229e';
+import { sound } from './audio.js?v=20261229e';
+import { store } from './store.js?v=20261229e';
+import { shakeEl, haptic } from './juice.js?v=20261229e';
+import { t, onLangChange } from './i18n.js?v=20261229e';
+import { attachWebGLContextHandlers, createPerfController } from './resilience3d.js?v=20261229e';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
   getCausticsTexture,
-  createNametagTexture,
   getEffectiveDPR,
   getShadowMapSize,
   getMaxAnisotropy,
   onQualityChange,
   disposeSceneOnly
-} from './textures3d.js?v=20261229d';
+} from './textures3d.js?v=20261229e';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261229e';
 
 const AI_POOL = [
   { id: 'jaesuk', key: 'member.jaesuk', color: 0x22c55e, hex: '#22c55e' },
   { id: 'kwangsoo', key: 'member.kwangsoo', color: 0xf59e0b, hex: '#f59e0b' },
   { id: 'jihyo', key: 'member.jihyo', color: 0xf43f5e, hex: '#f43f5e' },
-  { id: 'jongkook', key: 'member.jongkook', color: 0x3b82f6, hex: '#3b82f6' },
+  { id: 'jongkook', key: 'member.jongkook', color: 0xef4444, hex: '#ef4444' },
   { id: 'haha', key: 'member.haha', color: 0xa855f7, hex: '#a855f7' },
   { id: 'sukjin', key: 'member.sukjin', color: 0x14b8a6, hex: '#14b8a6' },
   { id: 'somin', key: 'member.somin', color: 0xec4899, hex: '#ec4899' }
@@ -463,72 +463,17 @@ export function initWaterBomb3D(app = {}) {
     const root = new THREE.Group();
     root.position.set(xPos, -0.54, 0.65);
 
-    const body = new THREE.Group();
-    root.add(body);
-
-    const jerseyMat = createPBRMaterial(
-      'jerseyFabric',
-      { color: colorHexNum, roughness: 0.68, metalness: 0.04 },
-      { renderer, repeatX: 2, repeatY: 2 }
-    );
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xffdfc4, roughness: 0.56 });
-    const shortMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
-
-    // Legs
-    const legGeo = new THREE.CapsuleGeometry(0.11, 0.28, 6, 10);
-    const legL = new THREE.Mesh(legGeo, shortMat);
-    legL.position.set(-0.14, 0.28, 0);
-    legL.castShadow = true;
-    const legR = new THREE.Mesh(legGeo, shortMat);
-    legR.position.set(0.14, 0.28, 0);
-    legR.castShadow = true;
-    body.add(legL, legR);
-
-    // Torso
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.42, 8, 16), jerseyMat);
-    torso.position.set(0, 0.78, 0);
-    torso.castShadow = true;
-    body.add(torso);
-
-    // Crisp Velcro Nametag on front chest & back
-    const tagTex = createNametagTexture(labelText, colorHex(colorHexNum), renderer);
-    const tagMat = new THREE.MeshStandardMaterial({ map: tagTex, roughness: 0.78, metalness: 0.02 });
-    const tagFront = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.21), tagMat);
-    tagFront.position.set(0, 0.82, 0.33);
-    body.add(tagFront);
-
-    // Arms
-    const armGeo = new THREE.CapsuleGeometry(0.09, 0.3, 6, 10);
-    const armL = new THREE.Mesh(armGeo, jerseyMat);
-    armL.position.set(-0.4, 0.82, 0);
-    armL.rotation.z = 0.28;
-    const armR = new THREE.Mesh(armGeo, jerseyMat);
-    armR.position.set(0.4, 0.82, 0);
-    armR.rotation.z = -0.28;
-    body.add(armL, armR);
-
-    // Head
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 16), skinMat);
-    head.position.set(0, 1.38, 0);
-    head.castShadow = true;
-    body.add(head);
-
-    // Sporty Cap
-    const cap = new THREE.Mesh(
-      new THREE.SphereGeometry(0.37, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.48),
-      new THREE.MeshStandardMaterial({ color: colorHexNum, roughness: 0.55 })
-    );
-    cap.position.set(0, 1.44, -0.02);
-    body.add(cap);
-
-    // Eyes
-    const eyeGeo = new THREE.SphereGeometry(0.046, 8, 8);
-    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-    const eL = new THREE.Mesh(eyeGeo, eyeMat);
-    eL.position.set(-0.12, 1.4, 0.32);
-    const eR = new THREE.Mesh(eyeGeo, eyeMat);
-    eR.position.set(0.12, 1.4, 0.32);
-    body.add(eL, eR);
+    const char = createRManCharacter({
+      color: colorHexNum,
+      nametagText: labelText,
+      nametagColor: colorHex(colorHexNum),
+      nametagSide: 'back',
+      useCosmetics: seatIdx === 0,
+      scale: 0.94,
+      castShadow: true,
+      renderer
+    });
+    root.add(char.root);
 
     // Floor selection target ring
     const ringMat = new THREE.MeshBasicMaterial({
@@ -546,11 +491,7 @@ export function initWaterBomb3D(app = {}) {
     return {
       seatIdx,
       root,
-      body,
-      jerseyMat,
-      tagMat,
-      armL,
-      armR,
+      char,
       targetRing,
       ringMat,
       baseX: xPos,
@@ -801,7 +742,7 @@ export function initWaterBomb3D(app = {}) {
 
       // Build 4 player/AI rigs
       for (let i = 0; i < 4; i++) {
-        avatarRigs.push(buildAvatarRig(i, SEAT_XS[i], i === 0 ? 0xfacc15 : AI_POOL[i - 1].color, String(i + 1)));
+        avatarRigs.push(buildAvatarRig(i, SEAT_XS[i], i === 0 ? RMAN_ROYAL_BLUE : AI_POOL[i - 1].color, String(i + 1)));
       }
 
       // Floating HTML nameplate layer directly over 3D canvas
@@ -1075,7 +1016,7 @@ export function initWaterBomb3D(app = {}) {
     const playerName = prof.name ? prof.name : t('member.challenger');
     const picks = shuffle(AI_POOL).slice(0, 3);
     state.seats = [
-      { id: 'player', isHuman: true, name: playerName, color: 0xfacc15, hex: '#facc15', alive: true, balls: state.playerBalls },
+      { id: 'player', isHuman: true, name: playerName, color: RMAN_ROYAL_BLUE, hex: '#247bff', alive: true, balls: state.playerBalls },
       ...picks.map((m) => ({
         id: m.id,
         isHuman: false,
@@ -1089,12 +1030,11 @@ export function initWaterBomb3D(app = {}) {
     ];
     state.seats.forEach((seat, idx) => {
       const rig = avatarRigs[idx];
-      if (!rig) return;
-      rig.jerseyMat.color.setHex(seat.color);
+      if (!rig || !rig.char) return;
+      rig.char.setColors(seat.color);
+      rig.char.setNametag(idx === 0 ? playerName : t(seat.key), seat.hex);
+      if (idx === 0) rig.char.applyCosmetics();
       rig.soaked = 0;
-      const oldMap = rig.tagMat.map;
-      rig.tagMat.map = createNametagTexture(idx === 0 ? playerName : t(seat.key), seat.hex, renderer);
-      if (oldMap && oldMap !== rig.tagMat.map) oldMap.dispose();
     });
     renderNameplates();
   }
@@ -1477,17 +1417,28 @@ export function initWaterBomb3D(app = {}) {
         cupWaterMesh.scale.setScalar(0.84 + (state.cupGauge / 100) * 0.22);
       }
 
-      // Avatar subtle animations + bluffer nervous jitter cue
-      avatarRigs.forEach((rig, idx) => {
+      // Avatar procedural animations (splash on water bomb hit, stun when targeted, celebrate on win, bluffer jitter)
+      for (let idx = 0; idx < avatarRigs.length; idx++) {
+        const rig = avatarRigs[idx];
+        const seat = state.seats[idx];
         const isTarget = (state.phase === 'countdown' || state.phase === 'lottery') && idx === state.targetIdx;
         const isBluffer = state.phase === 'countdown' && idx === state.bluffSeatIdx && !state.bluffCalled;
         rig.ringMat.color.setHex(isTarget ? 0xef4444 : (idx === 0 ? 0xfacc15 : 0x38bdf8));
         rig.ringMat.opacity = isTarget ? (0.65 + Math.sin(state.elapsed * 10) * 0.3) : (idx === 0 ? 0.85 : 0.22);
-        rig.body.position.y = Math.sin(state.elapsed * 2.6 + idx * 1.1) * 0.03;
-        rig.body.rotation.z = isBluffer ? Math.sin(state.elapsed * 22) * 0.09 : 0;
-        rig.armL.rotation.z = isTarget ? 1.85 + Math.sin(state.elapsed * 14) * 0.2 : 0.28;
-        rig.armR.rotation.z = isTarget ? -1.85 - Math.sin(state.elapsed * 14) * 0.2 : -0.28;
-      });
+        if (rig.soaked > 0.01) {
+          rig.soaked = Math.max(0, rig.soaked - rawDt * 0.32);
+        }
+        let animState = 'idle';
+        if (rig.soaked > 0.01) {
+          animState = 'splash';
+        } else if (state.phase === 'ended' && seat?.alive) {
+          animState = 'celebrate';
+        } else if (isTarget) {
+          animState = 'stun';
+        }
+        rig.char.setJitter(isBluffer ? 1.0 : 0);
+        rig.char.update(rawDt, animState);
+      }
 
       // Falling water catch droplets
       for (let i = fallingDrops.length - 1; i >= 0; i--) {
@@ -1712,6 +1663,7 @@ export function initWaterBomb3D(app = {}) {
     if (typeof stopResizeObserver === 'function') stopResizeObserver();
     unsubscribeQuality?.();
     unsubLang?.();
+    avatarRigs.forEach((rig) => rig.char?.dispose?.());
     disposeSceneOnly(scene);
     renderer?.dispose?.();
   }

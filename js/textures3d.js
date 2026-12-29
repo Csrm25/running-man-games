@@ -3,7 +3,7 @@
 // with safe anisotropic filtering, mipmaps, PMREM sky/studio reflections, bright outdoor sky domes,
 // and adaptive High/Balanced quality guardrails for iOS 15+ Safari and desktop WebGL.
 
-import * as THREE from '../vendor/three.module.js?v=20261229d';
+import * as THREE from '../vendor/three.module.js?v=20261229e';
 
 const QUALITY_STORAGE_KEY = 'rm_gfx_quality_v1';
 const textureCache = new Map();
@@ -912,6 +912,46 @@ function genSandBeach() {
   return { albedo: a.canvas, rough: r.canvas, bump: b.canvas, normalStrength: 1.2 };
 }
 
+// 18. Glossy Soft-Vinyl Collectible Toy Finish (neutral albedo + micro-sheen roughnessMap)
+function genVinylToy() {
+  const S = 512;
+  const rng = makeRng(314159);
+  const a = makeCanvas(S, S);
+  const r = makeCanvas(S, S);
+  const b = makeCanvas(S, S);
+
+  // Clean near-white neutral albedo so MeshPhysicalMaterial color stays true & vibrant
+  a.ctx.fillStyle = '#ffffff';
+  a.ctx.fillRect(0, 0, S, S);
+
+  // Glossy soft-vinyl roughness base (low-medium sheen ~0.24-0.34 when roughness=1 or modulated)
+  r.ctx.fillStyle = '#484848';
+  r.ctx.fillRect(0, 0, S, S);
+
+  // Soft airbrushed tonal sheen variation (gives tactile vinyl toy depth, never flat plastic)
+  for (let i = 0; i < 18; i++) {
+    const cx = rng() * S;
+    const cy = rng() * S;
+    const rad = 56 + rng() * 110;
+    const bright = rng() > 0.45;
+    const grad = r.ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+    grad.addColorStop(0, bright ? 'rgba(115,115,115,0.22)' : 'rgba(28,28,28,0.24)');
+    grad.addColorStop(1, 'rgba(72,72,72,0)');
+    r.ctx.fillStyle = grad;
+    r.ctx.fillRect(0, 0, S, S);
+  }
+  drawNoiseDots(r.ctx, S, S, 1800, rng, 0.02, 0.055, true);
+  drawNoiseDots(r.ctx, S, S, 1400, rng, 0.02, 0.045, false);
+
+  // Ultra-subtle micro vinyl molding grain for bump/normal
+  b.ctx.fillStyle = '#808080';
+  b.ctx.fillRect(0, 0, S, S);
+  drawNoiseDots(b.ctx, S, S, 2000, rng, 0.015, 0.04, true);
+  drawNoiseDots(b.ctx, S, S, 2000, rng, 0.015, 0.04, false);
+
+  return { albedo: a.canvas, rough: r.canvas, bump: b.canvas, normalStrength: 0.35 };
+}
+
 const GENERATORS = {
   poolTile: genPoolTile,
   wetConcrete: genWetConcrete,
@@ -928,7 +968,8 @@ const GENERATORS = {
   cupRim: genCupRim,
   grassPark: genGrassPark,
   stonePlaza: genStonePlaza,
-  sandBeach: genSandBeach
+  sandBeach: genSandBeach,
+  vinylToy: genVinylToy
 };
 
 /**
@@ -1214,15 +1255,15 @@ export function disposeSceneOnly(scene) {
     }
   });
   scene.traverse((obj) => {
-    if (obj.geometry && typeof obj.geometry.dispose === 'function') {
+    if (obj.geometry && typeof obj.geometry.dispose === 'function' && !obj.geometry.userData?.sharedGeometry) {
       obj.geometry.dispose();
     }
     const mats = Array.isArray(obj.material) ? obj.material : (obj.material ? [obj.material] : []);
     mats.forEach((m) => {
-      if (!m) return;
+      if (!m || m.userData?.sharedMaterial) return;
       ['map', 'roughnessMap', 'bumpMap', 'normalMap'].forEach((k) => {
         const tex = m[k];
-        if (tex && !cachedTextures.has(tex) && typeof tex.dispose === 'function') {
+        if (tex && !cachedTextures.has(tex) && !tex.userData?.sharedTexture && typeof tex.dispose === 'function') {
           tex.dispose();
         }
       });

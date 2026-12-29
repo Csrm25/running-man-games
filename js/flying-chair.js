@@ -2,29 +2,29 @@
 // Bright poolside wooden deck with 4 spring-loaded lawn chairs (player + 3 AI RM opponents),
 // PD Sudden Quiz & Betrayal Trap, explosive upward launch arcs, 3D water splash particles,
 // floating rubber duck, streak cash-out multiplier, and 9:16 Share Card snapshot support.
-import * as THREE from '../vendor/three.module.js?v=20261229d';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229d';
-import { sound } from './audio.js?v=20261229d';
-import { shakeEl, hitstop, haptic } from './juice.js?v=20261229d';
-import { t, onLangChange } from './i18n.js?v=20261229d';
-import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229d';
+import * as THREE from '../vendor/three.module.js?v=20261229e';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229e';
+import { sound } from './audio.js?v=20261229e';
+import { shakeEl, hitstop, haptic } from './juice.js?v=20261229e';
+import { t, onLangChange } from './i18n.js?v=20261229e';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229e';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
   getCausticsTexture,
-  createNametagTexture,
   getEffectiveDPR,
   getShadowMapSize,
   getMaxAnisotropy,
   onQualityChange,
   disposeSceneOnly
-} from './textures3d.js?v=20261229d';
+} from './textures3d.js?v=20261229e';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261229e';
 
 const AI_ROSTER = [
   { id: 'jaesuk',   key: 'member.jaesuk',   avatar: '🦗', color: 0x22c55e, style: 'smart',      bubbleKey: 'fc.aiBubble.jaesuk' },
   { id: 'kwangsoo', key: 'member.kwangsoo', avatar: '🦒', color: 0xf59e0b, style: 'betrayer',   bubbleKey: 'fc.aiBubble.kwangsoo' },
   { id: 'jihyo',    key: 'member.jihyo',    avatar: '🃏', color: 0xf43f5e, style: 'lucky',      bubbleKey: 'fc.aiBubble.jihyo' },
-  { id: 'jongkook', key: 'member.jongkook', avatar: '💪', color: 0x3b82f6, style: 'confident',  bubbleKey: 'fc.aiBubble.jongkook' },
+  { id: 'jongkook', key: 'member.jongkook', avatar: '💪', color: 0xef4444, style: 'confident',  bubbleKey: 'fc.aiBubble.jongkook' },
   { id: 'haha',     key: 'member.haha',     avatar: '🐧', color: 0xa855f7, style: 'bluffer',    bubbleKey: 'fc.aiBubble.haha' },
   { id: 'sukjin',   key: 'member.sukjin',   avatar: '👃', color: 0x14b8a6, style: 'unlucky',    bubbleKey: 'fc.aiBubble.sukjin' },
   { id: 'somin',    key: 'member.somin',    avatar: '🐸', color: 0xec4899, style: 'chaotic',    bubbleKey: 'fc.aiBubble.somin' }
@@ -293,71 +293,21 @@ export function initFlyingChair(app = {}) {
     armR.position.set(0.56, 0.34, -0.02);
     rider.add(armR);
 
-    // Seated RM Avatar with jersey fabric weave
-    const avatarGroup = new THREE.Group();
-    avatarGroup.position.set(0, 0.12, 0.04);
-    rider.add(avatarGroup);
-
-    const torsoMat = createPBRMaterial('jerseyFabric', { color: torsoColor, roughness: 0.62, metalness: 0.06 }, { renderer, repeatX: 2, repeatY: 2 });
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.38, 10, 18), torsoMat);
-    torso.position.set(0, 0.38, 0);
-    torso.castShadow = true;
-    avatarGroup.add(torso);
-
-    const badgeTex = createNametagTexture(badgeLetter, '#' + chairColor.toString(16).padStart(6, '0'), renderer);
-    const badge = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.36, 0.24),
-      new THREE.MeshStandardMaterial({ map: badgeTex, roughness: 0.72 })
-    );
-    badge.position.set(0, 0.42, 0.37);
-    avatarGroup.add(badge);
-
-    // Arms (raised in panic when flying!)
-    const armGeo = new THREE.CapsuleGeometry(0.1, 0.28, 8, 12);
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xffdfc4, roughness: 0.5 });
-    const leftArm = new THREE.Mesh(armGeo, skinMat);
-    leftArm.position.set(-0.46, 0.46, 0.08);
-    leftArm.rotation.z = 0.5;
-    avatarGroup.add(leftArm);
-    const rightArm = new THREE.Mesh(armGeo, skinMat);
-    rightArm.position.set(0.46, 0.46, 0.08);
-    rightArm.rotation.z = -0.5;
-    avatarGroup.add(rightArm);
-
-    // Head
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 20), skinMat);
-    head.position.set(0, 1.04, 0.02);
-    avatarGroup.add(head);
-
-    // Hair cap
-    const hair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.43, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.46),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 })
-    );
-    hair.position.set(0, 1.09, -0.02);
-    avatarGroup.add(hair);
-
-    // RM headband
-    const headbandMat = new THREE.MeshStandardMaterial({
+    // Seated True-3D Glossy Vinyl R-Man Character (js/rman3d.js)
+    const char = createRManCharacter({
       color: torsoColor,
-      emissive: torsoColor,
-      emissiveIntensity: 0.28,
-      roughness: 0.35
+      nametagText: badgeLetter,
+      nametagColor: '#' + chairColor.toString(16).padStart(6, '0'),
+      nametagSide: 'back',
+      useCosmetics: seatIdx === 0,
+      scale: 0.88,
+      castShadow: true,
+      renderer
     });
-    const headband = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.048, 10, 28), headbandMat);
-    headband.rotation.x = Math.PI / 2 - 0.14;
-    headband.position.set(0, 1.22, 0.01);
-    avatarGroup.add(headband);
-
-    // Eyes
-    const eyeGeo = new THREE.SphereGeometry(0.055, 10, 10);
-    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
-    const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
-    eyeL.position.set(-0.14, 1.07, 0.37);
-    avatarGroup.add(eyeL);
-    const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
-    eyeR.position.set(0.14, 1.07, 0.37);
-    avatarGroup.add(eyeR);
+    char.root.position.set(0, -0.05, 0.08);
+    // Prime seated pose immediately so first frame looks crisp
+    for (let k = 0; k < 12; k++) char.update(0.04, 'sit');
+    rider.add(char.root);
 
     // Highlight halo under player chair (seat 0)
     if (seatIdx === 0) {
@@ -377,11 +327,7 @@ export function initFlyingChair(app = {}) {
       root,
       rider,
       springGroup,
-      torsoMat,
-      headbandMat,
-      leftArm,
-      rightArm,
-      avatarGroup,
+      char,
       launched: false,
       splashed: false,
       launchT: 0,
@@ -529,7 +475,7 @@ export function initFlyingChair(app = {}) {
 
       // Build 4 chairs
       for (let i = 0; i < 4; i++) {
-        const rig = buildChairRig(i, CHAIR_XS[i], CHAIR_COLORS[i], i === 0 ? 0xfacc15 : AI_ROSTER[i - 1].color, i === 0 ? '1' : String(i + 1));
+        const rig = buildChairRig(i, CHAIR_XS[i], CHAIR_COLORS[i], i === 0 ? RMAN_ROYAL_BLUE : AI_ROSTER[i - 1].color, i === 0 ? '1' : String(i + 1));
         chairRigs.push(rig);
       }
 
@@ -580,8 +526,9 @@ export function initFlyingChair(app = {}) {
     rig.rider.rotation.set(0, 0, 0);
     rig.rider.visible = true;
     rig.springGroup.scale.set(1, 1, 1);
-    rig.leftArm.rotation.z = 0.5;
-    rig.rightArm.rotation.z = -0.5;
+    if (rig.char) {
+      for (let k = 0; k < 12; k++) rig.char.update(0.04, 'sit');
+    }
     const fb = document.getElementById(`fc-fb-chair-${rig.seatIdx}`);
     if (fb) {
       fb.style.transform = '';
@@ -602,8 +549,7 @@ export function initFlyingChair(app = {}) {
     rig.vz = -4.8 - Math.random() * 0.8;
     rig.rotSpeedX = -5.6 - Math.random() * 1.5;
     rig.rotSpeedZ = (Math.random() - 0.5) * 4.2;
-    rig.leftArm.rotation.z = 2.65;
-    rig.rightArm.rotation.z = -2.65;
+    rig.char?.update?.(0.05, 'launch');
     state.camShake = Math.max(state.camShake, 0.32);
 
     const fb = document.getElementById(`fc-fb-chair-${seatIdx}`);
@@ -675,9 +621,9 @@ export function initFlyingChair(app = {}) {
     state.seats.forEach((seat, idx) => {
       const rig = chairRigs[idx];
       if (!rig) return;
-      rig.torsoMat?.color?.setHex(seat.color);
-      rig.headbandMat?.color?.setHex(seat.color);
-      rig.headbandMat?.emissive?.setHex(seat.color);
+      rig.char?.setColors?.(seat.color);
+      rig.char?.setNametag?.(seat.key ? t(seat.key) : seat.name, colorHex(seat.color));
+      if (idx === 0) rig.char?.applyCosmetics?.();
       const fb = document.getElementById(`fc-fb-chair-${idx}`);
       if (fb) fb.textContent = seat.avatar;
     });
@@ -764,7 +710,7 @@ export function initFlyingChair(app = {}) {
     const playerName = rawProf.name ? rawProf.name : t('member.challenger');
     const picks = shuffleArray(AI_ROSTER).slice(0, 3);
     state.seats = [
-      { id: 'player', isHuman: true, name: playerName, avatar: rawProf.avatar || '🏃', color: 0xfacc15, alive: true },
+      { id: 'player', isHuman: true, name: playerName, avatar: rawProf.avatar || '🏃', color: RMAN_ROYAL_BLUE, alive: true },
       ...picks.map((m) => ({
         id: m.id,
         isHuman: false,
@@ -1039,7 +985,7 @@ export function initFlyingChair(app = {}) {
         camera.position.copy(baseCamPos);
       }
 
-      // Chair launch physics & idle breathing
+      // Chair launch physics & R-man procedural animation (sit / launch flail / celebrate)
       for (let i = 0; i < chairRigs.length; i++) {
         const rig = chairRigs[i];
         if (rig.launched) {
@@ -1050,6 +996,7 @@ export function initFlyingChair(app = {}) {
           rig.rider.position.z = rig.vz * tSec;
           rig.rider.rotation.x = rig.rotSpeedX * tSec;
           rig.rider.rotation.z = rig.rotSpeedZ * tSec;
+          rig.char?.update?.(dt, 'launch');
 
           // Water splash trigger!
           if (!rig.splashed && rig.rider.position.y <= -0.58 && tSec > 0.25) {
@@ -1062,9 +1009,11 @@ export function initFlyingChair(app = {}) {
             rig.rider.visible = false;
           }
         } else {
-          // Subtle idle bounce
+          // Subtle idle bounce + procedural seated/celebrate pose
           const bob = Math.sin(state.poolWavePhase * 2.4 + i * 1.1) * 0.025;
           rig.rider.position.y = -0.15 + bob;
+          const wonPose = state.phase === 'ended' && state.seats[i]?.alive;
+          rig.char?.update?.(dt, wonPose ? 'celebrate' : 'sit');
         }
       }
 
@@ -1176,6 +1125,7 @@ export function initFlyingChair(app = {}) {
       stopResizeObserver?.disconnect?.();
       if (typeof stopResizeObserver === 'function') stopResizeObserver();
       unsubscribeQuality?.();
+      chairRigs.forEach((rig) => rig.char?.dispose?.());
       disposeSceneOnly(scene);
       detachContext?.();
       detachContext = null;

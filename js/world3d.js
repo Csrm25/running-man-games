@@ -5,12 +5,12 @@
 // smooth 3D-to-2D projected nameplates with overlap avoidance, walk-up Liquid Glass action pill,
 // clean pause/resume render loop so mini-games never compete for GPU, and full 4-language i18n.
 
-import * as THREE from '../vendor/three.module.js?v=20261229d';
-import { t, onLangChange } from './i18n.js?v=20261229d';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261229d';
-import { getLadderState } from './rm-ladder.js?v=20261229d';
-import { sound } from './audio.js?v=20261229d';
-import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229d';
+import * as THREE from '../vendor/three.module.js?v=20261229e';
+import { t, onLangChange } from './i18n.js?v=20261229e';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261229e';
+import { getLadderState } from './rm-ladder.js?v=20261229e';
+import { sound } from './audio.js?v=20261229e';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229e';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -20,7 +20,8 @@ import {
   getMaxAnisotropy,
   onQualityChange,
   disposeSceneOnly
-} from './textures3d.js?v=20261229d';
+} from './textures3d.js?v=20261229e';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261229e';
 
 const ISLAND_RADIUS = 25.5;
 const DEFAULT_SPAWN = { x: 0, z: 5.2, yaw: Math.PI };
@@ -304,7 +305,14 @@ function createSkyDome() {
   return new THREE.Mesh(geo, mat);
 }
 
-function createRManAvatar({ bodyColor = 0x3b82f6, accentColor = 0xfacc15, frameColor = 0x38bdf8, isPlayer = false } = {}) {
+function createRManAvatar({
+  bodyColor = RMAN_ROYAL_BLUE,
+  accentColor = 0xfacc15,
+  frameColor = 0x38bdf8,
+  isPlayer = false,
+  nametagText = '',
+  renderer = null
+} = {}) {
   const root = new THREE.Group();
 
   // Floor aura ring (matches cosmetic frame color!)
@@ -329,127 +337,31 @@ function createRManAvatar({ bodyColor = 0x3b82f6, accentColor = 0xfacc15, frameC
   shadowMesh.position.y = 0.025;
   root.add(shadowMesh);
 
-  const bodyGroup = new THREE.Group();
-  root.add(bodyGroup);
-
-  const skinMat = makeToonMat(0xfde6c4, { roughness: 0.7 });
-  const shirtMat = createPBRMaterial('jerseyFabric', { color: bodyColor, roughness: 0.65, metalness: 0.04 }, { repeatX: 2, repeatY: 2 });
-  const shortsMat = makeToonMat(0x1e293b, { roughness: 0.7 });
-  const shoeMat = makeToonMat(accentColor, { roughness: 0.48 });
-
-  // Legs
-  const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.22), shortsMat);
-  leftLeg.position.set(-0.15, 0.26, 0);
-  const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.32), shoeMat);
-  leftShoe.position.set(0, -0.2, 0.05);
-  leftLeg.add(leftShoe);
-
-  const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.22), shortsMat);
-  rightLeg.position.set(0.15, 0.26, 0);
-  const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.32), shoeMat);
-  rightShoe.position.set(0, -0.2, 0.05);
-  rightLeg.add(rightShoe);
-
-  bodyGroup.add(leftLeg, rightLeg);
-
-  // Torso
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.36), shirtMat);
-  torso.position.y = 0.76;
-  torso.castShadow = true;
-  bodyGroup.add(torso);
-
-  // Iconic back Name Tag with Velcro weave texture!
-  const tagBack = new THREE.Mesh(
-    new THREE.BoxGeometry(0.48, 0.28, 0.04),
-    createPBRMaterial('velcroNametag', { roughness: 0.78, emissive: frameColor, emissiveIntensity: 0.1 })
-  );
-  tagBack.position.set(0, 0.78, -0.2);
-  bodyGroup.add(tagBack);
-
-  // Front "R" chest badge
-  const badgeFront = new THREE.Mesh(
-    new THREE.CircleGeometry(0.12, 12),
-    new THREE.MeshBasicMaterial({ color: accentColor })
-  );
-  badgeFront.position.set(0, 0.8, 0.19);
-  bodyGroup.add(badgeFront);
-
-  // Arms
-  const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.48, 0.18), shirtMat);
-  leftArm.position.set(-0.42, 0.78, 0);
-  const leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), skinMat);
-  leftHand.position.set(0, -0.25, 0);
-  leftArm.add(leftHand);
-
-  const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.48, 0.18), shirtMat);
-  rightArm.position.set(0.42, 0.78, 0);
-  const rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), skinMat);
-  rightHand.position.set(0, -0.25, 0);
-  rightArm.add(rightHand);
-
-  bodyGroup.add(leftArm, rightArm);
-
-  // Head
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.52, 0.5), skinMat);
-  head.position.y = 1.38;
-  head.castShadow = true;
-  bodyGroup.add(head);
-
-  // Eyes
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-  const leftEye = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.04), eyeMat);
-  leftEye.position.set(-0.12, 1.4, 0.25);
-  const rightEye = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.04), eyeMat);
-  rightEye.position.set(0.12, 1.4, 0.25);
-  bodyGroup.add(leftEye, rightEye);
-
-  // Cheerful rosy cheeks
-  const cheekMat = new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.65 });
-  const lc = new THREE.Mesh(new THREE.CircleGeometry(0.055, 8), cheekMat);
-  lc.position.set(-0.19, 1.3, 0.26);
-  const rc = new THREE.Mesh(new THREE.CircleGeometry(0.055, 8), cheekMat);
-  rc.position.set(0.19, 1.3, 0.26);
-  bodyGroup.add(lc, rc);
-
-  // Sporty cap
-  const capMat = makeToonMat(accentColor, { roughness: 0.45 });
-  const capTop = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.18, 0.54), capMat);
-  capTop.position.y = 1.71;
-  capTop.castShadow = true;
-  const capVisor = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.06, 0.26), capMat);
-  capVisor.position.set(0, 1.64, 0.34);
-  bodyGroup.add(capTop, capVisor);
-
-  // Player crown/star marker above cap
-  let crownMesh = null;
-  if (isPlayer) {
-    crownMesh = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.14, 0),
-      makeToonMat(0xfacc15, { emissive: 0xf59e0b, emissiveIntensity: 0.45, roughness: 0.25 })
-    );
-    crownMesh.position.y = 2.08;
-    bodyGroup.add(crownMesh);
-  }
+  // True-3D glossy vinyl R-man mascot (js/rman3d.js)
+  const char = createRManCharacter({
+    color: bodyColor,
+    accentColor,
+    nametagText: nametagText || (isPlayer ? 'RM' : ''),
+    nametagSide: 'back',
+    useCosmetics: isPlayer,
+    scale: 1.02,
+    castShadow: true,
+    renderer
+  });
+  root.add(char.root);
 
   return {
     root,
-    bodyGroup,
-    leftLeg,
-    rightLeg,
-    leftArm,
-    rightArm,
-    shirtMat,
-    shoeMat,
-    capMat,
+    char,
     ringMat,
-    crownMesh,
     setColors(nextBody, nextAccent, nextFrame) {
-      if (nextBody != null) shirtMat.color.setHex(nextBody);
-      if (nextAccent != null) {
-        shoeMat.color.setHex(nextAccent);
-        capMat.color.setHex(nextAccent);
+      if (nextBody != null || nextAccent != null) {
+        char.setColors(nextBody, nextAccent);
       }
       if (nextFrame != null) ringMat.color.setHex(nextFrame);
+    },
+    dispose() {
+      char.dispose();
     }
   };
 }
@@ -1005,27 +917,43 @@ export function initWorld3D({
     scene.add(cg);
   }
 
-  // Player R-man Avatar (reads equipped cosmetics!)
-  const playerAvatar = createRManAvatar({ isPlayer: true });
+  // Player R-man Avatar (iconic royal blue default + reads equipped cosmetics!)
+  const playerAvatar = createRManAvatar({
+    bodyColor: RMAN_ROYAL_BLUE,
+    isPlayer: true,
+    nametagText: 'RM',
+    renderer
+  });
+  playerAvatar.char.setReducedMotion(reducedMotion);
   scene.add(playerAvatar.root);
 
   function syncAvatarCosmetics() {
     try {
       const eq = getEquippedCosmetics();
-      const tintHex = eq?.tint?.hex != null ? eq.tint.hex : 0x2563eb;
+      const tintHex = eq?.tint?.hex != null ? eq.tint.hex : RMAN_ROYAL_BLUE;
       const frameColorStr = eq?.frame?.color || '#38bdf8';
       const frameHex = new THREE.Color(frameColorStr).getHex();
       const accentHex = eq?.tint?.id === 'tint_gold_limited' ? 0xfef08a : 0xfacc15;
       playerAvatar.setColors(tintHex, accentHex, frameHex);
+      playerAvatar.char.applyCosmetics(eq);
     } catch {
-      playerAvatar.setColors(0x2563eb, 0xfacc15, 0x38bdf8);
+      playerAvatar.setColors(RMAN_ROYAL_BLUE, 0xfacc15, 0x38bdf8);
     }
   }
   syncAvatarCosmetics();
 
   // Roaming AI R-man NPCs
   const npcs = NPC_CONFIGS.map((cfg) => {
-    const av = createRManAvatar({ bodyColor: cfg.color, accentColor: cfg.capColor, frameColor: cfg.color, isPlayer: false });
+    const av = createRManAvatar({
+      bodyColor: cfg.color,
+      accentColor: cfg.capColor,
+      frameColor: cfg.color,
+      isPlayer: false,
+      nametagText: t(cfg.nameKey),
+      renderer
+    });
+    av.char.setSpeed(0.74);
+    av.char.setReducedMotion(reducedMotion);
     scene.add(av.root);
     return { ...cfg, avatar: av, angle: cfg.phase, bubbleTimer: 2 + Math.random() * 4, showBubble: true };
   });
@@ -1245,8 +1173,8 @@ export function initWorld3D({
     });
     npcs.forEach((npc) => {
       const b = npcBubbleEls.get(npc.id);
-      if (!b) return;
-      b.textContent = t(npc.bubbleKey);
+      if (b) b.textContent = t(npc.bubbleKey);
+      npc.avatar.char.setNametag(t(npc.nameKey));
     });
     if (hintEl) {
       const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
@@ -1535,28 +1463,10 @@ export function initWorld3D({
       player.moving = false;
     }
 
-    // Apply avatar transform & walk bounce
+    // Apply avatar transform & 120Hz procedural R-man animation
     playerAvatar.root.position.set(player.x, 0, player.z);
     playerAvatar.root.rotation.y = player.yaw;
-    if (player.moving) {
-      const swing = Math.sin(player.walkCycle) * (reducedMotion ? 0.25 : 0.65);
-      playerAvatar.leftLeg.rotation.x = swing;
-      playerAvatar.rightLeg.rotation.x = -swing;
-      playerAvatar.leftArm.rotation.x = -swing * 0.85;
-      playerAvatar.rightArm.rotation.x = swing * 0.85;
-      playerAvatar.bodyGroup.position.y = reducedMotion ? 0 : Math.abs(Math.sin(player.walkCycle)) * 0.12;
-    } else {
-      const limbDecay = Math.exp(-12 * dt);
-      playerAvatar.leftLeg.rotation.x *= limbDecay;
-      playerAvatar.rightLeg.rotation.x *= limbDecay;
-      playerAvatar.leftArm.rotation.x *= limbDecay;
-      playerAvatar.rightArm.rotation.x *= limbDecay;
-      playerAvatar.bodyGroup.position.y = reducedMotion ? 0 : Math.sin(elapsed * 2.6) * 0.03;
-    }
-    if (playerAvatar.crownMesh) {
-      playerAvatar.crownMesh.rotation.y = elapsed * (reducedMotion ? 0.4 : 1.8);
-      playerAvatar.crownMesh.position.y = 2.08 + (reducedMotion ? 0 : Math.sin(elapsed * 3.2) * 0.07);
-    }
+    playerAvatar.char.update(dt, player.moving ? 'run' : 'idle');
 
     // 2. Central R monument + ambient animations
     monument.rGroup.rotation.y += dt * (reducedMotion ? 0.22 : 0.85);
@@ -1592,11 +1502,7 @@ export function initWorld3D({
       const dz = nz - npc.avatar.root.position.z;
       npc.avatar.root.position.set(nx, 0, nz);
       npc.avatar.root.rotation.y = Math.atan2(dx, dz);
-      const ns = Math.sin(elapsed * 6.5 + npc.phase) * (reducedMotion ? 0.15 : 0.42);
-      npc.avatar.leftLeg.rotation.x = ns;
-      npc.avatar.rightLeg.rotation.x = -ns;
-      npc.avatar.leftArm.rotation.x = -ns * 0.7;
-      npc.avatar.rightArm.rotation.x = ns * 0.7;
+      npc.avatar.char.update(dt, 'run');
       npc.bubbleTimer -= dt;
       if (npc.bubbleTimer <= 0) {
         npc.showBubble = !npc.showBubble;
@@ -1716,6 +1622,8 @@ export function initWorld3D({
     window.removeEventListener('resize', syncSize);
     if (ro) ro.disconnect();
     unsubQuality?.();
+    playerAvatar.dispose();
+    npcs.forEach((npc) => npc.avatar.dispose());
     disposeSceneOnly(scene);
     detachContext?.();
     disposeSceneResources(scene, renderer);

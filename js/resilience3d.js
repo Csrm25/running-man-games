@@ -1,8 +1,8 @@
 // Shared WebGL Context-Loss Resilience, Safe Teardown, Arena Lighting & 120Hz+ ProMotion Perf Controller
 // Complements js/textures3d.js (cached PBR maps & outdoor lighting).
 
-import * as THREE from '../vendor/three.module.js?v=20261229d';
-import { getPBRSet, getShadowMapSize } from './textures3d.js?v=20261229d';
+import * as THREE from '../vendor/three.module.js?v=20261229e';
+import { getPBRSet, getShadowMapSize } from './textures3d.js?v=20261229e';
 
 /**
  * Adds a balanced studio PBR light rig (hemi + warm key + cool rim + soft fill)
@@ -145,7 +145,7 @@ export function attachWebGLContextHandlers(renderer, {
  */
 export function disposeSceneResources(scene, renderer = null, controls = null) {
   const disposeMat = (mat) => {
-    if (!mat) return;
+    if (!mat || mat.userData?.sharedMaterial) return;
     for (const key of ['map', 'bumpMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap', 'aoMap']) {
       const tex = mat[key];
       if (tex && typeof tex.dispose === 'function' && !tex.userData?.sharedTexture) {
@@ -157,7 +157,7 @@ export function disposeSceneResources(scene, renderer = null, controls = null) {
 
   if (scene && typeof scene.traverse === 'function') {
     scene.traverse((obj) => {
-      if (obj.geometry && typeof obj.geometry.dispose === 'function') {
+      if (obj.geometry && typeof obj.geometry.dispose === 'function' && !obj.geometry.userData?.sharedGeometry) {
         obj.geometry.dispose();
       }
       if (obj.material) {
