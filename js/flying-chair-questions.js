@@ -2,7 +2,10 @@
 // Zero repeats until all 64 questions are exhausted; avoids last 5 asked IDs across reshuffle boundary.
 // Full parity across yue-HK, zh-TW, en, ko. iOS 15 Safari safe (try/catch localStorage).
 
-const DECK_KEY = 'rm_fc_deck_v1';
+import { EXTRA_BANK } from './flying-chair-questions-extra.js?v=20261230i';
+
+const DECK_KEY = 'rm_fc_deck_v2';
+const MAX_RECENT_HISTORY = 100;
 
 // Helper to keep the 64-question bank compact and cleanly structured
 // q: [yue-HK, zh-TW, en, ko]
@@ -211,6 +214,7 @@ const RAW_BANK = [
     o: [['10','10','10','10'], ['12','12','12','12'], ['14','14','14','14'], ['24','24','24','24']] }
 ];
 
+const ALL_STATIC_BANK = RAW_BANK.concat(EXTRA_BANK);
 const LANG_INDEX = { 'yue-HK': 0, 'zh-TW': 1, en: 2, ko: 3 };
 
 function shuffleArray(arr) {
@@ -223,6 +227,208 @@ function shuffleArray(arr) {
   }
   return out;
 }
+
+function makeNumericOptions(answer) {
+  const set = new Set([answer]);
+  const offsets = shuffleArray([-12, -10, -7, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 7, 10, 12]);
+  for (let i = 0; i < offsets.length && set.size < 4; i += 1) {
+    const cand = answer + offsets[i];
+    if (cand >= 0) set.add(cand);
+  }
+  let fallback = answer + 1;
+  while (set.size < 4) {
+    set.add(fallback);
+    fallback += 1;
+  }
+  const arr = shuffleArray(Array.from(set));
+  return {
+    answerIdx: arr.indexOf(answer),
+    rawO: arr.map((v) => [String(v), String(v), String(v), String(v)])
+  };
+}
+
+function buildProcQuestion(templateId, sceneCtx = {}) {
+  const mult = Math.max(1, Number(sceneCtx.multiplier) || 1);
+  const scale = mult >= 2.5 ? 2 : 1;
+
+  if (templateId === 'proc_math') {
+    const op = Math.floor(Math.random() * 4);
+    let a = 0;
+    let b = 0;
+    let ans = 0;
+    let expr = '';
+    if (op === 0) {
+      a = (12 + Math.floor(Math.random() * 38)) * scale;
+      b = (9 + Math.floor(Math.random() * 31)) * scale;
+      ans = a + b;
+      expr = `${a} + ${b}`;
+    } else if (op === 1) {
+      a = (35 + Math.floor(Math.random() * 65)) * scale;
+      b = 8 + Math.floor(Math.random() * Math.min(30, a - 10));
+      ans = a - b;
+      expr = `${a} - ${b}`;
+    } else if (op === 2) {
+      a = 4 + Math.floor(Math.random() * (mult >= 2 ? 9 : 6));
+      b = 3 + Math.floor(Math.random() * 7);
+      ans = a * b;
+      expr = `${a} × ${b}`;
+    } else {
+      b = 3 + Math.floor(Math.random() * 7);
+      ans = 3 + Math.floor(Math.random() * (mult >= 2 ? 12 : 8));
+      a = b * ans;
+      expr = `${a} ÷ ${b}`;
+    }
+    const { answerIdx, rawO } = makeNumericOptions(ans);
+    return {
+      id: `pm_${expr}`,
+      type: 'quiz',
+      answer: answerIdx,
+      rawQ: [
+        `極速心算：${expr} = ?`,
+        `極速心算：${expr} = ?`,
+        `Quick math: ${expr} = ?`,
+        `암산: ${expr} = ?`
+      ],
+      rawO
+    };
+  }
+
+  if (templateId === 'proc_seq') {
+    const step = (2 + Math.floor(Math.random() * 6)) * (Math.random() < 0.35 ? -1 : 1);
+    const start = step > 0 ? 2 + Math.floor(Math.random() * 14) : 40 + Math.floor(Math.random() * 30);
+    const n1 = start;
+    const n2 = start + step;
+    const n3 = start + step * 2;
+    const n4 = start + step * 3;
+    const ans = start + step * 4;
+    const { answerIdx, rawO } = makeNumericOptions(ans);
+    return {
+      id: `ps_${n1}_${step}`,
+      type: 'quiz',
+      answer: answerIdx,
+      rawQ: [
+        `搵規律：${n1}, ${n2}, ${n3}, ${n4}, ?`,
+        `找規律：${n1}, ${n2}, ${n3}, ${n4}, ?`,
+        `Next number: ${n1}, ${n2}, ${n3}, ${n4}, ?`,
+        `다음 숫자: ${n1}, ${n2}, ${n3}, ${n4}, ?`
+      ],
+      rawO
+    };
+  }
+
+  if (templateId === 'proc_stroop') {
+    const palette = [
+      { id: 'blue',  n: ['藍色', '藍色', 'Blue', '파랑'], e: '🔵' },
+      { id: 'red',   n: ['紅色', '紅色', 'Red', '빨강'], e: '🔴' },
+      { id: 'green', n: ['綠色', '綠色', 'Green', '초록'], e: '🟢' },
+      { id: 'gold',  n: ['黃色', '黃色', 'Yellow', '노랑'], e: '🟡' }
+    ];
+    const target = palette[Math.floor(Math.random() * palette.length)];
+    const fake = palette.filter((p) => p.id !== target.id)[Math.floor(Math.random() * 3)];
+    const opts = shuffleArray(palette);
+    return {
+      id: `pst_${target.id}_${fake.id}`,
+      type: 'trap',
+      answer: opts.findIndex((p) => p.id === target.id),
+      rawQ: [
+        `錯覺挑戰！快揀【${target.n[0]}】粒波（唔好睇 ${fake.e}！）`,
+        `錯覺挑戰！快選【${target.n[1]}】圓點（別看 ${fake.e}！）`,
+        `Stroop check! Tap ${target.n[2]} (ignore ${fake.e})!`,
+        `색깔 퀴즈! [${target.n[3]}]을 고르세요 (${fake.e} 주의)!`
+      ],
+      rawO: opts.map((p) => [
+        `${p.e} ${p.n[0]}`,
+        `${p.e} ${p.n[1]}`,
+        `${p.e} ${p.n[2]}`,
+        `${p.e} ${p.n[3]}`
+      ])
+    };
+  }
+
+  if (templateId === 'proc_scene_color') {
+    const seatColors = [
+      ['天藍色', '天藍色', 'Sky Blue', '하늘색'],
+      ['橙色', '橙色', 'Orange', '주황색'],
+      ['綠色', '綠色', 'Green', '초록색'],
+      ['粉紅色', '粉紅色', 'Pink / Red', '핑크 / 빨강']
+    ];
+    const idx = Math.floor(Math.random() * 4);
+    const num = idx + 1;
+    const shuffled = shuffleArray([0, 1, 2, 3]);
+    return {
+      id: `psc_color_${num}`,
+      type: 'trap',
+      answer: shuffled.indexOf(idx),
+      rawQ: [
+        `現場觀察：由左數起第 ${num} 張飛椅係咩色？`,
+        `現場觀察：由左數起第 ${num} 張飛椅是什麼色？`,
+        `Look at the stage! What color is Chair #${num}?`,
+        `무대 관찰! 왼쪽에서 ${num}번 의자 색깔은?`
+      ],
+      rawO: shuffled.map((ci) => seatColors[ci])
+    };
+  }
+
+  if (templateId === 'proc_scene_puddle') {
+    const puddleSeat = Number(sceneCtx.puddleSeat) || 2;
+    const choices = shuffleArray([1, 2, 3, 4]);
+    return {
+      id: `psc_puddle_${puddleSeat}`,
+      type: 'trap',
+      answer: choices.indexOf(puddleSeat),
+      rawQ: [
+        '現場觀察：地下嗰灘濕水漬喺邊張飛椅前面？',
+        '現場觀察：地上的水窪在哪張飛椅前面？',
+        'Look closely! Which chair has a wet puddle in front?',
+        '무대 바닥 물웅덩이는 몇 번 의자 앞인가요?'
+      ],
+      rawO: choices.map((n) => [`#${n} 號椅`, `#${n} 號椅`, `Chair #${n}`, `${n}번 의자`])
+    };
+  }
+
+  if (templateId === 'proc_scene_duck') {
+    const duckSeat = Number(sceneCtx.duckSeat) || 4;
+    const choices = shuffleArray([1, 2, 3, 4]);
+    return {
+      id: `psc_duck_${duckSeat}`,
+      type: 'trap',
+      answer: choices.indexOf(duckSeat),
+      rawQ: [
+        '現場觀察：黃色小鴨飄喺邊張飛椅隔離？',
+        '現場觀察：黃色小鴨漂在哪張飛椅旁邊？',
+        'Look at the pool! Which chair is the rubber duck near?',
+        '수영장 러버덕은 몇 번 의자 옆에 있나요?'
+      ],
+      rawO: choices.map((n) => [`#${n} 號椅`, `#${n} 號椅`, `Chair #${n}`, `${n}번 의자`])
+    };
+  }
+
+  // proc_scene_alive
+  const alive = Math.max(1, Math.min(4, Number(sceneCtx.aliveCount) || 4));
+  const choices = shuffleArray([1, 2, 3, 4]);
+  return {
+    id: `psc_alive_${alive}`,
+    type: 'quiz',
+    answer: choices.indexOf(alive),
+    rawQ: [
+      '現場觀察：依家台上仲有幾多位成員乾爽在席？',
+      '現場觀察：現在台上還有幾位成員乾爽在席？',
+      'Count right now: how many players are still dry on chairs?',
+      '지금 의자에 남아 있는(젖지 않은) 멤버 수는?'
+    ],
+    rawO: choices.map((n) => [`${n} 位`, `${n} 位`, `${n} player${n === 1 ? '' : 's'}`, `${n}명`])
+  };
+}
+
+const PROC_TEMPLATES = [
+  'proc_math',
+  'proc_seq',
+  'proc_stroop',
+  'proc_scene_color',
+  'proc_scene_puddle',
+  'proc_scene_duck',
+  'proc_scene_alive'
+];
 
 function loadDeckState() {
   try {
@@ -242,31 +448,36 @@ function saveDeckState(st) {
   } catch {}
 }
 
-let deckState = loadDeckState() || { deck: [], recent: [] };
+let deckState = loadDeckState() || { deck: [], recent: [], lastProc: '' };
 
 function refillDeck() {
-  const allIds = RAW_BANK.map((q) => q.id);
-  const recentSet = new Set(deckState.recent.slice(-5));
+  const allIds = ALL_STATIC_BANK.map((q) => q.id);
+  const recentSet = new Set((deckState.recent || []).slice(-MAX_RECENT_HISTORY));
   let fresh = shuffleArray(allIds);
-  // Push recently asked IDs away from the front of the reshuffled deck
-  const head = fresh.slice(0, 5);
-  if (head.some((id) => recentSet.has(id))) {
-    const safe = fresh.filter((id) => !recentSet.has(id));
-    const tail = fresh.filter((id) => recentSet.has(id));
-    fresh = safe.concat(tail);
-  }
-  deckState.deck = fresh;
+  const safe = fresh.filter((id) => !recentSet.has(id));
+  const tail = fresh.filter((id) => recentSet.has(id));
+  deckState.deck = safe.concat(tail);
 }
 
-export const TOTAL_FC_QUESTIONS = RAW_BANK.length;
+export const TOTAL_FC_QUESTIONS = ALL_STATIC_BANK.length;
 
-export function drawNextFcQuestion() {
+export function drawNextFcQuestion(sceneCtx = null) {
+  // ~40% dynamic procedural / live 3D scene-state rounds for endless variety
+  if (Math.random() < 0.40) {
+    const candidates = PROC_TEMPLATES.filter((tpl) => tpl !== deckState.lastProc);
+    const tpl = candidates[Math.floor(Math.random() * candidates.length)] || 'proc_math';
+    deckState.lastProc = tpl;
+    saveDeckState(deckState);
+    return buildProcQuestion(tpl, sceneCtx || {});
+  }
+
   if (!deckState.deck || deckState.deck.length === 0) {
     refillDeck();
   }
   const nextId = deckState.deck.shift();
-  const qObj = RAW_BANK.find((q) => q.id === nextId) || RAW_BANK[0];
-  deckState.recent = (deckState.recent || []).concat(qObj.id).slice(-5);
+  const qObj = ALL_STATIC_BANK.find((q) => q.id === nextId) || ALL_STATIC_BANK[0];
+  deckState.recent = (deckState.recent || []).concat(qObj.id).slice(-MAX_RECENT_HISTORY);
+  deckState.lastProc = '';
   saveDeckState(deckState);
   return {
     id: qObj.id,
@@ -287,3 +498,4 @@ export function getFcQuestionOptions(qObj, lang) {
   if (!qObj?.rawO) return ['', '', '', ''];
   return qObj.rawO.map((pair) => pair[idx] || pair[2] || '');
 }
+

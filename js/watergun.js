@@ -3,16 +3,16 @@
 // sparkling swimming pool, 3D raycast aim reticle, water projectile arcs & splash bursts,
 // 360° free-look camera toggle, and 120Hz delta-time clamping.
 
-import * as THREE from '../vendor/three.module.js?v=20261230h';
-import { sound } from './audio.js?v=20261230h';
-import { t, onLangChange } from './i18n.js?v=20261230h';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230h';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230h';
+import * as THREE from '../vendor/three.module.js?v=20261230i';
+import { sound } from './audio.js?v=20261230i';
+import { t, onLangChange } from './i18n.js?v=20261230i';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230i';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230i';
 import {
   attachWebGLContextHandlers,
   disposeSceneResources,
   createPerfController
-} from './resilience3d.js?v=20261230h';
+} from './resilience3d.js?v=20261230i';
 import {
   applyOutdoorLighting,
   createSkyDome,
@@ -20,8 +20,8 @@ import {
   getEffectiveDPR,
   getShadowMapSize,
   onQualityChange
-} from './textures3d.js?v=20261230h';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230h';
+} from './textures3d.js?v=20261230i';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230i';
 
 const DIFF_CONFIG = {
   easy: { get name() { return t('wg.diffEasy'); }, aiSpeed: 2.8, fireMs: 1650, projSpeed: 6.8, damage: 8, color: 0xf59e0b, tierWin: 'normalWin', tierLoss: 'normalLoss' },
