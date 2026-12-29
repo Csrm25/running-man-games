@@ -1927,7 +1927,7 @@ body {
     0 12px 32px rgba(4, 20, 56, 0.32);
 }
 
-@supports not (backdrop-filter: blur(1px)) {
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .studio-header, .game-tabs, .game-panel, .hub-card, .hub-modal, .hub-dialog {
     background: rgba(10, 42, 102, 0.88);
   }
@@ -4468,7 +4468,7 @@ body::before {
 }
 
 /* Accessibility & fallback layers */
-@supports not (backdrop-filter: blur(1px)) {
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   [data-liquid-glass],
   .app-header,
   .hub-back-btn,

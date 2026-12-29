@@ -303,6 +303,10 @@ class SoundEngine {
     return ctx;
   }
 
+  getSharedContext() {
+    return this.ensure();
+  }
+
   _canTrigger(key, minMs) {
     const now = performance.now();
     const prev = this.cooldowns.get(key) || 0;
@@ -342,6 +346,10 @@ class SoundEngine {
     g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
     osc.connect(g);
     g.connect(bus);
+    osc.onended = () => {
+      try { osc.disconnect(); } catch {}
+      try { g.disconnect(); } catch {}
+    };
     osc.start(t);
     osc.stop(t + duration + 0.02);
   }
@@ -369,6 +377,11 @@ class SoundEngine {
     src.connect(filter);
     filter.connect(g);
     g.connect(bus);
+    src.onended = () => {
+      try { src.disconnect(); } catch {}
+      try { filter.disconnect(); } catch {}
+      try { g.disconnect(); } catch {}
+    };
     src.start(t, Math.random() * 0.4, duration + 0.02);
     src.stop(t + duration + 0.03);
   }

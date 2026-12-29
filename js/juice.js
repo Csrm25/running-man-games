@@ -2,31 +2,22 @@
 
 import { sound } from './audio.js?v=20261229d';
 
-let audioCtx = null;
 let audioUnlocked = false;
 
 function getAudioCtx() {
   if (typeof window === 'undefined') return null;
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return null;
-  if (!audioCtx) {
-    try {
-      audioCtx = new Ctx();
-    } catch {
-      return null;
-    }
+  try {
+    return sound?.getSharedContext?.() || sound?.ensure?.() || null;
+  } catch {
+    return null;
   }
-  if (audioCtx.state === 'suspended') {
-    try { audioCtx.resume(); } catch {}
-  }
-  return audioCtx;
 }
 
 if (typeof window !== 'undefined') {
   const unlock = () => {
     if (audioUnlocked) return;
     audioUnlocked = true;
-    getAudioCtx();
+    try { sound?.unlockAudio?.(); } catch {}
   };
   window.addEventListener('pointerdown', unlock, { passive: true, once: true });
   window.addEventListener('touchstart', unlock, { passive: true, once: true });
@@ -42,15 +33,6 @@ function isMuted() {
     return false;
   }
 }
-
-sound?.subscribe?.((prefs) => {
-  if (!audioCtx) return;
-  try {
-    if (prefs.muted || prefs.sfxOn === false || Number(prefs.sfxVolume) <= 0) {
-      if (audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
-    }
-  } catch {}
-});
 
 /**
  * CSS transform spring shake that cleans up cleanly.
@@ -209,7 +191,11 @@ export function playSfx(type) {
     g.gain.linearRampToValueAtTime(baseVol * vol, now + delay + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
     osc.connect(g);
-    g.connect(ctx.destination);
+    g.connect(sound?.sfxGain || ctx.destination);
+    osc.onended = () => {
+      try { osc.disconnect(); } catch {}
+      try { g.disconnect(); } catch {}
+    };
     osc.start(now + delay);
     osc.stop(now + delay + dur + 0.02);
   };

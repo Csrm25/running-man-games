@@ -118,16 +118,9 @@ function createWaterBombAudio() {
   function ensureCtx() {
     if (!canPlay()) return null;
     try {
-      if (sound.ctx && sound.ctx.state !== 'closed') {
-        ctx = sound.ctx;
-      } else if (!ctx || ctx.state === 'closed') {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        ctx = new AC();
-      }
-      if (ctx.state === 'suspended') {
-        ctx.resume?.().catch(() => {});
-      }
+      const shared = sound?.getSharedContext?.() || sound?.ensure?.() || null;
+      if (!shared || shared.state === 'closed') return null;
+      ctx = shared;
       if (!noiseBuf && ctx) {
         const len = Math.floor(ctx.sampleRate * 0.8);
         noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -143,7 +136,10 @@ function createWaterBombAudio() {
   function track(node) {
     if (!node) return node;
     activeNodes.add(node);
-    const cleanup = () => activeNodes.delete(node);
+    const cleanup = () => {
+      activeNodes.delete(node);
+      try { node.disconnect?.(); } catch {}
+    };
     if ('onended' in node) node.onended = cleanup;
     return node;
   }
@@ -1365,7 +1361,7 @@ export function initWaterBomb3D(app = {}) {
 
     app.recordGameOutcome?.({
       gameId: 'waterbomb',
-      matchId: state.matchId,
+      matchKey: state.matchId,
       outcome: won ? 'win' : 'loss',
       tier,
       detail

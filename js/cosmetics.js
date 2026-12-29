@@ -90,9 +90,9 @@ export function getEquippedCosmetics() {
   const st = getCosmeticsState();
   const byId = (id) => COSMETIC_CATALOG.find((it) => it.id === id) || null;
   return {
-    title: byId(st.equipped.title) || COSMETIC_CATALOG[0],
-    frame: byId(st.equipped.frame) || COSMETIC_CATALOG[4],
-    tint: byId(st.equipped.tint) || COSMETIC_CATALOG[7]
+    title: byId(st.equipped.title) || byId('title_rookie') || COSMETIC_CATALOG[0],
+    frame: byId(st.equipped.frame) || byId('frame_classic_blue'),
+    tint: byId(st.equipped.tint) || byId('tint_default')
   };
 }
 
@@ -113,7 +113,7 @@ export function buyCosmetic(store, itemId) {
       reason: t('cos.buyReason', { name: item.name, price: item.price.toLocaleString() }),
       txKey: `cosmetic-buy:${item.id}`
     });
-    if (!tx || tx.ok === false) {
+    if (!tx || !tx.ok || tx.duplicate) {
       return { ok: false, reason: 'tx_failed' };
     }
   }

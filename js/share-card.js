@@ -598,7 +598,11 @@ function ensureShareModal() {
     });
   });
 
-  document.getElementById('rm-share-dl-btn').addEventListener('click', () => {
+  const getShareUrl = () => {
+    try { return `${window.location.origin}${window.location.pathname}`; } catch { return 'https://csrm25.github.io/running-man-games/'; }
+  };
+
+  document.getElementById('rm-share-dl-btn')?.addEventListener('click', () => {
     if (!currentDataUrl) return;
     const a = document.createElement('a');
     a.href = currentDataUrl;
@@ -606,23 +610,23 @@ function ensureShareModal() {
     a.click();
   });
 
-  document.getElementById('rm-share-copy-text-btn').addEventListener('click', async () => {
+  document.getElementById('rm-share-copy-text-btn')?.addEventListener('click', async () => {
     if (!lastSharedPayload || lastSharedPayload.empty) return;
     const meta = GAME_META[lastSharedPayload.gameId] || { emoji: '🎮', name: lastSharedPayload.gameId };
     const sign = lastSharedPayload.delta >= 0 ? '+' : '';
-    const txt = `${meta.emoji} ${meta.name} — ${lastSharedPayload.won ? t('share.victory') : t('share.defeat')} (${sign}${fmtNum(lastSharedPayload.delta)} R) | https://csrm25.github.io/running-man-games/`;
+    const txt = `${meta.emoji} ${meta.name} — ${lastSharedPayload.won ? t('share.victory') : t('share.defeat')} (${sign}${fmtNum(lastSharedPayload.delta)} R) | ${getShareUrl()}`;
     await navigator.clipboard?.writeText(txt).catch(() => {});
     const fb = document.getElementById('rm-share-feedback');
     if (fb) fb.textContent = t('share.copiedText');
   });
 
-  document.getElementById('rm-share-copy-link-btn').addEventListener('click', async () => {
-    await navigator.clipboard?.writeText('https://csrm25.github.io/running-man-games/').catch(() => {});
+  document.getElementById('rm-share-copy-link-btn')?.addEventListener('click', async () => {
+    await navigator.clipboard?.writeText(getShareUrl()).catch(() => {});
     const fb = document.getElementById('rm-share-feedback');
     if (fb) fb.textContent = t('share.copiedLink');
   });
 
-  document.getElementById('rm-share-native-btn').addEventListener('click', async () => {
+  document.getElementById('rm-share-native-btn')?.addEventListener('click', async () => {
     if (!lastSharedPayload || lastSharedPayload.empty || !navigator.share) return;
     try {
       if (currentBlob && navigator.canShare) {
@@ -632,7 +636,7 @@ function ensureShareModal() {
           return;
         }
       }
-      await navigator.share({ title: 'Running Man Games 2.0', url: 'https://csrm25.github.io/running-man-games/' });
+      await navigator.share({ title: 'Running Man Games 2.0', url: getShareUrl() });
     } catch {}
   });
 

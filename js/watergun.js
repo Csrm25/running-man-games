@@ -430,6 +430,7 @@ export function initWaterGun(app) {
       paused = true;
       keys.left = false;
       keys.right = false;
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
     },
     onResume() {
       paused = false;

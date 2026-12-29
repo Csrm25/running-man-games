@@ -993,7 +993,7 @@ export function initFlyingChair(app = {}) {
 
     app.recordGameOutcome?.({
       gameId: 'flyingchair',
-      matchId: state.matchId,
+      matchKey: state.matchId,
       outcome: won ? 'win' : 'loss',
       tier,
       detail

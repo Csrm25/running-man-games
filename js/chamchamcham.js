@@ -902,7 +902,7 @@ export function initChamChamCham(app = {}) {
 
     app.recordGameOutcome?.({
       gameId: 'chamchamcham',
-      matchId: state.matchId,
+      matchKey: state.matchId,
       outcome: won ? 'win' : 'loss',
       tier,
       detail
