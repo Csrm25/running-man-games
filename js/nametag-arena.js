@@ -1,13 +1,13 @@
 // Running Man 2.5D SBS Studio Stealth Name-Tag Chase + Physical Drag-to-Peel Velcro Minigame ("이름표 뜯기")
 
-import * as THREE from '../vendor/three.module.js?v=20261230i';
-import { sound } from './audio.js?v=20261230i';
-import { t, onLangChange } from './i18n.js?v=20261230i';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230i';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230i';
-import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230i';
-import { applyOutdoorLighting, createSkyDome, createPBRMaterial, getEffectiveDPR, getShadowMapSize, onQualityChange } from './textures3d.js?v=20261230i';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230i';
+import * as THREE from '../vendor/three.module.js?v=20261230j';
+import { sound } from './audio.js?v=20261230j';
+import { t, onLangChange } from './i18n.js?v=20261230j';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230j';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230j';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230j';
+import { applyOutdoorLighting, createSkyDome, createPBRMaterial, getEffectiveDPR, getShadowMapSize, onQualityChange } from './textures3d.js?v=20261230j';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230j';
 
 const PILLARS = [
   { x: 210, y: 120, w: 74, h: 74 },
@@ -962,7 +962,7 @@ export function initNametagArena(app) {
     scale: 0.62,
     renderer: ntRenderer
   });
-  ntScene.add(playerChar.group);
+  ntScene.add(playerChar.root);
 
   // 3D Hunter (Kim Jong-kook) + Golden Bell Aura Ring
   const hunterChar = createRManCharacter({
@@ -979,9 +979,9 @@ export function initNametagArena(app) {
   );
   hunterBellRing.rotation.x = -Math.PI / 2;
   hunterBellRing.position.y = 0.05;
-  hunterChar.group.add(hunterBellRing);
-  hunterChar.group.visible = false;
-  ntScene.add(hunterChar.group);
+  hunterChar.root.add(hunterBellRing);
+  hunterChar.root.visible = false;
+  ntScene.add(hunterChar.root);
 
   // Dynamic 3D Target Pool (R-man + Floor Vision Cone)
   const targetChars = new Map();
@@ -1008,8 +1008,8 @@ export function initNametagArena(app) {
     });
     const cone = new THREE.Mesh(coneGeo, coneMat);
     cone.position.y = 0.04;
-    ch.group.add(cone);
-    ntScene.add(ch.group);
+    ch.root.add(cone);
+    ntScene.add(ch.root);
     entry = { char: ch, cone };
     targetChars.set(npc, entry);
     return entry;
@@ -1018,7 +1018,7 @@ export function initNametagArena(app) {
   function syncTargetPool() {
     for (const [npc, entry] of targetChars.entries()) {
       if (!npcs.includes(npc)) {
-        ntScene.remove(entry.char.group);
+        ntScene.remove(entry.char.root);
         entry.char.dispose?.();
         entry.cone.material.dispose();
         targetChars.delete(npc);
@@ -1109,28 +1109,28 @@ export function initNametagArena(app) {
     }
 
     // Mirror entities into 3D SBS Studio Arena
-    playerChar.group.position.set(toWX(player.x), 0, toWZ(player.y));
-    playerChar.group.rotation.y = Math.atan2(Math.cos(player.angle), Math.sin(player.angle));
+    playerChar.root.position.set(toWX(player.x), 0, toWZ(player.y));
+    playerChar.root.rotation.y = Math.atan2(Math.cos(player.angle), Math.sin(player.angle));
     playerChar.update(dt, state === 'CAUGHT' ? 'stun' : state === 'CLEAR' ? 'celebrate' : 'idle');
 
     if (hunter) {
-      hunterChar.group.visible = true;
-      hunterChar.group.position.set(toWX(hunter.x), 0, toWZ(hunter.y));
-      hunterChar.group.rotation.y = Math.atan2(Math.cos(hunter.angle), Math.sin(hunter.angle));
+      hunterChar.root.visible = true;
+      hunterChar.root.position.set(toWX(hunter.x), 0, toWZ(hunter.y));
+      hunterChar.root.rotation.y = Math.atan2(Math.cos(hunter.angle), Math.sin(hunter.angle));
       hunterBellRing.scale.setScalar(1 + Math.sin(now * 0.008) * 0.14);
       hunterChar.update(dt, hunter.chasing ? 'point' : 'idle');
     } else {
-      hunterChar.group.visible = false;
+      hunterChar.root.visible = false;
     }
 
     syncTargetPool();
     for (let i = 0; i < npcs.length; i += 1) {
       const npc = npcs[i];
       const entry = getOrCreateTarget3D(npc);
-      entry.char.group.visible = !npc.out;
+      entry.char.root.visible = !npc.out;
       if (!npc.out) {
-        entry.char.group.position.set(toWX(npc.x), 0, toWZ(npc.y));
-        entry.char.group.rotation.y = Math.atan2(Math.cos(npc.angle), Math.sin(npc.angle));
+        entry.char.root.position.set(toWX(npc.x), 0, toWZ(npc.y));
+        entry.char.root.rotation.y = Math.atan2(Math.cos(npc.angle), Math.sin(npc.angle));
         entry.cone.material.color.setHex(npc.alert ? 0xef4444 : 0xfef08a);
         entry.char.update(dt, npc.alert ? 'stun' : 'idle');
       }

@@ -3,16 +3,16 @@
 // sparkling swimming pool, 3D raycast aim reticle, water projectile arcs & splash bursts,
 // 360° free-look camera toggle, and 120Hz delta-time clamping.
 
-import * as THREE from '../vendor/three.module.js?v=20261230i';
-import { sound } from './audio.js?v=20261230i';
-import { t, onLangChange } from './i18n.js?v=20261230i';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230i';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230i';
+import * as THREE from '../vendor/three.module.js?v=20261230j';
+import { sound } from './audio.js?v=20261230j';
+import { t, onLangChange } from './i18n.js?v=20261230j';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230j';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230j';
 import {
   attachWebGLContextHandlers,
   disposeSceneResources,
   createPerfController
-} from './resilience3d.js?v=20261230i';
+} from './resilience3d.js?v=20261230j';
 import {
   applyOutdoorLighting,
   createSkyDome,
@@ -20,8 +20,8 @@ import {
   getEffectiveDPR,
   getShadowMapSize,
   onQualityChange
-} from './textures3d.js?v=20261230i';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230i';
+} from './textures3d.js?v=20261230j';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230j';
 
 const DIFF_CONFIG = {
   easy: { get name() { return t('wg.diffEasy'); }, aiSpeed: 2.8, fireMs: 1650, projSpeed: 6.8, damage: 8, color: 0xf59e0b, tierWin: 'normalWin', tierLoss: 'normalLoss' },
@@ -170,15 +170,15 @@ export function initWaterGun(app) {
     scale: 1.0,
     renderer
   });
-  playerChar.group.position.set(0, 0, PLAYER_Z);
-  playerChar.group.rotation.y = Math.PI;
-  scene.add(playerChar.group);
+  playerChar.root.position.set(0, 0, PLAYER_Z);
+  playerChar.root.rotation.y = Math.PI;
+  scene.add(playerChar.root);
 
   const blasterGeo = new THREE.BoxGeometry(0.22, 0.24, 0.65);
   const pBlaster = new THREE.Mesh(blasterGeo, new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25, metalness: 0.2 }));
   pBlaster.position.set(0.45, 0.95, 0.35);
   pBlaster.castShadow = true;
-  playerChar.group.add(pBlaster);
+  playerChar.root.add(pBlaster);
 
   const aiChar = createRManCharacter({
     color: 0xef4444,
@@ -188,13 +188,13 @@ export function initWaterGun(app) {
     scale: 1.02,
     renderer
   });
-  aiChar.group.position.set(0, 0, AI_Z);
-  scene.add(aiChar.group);
+  aiChar.root.position.set(0, 0, AI_Z);
+  scene.add(aiChar.root);
 
   const aBlaster = new THREE.Mesh(blasterGeo, new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.25, metalness: 0.2 }));
   aBlaster.position.set(0.45, 0.95, 0.35);
   aBlaster.castShadow = true;
-  aiChar.group.add(aBlaster);
+  aiChar.root.add(aBlaster);
 
   // 3D Golden Aim Reticle
   const reticle = new THREE.Mesh(
@@ -512,8 +512,8 @@ export function initWaterGun(app) {
     if (playerHitFlash > 0) playerHitFlash = Math.max(0, playerHitFlash - dt);
     if (aiHitFlash > 0) aiHitFlash = Math.max(0, aiHitFlash - dt);
 
-    playerChar.group.position.x = playerX;
-    aiChar.group.position.x = aiX;
+    playerChar.root.position.x = playerX;
+    aiChar.root.position.x = aiX;
     playerChar.update(dt, playerHitFlash > 0 ? 'stun' : phase === 'WON' ? 'celebrate' : 'idle');
     aiChar.update(dt, aiHitFlash > 0 ? 'stun' : phase === 'LOST' ? 'celebrate' : 'idle');
 

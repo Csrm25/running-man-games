@@ -3,16 +3,16 @@
 // central water penalty pool, bright sky dome, PBR decks, 360° free-look camera,
 // 3-2-1-GO countdown, rhythmic pull timing meter, team synergy burst, and 120Hz delta-time clamping.
 
-import * as THREE from '../vendor/three.module.js?v=20261230i';
-import { sound } from './audio.js?v=20261230i';
-import { t, onLangChange } from './i18n.js?v=20261230i';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230i';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230i';
+import * as THREE from '../vendor/three.module.js?v=20261230j';
+import { sound } from './audio.js?v=20261230j';
+import { t, onLangChange } from './i18n.js?v=20261230j';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230j';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230j';
 import {
   attachWebGLContextHandlers,
   disposeSceneResources,
   createPerfController
-} from './resilience3d.js?v=20261230i';
+} from './resilience3d.js?v=20261230j';
 import {
   applyOutdoorLighting,
   createSkyDome,
@@ -20,8 +20,8 @@ import {
   getEffectiveDPR,
   getShadowMapSize,
   onQualityChange
-} from './textures3d.js?v=20261230i';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230i';
+} from './textures3d.js?v=20261230j';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230j';
 
 const OPPONENTS = {
   sukjin: { get name() { return t('tug.team.sukjin'); }, power: 0.22, surge: 0.10, tierWin: 'normalWin', tierLoss: 'normalLoss', color: 0xf59e0b },
@@ -204,9 +204,9 @@ export function initTugOfWar(app) {
       scale: 0.92,
       renderer
     });
-    oppChar.group.position.set(-2.55 - i * 1.25, 0, (i % 2 === 0 ? -0.22 : 0.22));
-    oppChar.group.rotation.y = Math.PI * 0.5;
-    ropeTeamGroup.add(oppChar.group);
+    oppChar.root.position.set(-2.55 - i * 1.25, 0, (i % 2 === 0 ? -0.22 : 0.22));
+    oppChar.root.rotation.y = Math.PI * 0.5;
+    ropeTeamGroup.add(oppChar.root);
     redTeam.push(oppChar);
 
     const playerChar = createRManCharacter({
@@ -218,9 +218,9 @@ export function initTugOfWar(app) {
       scale: i === 0 ? 0.98 : 0.92,
       renderer
     });
-    playerChar.group.position.set(2.55 + i * 1.25, 0, (i % 2 === 0 ? 0.22 : -0.22));
-    playerChar.group.rotation.y = -Math.PI * 0.5;
-    ropeTeamGroup.add(playerChar.group);
+    playerChar.root.position.set(2.55 + i * 1.25, 0, (i % 2 === 0 ? 0.22 : -0.22));
+    playerChar.root.rotation.y = -Math.PI * 0.5;
+    ropeTeamGroup.add(playerChar.root);
     blueTeam.push(playerChar);
   }
 
@@ -501,11 +501,11 @@ export function initTugOfWar(app) {
     const blueState = phase === 'WON' ? 'celebrate' : phase === 'LOST' ? 'stun' : 'idle';
     redTeam.forEach((c, i) => {
       c.update(dt, redState);
-      c.group.rotation.z = 0.16 + (phase === 'PLAYING' ? Math.sin(elapsed * 8 + i) * 0.05 : 0);
+      c.root.rotation.z = 0.16 + (phase === 'PLAYING' ? Math.sin(elapsed * 8 + i) * 0.05 : 0);
     });
     blueTeam.forEach((c, i) => {
       c.update(dt, blueState);
-      c.group.rotation.z = -(0.14 + pullLean * 0.22) + (phase === 'PLAYING' ? Math.sin(elapsed * 9 + i) * 0.04 : 0);
+      c.root.rotation.z = -(0.14 + pullLean * 0.22) + (phase === 'PLAYING' ? Math.sin(elapsed * 9 + i) * 0.04 : 0);
     });
 
     // Spectators cheer bob

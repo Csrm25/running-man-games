@@ -2,7 +2,7 @@
 // Zero repeats until all 64 questions are exhausted; avoids last 5 asked IDs across reshuffle boundary.
 // Full parity across yue-HK, zh-TW, en, ko. iOS 15 Safari safe (try/catch localStorage).
 
-import { EXTRA_BANK } from './flying-chair-questions-extra.js?v=20261230i';
+import { EXTRA_BANK } from './flying-chair-questions-extra.js?v=20261230j';
 
 const DECK_KEY = 'rm_fc_deck_v2';
 const MAX_RECENT_HISTORY = 100;

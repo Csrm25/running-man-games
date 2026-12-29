@@ -5,13 +5,13 @@
 // smooth 3D-to-2D projected nameplates with overlap avoidance, walk-up Liquid Glass action pill,
 // clean pause/resume render loop so mini-games never compete for GPU, and full 4-language i18n.
 
-import * as THREE from '../vendor/three.module.js?v=20261230i';
-import { t, onLangChange } from './i18n.js?v=20261230i';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261230i';
-import { getLadderState } from './rm-ladder.js?v=20261230i';
-import { sound } from './audio.js?v=20261230i';
-import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230i';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230i';
+import * as THREE from '../vendor/three.module.js?v=20261230j';
+import { t, onLangChange } from './i18n.js?v=20261230j';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261230j';
+import { getLadderState } from './rm-ladder.js?v=20261230j';
+import { sound } from './audio.js?v=20261230j';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230j';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230j';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -21,8 +21,8 @@ import {
   getMaxAnisotropy,
   onQualityChange,
   disposeSceneOnly
-} from './textures3d.js?v=20261230i';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230i';
+} from './textures3d.js?v=20261230j';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230j';
 
 const ISLAND_RADIUS = 25.5;
 const DEFAULT_SPAWN = { x: 0, z: 5.2, yaw: Math.PI };

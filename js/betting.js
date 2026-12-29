@@ -1,8 +1,8 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
-import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261230i';
-import { t, getLang, setLang, applyTranslations, onLangChange } from './i18n.js?v=20261230i';
-import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261230i';
-import { scheduleResultModal } from './result-modal.js?v=20261230i';
+import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261230j';
+import { t, getLang, setLang, applyTranslations, onLangChange } from './i18n.js?v=20261230j';
+import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261230j';
+import { scheduleResultModal } from './result-modal.js?v=20261230j';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
