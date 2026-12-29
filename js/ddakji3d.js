@@ -6,6 +6,7 @@ import { OrbitControls } from '../vendor/OrbitControls.js?v=20261230a';
 import { sound } from './audio.js?v=20261230a';
 import { t, onLangChange } from './i18n.js?v=20261230a';
 import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261230a';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230a';
 import {
   getWoodPBR,
   getPaperFiberPBR,
@@ -461,6 +462,19 @@ export function initDdakji3D(app) {
       { centerY: 0.25, worldWidth: 4.5, worldHeight: 3.4, defaultPhi: 1.12, defaultTheta: 0.22 },
       false
     );
+  });
+  const camOrbit = createCameraOrbit({
+    container,
+    camera,
+    externalControl: true,
+    position: 'bottom-right',
+    onReset: () => fitOrbitCamera(
+      camera,
+      controls,
+      camera.aspect || 1,
+      { centerY: 0.25, worldWidth: 4.5, worldHeight: 3.4, defaultPhi: 1.12, defaultTheta: 0.22 },
+      true
+    )
   });
 
   // Game State
@@ -981,6 +995,7 @@ export function initDdakji3D(app) {
       unsubQuality?.();
       detachContext?.();
       resizeSub.disconnect();
+      camOrbit?.destroy?.();
       disposeSceneResources(scene, renderer, controls);
     }
   };

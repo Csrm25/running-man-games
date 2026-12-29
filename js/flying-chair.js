@@ -4,6 +4,7 @@
 // floating rubber duck, streak cash-out multiplier, and 9:16 Share Card snapshot support.
 import * as THREE from '../vendor/three.module.js?v=20261230a';
 import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230a';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230a';
 import { sound } from './audio.js?v=20261230a';
 import { shakeEl, hitstop, haptic } from './juice.js?v=20261230a';
 import { t, onLangChange } from './i18n.js?v=20261230a';
@@ -187,6 +188,7 @@ export function initFlyingChair(app = {}) {
   let scene = null;
   let camera = null;
   let stopResizeObserver = null;
+  let camOrbit = null;
   let contextLost = false;
   let detachContext = null;
   let perfCtrl = null;
@@ -494,8 +496,19 @@ export function initFlyingChair(app = {}) {
           elevationRad: 0.22
         });
         baseCamPos.set(0, 0.5 + Math.sin(0.22) * dist, Math.cos(0.22) * dist);
+        camOrbit?.setBasePose(0, 0.5, 0);
         renderer.render(scene, camera);
       });
+      camOrbit = createCameraOrbit({
+        container,
+        camera,
+        requireToggle: false,
+        position: 'bottom-right',
+        minPolar: 0.28,
+        maxPolar: 1.44
+      });
+      camOrbit.setBasePose(0, 0.5, 0, true);
+      window.__rmFcCamOrbit = camOrbit;
 
       unsubscribeQuality = onQualityChange(() => {
         if (!renderer) return;
@@ -1050,6 +1063,7 @@ export function initFlyingChair(app = {}) {
         r.mesh.material.opacity = Math.max(0, r.life * 0.85);
       }
 
+      camOrbit?.update(dt);
       renderer.render(scene, camera);
       updateNameplatePositions();
     }
@@ -1123,6 +1137,8 @@ export function initFlyingChair(app = {}) {
       stopLoop();
       clearTimers();
       stopResizeObserver?.disconnect?.();
+      camOrbit?.destroy?.();
+      camOrbit = null;
       if (typeof stopResizeObserver === 'function') stopResizeObserver();
       unsubscribeQuality?.();
       chairRigs.forEach((rig) => rig.char?.dispose?.());

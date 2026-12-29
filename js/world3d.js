@@ -11,6 +11,7 @@ import { getEquippedCosmetics } from './cosmetics.js?v=20261230a';
 import { getLadderState } from './rm-ladder.js?v=20261230a';
 import { sound } from './audio.js?v=20261230a';
 import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230a';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230a';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -1397,6 +1398,7 @@ export function initWorld3D({
   // Camera follow helpers
   const camTarget = new THREE.Vector3(player.x, 1.0, player.z);
   const camDesired = new THREE.Vector3();
+  let worldCamOrbit = null;
   const camLookAt = new THREE.Vector3();
 
   // Render loop with clean pause/resume
@@ -1552,15 +1554,32 @@ export function initWorld3D({
       renderActionPill(activeLandmark);
     }
 
-    // 6. Smooth third-person follow camera (angled comfortably behind/above)
+    // 6. Smooth third-person follow camera (or free-look orbit when 🎥 toggled / zoomed)
     const isPortrait = viewW < 640;
     const camHeight = isPortrait ? 13.5 : 11.4;
     const camBack = isPortrait ? 14.8 : 13.0;
     camDesired.set(player.x * 0.92, camHeight, player.z + camBack);
     camTarget.lerp(camDesired, 1 - Math.exp(-4.5 * dt));
-    camera.position.copy(camTarget);
     camLookAt.set(player.x * 0.96, 1.15, player.z - 2.2);
-    camera.lookAt(camLookAt);
+    if (!worldCamOrbit) {
+      worldCamOrbit = createCameraOrbit({
+        container: mountEl,
+        camera,
+        requireToggle: true,
+        position: 'top-right',
+        minPolar: 0.35,
+        maxPolar: 1.42,
+        shouldYield: (e) => Boolean(e.target?.closest?.('.world3d-joystick, .world3d-hud-tl, .world3d-hud-tr, .world3d-action-pill'))
+      });
+    }
+    if (worldCamOrbit.isModified()) {
+      worldCamOrbit.setBasePose(camLookAt.x, camLookAt.y, camLookAt.z, false);
+      worldCamOrbit.update(dt);
+    } else {
+      camera.position.copy(camTarget);
+      camera.lookAt(camLookAt);
+      worldCamOrbit.setBasePose(camLookAt.x, camLookAt.y, camLookAt.z, true);
+    }
 
     // 7. Render & project floating nameplates
     renderer.render(scene, camera);

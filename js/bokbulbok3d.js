@@ -8,6 +8,7 @@ import { OrbitControls } from '../vendor/OrbitControls.js?v=20261230a';
 import { sound } from './audio.js?v=20261230a';
 import { t, onLangChange } from './i18n.js?v=20261230a';
 import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261230a';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230a';
 import {
   getWoodPBR,
   getEggshellPBR,
@@ -809,6 +810,13 @@ export function initBokbulbok3D(app) {
   const vpObserver = observeViewport3D(container, renderer, camera, (_w, _h, aspect) => {
     syncBokbulbokCamera(aspect);
   });
+  const camOrbit = createCameraOrbit({
+    container,
+    camera,
+    externalControl: true,
+    position: 'bottom-right',
+    onReset: () => syncBokbulbokCamera(camera.aspect || 1)
+  });
 
   // ==================== Uncapped 120Hz+ Delta-Time Animation Loop ====================
   function animate(now) {
@@ -961,6 +969,7 @@ export function initBokbulbok3D(app) {
       unsubQuality?.();
       detachContext?.();
       vpObserver.disconnect();
+      camOrbit?.destroy?.();
       challengerChar.dispose();
       disposeSceneResources(scene, renderer, controls);
     }

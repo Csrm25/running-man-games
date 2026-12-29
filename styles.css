@@ -6972,4 +6972,67 @@ body.is-in-game.is-focus-mode .stage-hud-bar > .hud-badge {
   }
 }
 
+/* ==================== PART 12: Shared Free-Look / Orbit Camera Pill ==================== */
+.rm-cam-orbit-pill {
+  position: absolute;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.rm-cam-orbit-pill.is-bottom-left {
+  left: max(10px, env(safe-area-inset-left, 0px));
+  bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 104px);
+}
+
+.rm-cam-orbit-pill.is-bottom-right {
+  right: max(10px, env(safe-area-inset-right, 0px));
+  bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 104px);
+}
+
+.rm-cam-orbit-pill.is-top-right {
+  right: max(10px, env(safe-area-inset-right, 0px));
+  top: calc(max(8px, env(safe-area-inset-top, 0px)) + 50px);
+}
+
+.rm-cam-orbit-btn {
+  pointer-events: auto;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(8, 16, 36, 0.66);
+  color: #f8fafc;
+  font-size: 1rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+  touch-action: manipulation;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.rm-cam-orbit-btn:active {
+  transform: scale(0.92);
+}
+
+.rm-cam-orbit-btn.is-active,
+.rm-cam-orbit-btn[aria-pressed="true"] {
+  background: rgba(250, 204, 21, 0.32);
+  border-color: rgba(250, 204, 21, 0.72);
+  color: #fef08a;
+}
+
+.rm-cam-orbit-btn[hidden] {
+  display: none !important;
+}
+
+
 

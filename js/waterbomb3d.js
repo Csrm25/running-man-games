@@ -5,6 +5,7 @@
 
 import * as THREE from '../vendor/three.module.js?v=20261230a';
 import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230a';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230a';
 import { sound } from './audio.js?v=20261230a';
 import { store } from './store.js?v=20261230a';
 import { shakeEl, haptic } from './juice.js?v=20261230a';
@@ -402,6 +403,7 @@ export function initWaterBomb3D(app = {}) {
   let camera = null;
   let lightRig = null;
   let stopResizeObserver = null;
+  let camOrbit = null;
   let contextLost = false;
   let detachContext = null;
   let perfCtrl = null;
@@ -760,8 +762,19 @@ export function initWaterBomb3D(app = {}) {
           elevationRad: 0.14
         });
         baseCamPos.set(0, 1.85 + Math.sin(0.14) * dist, Math.cos(0.14) * dist);
+        camOrbit?.setBasePose(0, 1.85, 0);
         renderer.render(scene, camera);
       });
+      camOrbit = createCameraOrbit({
+        container,
+        camera,
+        requireToggle: true,
+        position: 'bottom-right',
+        minPolar: 0.3,
+        maxPolar: 1.44
+      });
+      camOrbit.setBasePose(0, 1.85, 0, true);
+      window.__rmWbCamOrbit = camOrbit;
 
       unsubscribeQuality = onQualityChange(() => {
         if (!renderer) return;
@@ -1555,10 +1568,11 @@ export function initWaterBomb3D(app = {}) {
           baseCamPos.y + (Math.random() - 0.5) * state.camShake * 0.7,
           baseCamPos.z
         );
-      } else {
+      } else if (!camOrbit?.isModified?.()) {
         camera.position.copy(baseCamPos);
       }
 
+      camOrbit?.update(rawDt);
       renderer.render(scene, camera);
       updateNameplatePositions();
     }
@@ -1660,6 +1674,8 @@ export function initWaterBomb3D(app = {}) {
     detachContext?.();
     detachContext = null;
     stopResizeObserver?.disconnect?.();
+    camOrbit?.destroy?.();
+    camOrbit = null;
     if (typeof stopResizeObserver === 'function') stopResizeObserver();
     unsubscribeQuality?.();
     unsubLang?.();

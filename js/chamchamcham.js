@@ -3,6 +3,7 @@
 // spring head-turn / toy foam hammer physics, RM AI personalities, swipe + D-pad controls.
 import * as THREE from '../vendor/three.module.js?v=20261230a';
 import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230a';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230a';
 import { sound } from './audio.js?v=20261230a';
 import { shakeEl, hitstop, haptic } from './juice.js?v=20261230a';
 import { t, onLangChange } from './i18n.js?v=20261230a';
@@ -160,6 +161,7 @@ export function initChamChamCham(app = {}) {
   let scene = null;
   let camera = null;
   let stopResizeObserver = null;
+  let camOrbit = null;
   let contextLost = false;
   let detachContext = null;
   let unsubQuality = null;
@@ -395,8 +397,18 @@ export function initChamChamCham(app = {}) {
           worldHeight: 3.45,
           elevationRad: 0.14
         });
+        camOrbit?.setBasePose(0, 0.05, 0);
         renderer.render(scene, camera);
       });
+      camOrbit = createCameraOrbit({
+        container,
+        camera,
+        requireToggle: true,
+        position: 'bottom-right',
+        minPolar: 0.35,
+        maxPolar: 1.48
+      });
+      camOrbit.setBasePose(0, 0.05, 0, true);
     } catch (err) {
       console.warn('[chamchamcham] WebGL unavailable, using DOM fallback:', err);
       useWebGL = false;
@@ -867,6 +879,7 @@ export function initChamChamCham(app = {}) {
         state.hitFlash = Math.max(0, state.hitFlash - dt * 4);
         stageSpot.color.setHex(state.hitFlash > 0.5 ? 0xfef08a : 0xffffff);
       }
+      camOrbit?.update(dt);
       renderer.render(scene, camera);
     }
 
@@ -919,6 +932,7 @@ export function initChamChamCham(app = {}) {
 
   // Swipe gestures on stage
   const onContainerPointerDown = (e) => {
+    if (camOrbit?.isFreeLook?.()) return;
     if (state.phase !== 'input' || state.inputLocked) return;
     state.pointerStart = { x: e.clientX, y: e.clientY };
   };
@@ -1012,6 +1026,8 @@ export function initChamChamCham(app = {}) {
       detachContext = null;
       stopResizeObserver?.disconnect?.();
       stopResizeObserver = null;
+      camOrbit?.destroy?.();
+      camOrbit = null;
       opponentChar?.dispose?.();
       disposeSceneResources(scene, renderer);
     }

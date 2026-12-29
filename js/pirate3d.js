@@ -9,6 +9,7 @@ import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261230a'
 import { sound } from './audio.js?v=20261230a';
 import { t, onLangChange } from './i18n.js?v=20261230a';
 import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261230a';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230a';
 import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261230a';
 import { shakeEl, hitstop, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261230a';
 import { getEquippedCosmetics } from './cosmetics.js?v=20261230a';
@@ -1006,6 +1007,13 @@ export function initPirate3D(app) {
   const onCamReset = () => {
     fitOrbitCamera(camera, controls, camera.aspect || 1, PIRATE_BOUNDS, true);
   };
+  const camOrbit = createCameraOrbit({
+    container,
+    camera,
+    externalControl: true,
+    position: 'bottom-right',
+    onReset: onCamReset
+  });
   btnCamLeft.addEventListener('click', onCamLeft);
   btnCamRight.addEventListener('click', onCamRight);
   btnCamReset.addEventListener('click', onCamReset);
@@ -1134,6 +1142,7 @@ export function initPirate3D(app) {
       unsubQuality?.();
       detachContext?.();
       vpObserver.disconnect();
+      camOrbit?.destroy?.();
       disposeSceneResources(scene, renderer, controls);
     }
   };

@@ -6,6 +6,7 @@ import * as THREE from '../vendor/three.module.js?v=20261230a';
 import { sound } from './audio.js?v=20261230a';
 import { t, onLangChange } from './i18n.js?v=20261230a';
 import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261230a';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230a';
 import {
   getCorkFeltPBR,
   getBrushedMetalPBR,
@@ -253,9 +254,22 @@ export function initDart3D(app) {
   aimReticle.position.set(0, 0.25, 0.14);
   scene.add(aimReticle);
 
+  let camOrbit = null;
   const resizeSub = observeViewport3D(container, renderer, camera, (_w, _h, aspect) => {
     fitFixedCamera(camera, aspect, { centerY: 0.25, worldWidth: 4.8, worldHeight: 4.6, elevationRad: 0.08 });
+    camOrbit?.setBasePose(0, 0.25, 0);
   });
+  camOrbit = createCameraOrbit({
+    container,
+    camera,
+    requireToggle: true,
+    position: 'bottom-right',
+    minPolar: 0.35,
+    maxPolar: 1.48,
+    minAzimuth: -1.15,
+    maxAzimuth: 1.15
+  });
+  camOrbit.setBasePose(0, 0.25, 0, true);
 
   // Game State
   let phase = 'IDLE'; // 'IDLE' | 'COUNTDOWN' | 'PLAYING' | 'DONE'
@@ -475,6 +489,7 @@ export function initDart3D(app) {
       }
     }
 
+    camOrbit?.update(0.016);
     renderer.render(scene, camera);
   }
 
@@ -512,6 +527,7 @@ export function initDart3D(app) {
       unsubQuality?.();
       detachContext?.();
       resizeSub.disconnect();
+      camOrbit?.destroy?.();
       disposeSceneResources(scene, renderer);
     }
   };
