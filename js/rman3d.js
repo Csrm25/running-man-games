@@ -7,9 +7,9 @@
 // - Optional cosmetic accessory hooks (crown / sport visor / star badge) wired to js/cosmetics.js
 // - Zero-GC 120Hz delta-time animation controller (idle, run, sit, jump, launch, splash, stun, celebrate, point)
 
-import * as THREE from '../vendor/three.module.js?v=20261230c';
-import { getPBRSet, applyTextureSettings, createNametagTexture } from './textures3d.js?v=20261230c';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261230c';
+import * as THREE from '../vendor/three.module.js?v=20261230d';
+import { getPBRSet, applyTextureSettings, createNametagTexture } from './textures3d.js?v=20261230d';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261230d';
 
 export const RMAN_ROYAL_BLUE = 0x247bff;
 
@@ -195,8 +195,8 @@ function getHeadEmblemTexture(bodyHexNum, emblemColor = '#ffffff', renderer = nu
 
   // Subtle front vinyl highlight glow behind the R
   const cx = W * 0.25; // u = 0.25 -> +Z front face of Three.js SphereGeometry
-  const cy = H * 0.49;
-  const frontGlow = ctx.createRadialGradient(cx - 26, cy - 52, 18, cx, cy, 210);
+  const cy = H * 0.50;
+  const frontGlow = ctx.createRadialGradient(cx - 22, cy - 38, 14, cx, cy, 165);
   frontGlow.addColorStop(0, 'rgba(255,255,255,0.16)');
   frontGlow.addColorStop(0.65, 'rgba(255,255,255,0.03)');
   frontGlow.addColorStop(1, 'rgba(255,255,255,0)');
@@ -204,14 +204,14 @@ function getHeadEmblemTexture(bodyHexNum, emblemColor = '#ffffff', renderer = nu
   ctx.fillRect(0, 0, W, H);
 
   // Helper: map normalized emblem coords (nx in [-1, 1], ny in [-1, 1]) to equirectangular pixels
-  // Compensates horizontal stretch slightly at higher latitudes so curves stay natural on a sphere.
-  const scaleX = 148;
-  const scaleY = 166;
+  // Sized compactly on the equator so top & bottom poles stay pure solid mascot color.
+  const scaleX = 112;
+  const scaleY = 116;
   const pt = (nx, ny) => {
     const py = cy + ny * scaleY;
     const theta = (py / H) * Math.PI;
-    const latComp = 1 / Math.max(0.72, Math.sin(theta));
-    const px = cx + nx * scaleX * Math.min(1.26, latComp);
+    const latComp = 1 / Math.max(0.84, Math.sin(theta));
+    const px = cx + nx * scaleX * Math.min(1.12, latComp);
     return [px, py];
   };
 
@@ -670,7 +670,7 @@ export function createRManCharacter(opts = {}) {
   function buildLeg(side) {
     // side: -1 = left, +1 = right
     const hip = new THREE.Group();
-    hip.position.set(side * 0.122, 0.49, 0);
+    hip.position.set(side * 0.135, 0.47, 0);
     bodyGroup.add(hip);
 
     const hCap = applyShadowFlags(new THREE.Mesh(geos.hipCap, bodyMat));
@@ -800,8 +800,8 @@ export function createRManCharacter(opts = {}) {
 
       lShX = -s * 0.96 * motionMul;
       rShX = s * 0.96 * motionMul;
-      lShZ = 0.28;
-      rShZ = -0.28;
+      lShZ = -0.24;
+      rShZ = 0.24;
       lElX = (-0.98 - Math.max(0, -s) * 0.45) * motionMul;
       rElX = (-0.98 - Math.max(0, s) * 0.45) * motionMul;
       rate = 20;
@@ -824,8 +824,8 @@ export function createRManCharacter(opts = {}) {
       // Arms resting comfortably forward near armrests
       lShX = -0.52;
       rShX = -0.52;
-      lShZ = 0.28;
-      rShZ = -0.28;
+      lShZ = -0.22;
+      rShZ = 0.22;
       lElX = -0.68;
       rElX = -0.68;
       rate = 14;
@@ -843,8 +843,8 @@ export function createRManCharacter(opts = {}) {
       // Ragdoll-ish airborne panic flail!
       lShX = -2.35 + flail * 0.45;
       rShX = -2.35 - flail * 0.45;
-      lShZ = 0.68 + flailB * 0.28;
-      rShZ = -0.68 - flailB * 0.28;
+      lShZ = -0.58 - flailB * 0.24;
+      rShZ = 0.58 + flailB * 0.24;
       lElX = -0.45 + Math.abs(flail) * 0.35;
       rElX = -0.45 + Math.abs(flailB) * 0.35;
 
@@ -870,8 +870,8 @@ export function createRManCharacter(opts = {}) {
       // Flailing arms & shivering knees on water bomb / raw egg hit!
       lShX = -1.72 + shiver * 0.48;
       rShX = -1.72 - shiver * 0.48;
-      lShZ = 0.85 + shiver2 * 0.32;
-      rShZ = -0.85 - shiver2 * 0.32;
+      lShZ = -0.68 - shiver2 * 0.24;
+      rShZ = 0.68 + shiver2 * 0.24;
       lElX = -0.95 + shiver * 0.35;
       rElX = -0.95 - shiver * 0.35;
 
@@ -894,8 +894,8 @@ export function createRManCharacter(opts = {}) {
       // Both arms raised high in celebratory V cheer
       lShX = -2.62 + hop * 0.28;
       rShX = -2.62 + hop * 0.28;
-      lShZ = 0.52 + sway * 0.12;
-      rShZ = -0.52 + sway * 0.12;
+      lShZ = -0.45 - sway * 0.10;
+      rShZ = 0.45 + sway * 0.10;
       lElX = -0.32 - hop * 0.26;
       rElX = -0.32 - hop * 0.26;
 
@@ -916,40 +916,40 @@ export function createRManCharacter(opts = {}) {
         // left
         bodyRotY = 0.22;
         rShX = -1.45;
-        rShZ = 0.45;
+        rShZ = -0.32;
         rElX = -0.18;
       } else if (pointDirCode === 2) {
         // right
         bodyRotY = -0.22;
         rShX = -1.45;
-        rShZ = -0.82;
+        rShZ = 0.68;
         rElX = -0.18;
       } else if (pointDirCode === 3) {
         // up
         bodyRotX = -0.06;
         rShX = -2.42;
-        rShZ = -0.22;
+        rShZ = 0.20;
         rElX = -0.15;
       } else if (pointDirCode === 4) {
         // down
         bodyRotX = 0.14;
         rShX = -0.68;
-        rShZ = -0.18;
+        rShZ = 0.18;
         rElX = -0.18;
       } else {
         // center forward
         rShX = -1.48;
-        rShZ = -0.14;
+        rShZ = 0.12;
         rElX = -0.16;
       }
 
-      // Left arm poised on hip
+      // Left arm poised outward on hip
       lShX = 0.16;
-      lShZ = 0.46;
-      lElX = -0.95;
+      lShZ = -0.34;
+      lElX = -0.85;
       rate = 20;
     } else {
-      // 'idle' — gentle vinyl toy breathing & lively subtle sway
+      // 'idle' — gentle vinyl toy breathing & lively subtle sway (arms clear of torso)
       phase += stepDt * 2.6;
       const breath = Math.sin(phase) * motionMul;
       bodyY = breath * 0.024;
@@ -959,10 +959,10 @@ export function createRManCharacter(opts = {}) {
 
       lShX = -breath * 0.06;
       rShX = breath * 0.06;
-      lShZ = 0.24 + breath * 0.03;
-      rShZ = -0.24 - breath * 0.03;
-      lElX = -0.24;
-      rElX = -0.24;
+      lShZ = -0.20 - breath * 0.03;
+      rShZ = 0.20 + breath * 0.03;
+      lElX = -0.22;
+      rElX = -0.22;
       rate = 12;
     }
 
