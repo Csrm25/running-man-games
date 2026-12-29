@@ -1,16 +1,16 @@
 // Running Man 3D Interactive Games Hub — Coordinator, Unified Store Bridge, Audio Mixer & Variety Captions (자막)
 
-import { sound } from './audio.js?v=20261230e';
-import { store, GAME_IDS, GAME_META } from './store.js?v=20261230e';
-import { getLadderState } from './rm-ladder.js?v=20261230e';
-import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261230e';
-import { initHubUI } from './hub-ui.js?v=20261230e';
-import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261230e';
-import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261230e';
-import { initLiquidGlass } from './liquid-glass.js?v=20261230e';
-import { initWorld3D } from './world3d.js?v=20261230e';
-import { createLiveFpsSampler } from './resilience3d.js?v=20261230e';
-import { getQualityMode, setQualityMode } from './textures3d.js?v=20261230e';
+import { sound } from './audio.js?v=20261230f';
+import { store, GAME_IDS, GAME_META } from './store.js?v=20261230f';
+import { getLadderState } from './rm-ladder.js?v=20261230f';
+import { COSMETIC_CATALOG, COSMETIC_SLOTS, getCosmeticsState, buyCosmetic, equipCosmetic } from './cosmetics.js?v=20261230f';
+import { initHubUI } from './hub-ui.js?v=20261230f';
+import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=20261230f';
+import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261230f';
+import { initLiquidGlass } from './liquid-glass.js?v=20261230f';
+import { initWorld3D } from './world3d.js?v=20261230f';
+import { createLiveFpsSampler } from './resilience3d.js?v=20261230f';
+import { getQualityMode, setQualityMode } from './textures3d.js?v=20261230f';
 
 // Progressive Apple Liquid Glass (zero-dependency, Chromium SDF rim refraction)
 if (typeof document !== 'undefined') {
@@ -162,18 +162,18 @@ document.querySelectorAll('.platform-mode-btn').forEach((btn) => {
 });
 
 const GAME_LOADERS = {
-  mouse: () => import('./mouse-game.js?v=20261230e').then((m) => m.initMouseGame),
-  pirate: () => import('./pirate3d.js?v=20261230e').then((m) => m.initPirate3D),
-  nametag: () => import('./nametag-arena.js?v=20261230e').then((m) => m.initNametagArena),
-  ddakji: () => import('./ddakji3d.js?v=20261230e').then((m) => m.initDdakji3D),
-  bokbulbok: () => import('./bokbulbok3d.js?v=20261230e').then((m) => m.initBokbulbok3D),
-  tugofwar: () => import('./tugofwar.js?v=20261230e').then((m) => m.initTugOfWar),
-  watergun: () => import('./watergun.js?v=20261230e').then((m) => m.initWaterGun),
-  dart: () => import('./dart3d.js?v=20261230e').then((m) => m.initDart3D),
-  nunchi: () => import('./nunchi.js?v=20261230e').then((m) => m.initNunchiGame),
-  chamchamcham: () => import('./chamchamcham.js?v=20261230e').then((m) => m.initChamChamCham),
-  flyingchair: () => import('./flying-chair.js?v=20261230e').then((m) => m.initFlyingChair),
-  waterbomb: () => import('./waterbomb3d.js?v=20261230e').then((m) => m.initWaterBomb3D)
+  mouse: () => import('./mouse-game.js?v=20261230f').then((m) => m.initMouseGame),
+  pirate: () => import('./pirate3d.js?v=20261230f').then((m) => m.initPirate3D),
+  nametag: () => import('./nametag-arena.js?v=20261230f').then((m) => m.initNametagArena),
+  ddakji: () => import('./ddakji3d.js?v=20261230f').then((m) => m.initDdakji3D),
+  bokbulbok: () => import('./bokbulbok3d.js?v=20261230f').then((m) => m.initBokbulbok3D),
+  tugofwar: () => import('./tugofwar.js?v=20261230f').then((m) => m.initTugOfWar),
+  watergun: () => import('./watergun.js?v=20261230f').then((m) => m.initWaterGun),
+  dart: () => import('./dart3d.js?v=20261230f').then((m) => m.initDart3D),
+  nunchi: () => import('./nunchi.js?v=20261230f').then((m) => m.initNunchiGame),
+  chamchamcham: () => import('./chamchamcham.js?v=20261230f').then((m) => m.initChamChamCham),
+  flyingchair: () => import('./flying-chair.js?v=20261230f').then((m) => m.initFlyingChair),
+  waterbomb: () => import('./waterbomb3d.js?v=20261230f').then((m) => m.initWaterBomb3D)
 };
 
 const loadingTabs = new Map();

@@ -3,14 +3,14 @@
 // Includes 5 authentic Running Man twists: Running Ball Lottery, Water Cup Catch & Cup-Break Reset,
 // Secret Rule / Hidden Bluff, Penalty Transfer Card, and PD Debt-Escalated Bomb Tiers.
 
-import * as THREE from '../vendor/three.module.js?v=20261230e';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230e';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230e';
-import { sound } from './audio.js?v=20261230e';
-import { store } from './store.js?v=20261230e';
-import { shakeEl, haptic } from './juice.js?v=20261230e';
-import { t, onLangChange } from './i18n.js?v=20261230e';
-import { attachWebGLContextHandlers, createPerfController } from './resilience3d.js?v=20261230e';
+import * as THREE from '../vendor/three.module.js?v=20261230f';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230f';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230f';
+import { sound } from './audio.js?v=20261230f';
+import { store } from './store.js?v=20261230f';
+import { shakeEl, haptic } from './juice.js?v=20261230f';
+import { t, onLangChange } from './i18n.js?v=20261230f';
+import { attachWebGLContextHandlers, createPerfController } from './resilience3d.js?v=20261230f';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -20,8 +20,8 @@ import {
   getMaxAnisotropy,
   onQualityChange,
   disposeSceneOnly
-} from './textures3d.js?v=20261230e';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230e';
+} from './textures3d.js?v=20261230f';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230f';
 
 const AI_POOL = [
   { id: 'jaesuk', key: 'member.jaesuk', color: 0x22c55e, hex: '#22c55e' },
@@ -949,7 +949,11 @@ export function initWaterBomb3D(app = {}) {
   function renderBubbles(entries) {
     if (!bubblesEl) return;
     bubblesEl.innerHTML = '';
-    entries.forEach((item) => {
+    if (!Array.isArray(entries) || entries.length === 0) return;
+    // Show only the single most relevant/active line so nothing truncates off-screen
+    const prioritized = entries.find((e) => e.tone === 'danger' || e.tone === 'warn' || e.tone === 'bluff') || entries[0];
+    const shown = [prioritized];
+    shown.forEach((item) => {
       const pill = document.createElement('span');
       pill.className = `fc-ai-bubble wb-ai-bubble${item.tone ? ` is-${item.tone}` : ''}`;
       if (item.hex) {
@@ -1252,7 +1256,7 @@ export function initWaterBomb3D(app = {}) {
     const blastMsg = playerHit
       ? t('wb.playerSplashed', { tier: t(state.bombTier.key) })
       : t('wb.aiSplashed', { name: hitName, tier: t(state.bombTier.key) });
-    setStatus(blastMsg, playerHit ? 'danger' : 'win');
+    setStatus('', playerHit ? 'danger' : 'win');
     app.showVarietyCaption?.(blastMsg, playerHit ? 'danger' : 'win');
 
     // In Survival mode, eliminate the splashed member
@@ -1307,6 +1311,7 @@ export function initWaterBomb3D(app = {}) {
   function finishMatch(won, tier, detail) {
     state.phase = 'ended';
     clearTimers();
+    renderBubbles([]);
     startBtn.textContent = t('wb.playAgainBtn');
     const summary = won ? t('wb.winToast', { detail }) : t('wb.lossToast', { detail });
     setStatus(summary, won ? 'win' : 'danger');

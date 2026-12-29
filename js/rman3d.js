@@ -7,9 +7,9 @@
 // - Optional cosmetic accessory hooks (crown / sport visor / star badge) wired to js/cosmetics.js
 // - Zero-GC 120Hz delta-time animation controller (idle, run, sit, jump, launch, splash, stun, celebrate, point)
 
-import * as THREE from '../vendor/three.module.js?v=20261230e';
-import { getPBRSet, applyTextureSettings, createNametagTexture } from './textures3d.js?v=20261230e';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261230e';
+import * as THREE from '../vendor/three.module.js?v=20261230f';
+import { getPBRSet, applyTextureSettings, createNametagTexture } from './textures3d.js?v=20261230f';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261230f';
 
 export const RMAN_ROYAL_BLUE = 0x247bff;
 

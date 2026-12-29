@@ -7036,5 +7036,76 @@ body.is-in-game.is-focus-mode .stage-hud-bar > .hud-badge {
   display: none !important;
 }
 
+/* ==================== PART 13: Phase-Aware Bottom Controls & Clean AI Chatter ==================== */
+body.is-in-game .rm-stage-start-slot,
+body.is-in-game #tab-waterbomb .wb-action-bar,
+body.is-in-game #tab-waterbomb #wb-status-pill {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease !important;
+}
+
+/* Hide Start / Rematch button during active gameplay phases in Water Bomb */
+body.is-in-game #tab-waterbomb[data-phase="lottery"] .rm-stage-start-slot,
+body.is-in-game #tab-waterbomb[data-phase="countdown"] .rm-stage-start-slot,
+body.is-in-game #tab-waterbomb[data-phase="detonate"] .rm-stage-start-slot,
+body.is-in-game #tab-waterbomb[data-phase="between"] .rm-stage-start-slot {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 16px, 0) !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Hide inactive Water Bomb skill bar outside countdown phase so only usable controls show */
+body.is-in-game #tab-waterbomb[data-phase="idle"] .wb-action-bar,
+body.is-in-game #tab-waterbomb[data-phase="lottery"] .wb-action-bar,
+body.is-in-game #tab-waterbomb[data-phase="detonate"] .wb-action-bar,
+body.is-in-game #tab-waterbomb[data-phase="between"] .wb-action-bar,
+body.is-in-game #tab-waterbomb[data-phase="ended"] .wb-action-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 16px, 0) !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+/* Hide empty or duplicate lower status pill during detonate / splash */
+body.is-in-game #tab-waterbomb #wb-status-pill:empty,
+body.is-in-game #tab-waterbomb[data-phase="detonate"] #wb-status-pill {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+/* Clean, non-truncated Water Bomb AI chatter strip floating above bottom dock */
+body.is-in-game #wb-ai-bubbles {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 86px) !important;
+  transform: translateX(-50%) !important;
+  z-index: 55 !important;
+  display: flex !important;
+  justify-content: center !important;
+  width: min(92vw, 460px) !important;
+  pointer-events: none !important;
+}
+
+body.is-in-game #wb-ai-bubbles .wb-ai-bubble {
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  text-align: center !important;
+  line-height: 1.32 !important;
+  padding: 6px 12px !important;
+  border-radius: 14px !important;
+}
+
+
 
 
