@@ -3,14 +3,14 @@
 // Includes 5 authentic Running Man twists: Running Ball Lottery, Water Cup Catch & Cup-Break Reset,
 // Secret Rule / Hidden Bluff, Penalty Transfer Card, and PD Debt-Escalated Bomb Tiers.
 
-import * as THREE from '../vendor/three.module.js?v=20261230g';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230g';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230g';
-import { sound } from './audio.js?v=20261230g';
-import { store } from './store.js?v=20261230g';
-import { shakeEl, haptic } from './juice.js?v=20261230g';
-import { t, onLangChange } from './i18n.js?v=20261230g';
-import { attachWebGLContextHandlers, createPerfController } from './resilience3d.js?v=20261230g';
+import * as THREE from '../vendor/three.module.js?v=20261230h';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230h';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230h';
+import { sound } from './audio.js?v=20261230h';
+import { store } from './store.js?v=20261230h';
+import { shakeEl, haptic } from './juice.js?v=20261230h';
+import { t, onLangChange } from './i18n.js?v=20261230h';
+import { attachWebGLContextHandlers, createPerfController } from './resilience3d.js?v=20261230h';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -20,8 +20,8 @@ import {
   getMaxAnisotropy,
   onQualityChange,
   disposeSceneOnly
-} from './textures3d.js?v=20261230g';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230g';
+} from './textures3d.js?v=20261230h';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230h';
 
 const AI_POOL = [
   { id: 'jaesuk', key: 'member.jaesuk', color: 0x22c55e, hex: '#22c55e' },
@@ -998,12 +998,15 @@ export function initWaterBomb3D(app = {}) {
       cardsBadge.textContent = t('wb.cardsBadge', { n: cardCount });
     }
     if (bluffBtn) {
-      bluffBtn.disabled = state.phase !== 'countdown' || state.bluffCalled;
+      const canBluff = state.phase === 'countdown' && !state.bluffCalled;
+      bluffBtn.disabled = !canBluff;
+      bluffBtn.classList.toggle('is-guided-active', canBluff);
       bluffBtn.textContent = state.bluffCalled ? t('wb.bluffDoneBtn') : t('wb.bluffBtn');
     }
     if (transferBtn) {
       const canUse = state.phase === 'countdown' && !state.transferUsedThisRound && cardCount > 0 && state.targetIdx === 0;
       transferBtn.disabled = !canUse;
+      transferBtn.classList.toggle('is-guided-active', canUse);
       transferBtn.textContent = t('wb.transferBtn', { n: cardCount });
       transferBtn.classList.toggle('is-urgent', canUse && state.countdownLeft <= 1.6);
     }
@@ -1012,7 +1015,9 @@ export function initWaterBomb3D(app = {}) {
       buyCardBtn.disabled = state.phase === 'detonate';
     }
     if (doubleBtn) {
-      doubleBtn.disabled = state.phase !== 'countdown' || state.doubleOrNothing;
+      const canDouble = state.phase === 'countdown' && !state.doubleOrNothing;
+      doubleBtn.disabled = !canDouble;
+      doubleBtn.classList.toggle('is-guided-active', canDouble);
       doubleBtn.textContent = state.doubleOrNothing ? t('wb.doubleArmedBtn') : t('wb.doubleBtn');
     }
     if (modeSelect) {
@@ -1193,7 +1198,7 @@ export function initWaterBomb3D(app = {}) {
     wbAudio.playLotteryRattle();
     const targetSeat = state.seats[state.targetIdx];
     const targetName = state.targetIdx === 0 ? t('fc.youLabel') : t(targetSeat?.key || 'member.challenger');
-    setStatus(t('wb.lotterySpinning'), 'suspense');
+    setStatus(t('wb.promptLottery'), 'suspense');
     updateHud();
 
     schedule(() => {
@@ -1208,7 +1213,7 @@ export function initWaterBomb3D(app = {}) {
     const cfg = getModeConfig();
     state.countdownTotal = cfg.countdownMs / 1000;
     state.countdownLeft = state.countdownTotal;
-    setStatus(t('wb.countdownHint', { target: targetName }), 'active');
+    setStatus(t('wb.promptCountdown'), 'active');
 
     // Subtle telegraphed speech bubbles hinting which AI holds a bluff trait
     const aiEntries = state.seats.slice(1).filter((s) => s.alive).map((s) => {
@@ -1219,7 +1224,7 @@ export function initWaterBomb3D(app = {}) {
         name: t(s.key),
         hex: s.hex,
         text: t(cueKey),
-        tone: isBluffer ? 'suspense' : ''
+        tone: isBluffer ? 'warn' : ''
       };
     });
     renderBubbles(aiEntries);
@@ -1650,9 +1655,72 @@ export function initWaterBomb3D(app = {}) {
     }
   });
 
+  // ==================== First-Time 3-Card Quick Guide ====================
+  const WB_GUIDE_KEY = 'rm_wb_guide_seen_v1';
+  const tabHostEl = document.getElementById('tab-waterbomb') || container.parentElement;
+  let guideTriggerBtn = null;
+  let guideModalEl = null;
+
+  function renderGuideContent() {
+    if (!guideModalEl) return;
+    guideModalEl.innerHTML = `
+      <div class="wb-guide-card" role="dialog" aria-modal="true">
+        <h3>${t('wb.guideTitle')}</h3>
+        <div class="wb-guide-steps">
+          <div class="wb-guide-step"><strong>${t('wb.guideStep1Title')}</strong><span>${t('wb.guideStep1Body')}</span></div>
+          <div class="wb-guide-step"><strong>${t('wb.guideStep2Title')}</strong><span>${t('wb.guideStep2Body')}</span></div>
+          <div class="wb-guide-step"><strong>${t('wb.guideStep3Title')}</strong><span>${t('wb.guideStep3Body')}</span></div>
+        </div>
+        <button type="button" class="btn-3d btn-gold" data-wb-guide-ok="1" style="width:100%; min-height:44px;">${t('wb.guideGotIt')}</button>
+      </div>
+    `;
+    const okBtn = guideModalEl.querySelector('[data-wb-guide-ok]');
+    if (okBtn) okBtn.addEventListener('click', closeGuide);
+  }
+
+  function closeGuide() {
+    if (!guideModalEl) return;
+    guideModalEl.hidden = true;
+    try { localStorage.setItem(WB_GUIDE_KEY, '1'); } catch {}
+    window.__rmSyncModalOpenState?.();
+  }
+
+  function openGuide() {
+    if (!guideModalEl) {
+      guideModalEl = document.createElement('div');
+      guideModalEl.className = 'wb-guide-modal hub-modal-backdrop';
+      guideModalEl.addEventListener('click', (e) => {
+        if (e.target === guideModalEl) closeGuide();
+      });
+      document.body.appendChild(guideModalEl);
+    }
+    renderGuideContent();
+    guideModalEl.hidden = false;
+    window.__rmSyncModalOpenState?.();
+  }
+
+  if (tabHostEl) {
+    guideTriggerBtn = document.createElement('button');
+    guideTriggerBtn.type = 'button';
+    guideTriggerBtn.className = 'wb-guide-trigger';
+    guideTriggerBtn.textContent = 'i';
+    guideTriggerBtn.setAttribute('aria-label', t('wb.guideBtn'));
+    guideTriggerBtn.setAttribute('title', t('wb.guideBtn'));
+    guideTriggerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openGuide();
+    });
+    tabHostEl.appendChild(guideTriggerBtn);
+  }
+
   const unsubLang = onLangChange(() => {
     startBtn.textContent = state.phase === 'ended' ? t('wb.playAgainBtn') : (state.phase === 'idle' ? t('wb.startBtn') : t('wb.restartBtn'));
     if (state.phase === 'idle') setStatus(t('wb.readyHint'), 'normal');
+    if (guideTriggerBtn) {
+      guideTriggerBtn.setAttribute('aria-label', t('wb.guideBtn'));
+      guideTriggerBtn.setAttribute('title', t('wb.guideBtn'));
+    }
+    if (guideModalEl && !guideModalEl.hidden) renderGuideContent();
     renderNameplates();
     updateHud();
   });
@@ -1661,12 +1729,16 @@ export function initWaterBomb3D(app = {}) {
   buildSeats();
   setStatus(t('wb.readyHint'), 'normal');
   updateHud();
+  try {
+    if (!localStorage.getItem(WB_GUIDE_KEY)) openGuide();
+  } catch {}
 
   function pause() {
     stopLoop();
     clearTimers();
     wbAudio.stopAll();
     if (lotteryOverlay) lotteryOverlay.hidden = true;
+    if (guideModalEl && !guideModalEl.hidden) closeGuide();
   }
 
   function cleanup() {
@@ -1681,6 +1753,10 @@ export function initWaterBomb3D(app = {}) {
     stopResizeObserver?.disconnect?.();
     camOrbit?.destroy?.();
     camOrbit = null;
+    guideTriggerBtn?.remove?.();
+    guideTriggerBtn = null;
+    guideModalEl?.remove?.();
+    guideModalEl = null;
     if (typeof stopResizeObserver === 'function') stopResizeObserver();
     unsubscribeQuality?.();
     unsubLang?.();

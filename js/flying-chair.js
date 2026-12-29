@@ -2,13 +2,14 @@
 // Bright poolside wooden deck with 4 spring-loaded lawn chairs (player + 3 AI RM opponents),
 // PD Sudden Quiz & Betrayal Trap, explosive upward launch arcs, 3D water splash particles,
 // floating rubber duck, streak cash-out multiplier, and 9:16 Share Card snapshot support.
-import * as THREE from '../vendor/three.module.js?v=20261230g';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230g';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230g';
-import { sound } from './audio.js?v=20261230g';
-import { shakeEl, hitstop, haptic } from './juice.js?v=20261230g';
-import { t, onLangChange } from './i18n.js?v=20261230g';
-import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230g';
+import * as THREE from '../vendor/three.module.js?v=20261230h';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230h';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230h';
+import { sound } from './audio.js?v=20261230h';
+import { shakeEl, hitstop, haptic } from './juice.js?v=20261230h';
+import { t, getLang, onLangChange } from './i18n.js?v=20261230h';
+import { drawNextFcQuestion, getFcQuestionText, getFcQuestionOptions } from './flying-chair-questions.js?v=20261230h';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230h';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -18,8 +19,8 @@ import {
   getMaxAnisotropy,
   onQualityChange,
   disposeSceneOnly
-} from './textures3d.js?v=20261230g';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230g';
+} from './textures3d.js?v=20261230h';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230h';
 
 const AI_ROSTER = [
   { id: 'jaesuk',   key: 'member.jaesuk',   avatar: '🦗', color: 0x22c55e, style: 'smart',      bubbleKey: 'fc.aiBubble.jaesuk' },
@@ -708,11 +709,13 @@ export function initFlyingChair(app = {}) {
   function renderQuestion(qObj) {
     if (!promptEl || !qObj) return;
     const prefix = qObj.type === 'trap' ? '🚨 ' : qObj.type === 'taboo' ? '🙊 ' : '🎬 ';
-    promptEl.textContent = prefix + t(qObj.q);
+    const lang = getLang();
+    promptEl.textContent = prefix + (qObj.rawQ ? getFcQuestionText(qObj, lang) : t(qObj.q));
+    const opts = qObj.rawO ? getFcQuestionOptions(qObj, lang) : qObj.opts.map((k) => t(k));
     choiceBtns.forEach((btn, idx) => {
       btn.classList.remove('is-selected', 'is-safe', 'is-danger');
       const lbl = btn.querySelector('.fc-choice-text');
-      if (lbl) lbl.textContent = t(qObj.opts[idx]);
+      if (lbl) lbl.textContent = opts[idx] || '';
       btn.disabled = false;
     });
   }
@@ -741,14 +744,7 @@ export function initFlyingChair(app = {}) {
   }
 
   function pickNextQuestion() {
-    let available = QUIZ_BANK.map((_, i) => i).filter((i) => !state.usedQIndices.includes(i));
-    if (!available.length) {
-      state.usedQIndices = [];
-      available = QUIZ_BANK.map((_, i) => i);
-    }
-    const idx = pickRandom(available);
-    state.usedQIndices.push(idx);
-    return QUIZ_BANK[idx];
+    return drawNextFcQuestion();
   }
 
   function startMatch() {

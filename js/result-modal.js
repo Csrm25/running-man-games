@@ -2,8 +2,8 @@
 // Single-layer royal-blue Liquid Glass, zero nested backdrop-filter,
 // compositor-only transform/opacity entrance (120Hz safe), iOS 15 Safari compatible.
 
-import { t } from './i18n.js?v=20261230g';
-import { GAME_META } from './store.js?v=20261230g';
+import { t } from './i18n.js?v=20261230h';
+import { GAME_META } from './store.js?v=20261230h';
 
 let openTimer = null;
 let backdropEl = null;

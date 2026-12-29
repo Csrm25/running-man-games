@@ -2,11 +2,11 @@
 // Large central 3D spinning target wheel, 4 difficulty levels (Easy/Normal/Hard/Expert),
 // physical dart flight & sticking to the rotating wheel, and R Coin integration.
 
-import * as THREE from '../vendor/three.module.js?v=20261230g';
-import { sound } from './audio.js?v=20261230g';
-import { t, onLangChange } from './i18n.js?v=20261230g';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261230g';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230g';
+import * as THREE from '../vendor/three.module.js?v=20261230h';
+import { sound } from './audio.js?v=20261230h';
+import { t, onLangChange } from './i18n.js?v=20261230h';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261230h';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230h';
 import {
   getCorkFeltPBR,
   getBrushedMetalPBR,
@@ -14,14 +14,14 @@ import {
   attachWebGLContextHandlers,
   disposeSceneResources,
   createPerfController
-} from './resilience3d.js?v=20261230g';
+} from './resilience3d.js?v=20261230h';
 import {
   createStudioEnvironment,
   getEffectiveDPR,
   getShadowMapSize,
   getMaxAnisotropy,
   onQualityChange
-} from './textures3d.js?v=20261230g';
+} from './textures3d.js?v=20261230h';
 
 const DIFF_SETTINGS = {
   easy: { get label() { return t('dart.diffEasy'); }, spinSpeed: 1.1, bullR: 0.42, targetScore: 120, tierWin: 'normalWin', tierLoss: 'normalLoss' },
