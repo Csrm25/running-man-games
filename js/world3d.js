@@ -5,13 +5,13 @@
 // smooth 3D-to-2D projected nameplates with overlap avoidance, walk-up Liquid Glass action pill,
 // clean pause/resume render loop so mini-games never compete for GPU, and full 4-language i18n.
 
-import * as THREE from '../vendor/three.module.js?v=20261230b';
-import { t, onLangChange } from './i18n.js?v=20261230b';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261230b';
-import { getLadderState } from './rm-ladder.js?v=20261230b';
-import { sound } from './audio.js?v=20261230b';
-import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230b';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230b';
+import * as THREE from '../vendor/three.module.js?v=20261230c';
+import { t, onLangChange } from './i18n.js?v=20261230c';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261230c';
+import { getLadderState } from './rm-ladder.js?v=20261230c';
+import { sound } from './audio.js?v=20261230c';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230c';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230c';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -21,8 +21,8 @@ import {
   getMaxAnisotropy,
   onQualityChange,
   disposeSceneOnly
-} from './textures3d.js?v=20261230b';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230b';
+} from './textures3d.js?v=20261230c';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230c';
 
 const ISLAND_RADIUS = 25.5;
 const DEFAULT_SPAWN = { x: 0, z: 5.2, yaw: Math.PI };
@@ -788,10 +788,15 @@ export function initWorld3D({
   islandGround.name = 'ground';
   scene.add(islandGround);
 
-  // Central R-Plaza stone disc (PBR pavers!)
+  // Central R-Plaza stone disc (top = y 0.04, strictly above pathways y 0.02 and grass y 0.00)
+  const plazaMat = createPBRMaterial(
+    'stonePlaza',
+    { roughness: 0.72, metalness: 0.04, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 },
+    { renderer, repeatX: 4, repeatY: 4 }
+  );
   const plaza = new THREE.Mesh(
-    new THREE.CylinderGeometry(6.0, 6.2, 0.08, 32),
-    createPBRMaterial('stonePlaza', { roughness: 0.72, metalness: 0.04 }, { renderer, repeatX: 4, repeatY: 4 })
+    new THREE.CylinderGeometry(6.0, 6.2, 0.04, 32),
+    plazaMat
   );
   plaza.position.y = 0.02;
   plaza.receiveShadow = true;
@@ -799,13 +804,20 @@ export function initWorld3D({
 
   const plazaBorder = new THREE.Mesh(
     new THREE.RingGeometry(5.55, 5.92, 32),
-    new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({
+      color: 0xfacc15,
+      side: THREE.DoubleSide,
+      depthWrite: true,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+      polygonOffsetUnits: -4
+    })
   );
   plazaBorder.rotation.x = -Math.PI / 2;
-  plazaBorder.position.y = 0.065;
+  plazaBorder.position.y = 0.06;
   scene.add(plazaBorder);
 
-  // Zone decorative floor slabs (high-texture per zone theme!)
+  // Zone decorative floor slabs (top = y 0.055, strictly above paths y 0.02 & plaza y 0.04)
   const zonePads = [
     { x: -11.4, z: -13.2, rx: 7.4, rz: 5.4, tex: 'poolTile', color: 0xe0f2fe, rough: 0.28 }, // Poolside
     { x: 12.2, z: -12.0, rx: 6.6, rz: 4.6, tex: 'wetConcrete', color: 0xfecaca, rough: 0.65 },  // Battle Arena
@@ -814,16 +826,20 @@ export function initWorld3D({
   ];
   zonePads.forEach((zp) => {
     const pad = new THREE.Mesh(
-      new THREE.CylinderGeometry(1, 1.04, 0.06, 20),
-      createPBRMaterial(zp.tex, { color: zp.color, roughness: zp.rough }, { renderer, repeatX: 3, repeatY: 3 })
+      new THREE.CylinderGeometry(1, 1.04, 0.05, 20),
+      createPBRMaterial(
+        zp.tex,
+        { color: zp.color, roughness: zp.rough, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 },
+        { renderer, repeatX: 3, repeatY: 3 }
+      )
     );
     pad.scale.set(zp.rx, 1, zp.rz);
-    pad.position.set(zp.x, 0.02, zp.z);
+    pad.position.set(zp.x, 0.03, zp.z);
     pad.receiveShadow = true;
     scene.add(pad);
   });
 
-  // Radiating stone paths from Central Plaza to the 4 zones
+  // Radiating stone paths from Central Plaza to the 4 zones (top = y 0.02, strictly above grass y 0.00)
   const pathTargets = [
     [-11.4, -13.2], [12.2, -12.0], [-12.5, 11.4], [13.0, 10.6]
   ];
@@ -831,10 +847,14 @@ export function initWorld3D({
     const len = Math.hypot(tx, tz) - 3.0;
     const ang = Math.atan2(tx, tz);
     const path = new THREE.Mesh(
-      new THREE.BoxGeometry(2.1, 0.05, len),
-      createPBRMaterial('stonePlaza', { color: 0xf1f5f9, roughness: 0.75 }, { renderer, repeatX: 1, repeatY: 4 })
+      new THREE.BoxGeometry(2.1, 0.02, len),
+      createPBRMaterial(
+        'stonePlaza',
+        { color: 0xf1f5f9, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 },
+        { renderer, repeatX: 1, repeatY: 4 }
+      )
     );
-    path.position.set(tx * 0.45, 0.025, tz * 0.45);
+    path.position.set(tx * 0.45, 0.01, tz * 0.45);
     path.rotation.y = ang;
     path.receiveShadow = true;
     scene.add(path);
@@ -863,11 +883,15 @@ export function initWorld3D({
         color: ringColor,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.62
+        opacity: 0.72,
+        depthWrite: true,
+        polygonOffset: true,
+        polygonOffsetFactor: -5,
+        polygonOffsetUnits: -5
       })
     );
     ring.rotation.x = -Math.PI / 2;
-    ring.position.set(lm.triggerX, 0.06, lm.triggerZ);
+    ring.position.set(lm.triggerX, 0.075, lm.triggerZ);
     scene.add(ring);
     triggerRings.set(lm.id, ring);
   });
@@ -1314,6 +1338,7 @@ export function initWorld3D({
       }
       const boxW = w < 520 ? 110 : 138;
       const boxH = 30;
+      const safeTop = Math.max(58, (document.querySelector('.studio-header')?.getBoundingClientRect().bottom || 52) + 8);
       let sy = it.sy;
       let overlaps = false;
       for (let i = 0; i < placed.length; i++) {
@@ -1321,17 +1346,18 @@ export function initWorld3D({
         if (Math.abs(it.sx - p.x) < (boxW * 0.84) && Math.abs(sy - p.y) < boxH) {
           // Try nudging upward once
           sy = p.y - boxH - 4;
-          if (sy < 12) { overlaps = true; break; }
+          if (sy < safeTop) { overlaps = true; break; }
         }
       }
-      if (overlaps || sy < 8) {
+      if (overlaps || sy < safeTop - boxH * 0.25) {
         el.style.opacity = '0';
         el.style.pointerEvents = 'none';
         return;
       }
-      placed.push({ x: it.sx, y: sy });
-      const clampedX = Math.max(56, Math.min(w - 56, it.sx));
-      el.style.transform = `translate3d(${Math.round(clampedX)}px, ${Math.round(sy)}px, 0) translate(-50%, -100%)`;
+      const clampedY = Math.max(safeTop + boxH, Math.min(h - 14, sy));
+      placed.push({ x: it.sx, y: clampedY });
+      const clampedX = Math.max(66, Math.min(w - 66, it.sx));
+      el.style.transform = `translate3d(${Math.round(clampedX)}px, ${Math.round(clampedY)}px, 0) translate(-50%, -100%)`;
       el.style.opacity = it.dist > 28 ? '0.68' : '1';
       el.style.pointerEvents = 'auto';
       el.classList.toggle('is-active', activeLandmark && activeLandmark.id === it.id);

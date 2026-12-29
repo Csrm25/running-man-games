@@ -3,7 +3,7 @@
 // with safe anisotropic filtering, mipmaps, PMREM sky/studio reflections, bright outdoor sky domes,
 // and adaptive High/Balanced quality guardrails for iOS 15+ Safari and desktop WebGL.
 
-import * as THREE from '../vendor/three.module.js?v=20261230b';
+import * as THREE from '../vendor/three.module.js?v=20261230c';
 
 const QUALITY_STORAGE_KEY = 'rm_gfx_quality_v1';
 const textureCache = new Map();

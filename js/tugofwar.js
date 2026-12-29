@@ -3,16 +3,16 @@
 // central water penalty pool, bright sky dome, PBR decks, 360° free-look camera,
 // 3-2-1-GO countdown, rhythmic pull timing meter, team synergy burst, and 120Hz delta-time clamping.
 
-import * as THREE from '../vendor/three.module.js?v=20261230b';
-import { sound } from './audio.js?v=20261230b';
-import { t, onLangChange } from './i18n.js?v=20261230b';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230b';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230b';
+import * as THREE from '../vendor/three.module.js?v=20261230c';
+import { sound } from './audio.js?v=20261230c';
+import { t, onLangChange } from './i18n.js?v=20261230c';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230c';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230c';
 import {
   attachWebGLContextHandlers,
   disposeSceneResources,
   createPerfController
-} from './resilience3d.js?v=20261230b';
+} from './resilience3d.js?v=20261230c';
 import {
   applyOutdoorLighting,
   createSkyDome,
@@ -20,8 +20,8 @@ import {
   getEffectiveDPR,
   getShadowMapSize,
   onQualityChange
-} from './textures3d.js?v=20261230b';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230b';
+} from './textures3d.js?v=20261230c';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230c';
 
 const OPPONENTS = {
   sukjin: { get name() { return t('tug.team.sukjin'); }, power: 0.22, surge: 0.10, tierWin: 'normalWin', tierLoss: 'normalLoss', color: 0xf59e0b },

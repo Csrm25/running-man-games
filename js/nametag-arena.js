@@ -1,13 +1,13 @@
 // Running Man 2.5D SBS Studio Stealth Name-Tag Chase + Physical Drag-to-Peel Velcro Minigame ("이름표 뜯기")
 
-import * as THREE from '../vendor/three.module.js?v=20261230b';
-import { sound } from './audio.js?v=20261230b';
-import { t, onLangChange } from './i18n.js?v=20261230b';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230b';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230b';
-import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230b';
-import { applyOutdoorLighting, createSkyDome, createPBRMaterial, getEffectiveDPR, getShadowMapSize, onQualityChange } from './textures3d.js?v=20261230b';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230b';
+import * as THREE from '../vendor/three.module.js?v=20261230c';
+import { sound } from './audio.js?v=20261230c';
+import { t, onLangChange } from './i18n.js?v=20261230c';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230c';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230c';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230c';
+import { applyOutdoorLighting, createSkyDome, createPBRMaterial, getEffectiveDPR, getShadowMapSize, onQualityChange } from './textures3d.js?v=20261230c';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230c';
 
 const PILLARS = [
   { x: 210, y: 120, w: 74, h: 74 },
