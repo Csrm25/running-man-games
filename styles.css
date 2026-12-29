@@ -1688,7 +1688,6 @@ body.rm-onboarding-locked header {
 #welcome-name-modal {
   position: fixed;
   inset: 0;
-  z-index: 99999;
   background: rgba(6, 10, 20, 0.92);
   align-items: center;
   justify-content: center;
@@ -2352,10 +2351,9 @@ body {
 #rm-share-popout { z-index: 1150 !important; }
 #rm-economy-toast, .rm-economy-toast { z-index: 1200 !important; }
 #welcome-name-modal {
-  z-index: 1300 !important;
-  background: rgba(5, 20, 52, 0.58) !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
+  background: rgba(5, 20, 52, 0.72) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 /* ==================== Global 9-Tab Liquid Glass Chrome & Nunchi ==================== */
@@ -2855,7 +2853,7 @@ body {
 .hub-modal,
 .hub-dialog,
 #rm-share-popout,
-#welcome-name-modal .welcome-card {
+#welcome-name-modal .hub-modal {
   border-radius: 20px !important;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(18, 66, 148, 0.48) 48%, rgba(8, 36, 92, 0.62) 100%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
@@ -5959,7 +5957,8 @@ button,
 /* Zero new backdrop-filter declarations; compositor-only transform/opacity animations. */
 
 /* Lock background scroll & hide floating 3D HUD/joystick whenever any modal is open */
-body.rm-modal-open {
+body.rm-modal-open,
+body.rm-onboarding-locked {
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -5967,7 +5966,12 @@ body.rm-modal-open .world3d-joystick,
 body.rm-modal-open .world3d-hud-tl,
 body.rm-modal-open .world3d-hud-tr,
 body.rm-modal-open .world3d-action-pill,
-body.rm-modal-open .world3d-label-layer {
+body.rm-modal-open .world3d-label-layer,
+body.rm-onboarding-locked .world3d-joystick,
+body.rm-onboarding-locked .world3d-hud-tl,
+body.rm-onboarding-locked .world3d-hud-tr,
+body.rm-onboarding-locked .world3d-action-pill,
+body.rm-onboarding-locked .world3d-label-layer {
   opacity: 0 !important;
   pointer-events: none !important;
   visibility: hidden !important;

@@ -1,7 +1,7 @@
 // Running Man Games 2.0 — Mandatory Onboarding, Variety-Show R Coin Betting & Auditable History
-import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261229b';
-import { t, getLang, setLang, applyTranslations, onLangChange } from './i18n.js?v=20261229b';
-import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261229b';
+import { BET_MULTIPLIERS, DEFAULT_GAME_REWARDS, GAME_IDS, GAME_META } from './store.js?v=20261229c';
+import { t, getLang, setLang, applyTranslations, onLangChange } from './i18n.js?v=20261229c';
+import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261229c';
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
@@ -61,6 +61,7 @@ export function initFirstTimeNameSetup(store) {
 
   const lockDashboard = (locked) => {
     document.body.classList.toggle('rm-onboarding-locked', locked);
+    window.__rmSyncModalOpenState?.();
   };
 
   if (!isDone) {
@@ -182,6 +183,7 @@ export function createBettingManager(store) {
       if (e.target === modal || e.target.id === 'rm-bet-history-close') {
         modal.hidden = true;
         modal.style.display = 'none';
+        window.__rmSyncModalOpenState?.();
       }
     });
     return modal;
@@ -216,6 +218,7 @@ export function createBettingManager(store) {
         }
         modal.hidden = true;
         modal.style.display = 'none';
+        window.__rmSyncModalOpenState?.();
       }
     });
     return modal;
@@ -235,7 +238,6 @@ export function createBettingManager(store) {
     const stakeNum = Math.max(0, Math.floor(Number(st.stake) || 0));
     const potentialPayout = Math.round(stakeNum * mult);
     const hasPending = Boolean(st.pendingBet && !st.pendingBet.settled);
-    const canAfford = stakeNum >= 1 && stakeNum <= balance;
 
     if (titleEl) titleEl.textContent = `${gameMeta.emoji} ${gameMeta.name}`;
     if (subEl) subEl.innerHTML = t('bet.balance', { n: `<strong>${balance}</strong>` });
@@ -262,6 +264,9 @@ export function createBettingManager(store) {
               <span>🔥 <strong>${getBetTypeLabel(st.pendingBet.betType)}</strong> ${t('bet.confirmedBtn', { n: st.pendingBet.stake })} (${st.pendingBet.multiplier}x)</span>
               <span>${t('bet.summary', { stake: st.pendingBet.stake, payout: Math.round(st.pendingBet.stake * st.pendingBet.multiplier), net: Math.round(st.pendingBet.stake * st.pendingBet.multiplier) - st.pendingBet.stake })}</span>
               ${st.pendingBet.aiPot ? `<div class="rm-ai-pot-summary" style="margin-top:6px;padding:6px 10px;border-radius:10px;background:rgba(18,66,148,0.45);border:1px solid rgba(255,255,255,0.22);font-size:12px;color:rgba(255,255,255,0.92);">${formatAiPotSummary(st.pendingBet)}</div>` : ''}
+              <button type="button" class="btn-3d btn-green" data-modal-action="continue-game" style="width:100%; padding:11px; margin-top:12px;">
+                ${t('bet.continueGame')}
+              </button>
             </div>`
           : `<div class="rm-bet-controls">
               ${balance < stakeNum ? `<div style="margin-bottom:8px;padding:6px 10px;border-radius:10px;background:rgba(239,68,68,0.2);border:1px solid rgba(255,107,107,0.55);color:#fecaca;font-size:12px;font-weight:700;">${t('bet.debtNotice', { tier: balance <= -3000 ? t('pd.tier.bankruptKing') : balance <= -1500 ? t('pd.tier.sbsSlave') : balance <= -500 ? t('pd.tier.topDebtor') : t('pd.tier.watchlist') })}</div>` : ''}
@@ -271,7 +276,7 @@ export function createBettingManager(store) {
                     `<button type="button" class="rm-bet-chip mono-num ${stakeNum === amt ? 'is-active' : ''}" data-modal-action="preset" data-val="${amt}">${amt}</button>`
                 ).join('')}
                 <button type="button" class="rm-bet-chip rm-bet-allin mono-num ${stakeNum === balance && balance > 0 ? 'is-active' : ''}" data-modal-action="preset" data-val="${Math.max(1, balance)}" ${balance < 1 ? 'disabled' : ''}>${t('bet.allIn')}</button>
-                <input type="number" class="rm-bet-custom mono-num" data-modal-action="custom" min="1" max="${Math.max(100, balance)}" step="1" value="${stakeNum}" placeholder="${t('bet.customPlaceholder')}" aria-label="${t('bet.customPlaceholder')}" />
+                <input type="number" class="rm-bet-custom mono-num" data-modal-action="custom" min="1" step="1" value="${stakeNum}" placeholder="${t('bet.customPlaceholder')}" aria-label="${t('bet.customPlaceholder')}" />
               </div>
               <div class="rm-bet-preview" style="margin-top:10px;">
                 <span>${t('bet.summary', { stake: stakeNum, payout: potentialPayout, net: Math.max(0, potentialPayout - stakeNum) })}</span>
@@ -293,12 +298,13 @@ export function createBettingManager(store) {
       } else if (act === 'choose-bet') {
         st.mode = 'bet';
         renderModeModalBody(gameId);
-      } else if (act === 'start-normal') {
-        st.mode = 'normal';
+      } else if (act === 'start-normal' || act === 'continue-game') {
+        if (act === 'start-normal') st.mode = 'normal';
         st.prompted = true;
         renderGamePanel(gameId);
         const modal = document.getElementById('rm-bet-mode-modal');
         if (modal) { modal.hidden = true; modal.style.display = 'none'; }
+        window.__rmSyncModalOpenState?.();
         triggerGameStart(gameId);
       } else if (act === 'preset') {
         st.stake = Math.max(1, Math.floor(Number(btn.dataset.val) || 0));
@@ -309,6 +315,7 @@ export function createBettingManager(store) {
         const modal = document.getElementById('rm-bet-mode-modal');
         if (modal && st.pendingBet) {
           modal.hidden = true; modal.style.display = 'none';
+          window.__rmSyncModalOpenState?.();
           triggerGameStart(gameId);
         }
       }
@@ -326,9 +333,11 @@ export function createBettingManager(store) {
           if (sp) sp.innerHTML = t('bet.summary', { stake: sn, payout: p, net: Math.max(0, p - sn) });
           const cBtn = pv.querySelector('[data-modal-action="confirm"]');
           if (cBtn) {
-            const valid = sn >= 1 && sn <= b;
+            const valid = Number.isSafeInteger(sn) && sn >= 1;
             cBtn.disabled = !valid;
-            cBtn.textContent = valid ? `${t('bet.confirmBtn')} (${sn})` : t('bx.invalidAmt');
+            cBtn.textContent = valid
+              ? (b < sn ? t('bet.creditConfirmBtn', { n: sn }) : `${t('bet.confirmBtn')} (${sn})`)
+              : t('bx.invalidAmt');
           }
         }
       }
@@ -337,6 +346,9 @@ export function createBettingManager(store) {
 
   function triggerGameStart(gameId) {
     const startMap = {
+      pirate: 'pirate-new-btn',
+      bokbulbok: 'bbb-reset-eggs-btn',
+      ddakji: 'ddakji-reset-btn',
       mouse: 'mouse-start-btn',
       nametag: 'nt-start-btn',
       tugofwar: 'tug-start-btn',
@@ -350,20 +362,40 @@ export function createBettingManager(store) {
     const btnId = startMap[gameId];
     if (btnId) {
       const btn = document.getElementById(btnId);
-      if (btn && !btn.disabled) btn.click();
+      if (btn && !btn.disabled && !btn.hidden) btn.click();
     }
   }
 
   function closeTransientOverlays() {
     const modeModal = document.getElementById('rm-bet-mode-modal');
     if (modeModal) { modeModal.hidden = true; modeModal.style.display = 'none'; }
+    const histModal = document.getElementById('rm-bet-history-modal');
+    if (histModal) { histModal.hidden = true; histModal.style.display = 'none'; }
     document.getElementById('rm-share-popout')?.remove();
     const pop = document.querySelector('.rm-header-popover');
     if (pop) pop.hidden = true;
     const gear = document.getElementById('btn-settings-sheet');
     if (gear) gear.setAttribute('aria-expanded', 'false');
+    window.__rmSyncModalOpenState?.();
   }
   window.__rmCloseTransientOverlays = closeTransientOverlays;
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const modeModal = document.getElementById('rm-bet-mode-modal');
+    const histModal = document.getElementById('rm-bet-history-modal');
+    let closed = false;
+    if (modeModal && !modeModal.hidden && modeModal.style.display !== 'none') {
+      if (activeModalGameId && gameStates[activeModalGameId]) gameStates[activeModalGameId].prompted = true;
+      modeModal.hidden = true; modeModal.style.display = 'none';
+      closed = true;
+    }
+    if (histModal && !histModal.hidden && histModal.style.display !== 'none') {
+      histModal.hidden = true; histModal.style.display = 'none';
+      closed = true;
+    }
+    if (closed) window.__rmSyncModalOpenState?.();
+  });
 
   function openModeModal(gameId, onlyIfUnprompted = false) {
     if (!gameStates[gameId]) return;
@@ -384,6 +416,7 @@ export function createBettingManager(store) {
     renderModeModalBody(gameId);
     modal.hidden = false;
     modal.style.display = 'flex';
+    window.__rmSyncModalOpenState?.();
   }
 
   function openBetHistory() {
@@ -434,6 +467,7 @@ export function createBettingManager(store) {
     if (body) body.innerHTML = summaryHtml + listHtml;
     modal.hidden = false;
     modal.style.display = 'flex';
+    window.__rmSyncModalOpenState?.();
   }
 
   function renderGamePanel(gameId) {
@@ -525,7 +559,7 @@ export function createBettingManager(store) {
             if (strongs[1]) strongs[1].textContent = `-${t('bx.coins',{n:stakeNum})}`;
             const cBtn = preview.querySelector('[data-action="confirm"]');
             if (cBtn) {
-              const valid = stakeNum >= 1 && stakeNum <= balance;
+              const valid = Number.isSafeInteger(stakeNum) && stakeNum >= 1;
               cBtn.disabled = !valid;
               cBtn.textContent = valid ? t('bx.confirm',{n:stakeNum}) : t('bx.invalidAmt');
             }
@@ -548,9 +582,8 @@ export function createBettingManager(store) {
   function confirmBet(gameId) {
     const st = gameStates[gameId];
     if (st.pendingBet && !st.pendingBet.settled) return;
-    const balance = store.getState().wallet.balance;
     const stake = Math.floor(Number(st.stake) || 0);
-    if (!Number.isSafeInteger(stake) || stake < 1 || stake > balance) {
+    if (!Number.isSafeInteger(stake) || stake < 1) {
       showEconomyToast(t('bx.invalidToast'), 'error');
       return;
     }

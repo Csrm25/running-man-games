@@ -1,12 +1,12 @@
 // Running Man Games — 10th Mini-Game: Cham Cham Cham (참참참 / 參參參)
 // Fast Korean variety-show reaction & psychology duel with 3D Three.js stage,
 // spring head-turn / toy foam hammer physics, RM AI personalities, swipe + D-pad controls.
-import * as THREE from '../vendor/three.module.js?v=20261229b';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229b';
-import { sound } from './audio.js?v=20261229b';
-import { shakeEl, hitstop, haptic } from './juice.js?v=20261229b';
-import { t, onLangChange } from './i18n.js?v=20261229b';
-import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229b';
+import * as THREE from '../vendor/three.module.js?v=20261229c';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261229c';
+import { sound } from './audio.js?v=20261229c';
+import { shakeEl, hitstop, haptic } from './juice.js?v=20261229c';
+import { t, onLangChange } from './i18n.js?v=20261229c';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229c';
 
 const DIRS = ['left', 'up', 'down', 'right'];
 const DIR_ARROWS = { left: '←', up: '↑', down: '↓', right: '→' };

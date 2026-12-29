@@ -4106,7 +4106,8 @@ const WATERBOMB_I18N = {
     'wb.detailWin': '成功避開水炸彈 (倍率 x{m})',
     'wb.detailLoss': '第 {r} 回合俾水炸彈淋濕',
     'wb.winToast': '勝利！{detail}',
-    'wb.lossToast': '濕身淘汰！{detail}'
+    'wb.lossToast': '濕身淘汰！{detail}',
+    'bet.continueGame': '▶ 開始 / 繼續遊戲'
   },
   'zh-TW': {
     'hh.statsTitle': '📊 十二大遊戲持久統計',
@@ -4170,7 +4171,8 @@ const WATERBOMB_I18N = {
     'wb.detailWin': '成功避開水炸彈 (倍率 x{m})',
     'wb.detailLoss': '第 {r} 回合被水炸彈淋濕',
     'wb.winToast': '勝利！{detail}',
-    'wb.lossToast': '濕身淘汰！{detail}'
+    'wb.lossToast': '濕身淘汰！{detail}',
+    'bet.continueGame': '▶ 開始 / 繼續遊戲'
   },
   en: {
     'hh.statsTitle': '📊 Persistent Stats for All 12 Games',
@@ -4234,7 +4236,8 @@ const WATERBOMB_I18N = {
     'wb.detailWin': 'Dodged the blast (x{m})',
     'wb.detailLoss': 'Soaked in round {r}',
     'wb.winToast': 'Victory! {detail}',
-    'wb.lossToast': 'Drenched! {detail}'
+    'wb.lossToast': 'Drenched! {detail}',
+    'bet.continueGame': '▶ Start / Continue Game'
   },
   ko: {
     'hh.statsTitle': '📊 12개 게임 누적 통계',
@@ -4298,7 +4301,8 @@ const WATERBOMB_I18N = {
     'wb.detailWin': '물폭탄 회피 성공 (x{m})',
     'wb.detailLoss': '{r}라운드 물폭탄 당첨',
     'wb.winToast': '승리! {detail}',
-    'wb.lossToast': '물세례 탈락! {detail}'
+    'wb.lossToast': '물세례 탈락! {detail}',
+    'bet.continueGame': '▶ 게임 시작 / 계속'
   }
 };
 Object.keys(WATERBOMB_I18N).forEach((k) => { if (DICT[k]) Object.assign(DICT[k], WATERBOMB_I18N[k]); });
