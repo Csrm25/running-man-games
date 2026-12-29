@@ -2,13 +2,13 @@
 // Mode A: 6 interactive 3D eggs in a wooden crate (4 boiled safe, 2 raw egg yolk 3D splat!)
 // Mode B: Real 3D tilted Wheel of Fortune with brass pegs, flapping clapper physics, and direct mouse/touch swipe-to-spin!
 
-import * as THREE from '../vendor/three.module.js?v=20261230a';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261230a';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261230a';
-import { sound } from './audio.js?v=20261230a';
-import { t, onLangChange } from './i18n.js?v=20261230a';
-import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261230a';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230a';
+import * as THREE from '../vendor/three.module.js?v=20261230b';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261230b';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261230b';
+import { sound } from './audio.js?v=20261230b';
+import { t, onLangChange } from './i18n.js?v=20261230b';
+import { fitFixedCamera, observeViewport3D } from './viewport3d.js?v=20261230b';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230b';
 import {
   getWoodPBR,
   getEggshellPBR,
@@ -16,15 +16,15 @@ import {
   attachWebGLContextHandlers,
   disposeSceneResources,
   createPerfController
-} from './resilience3d.js?v=20261230a';
+} from './resilience3d.js?v=20261230b';
 import {
   createStudioEnvironment,
   getEffectiveDPR,
   getShadowMapSize,
   getMaxAnisotropy,
   onQualityChange
-} from './textures3d.js?v=20261230a';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230a';
+} from './textures3d.js?v=20261230b';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230b';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,

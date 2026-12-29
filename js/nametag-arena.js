@@ -1,7 +1,13 @@
 // Running Man 2.5D SBS Studio Stealth Name-Tag Chase + Physical Drag-to-Peel Velcro Minigame ("이름표 뜯기")
 
-import { sound } from './audio.js?v=20261230a';
-import { t, onLangChange } from './i18n.js?v=20261230a';
+import * as THREE from '../vendor/three.module.js?v=20261230b';
+import { sound } from './audio.js?v=20261230b';
+import { t, onLangChange } from './i18n.js?v=20261230b';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230b';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230b';
+import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261230b';
+import { applyOutdoorLighting, createSkyDome, createPBRMaterial, getEffectiveDPR, getShadowMapSize, onQualityChange } from './textures3d.js?v=20261230b';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230b';
 
 const PILLARS = [
   { x: 210, y: 120, w: 74, h: 74 },
@@ -868,35 +874,288 @@ export function initNametagArena(app) {
     startArenaMatch(state === 'CLEAR' ? level + 1 : 1);
   });
 
-  let lastLoopTs = 0;
+  // ==================== True 3D SBS Studio Arena Layer ====================
+  const stageWrap = document.getElementById('nametag-stage-wrap') || canvas.parentElement;
+  const WORLD_W = 16;
+  const WORLD_H = 8;
+  const toWX = (lx) => (lx / LOGICAL_W - 0.5) * WORLD_W;
+  const toWZ = (ly) => (ly / LOGICAL_H - 0.5) * WORLD_H;
+
+  let ntContextLost = false;
+  const ntScene = new THREE.Scene();
+  const ntCamera = new THREE.PerspectiveCamera(44, 2, 0.1, 120);
+  const ntRenderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false,
+    preserveDrawingBuffer: true,
+    powerPreference: 'high-performance'
+  });
+  ntRenderer.setPixelRatio(getEffectiveDPR(2));
+  ntRenderer.shadowMap.enabled = true;
+  ntRenderer.shadowMap.type = THREE.PCFShadowMap;
+  ntRenderer.shadowMap.autoUpdate = false;
+  ntRenderer.shadowMap.needsUpdate = true;
+  ntRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+  ntRenderer.toneMappingExposure = 1.08;
+
+  stageWrap.style.position = 'relative';
+  ntRenderer.domElement.style.position = 'absolute';
+  ntRenderer.domElement.style.inset = '0';
+  ntRenderer.domElement.style.width = '100%';
+  ntRenderer.domElement.style.height = '100%';
+  ntRenderer.domElement.style.display = 'block';
+  ntRenderer.domElement.style.zIndex = '1';
+  stageWrap.insertBefore(ntRenderer.domElement, canvas);
+
+  // Layer the 2D Velcro peel canvas cleanly above the 3D arena
+  canvas.style.position = 'relative';
+  canvas.style.zIndex = '3';
+  canvas.style.pointerEvents = 'none';
+  canvas.style.opacity = '0';
+
+  const ntPerfCtrl = createPerfController(ntRenderer, { label: 'Nametag3D' });
+
+  ntScene.add(createSkyDome({ topColor: 0x0f172a, midColor: 0x1e293b, bottomColor: 0x334155, radius: 70 }));
+  const ntLightRig = applyOutdoorLighting(ntScene, ntRenderer, {
+    sunPos: [8, 16, 9],
+    sunIntensity: 2.25,
+    shadowBounds: 12
+  });
+
+  // SBS Studio stone floor
+  const floorMat = createPBRMaterial('stonePlaza', { roughness: 0.72, metalness: 0.05 }, { renderer: ntRenderer, repeatX: 6, repeatY: 3 });
+  const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(WORLD_W + 2, 0.5, WORLD_H + 2), floorMat);
+  floorMesh.position.set(0, -0.25, 0);
+  floorMesh.receiveShadow = true;
+  ntScene.add(floorMesh);
+
+  // Arena perimeter low walls
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.15 });
+  const nWall = new THREE.Mesh(new THREE.BoxGeometry(WORLD_W + 1.2, 1.1, 0.5), wallMat);
+  nWall.position.set(0, 0.55, -WORLD_H / 2 - 0.25);
+  ntScene.add(nWall);
+  const sWall = nWall.clone(); sWall.position.z = WORLD_H / 2 + 0.25; ntScene.add(sWall);
+  const wWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, WORLD_H + 1.0), wallMat);
+  wWall.position.set(-WORLD_W / 2 - 0.25, 0.55, 0);
+  ntScene.add(wWall);
+  const eWall = wWall.clone(); eWall.position.x = WORLD_W / 2 + 0.25; ntScene.add(eWall);
+
+  // 5 3D SBS Studio Stealth Pillars
+  const pillarMat = createPBRMaterial('brushedMetal', { color: 0x475569, roughness: 0.42, metalness: 0.35 }, { renderer: ntRenderer, repeatX: 1, repeatY: 2 });
+  PILLARS.forEach((p) => {
+    const pw = (p.w / LOGICAL_W) * WORLD_W;
+    const pd = (p.h / LOGICAL_H) * WORLD_H;
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(pw, 2.3, pd), pillarMat);
+    mesh.position.set(toWX(p.x + p.w * 0.5), 1.15, toWZ(p.y + p.h * 0.5));
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    ntScene.add(mesh);
+  });
+
+  // 3D Player R-Man Mascot
+  const playerChar = createRManCharacter({
+    color: RMAN_ROYAL_BLUE,
+    accentColor: 0xfacc15,
+    nametagText: 'YOU',
+    nametagColor: '#1d4ed8',
+    useCosmetics: true,
+    scale: 0.62,
+    renderer: ntRenderer
+  });
+  ntScene.add(playerChar.group);
+
+  // 3D Hunter (Kim Jong-kook) + Golden Bell Aura Ring
+  const hunterChar = createRManCharacter({
+    color: 0xb91c1c,
+    accentColor: 0xfacc15,
+    nametagText: 'JK',
+    nametagColor: '#7f1d1d',
+    scale: 0.72,
+    renderer: ntRenderer
+  });
+  const hunterBellRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.55, 0.72, 24),
+    new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
+  );
+  hunterBellRing.rotation.x = -Math.PI / 2;
+  hunterBellRing.position.y = 0.05;
+  hunterChar.group.add(hunterBellRing);
+  hunterChar.group.visible = false;
+  ntScene.add(hunterChar.group);
+
+  // Dynamic 3D Target Pool (R-man + Floor Vision Cone)
+  const targetChars = new Map();
+  const coneGeo = new THREE.CircleGeometry(1.9, 18, -0.52, 1.04);
+  coneGeo.rotateX(-Math.PI / 2);
+
+  function getOrCreateTarget3D(npc) {
+    let entry = targetChars.get(npc);
+    if (entry) return entry;
+    const ch = createRManCharacter({
+      color: npc.color || '#f59e0b',
+      accentColor: 0xffffff,
+      nametagText: npc.kor || 'RM',
+      nametagColor: npc.color || '#f59e0b',
+      scale: 0.62,
+      renderer: ntRenderer
+    });
+    const coneMat = new THREE.MeshBasicMaterial({
+      color: 0xfef08a,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const cone = new THREE.Mesh(coneGeo, coneMat);
+    cone.position.y = 0.04;
+    ch.group.add(cone);
+    ntScene.add(ch.group);
+    entry = { char: ch, cone };
+    targetChars.set(npc, entry);
+    return entry;
+  }
+
+  function syncTargetPool() {
+    for (const [npc, entry] of targetChars.entries()) {
+      if (!npcs.includes(npc)) {
+        ntScene.remove(entry.char.group);
+        entry.char.dispose?.();
+        entry.cone.material.dispose();
+        targetChars.delete(npc);
+      }
+    }
+  }
+
+  const NT_BOUNDS = { centerY: 0.8, worldWidth: 16.5, worldHeight: 9.2, elevationRad: 0.72 };
+  const ntVp = observeViewport3D(stageWrap, ntRenderer, ntCamera, (_w, _h, aspect) => {
+    fitFixedCamera(ntCamera, aspect, NT_BOUNDS);
+    ntCamOrbit.setBasePose(0, 0.4, 0);
+  });
+  const ntCamOrbit = createCameraOrbit({
+    container: stageWrap,
+    camera: ntCamera,
+    requireToggle: true,
+    position: 'bottom-right',
+    minPolar: 0.28,
+    maxPolar: 1.42
+  });
+  ntCamOrbit.setBasePose(0, 0.4, 0, true);
+
+  const ntDetachContext = attachWebGLContextHandlers(ntRenderer, {
+    container: stageWrap,
+    lostMessage: t('webgl.restoring'),
+    onLost: () => { ntContextLost = true; },
+    onRestored: () => {
+      ntContextLost = false;
+      ntVp.syncSize();
+      ntRenderer.shadowMap.needsUpdate = true;
+      try { ntRenderer.render(ntScene, ntCamera); } catch {}
+    }
+  });
+
+  const ntUnsubQuality = onQualityChange(() => {
+    ntRenderer.setPixelRatio(getEffectiveDPR(2));
+    if (ntLightRig?.sun) {
+      const s = getShadowMapSize();
+      ntLightRig.sun.shadow.mapSize.set(s, s);
+      ntLightRig.sun.shadow.map?.dispose?.();
+      ntLightRig.sun.shadow.map = null;
+      ntRenderer.shadowMap.needsUpdate = true;
+    }
+  });
+
+  // Floor click-to-move raycaster on 3D canvas
+  const ntRaycaster = new THREE.Raycaster();
+  const ntNdc = new THREE.Vector2();
+  const ntFloorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const ntHitPt = new THREE.Vector3();
+  const on3DFloorClick = (e) => {
+    if (state !== 'ARENA' || ntCamOrbit.isFreeLook()) return;
+    const rect = ntRenderer.domElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    ntNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    ntNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    ntRaycaster.setFromCamera(ntNdc, ntCamera);
+    if (ntRaycaster.ray.intersectPlane(ntFloorPlane, ntHitPt)) {
+      moveTarget = {
+        x: Math.max(26, Math.min(LOGICAL_W - 26, (ntHitPt.x / WORLD_W + 0.5) * LOGICAL_W)),
+        y: Math.max(32, Math.min(LOGICAL_H - 26, (ntHitPt.z / WORLD_H + 0.5) * LOGICAL_H))
+      };
+    }
+  };
+  ntRenderer.domElement.addEventListener('pointerdown', on3DFloorClick);
+
   let stepAccum = 0;
   const FIXED_STEP = 1 / 60;
   function loop(now) {
-    if (paused) return;
-    if (lastLoopTs <= 0) lastLoopTs = now;
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastLoopTs) / 1000));
-    lastLoopTs = now;
+    if (paused || ntContextLost) return;
+    const dt = ntPerfCtrl.tick(now);
     stepAccum += dt;
     while (stepAccum >= FIXED_STEP) {
       updateArena();
       updatePeelMinigame();
       stepAccum -= FIXED_STEP;
     }
-    drawScene(now);
+
+    // Show 2D Velcro peel canvas overlay only during PEELING / READY / CAUGHT / CLEAR?
+    // Keep 3D arena visible during ARENA, READY, CAUGHT, CLEAR; overlay 2D canvas strictly during PEELING!
+    if (state === 'PEELING') {
+      canvas.style.opacity = '1';
+      canvas.style.pointerEvents = 'auto';
+      drawScene(now);
+    } else {
+      canvas.style.opacity = '0';
+      canvas.style.pointerEvents = 'none';
+    }
+
+    // Mirror entities into 3D SBS Studio Arena
+    playerChar.group.position.set(toWX(player.x), 0, toWZ(player.y));
+    playerChar.group.rotation.y = Math.atan2(Math.cos(player.angle), Math.sin(player.angle));
+    playerChar.update(dt, state === 'CAUGHT' ? 'stun' : state === 'CLEAR' ? 'celebrate' : 'idle');
+
+    if (hunter) {
+      hunterChar.group.visible = true;
+      hunterChar.group.position.set(toWX(hunter.x), 0, toWZ(hunter.y));
+      hunterChar.group.rotation.y = Math.atan2(Math.cos(hunter.angle), Math.sin(hunter.angle));
+      hunterBellRing.scale.setScalar(1 + Math.sin(now * 0.008) * 0.14);
+      hunterChar.update(dt, hunter.chasing ? 'point' : 'idle');
+    } else {
+      hunterChar.group.visible = false;
+    }
+
+    syncTargetPool();
+    for (let i = 0; i < npcs.length; i += 1) {
+      const npc = npcs[i];
+      const entry = getOrCreateTarget3D(npc);
+      entry.char.group.visible = !npc.out;
+      if (!npc.out) {
+        entry.char.group.position.set(toWX(npc.x), 0, toWZ(npc.y));
+        entry.char.group.rotation.y = Math.atan2(Math.cos(npc.angle), Math.sin(npc.angle));
+        entry.cone.material.color.setHex(npc.alert ? 0xef4444 : 0xfef08a);
+        entry.char.update(dt, npc.alert ? 'stun' : 'idle');
+      }
+    }
+
+    ntCamOrbit.update(dt);
+    ntRenderer.render(ntScene, ntCamera);
     rafId = requestAnimationFrame(loop);
   }
+
+  ntVp.syncSize();
+  updateHud();
+  rafId = requestAnimationFrame(loop);
 
   return {
     onPause() {
       paused = true;
-      lastLoopTs = 0;
       stepAccum = 0;
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     },
     onResume() {
       paused = false;
-      lastLoopTs = 0;
       stepAccum = 0;
+      ntVp.syncSize();
+      ntRenderer.shadowMap.needsUpdate = true;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(loop);
     },
@@ -910,6 +1169,23 @@ export function initNametagArena(app) {
       window.removeEventListener('resize', syncArenaHiDPI);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      ntRenderer.domElement.removeEventListener('pointerdown', on3DFloorClick);
+      ntUnsubQuality?.();
+      ntDetachContext?.();
+      ntVp.disconnect();
+      ntCamOrbit.destroy();
+      playerChar.dispose();
+      hunterChar.dispose();
+      for (const entry of targetChars.values()) {
+        entry.char.dispose?.();
+        entry.cone.material.dispose();
+      }
+      targetChars.clear();
+      coneGeo.dispose();
+      disposeSceneResources(ntScene, ntRenderer);
+      ntRenderer.domElement.remove();
+      canvas.style.opacity = '';
+      canvas.style.pointerEvents = '';
     }
   };
 }

@@ -1,25 +1,38 @@
-const customCharImg = new Image();
-customCharImg.src = './assets/custom-character.png?v=20261230a';
-// Running Man 6th Game: RM 熱血拔河對決 (Tug of War)
-// Features 3-2-1-GO countdown, rhythmic pull timing meter + team synergy burst (영차!),
-// animated 4v4 characters across a water penalty pool, cheering crowd, and unique sound cues.
+// Running Man 6th Game: RM Tug of War (True 3D Three.js Poolside Arena)
+// Features 4v4 glossy 3D R-man mascots, braided hemp rope with red marker flag,
+// central water penalty pool, bright sky dome, PBR decks, 360° free-look camera,
+// 3-2-1-GO countdown, rhythmic pull timing meter, team synergy burst, and 120Hz delta-time clamping.
 
-import { sound } from './audio.js?v=20261230a';
-import { t, onLangChange } from './i18n.js?v=20261230a';
+import * as THREE from '../vendor/three.module.js?v=20261230b';
+import { sound } from './audio.js?v=20261230b';
+import { t, onLangChange } from './i18n.js?v=20261230b';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230b';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230b';
+import {
+  attachWebGLContextHandlers,
+  disposeSceneResources,
+  createPerfController
+} from './resilience3d.js?v=20261230b';
+import {
+  applyOutdoorLighting,
+  createSkyDome,
+  createPBRMaterial,
+  getEffectiveDPR,
+  getShadowMapSize,
+  onQualityChange
+} from './textures3d.js?v=20261230b';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230b';
 
 const OPPONENTS = {
-  sukjin: { get name() { return t('tug.team.sukjin'); }, power: 0.22, surge: 0.10, tierWin: 'normalWin', tierLoss: 'normalLoss' },
-  sechan: { get name() { return t('tug.team.sechan'); }, power: 0.40, surge: 0.20, tierWin: 'difficultWin', tierLoss: 'normalLoss' },
-  jongkook: { get name() { return t('tug.team.jongkook'); }, power: 0.54, surge: 0.28, tierWin: 'specialWin', tierLoss: 'difficultLoss' }
+  sukjin: { get name() { return t('tug.team.sukjin'); }, power: 0.22, surge: 0.10, tierWin: 'normalWin', tierLoss: 'normalLoss', color: 0xf59e0b },
+  sechan: { get name() { return t('tug.team.sechan'); }, power: 0.40, surge: 0.20, tierWin: 'difficultWin', tierLoss: 'normalLoss', color: 0xef4444 },
+  jongkook: { get name() { return t('tug.team.jongkook'); }, power: 0.54, surge: 0.28, tierWin: 'specialWin', tierLoss: 'difficultLoss', color: 0xdc2626 }
 };
 
 export function initTugOfWar(app) {
-  const canvas = document.getElementById('tug-stage-canvas');
-  const ctx = canvas.getContext('2d');
-  const stageWrap = document.getElementById('tug-stage-wrap') || canvas.parentElement;
-
-  const rManImg = new Image();
-  rManImg.src = './assets/rm-character.jpeg';
+  const legacyCanvas = document.getElementById('tug-stage-canvas');
+  const stageWrap = document.getElementById('tug-stage-wrap') || legacyCanvas?.parentElement;
+  if (legacyCanvas) legacyCanvas.style.display = 'none';
 
   const oppSelect = document.getElementById('tug-opponent-select');
   const posBadge = document.getElementById('tug-rope-pos-badge');
@@ -30,49 +43,252 @@ export function initTugOfWar(app) {
   const startBtn = document.getElementById('tug-start-btn');
   const statusEl = document.getElementById('tug-status-text');
 
+  if (!stageWrap) return { onPause() {}, onResume() {}, destroy() {} };
+
   let paused = false;
   let rafId = null;
-  let viewW = 960;
-  let viewH = 420;
+  let contextLost = false;
 
-  // Match state: 'IDLE' | 'COUNTDOWN' | 'PLAYING' | 'WON' | 'LOST'
+  // Match state: 'IDLE' | 'COUNTDOWN' | 'PLAYING' | 'WON' | 'LOST' | 'PAUSED'
   let phase = 'IDLE';
+  let pausedFrom = null;
   let matchSeq = 0;
   let currentMatchId = '';
   let countdownStep = 3;
   let countdownTimer = null;
 
-  // Physics: ropePos in [-1, 1] -> -1 = opponent (Left) wins, +1 = player RM team (Right) wins!
+  // Physics: ropePos in [-1, 1] -> -1 = opponent (Left) wins, +1 = player RM team (Right) wins
   let ropePos = 0;
   let ropeVel = 0;
-  let rhythmPos = 50; // 0..100 sweeping cursor
+  let rhythmPos = 50;
   let rhythmDir = 1;
-  let burstCharge = 0; // 0..100
+  let burstCharge = 0;
   let burstActiveUntil = 0;
   let resumeGraceUntil = 0;
-  let resumeCountdownFn = null;
   let lastAiSurge = 0;
   let pullLean = 0;
-  let dustParticles = [];
+  let shakeAmp = 0;
 
-  function syncCanvasSize() {
-    if (!stageWrap) return;
-    const rect = stageWrap.getBoundingClientRect();
-    if (rect.width <= 4 || rect.height <= 4) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    viewW = Math.round(rect.width);
-    viewH = Math.round(rect.height);
-    canvas.width = Math.round(viewW * dpr);
-    canvas.height = Math.round(viewH * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // ==================== True 3D Arena Setup ====================
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.1, 120);
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false,
+    preserveDrawingBuffer: true,
+    powerPreference: 'high-performance'
+  });
+  renderer.setPixelRatio(getEffectiveDPR(2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+
+  stageWrap.style.position = 'relative';
+  renderer.domElement.style.position = 'absolute';
+  renderer.domElement.style.inset = '0';
+  renderer.domElement.style.width = '100%';
+  renderer.domElement.style.height = '100%';
+  renderer.domElement.style.display = 'block';
+  stageWrap.appendChild(renderer.domElement);
+
+  const perfCtrl = createPerfController(renderer, { label: 'Tug3D' });
+
+  const skyDome = createSkyDome({ topColor: 0x38bdf8, midColor: 0x93c5fd, bottomColor: 0xfef3c7, radius: 70 });
+  scene.add(skyDome);
+  const lightRig = applyOutdoorLighting(scene, renderer, {
+    sunPos: [8, 15, 10],
+    sunIntensity: 2.35,
+    shadowBounds: 12
+  });
+
+  // Left & Right wooden competition decks flanking the central water penalty pool
+  const deckMat = createPBRMaterial('woodDeck', { roughness: 0.72, metalness: 0.04 }, { renderer, repeatX: 4, repeatY: 2 });
+  const deckGeo = new THREE.BoxGeometry(9.5, 0.9, 6.2);
+  const leftDeck = new THREE.Mesh(deckGeo, deckMat);
+  leftDeck.position.set(-6.55, -0.45, 0);
+  leftDeck.receiveShadow = true;
+  scene.add(leftDeck);
+
+  const rightDeck = new THREE.Mesh(deckGeo, deckMat);
+  rightDeck.position.set(6.55, -0.45, 0);
+  rightDeck.receiveShadow = true;
+  scene.add(rightDeck);
+
+  // Yellow safety edge curbs
+  const curbMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.1 });
+  const curbGeo = new THREE.BoxGeometry(0.28, 0.16, 6.28);
+  const leftCurb = new THREE.Mesh(curbGeo, curbMat);
+  leftCurb.position.set(-1.92, 0.06, 0);
+  leftCurb.receiveShadow = true;
+  scene.add(leftCurb);
+
+  const rightCurb = new THREE.Mesh(curbGeo, curbMat);
+  rightCurb.position.set(1.92, 0.06, 0);
+  rightCurb.receiveShadow = true;
+  scene.add(rightCurb);
+
+  // Central Water Penalty Pool
+  const poolBaseMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.5 });
+  const poolBase = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.4, 6.2), poolBaseMat);
+  poolBase.position.set(0, -0.65, 0);
+  scene.add(poolBase);
+
+  const waterMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0ea5e9,
+    roughness: 0.12,
+    metalness: 0.05,
+    transmission: 0.28,
+    transparent: true,
+    opacity: 0.86,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.12
+  });
+  const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.85, 6.0), waterMat);
+  waterMesh.rotation.x = -Math.PI / 2;
+  waterMesh.position.set(0, -0.18, 0);
+  scene.add(waterMesh);
+
+  // Background stadium perimeter & festive RM bunting poles
+  const backWallMat = createPBRMaterial('stonePlaza', { roughness: 0.85 }, { renderer, repeatX: 6, repeatY: 1 });
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(28, 2.4, 1.2), backWallMat);
+  backWall.position.set(0, 1.0, -4.6);
+  backWall.receiveShadow = true;
+  scene.add(backWall);
+
+  const spectatorMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65 });
+  const spectatorGeo = new THREE.CapsuleGeometry(0.24, 0.55, 6, 10);
+  const spectators = [];
+  for (let i = 0; i < 16; i += 1) {
+    const m = new THREE.Mesh(spectatorGeo, spectatorMat.clone());
+    m.material.color.setHSL(((i * 0.13) % 1), 0.58, 0.54);
+    const sx = -9.5 + (i / 15) * 19;
+    m.position.set(sx, 2.45, -4.5 + (i % 2) * 0.35);
+    scene.add(m);
+    spectators.push({ mesh: m, baseY: m.position.y, phase: i * 0.65 });
   }
 
-  const ro = new ResizeObserver(() => syncCanvasSize());
-  if (stageWrap) ro.observe(stageWrap);
-  window.addEventListener('resize', syncCanvasSize);
+  // Moving Rope + Teams Group
+  const ropeTeamGroup = new THREE.Group();
+  scene.add(ropeTeamGroup);
 
+  const ropeMat = new THREE.MeshStandardMaterial({ color: 0xc29356, roughness: 0.88, metalness: 0.02 });
+  const ropeMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 16.4, 14), ropeMat);
+  ropeMesh.rotation.z = Math.PI / 2;
+  ropeMesh.position.set(0, 0.92, 0);
+  ropeMesh.castShadow = true;
+  ropeTeamGroup.add(ropeMesh);
+
+  // Center Red Marker Flag on Rope
+  const flagMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.38 });
+  const flagMesh = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.62, 4), flagMat);
+  flagMesh.rotation.z = Math.PI;
+  flagMesh.position.set(0, 0.58, 0);
+  flagMesh.castShadow = true;
+  ropeTeamGroup.add(flagMesh);
+
+  // 4v4 Glossy 3D R-Man Mascots
+  const redTeam = [];
+  const blueTeam = [];
+  const redLabels = ['JK', 'SC', 'SJ', 'HH'];
+  const blueLabels = ['YOU', 'JS', 'JH', 'SM'];
+
+  for (let i = 0; i < 4; i += 1) {
+    const oppChar = createRManCharacter({
+      color: 0xef4444,
+      accentColor: 0xfef08a,
+      nametagText: redLabels[i],
+      nametagColor: '#ef4444',
+      scale: 0.92,
+      renderer
+    });
+    oppChar.group.position.set(-2.55 - i * 1.25, 0, (i % 2 === 0 ? -0.22 : 0.22));
+    oppChar.group.rotation.y = Math.PI * 0.5;
+    ropeTeamGroup.add(oppChar.group);
+    redTeam.push(oppChar);
+
+    const playerChar = createRManCharacter({
+      color: RMAN_ROYAL_BLUE,
+      accentColor: 0xfacc15,
+      nametagText: blueLabels[i],
+      nametagColor: '#1d4ed8',
+      useCosmetics: i === 0,
+      scale: i === 0 ? 0.98 : 0.92,
+      renderer
+    });
+    playerChar.group.position.set(2.55 + i * 1.25, 0, (i % 2 === 0 ? 0.22 : -0.22));
+    playerChar.group.rotation.y = -Math.PI * 0.5;
+    ropeTeamGroup.add(playerChar.group);
+    blueTeam.push(playerChar);
+  }
+
+  // Reusable 3D Particle Pool (zero GC spikes)
+  const particleGeo = new THREE.SphereGeometry(0.11, 8, 8);
+  const particles = [];
+  function spawnBurst3D(x, y, z, count = 8, colorHex = 0xffffff) {
+    for (let i = 0; i < count; i += 1) {
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.85 });
+      const mesh = new THREE.Mesh(particleGeo, mat);
+      mesh.position.set(x + (Math.random() - 0.5) * 0.8, y + Math.random() * 0.3, z + (Math.random() - 0.5) * 0.8);
+      scene.add(mesh);
+      particles.push({
+        mesh,
+        vx: (Math.random() - 0.5) * 3.2,
+        vy: 1.5 + Math.random() * 2.8,
+        vz: (Math.random() - 0.5) * 2.4,
+        life: 0.55 + Math.random() * 0.3
+      });
+    }
+  }
+
+  const TUG_BOUNDS = { centerY: 1.0, worldWidth: 13.8, worldHeight: 5.2, elevationRad: 0.26 };
+  const vpObserver = observeViewport3D(stageWrap, renderer, camera, (_w, _h, aspect) => {
+    fitFixedCamera(camera, aspect, TUG_BOUNDS);
+    camOrbit.setBasePose(0, 1.0, 0);
+  });
+  const camOrbit = createCameraOrbit({
+    container: stageWrap,
+    camera,
+    requireToggle: false,
+    position: 'bottom-right',
+    minPolar: 0.28,
+    maxPolar: 1.44
+  });
+  camOrbit.setBasePose(0, 1.0, 0, true);
+
+  const detachContext = attachWebGLContextHandlers(renderer, {
+    container: stageWrap,
+    lostMessage: t('webgl.restoring'),
+    onLost: () => { contextLost = true; },
+    onRestored: () => {
+      contextLost = false;
+      vpObserver.syncSize();
+      renderer.shadowMap.needsUpdate = true;
+      try { renderer.render(scene, camera); } catch {}
+    }
+  });
+
+  const unsubQuality = onQualityChange(() => {
+    renderer.setPixelRatio(getEffectiveDPR(2));
+    if (lightRig?.sun) {
+      const s = getShadowMapSize();
+      lightRig.sun.shadow.mapSize.set(s, s);
+      lightRig.sun.shadow.map?.dispose?.();
+      lightRig.sun.shadow.map = null;
+      renderer.shadowMap.needsUpdate = true;
+    }
+  });
+
+  // ==================== Gameplay Logic (100% Preserved) ====================
   function setStatus(msg) {
     if (statusEl) statusEl.textContent = msg;
+  }
+
+  function syncOpponentColors() {
+    const opp = OPPONENTS[oppSelect?.value || 'sechan'] || OPPONENTS.sechan;
+    redTeam.forEach((c) => c.setColors(opp.color));
   }
 
   function updateHud() {
@@ -82,24 +298,9 @@ export function initTugOfWar(app) {
       else if (pct > 0) posBadge.textContent = t('tug.posLead', { n: pct });
       else posBadge.textContent = t('tug.posBehind', { n: pct });
     }
-    if (comboBadge) {
-      comboBadge.textContent = `${Math.round(burstCharge)}%`;
-    }
+    if (comboBadge) comboBadge.textContent = `${Math.round(burstCharge)}%`;
     if (pullBtn) pullBtn.disabled = phase !== 'PLAYING';
     if (burstBtn) burstBtn.disabled = !(phase === 'PLAYING' && burstCharge >= 100);
-  }
-
-  function spawnDust(x, y, count = 6, color = 'rgba(255, 255, 255, 0.55)') {
-    for (let i = 0; i < count; i++) {
-      dustParticles.push({
-        x: x + (Math.random() - 0.5) * 32,
-        y: y + (Math.random() - 0.5) * 14,
-        vx: (Math.random() - 0.5) * 2.4,
-        vy: -0.8 - Math.random() * 1.8,
-        life: 1.0,
-        color
-      });
-    }
   }
 
   function clearTimers() {
@@ -118,12 +319,14 @@ export function initTugOfWar(app) {
     burstCharge = 0;
     burstActiveUntil = 0;
     pullLean = 0;
-    dustParticles = [];
+    shakeAmp = 0;
     phase = 'COUNTDOWN';
     countdownStep = 3;
+    syncOpponentColors();
     sound.setTugIntensity(0.3);
     updateHud();
-    startBtn.textContent = t('tug.restartBtn');
+    if (startBtn) startBtn.textContent = t('tug.restartBtn');
+    renderer.shadowMap.needsUpdate = true;
 
     const tickCountdown = () => {
       if (phase !== 'COUNTDOWN') return;
@@ -151,14 +354,13 @@ export function initTugOfWar(app) {
     const impulse = isPerfect ? 0.048 : 0.024;
     ropeVel += impulse;
     pullLean = isPerfect ? 1.0 : 0.6;
+    shakeAmp = Math.max(shakeAmp, isPerfect ? 0.14 : 0.05);
     burstCharge = Math.min(100, burstCharge + (isPerfect ? 26 : 12));
 
     sound.playRopePull(isPerfect);
     sound.playTugFootstep();
-    if (isPerfect) {
-      sound.playCrowdCheer(0.65);
-    }
-    spawnDust(viewW * 0.72 + ropePos * (viewW * 0.14), viewH * 0.72, isPerfect ? 9 : 4);
+    if (isPerfect) sound.playCrowdCheer(0.65);
+    spawnBurst3D(2.6 + ropePos * 2.2, 0.25, 0, isPerfect ? 10 : 5, isPerfect ? 0xfacc15 : 0xe2e8f0);
     updateHud();
   }
 
@@ -168,17 +370,18 @@ export function initTugOfWar(app) {
     burstActiveUntil = performance.now() + 1800;
     ropeVel += 0.095;
     pullLean = 1.25;
+    shakeAmp = 0.25;
     sound.playRopePull(true);
     sound.playCrowdCheer(1.0);
     sound.speak('영차! 영차!', 'ko-KR', 1.25, 1.15);
-    app.showVarietyCaption(t('tug.burstCap'), 'win');
-    spawnDust(viewW * 0.7, viewH * 0.68, 16, 'rgba(255, 208, 38, 0.75)');
+    app.showVarietyCaption?.(t('tug.burstCap'), 'win');
+    spawnBurst3D(3.2 + ropePos * 2.2, 0.45, 0, 18, 0xfacc15);
     updateHud();
   }
 
   function finishMatch(won) {
     phase = won ? 'WON' : 'LOST';
-    const oppKey = oppSelect.value;
+    const oppKey = oppSelect?.value || 'sechan';
     const opp = OPPONENTS[oppKey] || OPPONENTS.sechan;
     const tier = won ? opp.tierWin : opp.tierLoss;
     const res = app.recordGameOutcome({
@@ -189,51 +392,43 @@ export function initTugOfWar(app) {
       detail: `${opp.name} · ${won ? t('tug.winWord') : t('tug.loseWord')}`
     });
     sound.setTugIntensity(0.15);
+    spawnBurst3D(0, 0.2, 0, 24, 0x38bdf8);
     updateHud();
 
     if (won) {
       sound.playTugVictory();
       sound.playCrowdCheer(1.0);
       sound.speak('이겼다! 만세!', 'ko-KR', 1.2, 1.15);
-      app.showVarietyCaption(t('cap.tug.win', { team: opp.name, n: res.appliedDelta }), 'win');
+      app.showVarietyCaption?.(t('cap.tug.win', { team: opp.name, n: res.appliedDelta }), 'win');
       setStatus(t('tug.winStatus', { d: res.appliedDelta, s: res.streakAfter }));
     } else {
       sound.playTugDefeat();
       sound.speak('아이고!', 'ko-KR', 1.15, 0.95);
       const coinTxt = res.appliedDelta < 0 ? `${res.appliedDelta} ${t('p1.rcoin')}` : `${res.requestedDelta || 0} ${t('p1.rcoin')}`;
-      app.showVarietyCaption(t('cap.tug.loss', { coin: coinTxt }), 'danger');
+      app.showVarietyCaption?.(t('cap.tug.loss', { coin: coinTxt }), 'danger');
       setStatus(t('tug.loseStatus', { name: opp.name, coin: coinTxt }));
     }
   }
 
   function stepPhysics(now) {
-    // Oscillate rhythm cursor smoothly
-    const opp = OPPONENTS[oppSelect.value] || OPPONENTS.sechan;
+    const opp = OPPONENTS[oppSelect?.value || 'sechan'] || OPPONENTS.sechan;
     const cursorSpeed = phase === 'PLAYING' ? 2.45 : 1.1;
     rhythmPos += rhythmDir * cursorSpeed;
-    if (rhythmPos >= 100) {
-      rhythmPos = 100;
-      rhythmDir = -1;
-    } else if (rhythmPos <= 0) {
-      rhythmPos = 0;
-      rhythmDir = 1;
-    }
-    if (meterCursor) {
-      meterCursor.style.left = `${rhythmPos}%`;
-    }
+    if (rhythmPos >= 100) { rhythmPos = 100; rhythmDir = -1; }
+    else if (rhythmPos <= 0) { rhythmPos = 0; rhythmDir = 1; }
+    if (meterCursor) meterCursor.style.left = `${rhythmPos}%`;
 
     if (phase !== 'PLAYING') {
       pullLean *= 0.9;
       return;
     }
 
-    // Continuous AI team force + periodic surges
     let aiForce = opp.power * 0.0046;
     if (now - lastAiSurge > 1950) {
       lastAiSurge = now;
       aiForce += opp.surge * 0.032;
       sound.playTugFootstep();
-      spawnDust(viewW * 0.28 + ropePos * (viewW * 0.14), viewH * 0.72, 6, 'rgba(239, 59, 66, 0.5)');
+      spawnBurst3D(-2.6 + ropePos * 2.2, 0.25, 0, 6, 0xef4444);
     }
 
     const burstLift = now < burstActiveUntil ? 0.0028 : 0;
@@ -250,241 +445,24 @@ export function initTugOfWar(app) {
     }
 
     updateHud();
-
-    if (ropePos >= 1) {
-      finishMatch(true);
-    } else if (ropePos <= -1) {
-      finishMatch(false);
-    }
-  }
-
-  function drawScene(now) {
-    const w = viewW;
-    const h = viewH;
-    const u = Math.max(0.56, Math.min(1.06, Math.min(w / 760, h / 380)));
-    ctx.clearRect(0, 0, w, h);
-
-    // 1. Stadium Backdrop & Spotlights
-    ctx.clearRect(0, 0, w, h);
-
-    // Background spectators silhouettes bobbing
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-    for (let i = 0; i < 24; i++) {
-      const sx = (i / 23) * w;
-      const bob = Math.sin(now * (phase === 'PLAYING' ? 0.012 : 0.003) + i) * (phase === 'PLAYING' ? 4 : 1.5);
-      ctx.beginPath();
-      ctx.arc(sx, h * 0.33 + bob, 11 * u, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 2. Arena Mat & Center Water Penalty Pool
-    const groundY = h * 0.72;
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(0, groundY, w, h - groundY);
-
-    const poolW = 92 * u;
-    const poolGrad = ctx.createLinearGradient(w / 2, groundY, w / 2, h);
-    poolGrad.addColorStop(0, '#0284c7');
-    poolGrad.addColorStop(1, '#0369a1');
-    ctx.fillStyle = poolGrad;
-    ctx.fillRect(w / 2 - poolW / 2, groundY - 4, poolW, h - groundY + 6);
-    ctx.strokeStyle = '#ffd026';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(w / 2 - poolW / 2, groundY - 4, poolW, h - groundY + 6);
-
-    // Win/Loss threshold markers
-    const shiftX = ropePos * (w * 0.14);
-    const leftMark = w / 2 - poolW * 0.65;
-    const rightMark = w / 2 + poolW * 0.65;
-    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-    ctx.setLineDash([5, 4]);
-    ctx.beginPath();
-    ctx.moveTo(leftMark, groundY - 25 * u);
-    ctx.lineTo(leftMark, groundY + 12 * u);
-    ctx.moveTo(rightMark, groundY - 25 * u);
-    ctx.lineTo(rightMark, groundY + 12 * u);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // 3. Rope & Teams
-    const ropeY = groundY - 32 * u;
-    const leftEndX = w * 0.08 + shiftX;
-    const rightEndX = w * 0.92 + shiftX;
-
-    // Hemp rope shadow + braided line
-    ctx.strokeStyle = 'rgba(0,0,0,0.4)';
-    ctx.lineWidth = 8 * u;
-    ctx.beginPath();
-    ctx.moveTo(leftEndX, ropeY + 5);
-    ctx.lineTo(rightEndX, ropeY + 5);
-    ctx.stroke();
-
-    ctx.strokeStyle = Math.abs(ropePos) > 0.65 ? '#f59e0b' : '#d4a373';
-    ctx.lineWidth = 6.5 * u;
-    ctx.beginPath();
-    ctx.moveTo(leftEndX, ropeY);
-    ctx.lineTo(rightEndX, ropeY);
-    ctx.stroke();
-
-    // Draw Opponent Team (Left - Red)
-    const oppMembers = ['🐯', '🦷', '👃', '💥'];
-    oppMembers.forEach((badge, i) => {
-      const mx = w * 0.34 - i * 44 * u + shiftX;
-      drawTugger(mx, groundY, -0.26, '#ef3b42', badge, u, now + i * 200);
-    });
-
-    // Draw Player Team (Right - Blue)
-    const teamMembers = ['YOU', '🦗', '🃏', '🕶️'];
-    const leanFactor = 0.24 + pullLean * 0.24;
-    teamMembers.forEach((badge, i) => {
-      const mx = w * 0.66 + i * 44 * u + shiftX;
-      drawTugger(mx, groundY, leanFactor, '#1e78f0', badge, u, now + i * 160);
-    });
-
-    // Center Red Marker Flag on Rope
-    const flagX = w / 2 + shiftX;
-    ctx.fillStyle = '#ef3b42';
-    ctx.beginPath();
-    ctx.moveTo(flagX, ropeY);
-    ctx.lineTo(flagX - 10 * u, ropeY + 26 * u);
-    ctx.lineTo(flagX + 10 * u, ropeY + 26 * u);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // 4. Dust particles
-    dustParticles = dustParticles.filter((p) => p.life > 0.03);
-    dustParticles.forEach((p) => {
-      p.x += p.vx;
-      p.y += p.vy;
-      p.life -= 0.04;
-      ctx.fillStyle = p.color;
-      ctx.globalAlpha = p.life;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 4 * u, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    });
-
-    // 5. Top Banner & Team Labels
-    ctx.fillStyle = '#fca5a5';
-    ctx.font = `900 ${Math.round(13 * u)}px "Noto Sans HK", sans-serif`;
-    ctx.textAlign = 'left';
-    ctx.fillText(t('tug.redTeam'), 16, 26);
-
-    ctx.fillStyle = '#93c5fd';
-    ctx.textAlign = 'right';
-    ctx.fillText(t('tug.blueTeam'), w - 16, 26);
-
-    // Center Rope Progress Bar
-    const barW = Math.min(w - 180, 320);
-    const barX = (w - barW) / 2;
-    ctx.fillStyle = 'rgba(10, 14, 24, 0.85)';
-    ctx.beginPath();
-    ctx.roundRect(barX, 12, barW, 18, 9);
-    ctx.fill();
-
-    const markerPx = barX + barW * ((ropePos + 1) * 0.5);
-    ctx.fillStyle = ropePos >= 0 ? '#20c078' : '#ef3b42';
-    ctx.beginPath();
-    ctx.arc(markerPx, 21, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    if (phase === 'COUNTDOWN') {
-      ctx.fillStyle = 'rgba(9, 13, 24, 0.58)';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#ffd026';
-      ctx.font = `900 ${Math.round(52 * u)}px "Noto Sans HK", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText(countdownStep > 0 ? String(countdownStep) : '1', w / 2, h * 0.45);
-    } else if (phase === 'IDLE') {
-      ctx.fillStyle = 'rgba(9, 13, 24, 0.52)';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#ffd026';
-      ctx.font = `900 ${Math.round(24 * u)}px "Noto Sans HK", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText(t('tug.idleTitle'), w / 2, h * 0.42);
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = `700 ${Math.round(13 * u)}px "Noto Sans HK", sans-serif`;
-      ctx.fillText(t('tug.idleSub'), w / 2, h * 0.53);
-    }
-  }
-
-  function drawTugger(x, groundY, lean, color, badge, u, t) {
-    ctx.save();
-    ctx.translate(x, groundY);
-    ctx.scale(u, u);
-    const bounce = phase === 'PLAYING' ? Math.sin(t * 0.025) * 2.5 : 0;
-    ctx.rotate(lean);
-
-    // Shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.4)';
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 16, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (rManImg.complete && rManImg.naturalWidth > 0) {
-      ctx.drawImage(rManImg, -26, -72 + bounce, 52, 72);
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.roundRect(-14, -18 + bounce, 28, 14, 5);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 9px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(badge, 0, -8 + bounce);
-    } else {
-      // Fallback Body & Head
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.roundRect(-13, -44 + bounce, 26, 36, 8);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      ctx.fillStyle = '#fde2c4';
-      ctx.beginPath();
-      ctx.arc(0, -56 + bounce, 12, 0, Math.PI * 2);
-      if (customCharImg.complete && customCharImg.naturalWidth > 0) {
-        ctx.drawImage(customCharImg, -22, -78 + bounce, 44, 78);
-      }
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 10px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(badge, 0, -23 + bounce);
-    }
-    ctx.restore();
+    if (ropePos >= 1) finishMatch(true);
+    else if (ropePos <= -1) finishMatch(false);
   }
 
   // Controls
-  startBtn?.addEventListener('click', () => {
-    sound.playTick();
-    startMatch();
-  });
-
-  oppSelect?.addEventListener('change', () => {
+  const onStartClick = () => { sound.playTick(); startMatch(); };
+  const onOppChange = () => {
     clearTimers();
     phase = 'IDLE';
     ropePos = 0;
     ropeVel = 0;
     burstCharge = 0;
+    syncOpponentColors();
     updateHud();
     setStatus(t('tug.pickedOpp'));
-  });
-
-  pullBtn?.addEventListener('click', performPull);
-  burstBtn?.addEventListener('click', triggerBurst);
-
-  window.addEventListener('keydown', (e) => {
-    if (!app.isActive()) return;
+  };
+  const onKeyDown = (e) => {
+    if (!app.isActive?.()) return;
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
     if (e.code === 'Space' && !e.repeat) {
       e.preventDefault();
@@ -493,55 +471,145 @@ export function initTugOfWar(app) {
       e.preventDefault();
       triggerBurst();
     }
-  });
+  };
 
-  let lastLoopTs = 0;
+  startBtn?.addEventListener('click', onStartClick);
+  oppSelect?.addEventListener('change', onOppChange);
+  pullBtn?.addEventListener('click', performPull);
+  burstBtn?.addEventListener('click', triggerBurst);
+  window.addEventListener('keydown', onKeyDown);
+
   let stepAccum = 0;
   const FIXED_STEP = 1 / 60;
+  let elapsed = 0;
+
   function loop(now) {
-    if (paused) return;
-    if (lastLoopTs <= 0) lastLoopTs = now;
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastLoopTs) / 1000));
-    lastLoopTs = now;
+    if (paused || contextLost) return;
+    const dt = perfCtrl.tick(now);
+    elapsed += dt;
     stepAccum += dt;
     while (stepAccum >= FIXED_STEP) {
       stepPhysics(now);
       stepAccum -= FIXED_STEP;
     }
-    drawScene(now);
+
+    // Update 3D scene motion
+    ropeTeamGroup.position.x = ropePos * 2.25;
+    ropeMesh.material.color.setHex(Math.abs(ropePos) > 0.65 ? 0xf59e0b : 0xc29356);
+
+    const redState = phase === 'WON' ? 'stun' : phase === 'LOST' ? 'celebrate' : 'idle';
+    const blueState = phase === 'WON' ? 'celebrate' : phase === 'LOST' ? 'stun' : 'idle';
+    redTeam.forEach((c, i) => {
+      c.update(dt, redState);
+      c.group.rotation.z = 0.16 + (phase === 'PLAYING' ? Math.sin(elapsed * 8 + i) * 0.05 : 0);
+    });
+    blueTeam.forEach((c, i) => {
+      c.update(dt, blueState);
+      c.group.rotation.z = -(0.14 + pullLean * 0.22) + (phase === 'PLAYING' ? Math.sin(elapsed * 9 + i) * 0.04 : 0);
+    });
+
+    // Spectators cheer bob
+    const cheerSpeed = phase === 'PLAYING' ? 9 : 2.5;
+    const cheerAmp = phase === 'PLAYING' ? 0.18 : 0.05;
+    for (let i = 0; i < spectators.length; i += 1) {
+      const s = spectators[i];
+      s.mesh.position.y = s.baseY + Math.sin(elapsed * cheerSpeed + s.phase) * cheerAmp;
+    }
+
+    // Water shimmer
+    waterMesh.position.y = -0.18 + Math.sin(elapsed * 2.6) * 0.025;
+
+    // 3D Particles
+    for (let i = particles.length - 1; i >= 0; i -= 1) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        scene.remove(p.mesh);
+        p.mesh.material.dispose();
+        particles.splice(i, 1);
+        continue;
+      }
+      p.vy -= 8.5 * dt;
+      p.mesh.position.x += p.vx * dt;
+      p.mesh.position.y += p.vy * dt;
+      p.mesh.position.z += p.vz * dt;
+      p.mesh.material.opacity = Math.max(0, p.life * 1.4);
+    }
+
+    if (shakeAmp > 0.005) {
+      shakeAmp = Math.max(0, shakeAmp - dt * 1.2);
+      if (!camOrbit.isModified()) {
+        fitFixedCamera(camera, camera.aspect || 1, TUG_BOUNDS);
+        camera.position.x += (Math.random() - 0.5) * shakeAmp;
+        camera.position.y += (Math.random() - 0.5) * shakeAmp * 0.6;
+      }
+    }
+
+    camOrbit.update(dt);
+    renderer.render(scene, camera);
     rafId = requestAnimationFrame(loop);
   }
 
-  onLangChange(() => { if (startBtn && phase === 'IDLE') startBtn.textContent = t('tug.startBtn'); updateHud(); draw(performance.now()); });
-  syncCanvasSize();
+  const unsubLang = onLangChange(() => {
+    if (startBtn && phase === 'IDLE') startBtn.textContent = t('tug.startBtn');
+    updateHud();
+  });
+
+  syncOpponentColors();
+  vpObserver.syncSize();
   updateHud();
+  rafId = requestAnimationFrame(loop);
 
   return {
     onPause() {
-      if (countdownTimer) { clearTimeout(countdownTimer); countdownTimer = null; }
-      if (phase === 'PLAYING' || phase === 'COUNTDOWN') { this._pausedFrom = phase; phase = 'PAUSED'; }
+      clearTimers();
+      if (phase === 'PLAYING' || phase === 'COUNTDOWN') {
+        pausedFrom = phase;
+        phase = 'PAUSED';
+      }
       paused = true;
-      lastLoopTs = 0;
       stepAccum = 0;
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     },
     onResume() {
       paused = false;
-      lastLoopTs = 0;
       stepAccum = 0;
-      if (phase === 'PAUSED' && this._pausedFrom) { phase = this._pausedFrom; this._pausedFrom = null; if (phase === 'COUNTDOWN') { if (resumeCountdownFn) countdownTimer = setTimeout(resumeCountdownFn, 550); } else if (phase === 'PLAYING') { resumeGraceUntil = performance.now() + 3000; } }
-      syncCanvasSize();
+      if (phase === 'PAUSED' && pausedFrom) {
+        phase = pausedFrom;
+        pausedFrom = null;
+        if (phase === 'PLAYING') resumeGraceUntil = performance.now() + 2500;
+      }
+      vpObserver.syncSize();
+      renderer.shadowMap.needsUpdate = true;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(loop);
     },
     onModeChange(mode) {
-      if (mode === 'self-play') {
-        setStatus(t('tug.modeSelf'));
-      } else if (mode === 'multiplayer-preview') {
-        setStatus(t('tug.modeMulti'));
-      } else {
-        setStatus(t('tug.modeAi'));
-      }
+      if (mode === 'self-play') setStatus(t('tug.modeSelf'));
+      else if (mode === 'multiplayer-preview') setStatus(t('tug.modeMulti'));
+      else setStatus(t('tug.modeAi'));
+    },
+    destroy() {
+      paused = true;
+      clearTimers();
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      startBtn?.removeEventListener('click', onStartClick);
+      oppSelect?.removeEventListener('change', onOppChange);
+      pullBtn?.removeEventListener('click', performPull);
+      burstBtn?.removeEventListener('click', triggerBurst);
+      window.removeEventListener('keydown', onKeyDown);
+      unsubLang?.();
+      unsubQuality?.();
+      detachContext?.();
+      vpObserver.disconnect();
+      camOrbit.destroy();
+      redTeam.forEach((c) => c.dispose?.());
+      blueTeam.forEach((c) => c.dispose?.());
+      particles.forEach((p) => { scene.remove(p.mesh); p.mesh.material.dispose(); });
+      particles.length = 0;
+      disposeSceneResources(scene, renderer);
+      renderer.domElement.remove();
+      if (legacyCanvas) legacyCanvas.style.display = '';
     }
   };
 }

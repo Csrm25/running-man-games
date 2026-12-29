@@ -3,16 +3,16 @@
 // articulated 3D Pirate Uncle inside, 18 raycasted 3D keyhole slots, hover 3D dagger preview,
 // physical sword thrust animation, RM AI turn opponents (李光洙/劉在錫/宋智孝), and 3D launch physics!
 
-import * as THREE from '../vendor/three.module.js?v=20261230a';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261230a';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261230a';
-import { sound } from './audio.js?v=20261230a';
-import { t, onLangChange } from './i18n.js?v=20261230a';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261230a';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230a';
-import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261230a';
-import { shakeEl, hitstop, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261230a';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261230a';
+import * as THREE from '../vendor/three.module.js?v=20261230b';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261230b';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js?v=20261230b';
+import { sound } from './audio.js?v=20261230b';
+import { t, onLangChange } from './i18n.js?v=20261230b';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261230b';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230b';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261230b';
+import { shakeEl, hitstop, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261230b';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261230b';
 import {
   getWoodPBR,
   getBrushedMetalPBR,
@@ -21,14 +21,14 @@ import {
   attachWebGLContextHandlers,
   disposeSceneResources,
   createPerfController
-} from './resilience3d.js?v=20261230a';
+} from './resilience3d.js?v=20261230b';
 import {
   createStudioEnvironment,
   getEffectiveDPR,
   getShadowMapSize,
   getMaxAnisotropy,
   onQualityChange
-} from './textures3d.js?v=20261230a';
+} from './textures3d.js?v=20261230b';
 
 const PIRATE_BOUNDS = {
   centerY: 0.85,

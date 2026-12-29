@@ -1,12 +1,12 @@
 // Three.js 3D Interactive Physics Ddakji Arena (딱지치기・真實物理摺紙對決)
 // Driven 100% by ddakji-physics.js rigid-body + aerodynamic edge-wedge simulation.
 
-import * as THREE from '../vendor/three.module.js?v=20261230a';
-import { OrbitControls } from '../vendor/OrbitControls.js?v=20261230a';
-import { sound } from './audio.js?v=20261230a';
-import { t, onLangChange } from './i18n.js?v=20261230a';
-import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261230a';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230a';
+import * as THREE from '../vendor/three.module.js?v=20261230b';
+import { OrbitControls } from '../vendor/OrbitControls.js?v=20261230b';
+import { sound } from './audio.js?v=20261230b';
+import { t, onLangChange } from './i18n.js?v=20261230b';
+import { fitOrbitCamera, observeViewport3D } from './viewport3d.js?v=20261230b';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230b';
 import {
   getWoodPBR,
   getPaperFiberPBR,
@@ -14,17 +14,17 @@ import {
   attachWebGLContextHandlers,
   disposeSceneResources,
   createPerfController
-} from './resilience3d.js?v=20261230a';
+} from './resilience3d.js?v=20261230b';
 import {
   createStudioEnvironment,
   getEffectiveDPR,
   getShadowMapSize,
   getMaxAnisotropy,
   onQualityChange
-} from './textures3d.js?v=20261230a';
-import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261230a';
-import { shakeEl, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261230a';
-import { getEquippedCosmetics } from './cosmetics.js?v=20261230a';
+} from './textures3d.js?v=20261230b';
+import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261230b';
+import { shakeEl, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261230b';
+import { getEquippedCosmetics } from './cosmetics.js?v=20261230b';
 import {
   classifyAimZone,
   createDdakjiWorld,
@@ -34,7 +34,7 @@ import {
   TILE_D,
   TILE_H,
   TILE_W
-} from './ddakji-physics.js?v=20261230a';
+} from './ddakji-physics.js?v=20261230b';
 
 const MAX_ATTEMPTS = 3;
 

@@ -3,14 +3,14 @@
 // Includes 5 authentic Running Man twists: Running Ball Lottery, Water Cup Catch & Cup-Break Reset,
 // Secret Rule / Hidden Bluff, Penalty Transfer Card, and PD Debt-Escalated Bomb Tiers.
 
-import * as THREE from '../vendor/three.module.js?v=20261230a';
-import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230a';
-import { createCameraOrbit } from './camera-orbit.js?v=20261230a';
-import { sound } from './audio.js?v=20261230a';
-import { store } from './store.js?v=20261230a';
-import { shakeEl, haptic } from './juice.js?v=20261230a';
-import { t, onLangChange } from './i18n.js?v=20261230a';
-import { attachWebGLContextHandlers, createPerfController } from './resilience3d.js?v=20261230a';
+import * as THREE from '../vendor/three.module.js?v=20261230b';
+import { observeViewport3D, fitFixedCamera } from './viewport3d.js?v=20261230b';
+import { createCameraOrbit } from './camera-orbit.js?v=20261230b';
+import { sound } from './audio.js?v=20261230b';
+import { store } from './store.js?v=20261230b';
+import { shakeEl, haptic } from './juice.js?v=20261230b';
+import { t, onLangChange } from './i18n.js?v=20261230b';
+import { attachWebGLContextHandlers, createPerfController } from './resilience3d.js?v=20261230b';
 import {
   applyOutdoorLighting,
   createPBRMaterial,
@@ -20,8 +20,8 @@ import {
   getMaxAnisotropy,
   onQualityChange,
   disposeSceneOnly
-} from './textures3d.js?v=20261230a';
-import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230a';
+} from './textures3d.js?v=20261230b';
+import { createRManCharacter, RMAN_ROYAL_BLUE } from './rman3d.js?v=20261230b';
 
 const AI_POOL = [
   { id: 'jaesuk', key: 'member.jaesuk', color: 0x22c55e, hex: '#22c55e' },
