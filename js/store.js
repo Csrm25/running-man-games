@@ -1,7 +1,7 @@
 // Running Man Games — Unified LocalStorage Wallet, Profile, Rewards, Streaks, History & JSON Backup Store
 // Zero external dependencies; safe to run both in browser (LocalStorage) and Node.js unit tests.
 
-import { t } from './i18n.js?v=20261229c';
+import { t } from './i18n.js?v=20261229d';
 
 export const STORAGE_KEY = 'rm_games_state_v1';
 export const LEGACY_COIN_KEY = 'rm_3d_rcoins_v2';
@@ -73,7 +73,7 @@ export const DEFAULT_DAILY_LOGIN_REWARD = 20;
 
 export const AVATAR_CHOICES = ['🏃', '🐯', '🦗', '🃏', '🦒', '🕶️', '👑', '🐭'];
 
-const VALID_TX_TYPES = new Set(['game', 'daily_login', 'migration', 'adjustment', 'bet_stake', 'bet_payout']);
+const VALID_TX_TYPES = new Set(['game', 'daily_login', 'daily-missions', 'cosmetics-store', 'migration', 'adjustment', 'bet_stake', 'bet_payout']);
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const WIN_TIERS = new Set(['normalWin', 'difficultWin', 'specialWin']);
 const LOSS_TIERS = new Set(['normalLoss', 'difficultLoss']);
@@ -1151,12 +1151,15 @@ export function createStore(storage) {
 
     const tx = applyTransaction({
       delta: 100,
-      source: 'daily-missions',
+      type: 'daily-missions',
       gameId: 'hub',
-      detail: t('st.mClaimDetail', { n: d.streak }),
-      dedupeKey: `daily-missions:${today}`
+      reason: t('st.mClaimDetail', { n: d.streak }),
+      txKey: `daily-missions:${today}`
     });
-    return { ok: true, delta: tx?.appliedDelta ?? 100, streak: d.streak };
+    if (!tx || tx.duplicate) {
+      return { ok: false, duplicate: Boolean(tx?.duplicate), delta: 0, streak: d.streak };
+    }
+    return { ok: true, delta: tx.appliedDelta ?? 100, streak: d.streak };
   }
 
   function borrowFromPD(amount = 100) {
