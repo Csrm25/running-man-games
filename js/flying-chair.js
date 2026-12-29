@@ -1006,7 +1006,7 @@ export function initFlyingChair(app = {}) {
       state.rafId = null;
       return;
     }
-    const dt = perfCtrl ? perfCtrl.tick(ts) : (state.lastTs ? Math.min(0.05, (ts - state.lastTs) / 1000) : 0.016);
+    const dt = perfCtrl ? perfCtrl.tick(ts) : (state.lastTs ? Math.min(0.05, Math.max(0.001, (ts - state.lastTs) / 1000)) : 0.016);
     state.lastTs = ts;
     state.poolWavePhase += dt;
 

@@ -223,7 +223,7 @@ export function createPerfController(renderer, {
       }
       const rawMs = Math.max(0.5, now - lastNow);
       lastNow = now;
-      const dt = Math.min(0.05, rawMs / 1000);
+      const dt = Math.min(0.05, Math.max(0.001, rawMs / 1000));
 
       if (rawMs < 100) {
         emaMs = emaMs * 0.9 + rawMs * 0.1;

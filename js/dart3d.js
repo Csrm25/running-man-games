@@ -14,6 +14,13 @@ import {
   disposeSceneResources,
   createPerfController
 } from './resilience3d.js?v=20261229c';
+import {
+  createStudioEnvironment,
+  getEffectiveDPR,
+  getShadowMapSize,
+  getMaxAnisotropy,
+  onQualityChange
+} from './textures3d.js?v=20261229c';
 
 const DIFF_SETTINGS = {
   easy: { get label() { return t('dart.diffEasy'); }, spinSpeed: 1.1, bullR: 0.42, targetScore: 120, tierWin: 'normalWin', tierLoss: 'normalLoss' },
@@ -145,10 +152,18 @@ export function initDart3D(app) {
   const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 40);
   const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(getEffectiveDPR(1.75));
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
+  const envTex = createStudioEnvironment(renderer);
+  if (envTex) {
+    scene.environment = envTex;
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.72;
+  }
   container.replaceChildren();
   container.appendChild(renderer.domElement);
   const perfCtrl = createPerfController(renderer, { label: 'Dart' });
@@ -169,7 +184,22 @@ export function initDart3D(app) {
     }
   });
 
-  applyStudioLighting(scene, 'dart');
+  const dartLights = applyStudioLighting(scene, 'dart');
+  const unsubQuality = onQualityChange(() => {
+    renderer.setPixelRatio(getEffectiveDPR(1.75));
+    const s = Math.min((window.innerWidth || 1024) < 768 ? 512 : 1024, getShadowMapSize() || 1024);
+    if (dartLights?.key?.shadow) {
+      dartLights.key.shadow.mapSize.set(s, s);
+      dartLights.key.shadow.map?.dispose?.();
+      dartLights.key.shadow.map = null;
+    }
+    const maxA = getMaxAnisotropy(renderer);
+    scene.traverse((obj) => {
+      const m = obj.material;
+      if (m && m.map) { m.map.anisotropy = maxA; m.map.needsUpdate = true; }
+    });
+    renderer.shadowMap.needsUpdate = true;
+  });
 
   // Large Spinning 3D Wheel
   const wheelGroup = new THREE.Group();
@@ -479,6 +509,7 @@ export function initDart3D(app) {
       startBtn?.removeEventListener('click', onStartClick);
       throwBtn?.removeEventListener('click', onThrowClick);
       unsubLang?.();
+      unsubQuality?.();
       detachContext?.();
       resizeSub.disconnect();
       disposeSceneResources(scene, renderer);

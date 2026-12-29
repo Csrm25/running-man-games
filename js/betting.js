@@ -5,6 +5,7 @@ import { openShareModal, captureGameSnapshot } from './share-card.js?v=20261229c
 
 const NAME_SETUP_KEY = 'rm_player_name_set_v1';
 const PRESET_STAKES = [10, 25, 50, 100];
+const fmtR = (n) => (Number(n) || 0).toLocaleString();
 
 export function initFirstTimeNameSetup(store) {
   const modal = document.getElementById('welcome-name-modal');
@@ -240,7 +241,7 @@ export function createBettingManager(store) {
     const hasPending = Boolean(st.pendingBet && !st.pendingBet.settled);
 
     if (titleEl) titleEl.textContent = `${gameMeta.emoji} ${gameMeta.name}`;
-    if (subEl) subEl.innerHTML = t('bet.balance', { n: `<strong>${balance}</strong>` });
+    if (subEl) subEl.innerHTML = t('bet.balance', { n: `<strong>${fmtR(balance)}</strong>` });
 
     body.innerHTML = `
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
@@ -254,15 +255,15 @@ export function createBettingManager(store) {
       ${
         st.mode === 'normal'
           ? `<div class="rm-bet-normal-info" style="margin-bottom:12px;">
-              <span>${t('bet.standardInfo', { win: rewards.normalWin, loss: Math.abs(rewards.normalLoss) })}</span>
+              <span>${t('bet.standardInfo', { win: fmtR(rewards.normalWin), loss: fmtR(Math.abs(rewards.normalLoss)) })}</span>
             </div>
             <button type="button" class="btn-3d btn-gold" data-modal-action="start-normal" style="width:100%; padding:11px;">
               ${t('hh.onbGo')}
             </button>`
           : hasPending
           ? `<div class="rm-bet-locked rm-bet-confirmed-flash">
-              <span>🔥 <strong>${getBetTypeLabel(st.pendingBet.betType)}</strong> ${t('bet.confirmedBtn', { n: st.pendingBet.stake })} (${st.pendingBet.multiplier}x)</span>
-              <span>${t('bet.summary', { stake: st.pendingBet.stake, payout: Math.round(st.pendingBet.stake * st.pendingBet.multiplier), net: Math.round(st.pendingBet.stake * st.pendingBet.multiplier) - st.pendingBet.stake })}</span>
+              <span>🔥 <strong>${getBetTypeLabel(st.pendingBet.betType)}</strong> ${t('bet.confirmedBtn', { n: fmtR(st.pendingBet.stake) })} (${st.pendingBet.multiplier}x)</span>
+              <span>${t('bet.summary', { stake: fmtR(st.pendingBet.stake), payout: fmtR(Math.round(st.pendingBet.stake * st.pendingBet.multiplier)), net: fmtR(Math.round(st.pendingBet.stake * st.pendingBet.multiplier) - st.pendingBet.stake) })}</span>
               ${st.pendingBet.aiPot ? `<div class="rm-ai-pot-summary" style="margin-top:6px;padding:6px 10px;border-radius:10px;background:rgba(18,66,148,0.45);border:1px solid rgba(255,255,255,0.22);font-size:12px;color:rgba(255,255,255,0.92);">${formatAiPotSummary(st.pendingBet)}</div>` : ''}
               <button type="button" class="btn-3d btn-green" data-modal-action="continue-game" style="width:100%; padding:11px; margin-top:12px;">
                 ${t('bet.continueGame')}
@@ -273,15 +274,15 @@ export function createBettingManager(store) {
               <div class="rm-bet-presets">
                 ${PRESET_STAKES.map(
                   (amt) =>
-                    `<button type="button" class="rm-bet-chip mono-num ${stakeNum === amt ? 'is-active' : ''}" data-modal-action="preset" data-val="${amt}">${amt}</button>`
+                    `<button type="button" class="rm-bet-chip mono-num ${stakeNum === amt ? 'is-active' : ''}" data-modal-action="preset" data-val="${amt}">${fmtR(amt)}</button>`
                 ).join('')}
                 <button type="button" class="rm-bet-chip rm-bet-allin mono-num ${stakeNum === balance && balance > 0 ? 'is-active' : ''}" data-modal-action="preset" data-val="${Math.max(1, balance)}" ${balance < 1 ? 'disabled' : ''}>${t('bet.allIn')}</button>
                 <input type="number" class="rm-bet-custom mono-num" data-modal-action="custom" min="1" step="1" value="${stakeNum}" placeholder="${t('bet.customPlaceholder')}" aria-label="${t('bet.customPlaceholder')}" />
               </div>
               <div class="rm-bet-preview" style="margin-top:10px;">
-                <span>${t('bet.summary', { stake: stakeNum, payout: potentialPayout, net: Math.max(0, potentialPayout - stakeNum) })}</span>
+                <span>${t('bet.summary', { stake: fmtR(stakeNum), payout: fmtR(potentialPayout), net: fmtR(Math.max(0, potentialPayout - stakeNum)) })}</span>
                 <button type="button" class="btn-3d btn-green rm-bet-confirm-btn" data-modal-action="confirm">
-                  ${balance < stakeNum ? t('bet.creditConfirmBtn', { n: stakeNum }) : `${t('bet.confirmBtn')} (${stakeNum})`}
+                  ${balance < stakeNum ? t('bet.creditConfirmBtn', { n: fmtR(stakeNum) }) : `${t('bet.confirmBtn')} (${fmtR(stakeNum)})`}
                 </button>
               </div>
             </div>`
@@ -330,13 +331,13 @@ export function createBettingManager(store) {
         const pv = body.querySelector('.rm-bet-preview');
         if (pv) {
           const sp = pv.querySelector('span');
-          if (sp) sp.innerHTML = t('bet.summary', { stake: sn, payout: p, net: Math.max(0, p - sn) });
+          if (sp) sp.innerHTML = t('bet.summary', { stake: fmtR(sn), payout: fmtR(p), net: fmtR(Math.max(0, p - sn)) });
           const cBtn = pv.querySelector('[data-modal-action="confirm"]');
           if (cBtn) {
             const valid = Number.isSafeInteger(sn) && sn >= 1;
             cBtn.disabled = !valid;
             cBtn.textContent = valid
-              ? (b < sn ? t('bet.creditConfirmBtn', { n: sn }) : `${t('bet.confirmBtn')} (${sn})`)
+              ? (b < sn ? t('bet.creditConfirmBtn', { n: fmtR(sn) }) : `${t('bet.confirmBtn')} (${fmtR(sn)})`)
               : t('bx.invalidAmt');
           }
         }
@@ -437,9 +438,9 @@ export function createBettingManager(store) {
 
     const summaryHtml = `
       <div class="rm-bet-hist-summary">
-        <div><span>${t('bx.totStake')}</span><strong class="mono-num">${t('bx.coins',{n:totalStaked})}</strong></div>
-        <div><span>${t('bx.totWon')}</span><strong class="mono-num" style="color:#4ade80;">+${t('bx.coins',{n:totalWon})}</strong></div>
-        <div><span>${t('bx.net')}</span><strong class="mono-num" style="color:${net >= 0 ? '#4ade80' : '#f87171'};">${net >= 0 ? '+' : ''}${t('bx.coins',{n:net})}</strong></div>
+        <div><span>${t('bx.totStake')}</span><strong class="mono-num">${t('bx.coins',{n:fmtR(totalStaked)})}</strong></div>
+        <div><span>${t('bx.totWon')}</span><strong class="mono-num" style="color:#4ade80;">+${t('bx.coins',{n:fmtR(totalWon)})}</strong></div>
+        <div><span>${t('bx.net')}</span><strong class="mono-num" style="color:${net >= 0 ? '#4ade80' : '#f87171'};">${net >= 0 ? '+' : ''}${t('bx.coins',{n:fmtR(net)})}</strong></div>
       </div>
     `;
 
@@ -456,8 +457,8 @@ export function createBettingManager(store) {
                 <div class="mono-num" style="font-size:0.72rem; color:#94a3b8;">${timeStr} · ID: ${escapeHtml(tx.id)}</div>
               </div>
               <div style="text-align:right;">
-                <div class="mono-num" style="font-weight:700; color:${isWin ? '#4ade80' : '#f87171'};">${sign}${tx.appliedDelta} ${t('bx.coinWord')}</div>
-                <div class="mono-num" style="font-size:0.72rem; color:#94a3b8;">${t('bx.bal',{n:tx.balanceAfter})}</div>
+                <div class="mono-num" style="font-weight:700; color:${isWin ? '#4ade80' : '#f87171'};">${sign}${fmtR(tx.appliedDelta)} ${t('bx.coinWord')}</div>
+                <div class="mono-num" style="font-size:0.72rem; color:#94a3b8;">${t('bx.bal',{n:fmtR(tx.balanceAfter)})}</div>
               </div>
             </div>`;
           })
@@ -555,13 +556,13 @@ export function createBettingManager(store) {
           const preview = host.querySelector('.rm-bet-preview');
           if (preview) {
             const strongs = preview.querySelectorAll('strong');
-            if (strongs[0]) strongs[0].textContent = `+${t('bx.coins',{n:payout})}`;
-            if (strongs[1]) strongs[1].textContent = `-${t('bx.coins',{n:stakeNum})}`;
+            if (strongs[0]) strongs[0].textContent = `+${t('bx.coins',{n:fmtR(payout)})}`;
+            if (strongs[1]) strongs[1].textContent = `-${t('bx.coins',{n:fmtR(stakeNum)})}`;
             const cBtn = preview.querySelector('[data-action="confirm"]');
             if (cBtn) {
               const valid = Number.isSafeInteger(stakeNum) && stakeNum >= 1;
               cBtn.disabled = !valid;
-              cBtn.textContent = valid ? t('bx.confirm',{n:stakeNum}) : t('bx.invalidAmt');
+              cBtn.textContent = valid ? t('bx.confirm',{n:fmtR(stakeNum)}) : t('bx.invalidAmt');
             }
           }
         }
@@ -621,7 +622,7 @@ export function createBettingManager(store) {
     renderGamePanel(gameId);
     const potText = formatAiPotSummary(st.pendingBet);
     showEconomyToast(
-      `${t('bx.locked',{name:escapeHtml(store.getState().profile.name),stake,type:getBetTypeLabel(st.betType)})} · ${potText}`,
+      `${t('bx.locked',{name:escapeHtml(store.getState().profile.name),stake:fmtR(stake),type:getBetTypeLabel(st.betType)})} · ${potText}`,
       'info'
     );
   }
@@ -645,9 +646,9 @@ export function createBettingManager(store) {
   function formatAiPotSummary(bet) {
     if (!bet || !Array.isArray(bet.aiBets) || !bet.aiBets.length) return '';
     const totalPot = (Number(bet.stake) || 0) + (Number(bet.aiPot) || 0);
-    const parts = bet.aiBets.map((b) => `${b.name} ${b.stake}`);
-    parts.push(`${t('p1.you')} ${bet.stake}`);
-    return t('bet.aiPotLine', { total: totalPot, parts: parts.join(' / ') });
+    const parts = bet.aiBets.map((b) => `${b.name} ${fmtR(b.stake)}`);
+    parts.push(`${t('p1.you')} ${fmtR(bet.stake)}`);
+    return t('bet.aiPotLine', { total: fmtR(totalPot), parts: parts.join(' / ') });
   }
 
   function showSharePopout(payload) {
@@ -655,13 +656,18 @@ export function createBettingManager(store) {
     document.getElementById('rm-share-popout')?.remove();
     const wrap = document.createElement('div');
     wrap.id = 'rm-share-popout';
-    wrap.style.cssText = 'position:fixed; bottom:20px; right:20px; z-index:1150; display:flex; align-items:center; gap:8px; background:rgba(18, 66, 148, 0.72); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.28); border-radius:16px; padding:10px 14px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(4,18,52,0.45);';
-    wrap.innerHTML = `<button type="button" class="btn-3d btn-gold" style="padding:8px 16px; font-size:0.95rem; font-weight:800;">${t('share.btn')}</button><button type="button" aria-label="Close" style="background:transparent; border:none; color:#94a3b8; font-size:1rem; cursor:pointer; padding:2px 6px;">✕</button>`;
-    const [shareBtn, closeBtn] = wrap.querySelectorAll('button');
-    shareBtn.onclick = () => { wrap.remove(); openShareModal(payload); };
-    closeBtn.onclick = () => wrap.remove();
+    wrap.style.cssText = 'position:fixed; bottom:max(20px, env(safe-area-inset-bottom, 20px)); right:max(20px, env(safe-area-inset-right, 20px)); z-index:1150; display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:8px; max-width:calc(100vw - 24px); background:rgba(18, 66, 148, 0.80); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.28); border-radius:16px; padding:10px 12px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 32px rgba(4,18,52,0.45);';
+    wrap.innerHTML = `<button type="button" class="btn-3d btn-green" data-popout="rematch" style="padding:7px 12px; font-size:0.86rem; font-weight:800;">${t('nav.rematch')}</button><button type="button" class="btn-3d" data-popout="next" style="padding:7px 12px; font-size:0.86rem; font-weight:800;">${t('nav.nextGame')}</button><button type="button" class="btn-3d btn-gold" data-popout="share" style="padding:7px 12px; font-size:0.86rem; font-weight:800;">${t('share.btn')}</button><button type="button" data-popout="close" aria-label="${t('bx.close')}" style="background:transparent; border:none; color:#cbd5e1; font-size:1rem; cursor:pointer; padding:2px 6px;">✕</button>`;
+    const rematchBtn = wrap.querySelector('[data-popout="rematch"]');
+    const nextBtn = wrap.querySelector('[data-popout="next"]');
+    const shareBtn = wrap.querySelector('[data-popout="share"]');
+    const closeBtn = wrap.querySelector('[data-popout="close"]');
+    if (rematchBtn) rematchBtn.onclick = () => { wrap.remove(); triggerGameStart(payload.gameId); };
+    if (nextBtn) nextBtn.onclick = () => { wrap.remove(); window.__rmGoNextGame?.(payload.gameId); };
+    if (shareBtn) shareBtn.onclick = () => { wrap.remove(); openShareModal(payload); };
+    if (closeBtn) closeBtn.onclick = () => wrap.remove();
     document.body.appendChild(wrap);
-    setTimeout(() => wrap.remove(), 8000);
+    setTimeout(() => wrap.remove(), 11000);
   }
 
   function settleGameOutcome(gameId, outcome, normalRes) {
@@ -684,12 +690,12 @@ export function createBettingManager(store) {
           type: 'bet_payout',
           gameId,
           delta: payout,
-          reason: t('bx.reasonPay',{game:gameName,type:getBetTypeLabel(bet.betType),m:bet.multiplier}) + (aiPot > 0 ? t('bet.aiPotPay', { n: aiPot }) : '')
+          reason: t('bx.reasonPay',{game:gameName,type:getBetTypeLabel(bet.betType),m:bet.multiplier}) + (aiPot > 0 ? t('bet.aiPotPay', { n: fmtR(aiPot) }) : '')
         });
         const finalBal = payRes.ok ? payRes.balanceAfter : store.getState().wallet.balance;
         const net = payout - bet.stake;
         showEconomyToast(
-          t('bx.win',{name:escapeHtml(playerName),payout,net,bal:finalBal}) + (aiPot > 0 ? t('bet.aiPotWin', { n: aiPot }) : ''),
+          t('bx.win',{name:escapeHtml(playerName),payout:fmtR(payout),net:fmtR(net),bal:fmtR(finalBal)}) + (aiPot > 0 ? t('bet.aiPotWin', { n: fmtR(aiPot) }) : ''),
           'win'
         );
       } else {
@@ -704,8 +710,8 @@ export function createBettingManager(store) {
             gameId,
             delta: -extraPenalty,
             reason: gameId === 'pirate'
-              ? t('bet.pirateExtraLoss', { n: extraPenalty })
-              : t('bet.stdExtraLoss', { n: extraPenalty })
+              ? t('bet.pirateExtraLoss', { n: fmtR(extraPenalty) })
+              : t('bet.stdExtraLoss', { n: fmtR(extraPenalty) })
           });
         }
         let taxNote = '';
@@ -721,7 +727,7 @@ export function createBettingManager(store) {
         }
         const finalBal = store.getState().wallet.balance;
         showEconomyToast(
-          `${t('bx.loss',{name:escapeHtml(playerName),stake:totalLoss,bal:finalBal})}${taxNote}`,
+          `${t('bx.loss',{name:escapeHtml(playerName),stake:fmtR(totalLoss),bal:fmtR(finalBal)})}${taxNote}`,
           'loss'
         );
       }
@@ -761,7 +767,7 @@ export function createBettingManager(store) {
       const sign = d >= 0 ? '+' : '';
       const taxNote = extraTax > 0 ? t('bet.taxNote', { n: 10 }) : '';
       showEconomyToast(
-        `${t('bx.done',{icon:d >= 0 ? '🏆' : '💥',name:escapeHtml(playerName),game:gameName,d:sign+d,bal:finalBal})}${taxNote}`,
+        `${t('bx.done',{icon:d >= 0 ? '🏆' : '💥',name:escapeHtml(playerName),game:gameName,d:sign+fmtR(d),bal:fmtR(finalBal)})}${taxNote}`,
         d >= 0 ? 'win' : 'loss'
       );
     }

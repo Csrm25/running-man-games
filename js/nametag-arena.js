@@ -867,10 +867,20 @@ export function initNametagArena(app) {
     startArenaMatch(state === 'CLEAR' ? level + 1 : 1);
   });
 
+  let lastLoopTs = 0;
+  let stepAccum = 0;
+  const FIXED_STEP = 1 / 60;
   function loop(now) {
     if (paused) return;
-    updateArena();
-    updatePeelMinigame();
+    if (lastLoopTs <= 0) lastLoopTs = now;
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastLoopTs) / 1000));
+    lastLoopTs = now;
+    stepAccum += dt;
+    while (stepAccum >= FIXED_STEP) {
+      updateArena();
+      updatePeelMinigame();
+      stepAccum -= FIXED_STEP;
+    }
     drawScene(now);
     rafId = requestAnimationFrame(loop);
   }
@@ -878,10 +888,14 @@ export function initNametagArena(app) {
   return {
     onPause() {
       paused = true;
+      lastLoopTs = 0;
+      stepAccum = 0;
       if (rafId) cancelAnimationFrame(rafId);
     },
     onResume() {
       paused = false;
+      lastLoopTs = 0;
+      stepAccum = 0;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(loop);
     },

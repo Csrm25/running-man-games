@@ -4107,7 +4107,15 @@ const WATERBOMB_I18N = {
     'wb.detailLoss': '第 {r} 回合俾水炸彈淋濕',
     'wb.winToast': '勝利！{detail}',
     'wb.lossToast': '濕身淘汰！{detail}',
-    'bet.continueGame': '▶ 開始 / 繼續遊戲'
+    'bet.continueGame': '▶ 開始 / 繼續遊戲',
+    'cos.title_wb_survivor': '水彈倖存者',
+    'cos.title_bluff_hunter': '抓鬼心理王',
+    'cos.title_fc_ace': '飛天椅王牌',
+    'cos.title_duck_king': '黃色小鴨霸主',
+    'cos.frame_splash_cyan': '水花青藍框',
+    'cos.frame_pool_gold': '泳池金波框',
+    'nav.nextGame': '▶ 下一隻',
+    'nav.rematch': '🔄 再玩一局'
   },
   'zh-TW': {
     'hh.statsTitle': '📊 十二大遊戲持久統計',
@@ -4172,7 +4180,15 @@ const WATERBOMB_I18N = {
     'wb.detailLoss': '第 {r} 回合被水炸彈淋濕',
     'wb.winToast': '勝利！{detail}',
     'wb.lossToast': '濕身淘汰！{detail}',
-    'bet.continueGame': '▶ 開始 / 繼續遊戲'
+    'bet.continueGame': '▶ 開始 / 繼續遊戲',
+    'cos.title_wb_survivor': '水彈倖存者',
+    'cos.title_bluff_hunter': '抓鬼心理王',
+    'cos.title_fc_ace': '飛天椅王牌',
+    'cos.title_duck_king': '黃色小鴨霸主',
+    'cos.frame_splash_cyan': '水花青藍框',
+    'cos.frame_pool_gold': '泳池金波框',
+    'nav.nextGame': '▶ 下一局',
+    'nav.rematch': '🔄 再玩一局'
   },
   en: {
     'hh.statsTitle': '📊 Persistent Stats for All 12 Games',
@@ -4237,7 +4253,15 @@ const WATERBOMB_I18N = {
     'wb.detailLoss': 'Soaked in round {r}',
     'wb.winToast': 'Victory! {detail}',
     'wb.lossToast': 'Drenched! {detail}',
-    'bet.continueGame': '▶ Start / Continue Game'
+    'bet.continueGame': '▶ Start / Continue Game',
+    'cos.title_wb_survivor': 'Splash Survivor',
+    'cos.title_bluff_hunter': 'Bluff Hunter',
+    'cos.title_fc_ace': 'Flying Chair Ace',
+    'cos.title_duck_king': 'Rubber Duck Sovereign',
+    'cos.frame_splash_cyan': 'Splash Cyan Frame',
+    'cos.frame_pool_gold': 'Poolside Gold Frame',
+    'nav.nextGame': '▶ Next Game',
+    'nav.rematch': '🔄 Play Again'
   },
   ko: {
     'hh.statsTitle': '📊 12개 게임 누적 통계',
@@ -4302,7 +4326,15 @@ const WATERBOMB_I18N = {
     'wb.detailLoss': '{r}라운드 물폭탄 당첨',
     'wb.winToast': '승리! {detail}',
     'wb.lossToast': '물세례 탈락! {detail}',
-    'bet.continueGame': '▶ 게임 시작 / 계속'
+    'bet.continueGame': '▶ 게임 시작 / 계속',
+    'cos.title_wb_survivor': '물폭탄 생존자',
+    'cos.title_bluff_hunter': '블러프 사냥꾼',
+    'cos.title_fc_ace': '플라잉 체어 에이스',
+    'cos.title_duck_king': '러버덕 제왕',
+    'cos.frame_splash_cyan': '스플래시 시안 프레임',
+    'cos.frame_pool_gold': '풀사이드 골드 프레임',
+    'nav.nextGame': '▶ 다음 게임',
+    'nav.rematch': '🔄 다시 하기'
   }
 };
 Object.keys(WATERBOMB_I18N).forEach((k) => { if (DICT[k]) Object.assign(DICT[k], WATERBOMB_I18N[k]); });

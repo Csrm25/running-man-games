@@ -21,6 +21,13 @@ import {
   disposeSceneResources,
   createPerfController
 } from './resilience3d.js?v=20261229c';
+import {
+  createStudioEnvironment,
+  getEffectiveDPR,
+  getShadowMapSize,
+  getMaxAnisotropy,
+  onQualityChange
+} from './textures3d.js?v=20261229c';
 
 const PIRATE_BOUNDS = {
   centerY: 0.85,
@@ -65,11 +72,16 @@ export function initPirate3D(app) {
   camera.position.set(0, isMobileCam ? 2.25 : 2.05, isMobileCam ? 5.85 : 4.95);
 
   const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(getEffectiveDPR(2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
+  const envTex = createStudioEnvironment(renderer);
+  if (envTex) {
+    scene.environment = envTex;
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.72;
+  }
   container.appendChild(renderer.domElement);
   const perfCtrl = createPerfController(renderer, { label: 'Pirate' });
   let contextLost = false;
@@ -99,7 +111,21 @@ export function initPirate3D(app) {
   controls.maxPolarAngle = 1.52;
 
   // Shared PBR Lighting Rig
-  applyStudioLighting(scene, 'pirate');
+  const pirateLights = applyStudioLighting(scene, 'pirate');
+  const unsubQuality = onQualityChange(() => {
+    renderer.setPixelRatio(getEffectiveDPR(2));
+    const s = Math.min((window.innerWidth || 1024) < 768 ? 512 : 1024, getShadowMapSize() || 1024);
+    if (pirateLights?.key?.shadow) {
+      pirateLights.key.shadow.mapSize.set(s, s);
+      pirateLights.key.shadow.map?.dispose?.();
+      pirateLights.key.shadow.map = null;
+    }
+    const maxA = getMaxAnisotropy(renderer);
+    scene.traverse((obj) => {
+      const m = obj.material;
+      if (m && m.map) { m.map.anisotropy = maxA; m.map.needsUpdate = true; }
+    });
+  });
 
   // Shared PBR Texture Sets
   const pedestalPBR = getStudioPedestalPBR({ key: 'pirate-pedestal', base: '#162033', ring: '#2b446e', seed: 311 });
@@ -1103,6 +1129,7 @@ export function initPirate3D(app) {
       btnCamRight.removeEventListener('click', onCamRight);
       btnCamReset.removeEventListener('click', onCamReset);
       unsubLang?.();
+      unsubQuality?.();
       detachContext?.();
       vpObserver.disconnect();
       disposeSceneResources(scene, renderer, controls);

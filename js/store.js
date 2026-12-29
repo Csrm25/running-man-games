@@ -670,7 +670,7 @@ export function createStore(storage) {
         appliedDelta: -autoRepay,
         balanceBefore: balanceBefore + reqDelta,
         balanceAfter,
-        reason: t('st.pdAutoRepay', { n: autoRepay, debt: state.wallet.pdDebt }),
+        reason: t('st.pdAutoRepay', { n: autoRepay.toLocaleString(), debt: state.wallet.pdDebt.toLocaleString() }),
         timestamp: nowIso
       });
     }
@@ -1171,7 +1171,7 @@ export function createStore(storage) {
       txKey: makeId('pd_loan'),
       type: 'pd_loan',
       delta: loan,
-      reason: `PD Loan +${loan} R (repay ${repayAmount})`
+      reason: `PD Loan +${loan.toLocaleString()} R (repay ${repayAmount.toLocaleString()})`
     });
     notify('pd_loan');
     return {
@@ -1195,7 +1195,7 @@ export function createStore(storage) {
       txKey: makeId('pd_repay'),
       type: 'pd_repay',
       delta: -debt,
-      reason: `PD Debt Repaid -${debt} R`
+      reason: `PD Debt Repaid -${debt.toLocaleString()} R`
     });
     notify('pd_repay');
     return { ok: true, repaid: debt, balanceAfter: tx.balanceAfter, pdDebt: 0 };
@@ -1246,7 +1246,7 @@ export function createStore(storage) {
       type: 'adjustment',
       gameId: 'waterbomb',
       delta: -price,
-      reason: `Water Bomb Transfer Card -${price} R`
+      reason: `Water Bomb Transfer Card -${price.toLocaleString()} R`
     });
     if (!tx.ok) return { ok: false, transferCards: getTransferCards() };
     const inv = ensureInventory();

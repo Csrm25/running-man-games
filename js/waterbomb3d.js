@@ -1378,7 +1378,7 @@ export function initWaterBomb3D(app = {}) {
       state.rafId = null;
       return;
     }
-    const rawDt = state.lastTs ? Math.min(0.05, (ts - state.lastTs) / 1000) : 0.016;
+    const rawDt = state.lastTs ? Math.min(0.05, Math.max(0.001, (ts - state.lastTs) / 1000)) : 0.016;
     state.lastTs = ts;
 
     // Brief slow-mo impact peak on water detonation

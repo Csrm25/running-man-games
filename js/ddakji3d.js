@@ -14,6 +14,13 @@ import {
   disposeSceneResources,
   createPerfController
 } from './resilience3d.js?v=20261229c';
+import {
+  createStudioEnvironment,
+  getEffectiveDPR,
+  getShadowMapSize,
+  getMaxAnisotropy,
+  onQualityChange
+} from './textures3d.js?v=20261229c';
 import { getStageConfig, getLadderState, recordLadderOutcome, renderLadderControls } from './rm-ladder.js?v=20261229c';
 import { shakeEl, haptic, burstParticles as juiceBurstParticles, playSfx } from './juice.js?v=20261229c';
 import { getEquippedCosmetics } from './cosmetics.js?v=20261229c';
@@ -265,10 +272,15 @@ export function initDdakji3D(app) {
   const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   const isMobileScreen = (window.innerWidth || 1024) < 768 || (window.devicePixelRatio || 1) > 2;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(getEffectiveDPR(1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const envTex = createStudioEnvironment(renderer);
+  if (envTex) {
+    scene.environment = envTex;
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.7;
+  }
   container.replaceChildren();
   container.appendChild(renderer.domElement);
   const perfCtrl = createPerfController(renderer, { label: 'Ddakji' });
@@ -304,6 +316,20 @@ export function initDdakji3D(app) {
   dirLight.shadow.camera.bottom = -4.5;
   dirLight.shadow.camera.near = 1;
   dirLight.shadow.camera.far = 16;
+  const unsubQuality = onQualityChange(() => {
+    renderer.setPixelRatio(getEffectiveDPR(1.75));
+    const s = Math.min((window.innerWidth || 1024) < 768 ? 512 : 1024, getShadowMapSize() || 1024);
+    if (dirLight?.shadow) {
+      dirLight.shadow.mapSize.set(s, s);
+      dirLight.shadow.map?.dispose?.();
+      dirLight.shadow.map = null;
+    }
+    const maxA = getMaxAnisotropy(renderer);
+    scene.traverse((obj) => {
+      const m = obj.material;
+      if (m && m.map) { m.map.anisotropy = maxA; m.map.needsUpdate = true; }
+    });
+  });
 
   // Hardwood Gym Arena Stage — cylinder top surface sits strictly at y = 0.000
   const floorWoodPBR = getWoodPBR({ key: 'ddakji-gym-oak', base: '#a67442', dark: '#6d4520', highlight: '#c9935a', planks: 8, repeatX: 2, repeatY: 2, seed: 131 });
@@ -950,6 +976,7 @@ export function initDdakji3D(app) {
       window.removeEventListener('keyup', onWindowKeyUp);
       oppSelect?.removeEventListener('change', onOppChange);
       resetBtn?.removeEventListener('click', onResetClick);
+      unsubQuality?.();
       detachContext?.();
       resizeSub.disconnect();
       disposeSceneResources(scene, renderer, controls);

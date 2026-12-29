@@ -16,6 +16,13 @@ import {
   disposeSceneResources,
   createPerfController
 } from './resilience3d.js?v=20261229c';
+import {
+  createStudioEnvironment,
+  getEffectiveDPR,
+  getShadowMapSize,
+  getMaxAnisotropy,
+  onQualityChange
+} from './textures3d.js?v=20261229c';
 
 const EGGS_BOUNDS = {
   centerY: 0.08,
@@ -64,10 +71,15 @@ export function initBokbulbok3D(app) {
   camera.lookAt(0, 0.35, 0);
 
   const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(getEffectiveDPR(2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const envTex = createStudioEnvironment(renderer);
+  if (envTex) {
+    scene.environment = envTex;
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.72;
+  }
   container.appendChild(renderer.domElement);
   const perfCtrl = createPerfController(renderer, { label: 'Egg' });
   let contextLost = false;
@@ -113,7 +125,21 @@ export function initBokbulbok3D(app) {
     btn.addEventListener('click', h);
   });
 
-  applyStudioLighting(scene, 'bokbulbok');
+  const bbbLights = applyStudioLighting(scene, 'bokbulbok');
+  const unsubQuality = onQualityChange(() => {
+    renderer.setPixelRatio(getEffectiveDPR(2));
+    const s = Math.min((window.innerWidth || 1024) < 768 ? 512 : 1024, getShadowMapSize() || 1024);
+    if (bbbLights?.key?.shadow) {
+      bbbLights.key.shadow.mapSize.set(s, s);
+      bbbLights.key.shadow.map?.dispose?.();
+      bbbLights.key.shadow.map = null;
+    }
+    const maxA = getMaxAnisotropy(renderer);
+    scene.traverse((obj) => {
+      const m = obj.material;
+      if (m && m.map) { m.map.anisotropy = maxA; m.map.needsUpdate = true; }
+    });
+  });
 
   const trayWoodPBR = getWoodPBR({ key: 'bbb-tray-oak', base: '#854d27', dark: '#4f2b12', highlight: '#b06d3c', planks: 4, repeatX: 2, repeatY: 1, seed: 121 });
   const eggshellPBR = getEggshellPBR();
@@ -1024,6 +1050,7 @@ export function initBokbulbok3D(app) {
       btnResetEggs.removeEventListener('click', onResetEggs);
       btnSpin.removeEventListener('click', onSpinClick);
       itemForm.removeEventListener('submit', onItemSubmit);
+      unsubQuality?.();
       detachContext?.();
       vpObserver.disconnect();
       disposeSceneResources(scene, renderer, controls);

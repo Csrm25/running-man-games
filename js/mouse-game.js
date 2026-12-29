@@ -880,10 +880,10 @@ export function initMouseGame(app) {
     // 7. Confetti particles
     confetti = confetti.filter((c) => c.life > 0.02);
     confetti.forEach((c) => {
-      c.x += c.vx;
-      c.y += c.vy;
-      c.vy += 0.14;
-      c.life -= 0.022;
+      c.x += c.vx * frameDtScale;
+      c.y += c.vy * frameDtScale;
+      c.vy += 0.14 * frameDtScale;
+      c.life -= 0.022 * frameDtScale;
       ctx.fillStyle = c.color;
       ctx.globalAlpha = Math.max(0, c.life);
       ctx.fillRect(c.x, c.y, 7, 5);
@@ -1205,8 +1205,14 @@ export function initMouseGame(app) {
     }
   }
 
+  let lastLoopTs = 0;
+  let frameDtScale = 1;
   function loop(now) {
     if (paused) return;
+    if (lastLoopTs <= 0) lastLoopTs = now;
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastLoopTs) / 1000));
+    lastLoopTs = now;
+    frameDtScale = dt * 60;
     drawStudioScene(now);
     rafId = requestAnimationFrame(loop);
   }
@@ -1218,10 +1224,12 @@ export function initMouseGame(app) {
   return {
     onPause() {
       paused = true;
+      lastLoopTs = 0;
       if (rafId) cancelAnimationFrame(rafId);
     },
     onResume() {
       paused = false;
+      lastLoopTs = 0;
       syncMouseCanvasSize();
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(loop);

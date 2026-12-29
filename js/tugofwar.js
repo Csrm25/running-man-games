@@ -495,9 +495,19 @@ export function initTugOfWar(app) {
     }
   });
 
+  let lastLoopTs = 0;
+  let stepAccum = 0;
+  const FIXED_STEP = 1 / 60;
   function loop(now) {
     if (paused) return;
-    stepPhysics(now);
+    if (lastLoopTs <= 0) lastLoopTs = now;
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastLoopTs) / 1000));
+    lastLoopTs = now;
+    stepAccum += dt;
+    while (stepAccum >= FIXED_STEP) {
+      stepPhysics(now);
+      stepAccum -= FIXED_STEP;
+    }
     drawScene(now);
     rafId = requestAnimationFrame(loop);
   }
@@ -511,10 +521,14 @@ export function initTugOfWar(app) {
       if (countdownTimer) { clearTimeout(countdownTimer); countdownTimer = null; }
       if (phase === 'PLAYING' || phase === 'COUNTDOWN') { this._pausedFrom = phase; phase = 'PAUSED'; }
       paused = true;
+      lastLoopTs = 0;
+      stepAccum = 0;
       if (rafId) cancelAnimationFrame(rafId);
     },
     onResume() {
       paused = false;
+      lastLoopTs = 0;
+      stepAccum = 0;
       if (phase === 'PAUSED' && this._pausedFrom) { phase = this._pausedFrom; this._pausedFrom = null; if (phase === 'COUNTDOWN') { if (resumeCountdownFn) countdownTimer = setTimeout(resumeCountdownFn, 550); } else if (phase === 'PLAYING') { resumeGraceUntil = performance.now() + 3000; } }
       syncCanvasSize();
       if (rafId) cancelAnimationFrame(rafId);

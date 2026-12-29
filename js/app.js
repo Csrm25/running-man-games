@@ -701,6 +701,61 @@ backToHubBtn?.addEventListener('click', () => {
   goHomeToHub();
 });
 
+const nextGameBtn = document.getElementById('btn-next-game');
+function goNextGame(fromGameId = null) {
+  const curId = fromGameId || activeTab;
+  const idx = GAME_IDS.indexOf(curId);
+  const nextId = GAME_IDS[(idx + 1 + GAME_IDS.length) % GAME_IDS.length];
+  if (!nextId) return;
+  sound.unlockAudio();
+  sound.playTick();
+  switchTab(nextId, true);
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+window.__rmGoNextGame = goNextGame;
+nextGameBtn?.addEventListener('click', () => goNextGame());
+
+// Optional live FPS / ms telemetry pill strictly gated behind ?debug=1 (covers Hub + 2D games)
+(() => {
+  let debugOn = false;
+  try { debugOn = /(?:[?&])debug=1(?:&|$)/.test(location.search || ''); } catch {}
+  if (!debugOn) return;
+  const GAMES_WITH_OWN_METER = new Set(['pirate', 'bokbulbok', 'ddakji', 'dart', 'chamchamcham']);
+  let meterEl = null;
+  let lastNow = 0;
+  let emaMs = 16.67;
+  let accMs = 0;
+  let frames = 0;
+  const tickMeter = (now) => {
+    if (lastNow > 0) {
+      const rawMs = Math.max(0.5, now - lastNow);
+      if (rawMs < 100) emaMs = emaMs * 0.9 + rawMs * 0.1;
+      accMs += rawMs;
+      frames += 1;
+      if (accMs >= 300 && (inHub || !GAMES_WITH_OWN_METER.has(activeTab))) {
+        if (!meterEl) {
+          meterEl = document.querySelector('.rm-fps-meter');
+          if (!meterEl) {
+            meterEl = document.createElement('div');
+            meterEl.className = 'rm-fps-meter';
+            meterEl.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(meterEl);
+          }
+        }
+        const fps = Math.round((frames * 1000) / Math.max(1, accMs));
+        const tag = inHub ? 'Hub' : activeTab;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        meterEl.textContent = `${tag} · ${fps} FPS · ${emaMs.toFixed(1)} ms · ${dpr.toFixed(2)}x`;
+        accMs = 0;
+        frames = 0;
+      }
+    }
+    lastNow = now;
+    requestAnimationFrame(tickMeter);
+  };
+  requestAnimationFrame(tickMeter);
+})();
+
 onLangChange(() => {
   if (hubGridEl) renderHubGrid();
   world3d?.refreshLabelTexts?.();

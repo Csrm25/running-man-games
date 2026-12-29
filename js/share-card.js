@@ -9,6 +9,8 @@ let currentDataUrl = '';
 let cachedLogoImg = null;
 let selectedRatio = '9:16';
 
+const fmtNum = (n) => (Number(n) || 0).toLocaleString();
+
 const RATIO_DIMS = {
   '9:16': { w: 1080, h: 1920 },
   '1:1':  { w: 1080, h: 1080 },
@@ -144,27 +146,42 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
   const padX = 64;
   const contentW = W - padX * 2; // 952
 
-  // 1. Running Man royal-to-deep blue gradient
+  // 1. Running Man royal-to-deep blue gradient (with themed accents for Water Bomb & Flying Chair!)
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#072456');
-  bg.addColorStop(0.52, '#0d3f8f');
-  bg.addColorStop(1, '#1358b8');
+  if (data.gameId === 'waterbomb') {
+    bg.addColorStop(0, '#04304a');
+    bg.addColorStop(0.52, '#0369a1');
+    bg.addColorStop(1, '#0891b2');
+  } else if (data.gameId === 'flyingchair') {
+    bg.addColorStop(0, '#082f49');
+    bg.addColorStop(0.52, '#0284c7');
+    bg.addColorStop(1, '#0d4f8b');
+  } else {
+    bg.addColorStop(0, '#072456');
+    bg.addColorStop(0.52, '#0d3f8f');
+    bg.addColorStop(1, '#1358b8');
+  }
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
   // Radial accent glow behind hero frame
-  const glowColor = data.empty ? 'rgba(0, 87, 255, 0.34)' : (data.won ? 'rgba(34, 197, 94, 0.30)' : 'rgba(239, 68, 68, 0.30)');
+  const glowColor = data.empty
+    ? (data.gameId === 'waterbomb' ? 'rgba(6, 182, 212, 0.36)' : (data.gameId === 'flyingchair' ? 'rgba(251, 191, 36, 0.30)' : 'rgba(0, 87, 255, 0.34)'))
+    : (data.won ? 'rgba(34, 197, 94, 0.30)' : 'rgba(239, 68, 68, 0.30)');
   const rg = ctx.createRadialGradient(W / 2, 640, 60, W / 2, 640, 560);
   rg.addColorStop(0, glowColor);
   rg.addColorStop(1, 'transparent');
   ctx.fillStyle = rg;
   ctx.fillRect(0, 0, W, H);
 
-  // Delicate rounded outer frame border (uses equipped cosmetic frame accent)
+  // Delicate rounded outer frame border (uses equipped cosmetic frame accent, or poolside theme accent)
   let eqCosmetics = null;
   try { eqCosmetics = getEquippedCosmetics(); } catch {}
-  ctx.strokeStyle = eqCosmetics?.frame?.color || (data.empty ? 'rgba(59, 130, 246, 0.45)' : (data.won ? 'rgba(74, 222, 128, 0.45)' : 'rgba(248, 113, 113, 0.45)'));
-  ctx.lineWidth = eqCosmetics?.frame?.id && eqCosmetics.frame.id !== 'frame_classic_blue' ? 8 : 4;
+  const defaultFrame = data.gameId === 'waterbomb' ? '#22d3ee' : (data.gameId === 'flyingchair' ? '#fbbf24' : null);
+  ctx.strokeStyle = (eqCosmetics?.frame?.id && eqCosmetics.frame.id !== 'frame_classic_blue')
+    ? eqCosmetics.frame.color
+    : (defaultFrame || (data.empty ? 'rgba(59, 130, 246, 0.45)' : (data.won ? 'rgba(74, 222, 128, 0.45)' : 'rgba(248, 113, 113, 0.45)')));
+  ctx.lineWidth = (eqCosmetics?.frame?.id && eqCosmetics.frame.id !== 'frame_classic_blue') || defaultFrame ? 8 : 4;
   ctx.beginPath();
   ctx.roundRect(24, 24, W - 48, H - 48, 44);
   ctx.stroke();
@@ -338,7 +355,7 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
     const sign = data.delta >= 0 ? '+' : '';
     ctx.fillStyle = data.delta >= 0 ? '#4ade80' : '#f87171';
     ctx.font = '900 112px system-ui, -apple-system, sans-serif';
-    ctx.fillText(`${sign}${data.delta} R`, cx, cardY + 308);
+    ctx.fillText(`${sign}${fmtNum(data.delta)} R`, cx, cardY + 308);
 
     const hideName = document.getElementById('rm-share-hide-name')?.checked;
     const hideBal = document.getElementById('rm-share-hide-bal')?.checked;
@@ -348,7 +365,7 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
       parts.push(`${data.avatar || '🏃'} ${rawName}`);
     }
     if (!hideBal) {
-      parts.push(`${t('share.balanceLabel')}: ${data.balance} R`);
+      parts.push(`${t('share.balanceLabel')}: ${fmtNum(data.balance)} R`);
     }
     if (parts.length) {
       ctx.fillStyle = '#e2e8f0';
@@ -499,13 +516,13 @@ function renderResultCanvas(data, snapImg, logoImg) {
     const sign = data.delta >= 0 ? '+' : '';
     ctx.fillStyle = data.delta >= 0 ? '#4ade80' : '#f87171';
     ctx.font = `bold ${isStory ? 64 : 46}px system-ui, -apple-system, sans-serif`;
-    ctx.fillText(`${sign}${data.delta} R`, infoX, curY);
+    ctx.fillText(`${sign}${fmtNum(data.delta)} R`, infoX, curY);
     curY += isStory ? 56 : 42;
 
     if (!hideBal) {
       ctx.fillStyle = '#cbd5e1';
       ctx.font = `${isStory ? 28 : 22}px system-ui, -apple-system, sans-serif`;
-      ctx.fillText(`${t('share.balanceLabel')}: ${data.balance} R`, infoX, curY);
+      ctx.fillText(`${t('share.balanceLabel')}: ${fmtNum(data.balance)} R`, infoX, curY);
       curY += isStory ? 46 : 34;
     }
 
@@ -593,7 +610,7 @@ function ensureShareModal() {
     if (!lastSharedPayload || lastSharedPayload.empty) return;
     const meta = GAME_META[lastSharedPayload.gameId] || { emoji: '🎮', name: lastSharedPayload.gameId };
     const sign = lastSharedPayload.delta >= 0 ? '+' : '';
-    const txt = `${meta.emoji} ${meta.name} — ${lastSharedPayload.won ? t('share.victory') : t('share.defeat')} (${sign}${lastSharedPayload.delta} R) | https://csrm25.github.io/running-man-games/`;
+    const txt = `${meta.emoji} ${meta.name} — ${lastSharedPayload.won ? t('share.victory') : t('share.defeat')} (${sign}${fmtNum(lastSharedPayload.delta)} R) | https://csrm25.github.io/running-man-games/`;
     await navigator.clipboard?.writeText(txt).catch(() => {});
     const fb = document.getElementById('rm-share-feedback');
     if (fb) fb.textContent = t('share.copiedText');

@@ -7,6 +7,14 @@ import { sound } from './audio.js?v=20261229c';
 import { shakeEl, hitstop, haptic } from './juice.js?v=20261229c';
 import { t, onLangChange } from './i18n.js?v=20261229c';
 import { attachWebGLContextHandlers, disposeSceneResources, createPerfController } from './resilience3d.js?v=20261229c';
+import {
+  getPBRSet,
+  createStudioEnvironment,
+  getEffectiveDPR,
+  getShadowMapSize,
+  getMaxAnisotropy,
+  onQualityChange
+} from './textures3d.js?v=20261229c';
 
 const DIRS = ['left', 'up', 'down', 'right'];
 const DIR_ARROWS = { left: '←', up: '↑', down: '↓', right: '→' };
@@ -153,6 +161,7 @@ export function initChamChamCham(app = {}) {
   let stopResizeObserver = null;
   let contextLost = false;
   let detachContext = null;
+  let unsubQuality = null;
   let perfCtrl = null;
   let opponentGroup = null;
   let headGroup = null;
@@ -199,8 +208,16 @@ export function initChamChamCham(app = {}) {
         powerPreference: 'high-performance'
       });
       renderer.setClearColor(0x000000, 0);
+      renderer.setPixelRatio(getEffectiveDPR(2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.12;
+      const envTex = createStudioEnvironment(renderer);
+      if (envTex) {
+        scene.environment = envTex;
+        if ('environmentIntensity' in scene) scene.environmentIntensity = 0.78;
+      }
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
       perfCtrl = createPerfController(renderer, { label: 'Cham' });
@@ -223,8 +240,11 @@ export function initChamChamCham(app = {}) {
       const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f2554, 1.35);
       scene.add(hemi);
 
+      const shadowSize = Math.min((window.innerWidth || 1024) < 768 ? 512 : 1024, getShadowMapSize() || 1024);
       stageSpot = new THREE.DirectionalLight(0xffffff, 1.85);
       stageSpot.position.set(2.8, 5.4, 5.2);
+      stageSpot.castShadow = true;
+      stageSpot.shadow.mapSize.set(shadowSize, shadowSize);
       scene.add(stageSpot);
 
       const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.15);
@@ -235,24 +255,46 @@ export function initChamChamCham(app = {}) {
       warmAccent.position.set(2.5, 1.6, 2.8);
       scene.add(warmAccent);
 
+      const stonePBR = getPBRSet('stonePlaza', { repeatX: 2, repeatY: 2 });
+      const metalPBR = getPBRSet('brushedMetal', { repeatX: 4, repeatY: 1 });
+      const jerseyPBR = getPBRSet('jerseyFabric', { repeatX: 2, repeatY: 2 });
+      const maxAniso = getMaxAnisotropy(renderer);
+      [stonePBR, metalPBR, jerseyPBR].forEach((set) => {
+        if (!set) return;
+        for (const k of ['map', 'roughnessMap', 'bumpMap', 'normalMap']) {
+          if (set[k]) {
+            set[k].anisotropy = maxAniso;
+            set[k].userData = { ...(set[k].userData || {}), sharedTexture: true };
+          }
+        }
+      });
+
       // Podium floor
       const podiumGeo = new THREE.CylinderGeometry(2.35, 2.6, 0.42, 48);
       const podiumMat = new THREE.MeshStandardMaterial({
-        color: 0x103377,
-        roughness: 0.28,
-        metalness: 0.45
+        color: 0x1d4ed8,
+        map: stonePBR?.map || null,
+        roughnessMap: stonePBR?.roughnessMap || null,
+        bumpMap: stonePBR?.bumpMap || null,
+        bumpScale: 0.025,
+        roughness: 0.34,
+        metalness: 0.32
       });
       const podium = new THREE.Mesh(podiumGeo, podiumMat);
       podium.position.set(0, -1.52, 0);
+      podium.receiveShadow = true;
       scene.add(podium);
 
       const trimGeo = new THREE.TorusGeometry(2.36, 0.045, 14, 64);
       const trimMat = new THREE.MeshStandardMaterial({
         color: 0xfacc15,
         emissive: 0x854d0e,
-        emissiveIntensity: 0.45,
-        roughness: 0.25,
-        metalness: 0.75
+        emissiveIntensity: 0.38,
+        roughnessMap: metalPBR?.roughnessMap || null,
+        bumpMap: metalPBR?.bumpMap || null,
+        bumpScale: 0.015,
+        roughness: 0.24,
+        metalness: 0.82
       });
       const trim = new THREE.Mesh(trimGeo, trimMat);
       trim.rotation.x = Math.PI / 2;
@@ -268,12 +310,33 @@ export function initChamChamCham(app = {}) {
       const torsoGeo = new THREE.CapsuleGeometry(0.68, 0.72, 12, 24);
       const torsoMat = new THREE.MeshStandardMaterial({
         color: state.opponent.color,
-        roughness: 0.42,
-        metalness: 0.12
+        roughnessMap: jerseyPBR?.roughnessMap || null,
+        bumpMap: jerseyPBR?.bumpMap || null,
+        bumpScale: 0.022,
+        roughness: 0.62,
+        metalness: 0.08
       });
       torsoMesh = new THREE.Mesh(torsoGeo, torsoMat);
       torsoMesh.position.set(0, -0.58, 0);
+      torsoMesh.castShadow = true;
       opponentGroup.add(torsoMesh);
+
+      if (typeof unsubQuality === 'function') unsubQuality();
+      unsubQuality = onQualityChange(() => {
+        if (!renderer) return;
+        renderer.setPixelRatio(getEffectiveDPR(2));
+        const s = Math.min((window.innerWidth || 1024) < 768 ? 512 : 1024, getShadowMapSize() || 1024);
+        if (stageSpot?.shadow) {
+          stageSpot.shadow.mapSize.set(s, s);
+          stageSpot.shadow.map?.dispose?.();
+          stageSpot.shadow.map = null;
+        }
+        const a = getMaxAnisotropy(renderer);
+        scene?.traverse?.((obj) => {
+          const m = obj.material;
+          if (m && m.map) { m.map.anisotropy = a; m.map.needsUpdate = true; }
+        });
+      });
 
       // Front R badge chest patch
       const badgeTex = makeBadgeTexture('R', '#0f172a');
@@ -1041,6 +1104,8 @@ export function initChamChamCham(app = {}) {
       container.removeEventListener('pointercancel', onContainerPointerCancel);
       window.removeEventListener('keydown', onKeyDown);
       unsubLang?.();
+      unsubQuality?.();
+      unsubQuality = null;
       detachContext?.();
       detachContext = null;
       stopResizeObserver?.disconnect?.();
