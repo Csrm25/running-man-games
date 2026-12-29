@@ -275,6 +275,8 @@ export function initDdakji3D(app) {
   renderer.setPixelRatio(getEffectiveDPR(1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const envTex = createStudioEnvironment(renderer);
   if (envTex) {

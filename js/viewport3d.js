@@ -105,6 +105,9 @@ export function observeViewport3D(container, renderer, camera, onResizeFrame) {
     const aspect = w / h;
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
+    if (renderer.shadowMap?.enabled) {
+      renderer.shadowMap.needsUpdate = true;
+    }
 
     onResizeFrame?.(w, h, aspect);
   }

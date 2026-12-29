@@ -75,6 +75,8 @@ export function initBokbulbok3D(app) {
   renderer.setPixelRatio(getEffectiveDPR(2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const envTex = createStudioEnvironment(renderer);
   if (envTex) {

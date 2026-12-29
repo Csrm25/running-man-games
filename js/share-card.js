@@ -382,7 +382,9 @@ function renderStory916(ctx, W, H, data, snapImg, logoImg) {
   }
 
   // 5. Footer Watermark Pill (y: 1740-1812)
-  const urlTxt = 'csrm25.github.io/running-man-games';
+  const urlTxt = (typeof window !== 'undefined' && window.location)
+    ? `${window.location.host}${window.location.pathname}`.replace(/\/$/, '')
+    : 'csrm25.github.io/running-man-games';
   ctx.font = '500 26px system-ui, -apple-system, sans-serif';
   const uw = ctx.measureText(urlTxt).width + 64;
   ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
@@ -535,9 +537,12 @@ function renderResultCanvas(data, snapImg, logoImg) {
   }
 
   // Footer Watermark Pill
+  const footerUrl = (typeof window !== 'undefined' && window.location)
+    ? `${window.location.host}${window.location.pathname}`.replace(/\/$/, '')
+    : 'csrm25.github.io/running-man-games';
   ctx.fillStyle = '#94a3b8';
   ctx.font = `${isStory ? 22 : 18}px system-ui, -apple-system, sans-serif`;
-  ctx.fillText('csrm25.github.io/running-man-games', padX, botY);
+  ctx.fillText(footerUrl, padX, botY);
 
   return canvas;
 }

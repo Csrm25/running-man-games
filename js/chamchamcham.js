@@ -209,6 +209,8 @@ export function initChamChamCham(app = {}) {
       renderer.setPixelRatio(getEffectiveDPR(2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.12;
       const envTex = createStudioEnvironment(renderer);
@@ -980,7 +982,7 @@ export function initChamChamCham(app = {}) {
     onPause() {
       stopLoop();
       clearTimers();
-      if (state.phase === 'chant' || state.phase === 'input') {
+      if (state.phase === 'chant' || state.phase === 'input' || state.phase === 'reveal') {
         state.phase = 'idle';
         state.inputLocked = true;
         resetPose();

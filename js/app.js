@@ -750,7 +750,7 @@ nextGameBtn?.addEventListener('click', () => goNextGame());
       if (rawMs < 100) emaMs = emaMs * 0.9 + rawMs * 0.1;
       accMs += rawMs;
       frames += 1;
-      if (accMs >= 300 && (inHub || !GAMES_WITH_OWN_METER.has(activeTab))) {
+      if (accMs >= 250) {
         if (!meterEl) {
           meterEl = document.querySelector('.rm-fps-meter');
           if (!meterEl) {
