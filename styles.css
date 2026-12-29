@@ -2877,6 +2877,8 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.22) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
   color: #ffffff !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
 }
 
 .hub-tab-btn:not([aria-selected="true"]),

@@ -9,6 +9,8 @@ import { initFirstTimeNameSetup, createBettingManager } from './betting.js?v=202
 import { getLang, setLang, applyTranslations, onLangChange, t } from './i18n.js?v=20261230a';
 import { initLiquidGlass } from './liquid-glass.js?v=20261230a';
 import { initWorld3D } from './world3d.js?v=20261230a';
+import { createLiveFpsSampler } from './resilience3d.js?v=20261230a';
+import { getQualityMode, setQualityMode } from './textures3d.js?v=20261230a';
 
 // Progressive Apple Liquid Glass (zero-dependency, Chromium SDF rim refraction)
 if (typeof document !== 'undefined') {
@@ -849,6 +851,47 @@ function initSettingsSheet() {
   if (popover.parentElement !== document.body) {
     document.body.appendChild(popover);
   }
+  const gfxBtn = document.getElementById('btn-gfx-quality');
+  const fpsSampler = createLiveFpsSampler();
+  let gfxTimer = null;
+
+  const renderGfxLabel = () => {
+    if (!gfxBtn) return;
+    const isHigh = getQualityMode() !== 'balanced';
+    gfxBtn.setAttribute('aria-pressed', String(isHigh));
+    const baseLabel = t(isHigh ? 'gfx.high' : 'gfx.balanced');
+    const fps = fpsSampler.getFps();
+    gfxBtn.textContent = fps > 0 ? `${baseLabel} (${fps} fps)` : baseLabel;
+  };
+
+  const stopGfxLoop = () => {
+    if (gfxTimer) {
+      clearInterval(gfxTimer);
+      gfxTimer = null;
+    }
+    fpsSampler.stop();
+  };
+
+  const startGfxLoop = () => {
+    fpsSampler.start();
+    renderGfxLabel();
+    if (!gfxTimer) {
+      gfxTimer = setInterval(renderGfxLabel, 500);
+    }
+  };
+
+  if (gfxBtn) {
+    renderGfxLabel();
+    gfxBtn.addEventListener('click', () => {
+      sound.unlockAudio();
+      sound.playTick();
+      const next = getQualityMode() === 'balanced' ? 'high' : 'balanced';
+      setQualityMode(next);
+      renderGfxLabel();
+    });
+    onLangChange(renderGfxLabel);
+  }
+
   const positionPopover = () => {
     const rect = btn.getBoundingClientRect();
     const top = Math.min(rect.bottom + 8, window.innerHeight - 16);
@@ -859,6 +902,7 @@ function initSettingsSheet() {
   const closePopover = () => {
     popover.hidden = true;
     btn.setAttribute('aria-expanded', 'false');
+    stopGfxLoop();
   };
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -867,6 +911,9 @@ function initSettingsSheet() {
       const modeModal = document.getElementById('rm-bet-mode-modal');
       if (modeModal) { modeModal.hidden = true; modeModal.style.display = 'none'; }
       positionPopover();
+      startGfxLoop();
+    } else {
+      stopGfxLoop();
     }
     popover.hidden = !nextOpen;
     btn.setAttribute('aria-expanded', String(nextOpen));

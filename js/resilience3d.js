@@ -279,3 +279,53 @@ export function createPerfController(renderer, {
     }
   };
 }
+
+/**
+ * Lightweight zero-GC rAF frame-rate sampler (EMA-smoothed over ~0.5s window, idle-safe).
+ * Starts/stops cleanly so zero rAF or DOM overhead runs when not needed.
+ */
+export function createLiveFpsSampler() {
+  let rafId = 0;
+  let running = false;
+  let lastTs = 0;
+  let emaMs = 0;
+  let samples = 0;
+
+  function step(now) {
+    if (!running) return;
+    if (lastTs > 0) {
+      const rawMs = now - lastTs;
+      if (rawMs > 1 && rawMs < 120) {
+        emaMs = emaMs === 0 ? rawMs : emaMs * 0.88 + rawMs * 0.12;
+        samples += 1;
+      }
+    }
+    lastTs = now;
+    rafId = requestAnimationFrame(step);
+  }
+
+  return {
+    start() {
+      if (running || typeof requestAnimationFrame !== 'function') return;
+      running = true;
+      lastTs = 0;
+      rafId = requestAnimationFrame(step);
+    },
+    stop() {
+      running = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      lastTs = 0;
+    },
+    getFps() {
+      if (samples < 4 || emaMs <= 0) return 0;
+      return Math.min(240, Math.max(1, Math.round(1000 / emaMs)));
+    },
+    getFrameMs() {
+      return emaMs;
+    }
+  };
+}
+

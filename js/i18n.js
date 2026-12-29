@@ -4079,7 +4079,7 @@ const WATERBOMB_I18N = {
   'yue-HK': {
     'hh.statsTitle': '📊 十二大遊戲持久統計',
     'hh.fAll': '全部十二大遊戲',
-    'gfx.high': '✨ 畫質：高 (60fps)',
+    'gfx.high': '✨ 畫質：高',
     'gfx.balanced': '⚡ 畫質：均衡 (省電)',
     'tab.waterbomb': '💣 水炸彈',
     'tab.waterbombTag': '3D 濕身',
@@ -4154,7 +4154,7 @@ const WATERBOMB_I18N = {
   'zh-TW': {
     'hh.statsTitle': '📊 十二大遊戲持久統計',
     'hh.fAll': '全部十二大遊戲',
-    'gfx.high': '✨ 畫質：高 (60fps)',
+    'gfx.high': '✨ 畫質：高',
     'gfx.balanced': '⚡ 畫質：均衡 (省電)',
     'tab.waterbomb': '💣 水炸彈',
     'tab.waterbombTag': '3D 濕身',
